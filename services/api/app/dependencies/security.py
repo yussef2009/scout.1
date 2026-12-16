@@ -96,7 +96,7 @@ def verify_access_token(token: str) -> Optional[Dict[str, Any]]:
                     }
 
         # Development fallback for legacy scoutai_token_{id}
-        if clean_token.startswith("scoutai_token_"):
+        if settings.ENVIRONMENT == "development" and clean_token.startswith("scoutai_token_"):
             uid = clean_token.replace("scoutai_token_", "").split("_")[0]
             return {"user_id": uid, "org_id": None, "timestamp": int(time.time())}
 

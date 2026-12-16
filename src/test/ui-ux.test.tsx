@@ -76,6 +76,7 @@ describe("UI & UX Component Test Suite", () => {
         confidence: 0.94,
         bbox: [100, 200, 500, 600],
         teamColorHex: "#3b82f6",
+        jerseyNumber: "10",
       },
       {
         id: "p2",
@@ -83,6 +84,7 @@ describe("UI & UX Component Test Suite", () => {
         confidence: 0.88,
         bbox: [300, 400, 700, 800],
         teamColorHex: "#ef4444",
+        jerseyNumber: "4",
       },
     ]
 

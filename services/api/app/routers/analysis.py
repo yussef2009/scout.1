@@ -11,7 +11,7 @@ from ..models.player import Player
 from ..services.gemini_service import gemini_service
 from ..services.pdf_service import pdf_service
 from ..services.usage_service import usage_service
-from ..dependencies.quota_guard import require_ai_analysis_quota
+from ..dependencies.quota_guard import require_ai_analysis_quota, get_current_org
 from ..schemas.analysis import GenerateAnalysisRequest, GenerateAnalysisResponse
 from ..schemas.scouting import ScoutingReportSchema
 from ..schemas.volleyball import VolleyballScoutingReport
@@ -147,14 +147,20 @@ async def generate_analysis(
 
 
 @router.get("/reports/{slug_or_id}", response_model=Union[VolleyballScoutingReport, ScoutingReportSchema])
-def get_report(slug_or_id: str, db: Session = Depends(get_db)):
+def get_report(
+    slug_or_id: str,
+    db: Session = Depends(get_db),
+    org: Organization = Depends(get_current_org),
+):
     """
-    Retrieves a persisted scouting report by unique slug or ID.
-    Shareable reports are queryable globally by their unguessable UUID-suffixed slug.
+    Retrieves a persisted scouting report by unique slug or ID scoped to the current organization.
     """
     report = (
         db.query(ScoutingReport)
-        .filter((ScoutingReport.slug == slug_or_id) | (ScoutingReport.id == slug_or_id))
+        .filter(
+            ScoutingReport.org_id == org.id,
+            (ScoutingReport.slug == slug_or_id) | (ScoutingReport.id == slug_or_id),
+        )
         .first()
     )
     if not report:
@@ -205,19 +211,26 @@ def get_report(slug_or_id: str, db: Session = Depends(get_db)):
 
 
 @router.get("/reports/{slug_or_id}/pdf")
-def export_report_pdf(slug_or_id: str, db: Session = Depends(get_db)):
+def export_report_pdf(
+    slug_or_id: str,
+    db: Session = Depends(get_db),
+    org: Organization = Depends(get_current_org),
+):
     """
     Generates and downloads a branded scouting dossier PDF in the Nano Banana multi-sport style.
     """
     db_report = (
         db.query(ScoutingReport)
-        .filter((ScoutingReport.slug == slug_or_id) | (ScoutingReport.id == slug_or_id))
+        .filter(
+            ScoutingReport.org_id == org.id,
+            (ScoutingReport.slug == slug_or_id) | (ScoutingReport.id == slug_or_id),
+        )
         .first()
     )
     if not db_report:
         raise HTTPException(status_code=404, detail="Scouting report not found")
 
-    report_schema = get_report(slug_or_id, db)
+    report_schema = get_report(slug_or_id, db, org)
     player_name = (
         f"{db_report.player.first_name} {db_report.player.last_name}".strip()
         if db_report.player and (db_report.player.first_name or db_report.player.last_name)
@@ -380,11 +393,14 @@ async def submit_analysis_job(
 
 
 @router.get("/jobs/{job_id}")
-def get_analysis_job_status(job_id: str):
+def get_analysis_job_status(
+    job_id: str,
+    org: Organization = Depends(get_current_org),
+):
     """
-    Polls the status of an asynchronous analysis job.
+    Polls the status of an asynchronous analysis job scoped to the current organization.
     """
     job = analysis_jobs_registry.get(job_id)
-    if not job:
+    if not job or job.get("organizationId") != org.id:
         raise HTTPException(status_code=404, detail="Analysis job not found")
     return job

@@ -825,7 +825,7 @@ export const InteractiveTutorialTour: React.FC<InteractiveTutorialTourProps> = (
                   onClick={() => onSelectStep(idx)}
                   title={`Step ${idx + 1}: ${s.title}`}
                   aria-label={`Step ${idx + 1}`}
-                />
+                ></button>
               ))}
             </div>
 

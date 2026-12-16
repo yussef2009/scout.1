@@ -20,6 +20,9 @@ export interface LiveMatchStreamViewProps {
   defaultSport?: string
 }
 
+const RESOLUTION_OPTIONS = ["4K 2160p", "HD 1080p", "HD 720p", "Auto 60FPS"] as const
+type StreamResolution = (typeof RESOLUTION_OPTIONS)[number]
+
 const INITIAL_EVENTS: LiveAnalysisEvent[] = [
   {
     id: "evt-1",
@@ -66,7 +69,7 @@ export function LiveMatchStreamView({
   const [matchSeconds, setMatchSeconds] = useState(42)
   const [homeScore, setHomeScore] = useState(2)
   const [awayScore, setAwayScore] = useState(1)
-  const [viewerCount, setViewerCount] = useState(1428)
+  const [viewerCount] = useState(1)
   const [events, setEvents] = useState<LiveAnalysisEvent[]>(INITIAL_EVENTS)
 
   // Add Live Analysis form state
@@ -75,6 +78,10 @@ export function LiveMatchStreamView({
   const [analysisType, setAnalysisType] = useState<LiveAnalysisEvent["eventType"]>("key-pass")
   const [analysisNote, setAnalysisNote] = useState("")
   const [analysisImpact, setAnalysisImpact] = useState<number>(0.5)
+
+  // Resolution selector state
+  const [selectedResolution, setSelectedResolution] = useState<StreamResolution>("HD 1080p")
+  const [showResolutionMenu, setShowResolutionMenu] = useState(false)
 
   // Live Chat state
   const [chatMessages, setChatMessages] = useState<{ id: string; user: string; role: string; text: string; time: string }[]>([
@@ -170,7 +177,7 @@ export function LiveMatchStreamView({
                   LIVE SCOUTING BROADCAST
                 </span>
                 <span className="text-[11px] font-mono text-amber-300">
-                  {viewerCount.toLocaleString()} SCOUTS & AGENTS ONLINE
+                  {viewerCount} LOCAL VIEWER
                 </span>
               </div>
               <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white mt-1">
@@ -286,13 +293,48 @@ export function LiveMatchStreamView({
 
             {/* Bottom Live Controls */}
             <div className="absolute bottom-3 inset-x-3 z-20 flex items-center justify-between p-2.5 rounded-xl bg-black/75 border border-white/10 backdrop-blur-md flex-wrap gap-2">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  className="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-mono font-bold"
-                >
-                  HD 1080p
-                </button>
+              <div className="flex items-center gap-2 relative">
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setShowResolutionMenu((v) => !v)}
+                    className="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-mono font-bold flex items-center gap-1.5 hover:bg-amber-500/30 transition-all cursor-pointer"
+                    aria-label="Stream Resolution Selector"
+                    aria-expanded={showResolutionMenu}
+                    data-testid="resolution-selector-btn"
+                  >
+                    <span>{selectedResolution}</span>
+                    <span className="text-[10px] opacity-75">▾</span>
+                  </button>
+
+                  {showResolutionMenu && (
+                    <div
+                      className="absolute bottom-full left-0 mb-1.5 w-32 py-1 rounded-lg bg-neutral-900 border border-amber-500/30 shadow-2xl backdrop-blur-xl z-30"
+                      data-testid="resolution-menu"
+                    >
+                      {RESOLUTION_OPTIONS.map((res) => (
+                        <button
+                          key={res}
+                          type="button"
+                          onClick={() => {
+                            setSelectedResolution(res)
+                            setShowResolutionMenu(false)
+                          }}
+                          className={`w-full text-left px-3 py-1.5 text-xs font-mono transition-colors flex items-center justify-between ${
+                            selectedResolution === res
+                              ? "bg-amber-500/20 text-amber-300 font-bold"
+                              : "text-neutral-300 hover:bg-white/10"
+                          }`}
+                        >
+                          <span>{res}</span>
+                          {selectedResolution === res && (
+                            <span className="text-amber-400 text-[10px]">✓</span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 <span className="text-[11px] font-mono text-neutral-400">
                   LATENCY: <strong className="text-emerald-400">24ms</strong>
                 </span>

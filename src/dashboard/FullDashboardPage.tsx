@@ -1,10 +1,12 @@
-import React, { useState, useMemo } from "react"
+import React, { useState, useMemo, useRef } from "react"
 import {
   Icon,
   ScoreRing,
   sports,
   type DirectoryProfile,
 } from "../App"
+import { ACTIVE_SPORT, isSportActive } from "../config/sports"
+import { VOLLEYBALL_ATHLETES, computeTierDistribution } from "../config/athletes"
 
 export interface FullDashboardAthlete {
   id: string
@@ -358,37 +360,14 @@ const FULL_ATHLETES_ROSTER: FullDashboardAthlete[] = [
     strongPoints: ["Drive phase block clearance", "Ground contact time under 0.088s", "Top-end speed maintenance"],
     weakPoints: ["Wind-adjusted pacing", "Knee drive symmetry in final 20m"],
   },
-  {
-    id: "ath-14",
-    rank: 1,
-    name: "Mateo Alvarez",
-    position: "Outside Hitter",
-    age: 23,
-    team: "Madrid Voleibol Elite",
-    town: "Madrid",
-    country: "Spain",
-    flag: "🇪🇸",
-    sport: "Volleyball",
-    score: 93,
-    trend: "+2.2",
-    primaryMetric: "108 cm",
-    primaryLabel: "Spike Touch Height",
-    secondaryMetric: "112 km/h",
-    secondaryLabel: "Spike Velocity",
-    acceleration: "3.75 m/s²",
-    image: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=160&h=160&q=80",
-    verified: true,
-    scoutAudited: true,
-    bio: "Dynamic outside hitter with 3.45m spike reach, aggressive roll shots, and consistent serve reception platform.",
-    strongPoints: ["Approach transition rhythm", "High-contact spike angle", "Float serve serve-receive"],
-    weakPoints: ["Back-row pipe attack timing", "Block coverage on crosscourt rips"],
-  },
+  ...VOLLEYBALL_ATHLETES,
 ]
 
 interface FullDashboardPageProps {
   sport: string
   setSport: (sport: string) => void
   theme: string
+  lang?: "en" | "ar"
   demoMode: boolean
   onSelectProfile: (profile: DirectoryProfile) => void
   onBackToOverview: () => void
@@ -400,12 +379,16 @@ export default function FullDashboardPage({
   sport,
   setSport,
   theme,
+  lang = "en",
   demoMode,
   onSelectProfile,
   onBackToOverview,
   onOpenSearch,
 }: FullDashboardPageProps) {
-  const [selectedSport, setSelectedSport] = useState<string>(sport)
+  const isAr = lang === "ar"
+  const [selectedSport, setSelectedSport] = useState<string>(() =>
+    isSportActive(sport) ? sport : ACTIVE_SPORT
+  )
   const [scope, setScope] = useState<"Town / City Level" | "Country / National Level">("Town / City Level")
   const [searchQuery, setSearchQuery] = useState("")
   const [regionFilter, setRegionFilter] = useState("All regions")
@@ -415,15 +398,31 @@ export default function FullDashboardPage({
   const [compareList, setCompareList] = useState<FullDashboardAthlete[]>([])
   const [isCompareModalOpen, setIsCompareModalOpen] = useState(false)
   const [exportNotice, setExportNotice] = useState("")
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const pageSize = 8
 
   // Sync external sport changes
   const handleSportChange = (s: string) => {
+    if (!isSportActive(s)) {
+      setExportNotice(`${s} analytics are coming soon. Volleyball is currently active.`)
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current)
+      noticeTimerRef.current = setTimeout(() => setExportNotice(""), 4000)
+      return
+    }
+    setExportNotice("")
     setSelectedSport(s)
     setSport(s)
     setCurrentPage(1)
   }
+
+  const activeSportTotal = useMemo(
+    () =>
+      demoMode
+        ? FULL_ATHLETES_ROSTER.filter((a) => a.sport === selectedSport).length
+        : 0,
+    [demoMode, selectedSport],
+  )
 
   // Filter athletes
   const filteredAthletes = useMemo(() => {
@@ -442,13 +441,13 @@ export default function FullDashboardPage({
       if (tierFilter === "academy" && athlete.score >= 80) return false
 
       // Search query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase()
-        const matchName = athlete.name.toLowerCase().includes(q)
-        const matchTeam = athlete.team.toLowerCase().includes(q)
-        const matchTown = athlete.town.toLowerCase().includes(q)
-        const matchCountry = athlete.country.toLowerCase().includes(q)
-        const matchPos = athlete.position.toLowerCase().includes(q)
+      const trimmedQuery = searchQuery.trim().toLowerCase()
+      if (trimmedQuery) {
+        const matchName = athlete.name.toLowerCase().includes(trimmedQuery)
+        const matchTeam = athlete.team.toLowerCase().includes(trimmedQuery)
+        const matchTown = athlete.town.toLowerCase().includes(trimmedQuery)
+        const matchCountry = athlete.country.toLowerCase().includes(trimmedQuery)
+        const matchPos = athlete.position.toLowerCase().includes(trimmedQuery)
         if (!matchName && !matchTeam && !matchTown && !matchCountry && !matchPos) return false
       }
 
@@ -460,9 +459,14 @@ export default function FullDashboardPage({
         const numB = parseFloat(b.trend.replace("+", ""))
         return numB - numA
       }
+      if (scope === "Country / National Level") {
+        const countryCompare = a.country.localeCompare(b.country)
+        if (countryCompare !== 0) return countryCompare
+        return b.score - a.score
+      }
       return a.rank - b.rank
     })
-  }, [demoMode, selectedSport, regionFilter, tierFilter, searchQuery, sortBy])
+  }, [demoMode, selectedSport, regionFilter, tierFilter, searchQuery, sortBy, scope])
 
   // Pagination calculation
   const totalPages = Math.max(1, Math.ceil(filteredAthletes.length / pageSize))
@@ -505,8 +509,9 @@ export default function FullDashboardPage({
     setTimeout(() => setExportNotice(""), 3500)
   }
 
-  // Active sport stats
-  const activeTopAthlete = filteredAthletes[0] || FULL_ATHLETES_ROSTER[0]
+  // Active sport stats & tier distribution
+  const activeTopAthlete = filteredAthletes[0] || VOLLEYBALL_ATHLETES[0]
+  const tierStats = useMemo(() => computeTierDistribution(filteredAthletes), [filteredAthletes])
 
   const themeClass =
     theme === "Light"
@@ -520,7 +525,7 @@ export default function FullDashboardPage({
             : ""
 
   return (
-    <div className={`full-dashboard-shell ${themeClass}`}>
+    <div className={`full-dashboard-shell ${themeClass}`} dir={isAr ? "rtl" : "ltr"}>
       {/* Top Breadcrumb & Executive Navigation */}
       <div className="full-dashboard-header">
         <div className="full-dashboard-breadcrumb-area">
@@ -531,12 +536,18 @@ export default function FullDashboardPage({
             title="Return to primary Overview dashboard"
           >
             <Icon name="arrow" size={14} />
-            <span>BACK TO OVERVIEW</span>
+            <span>{isAr ? "العودة إلى النظرة العامة" : "BACK TO OVERVIEW"}</span>
           </button>
           <div className="full-dashboard-breadcrumb">
-            <span className="crumb-root">SCOT BIOMECHANICAL HUB</span>
+            <span className="crumb-root">
+              {isAr ? "مركز SCOT الميكانيكي الحيوي" : "SCOT BIOMECHANICAL HUB"}
+            </span>
             <span className="crumb-sep">/</span>
-            <span className="crumb-active">FULL DASHBOARD & ATHLETE LEADERBOARD</span>
+            <span className="crumb-active">
+              {isAr
+                ? "لوحة التحكم الكاملة وتصنيفات الرياضيين"
+                : "FULL DASHBOARD & ATHLETE LEADERBOARD"}
+            </span>
           </div>
         </div>
 
@@ -544,7 +555,10 @@ export default function FullDashboardPage({
           <div className="network-pill-status">
             <span className="pulse-dot active" />
             <span>
-              <strong>{demoMode ? "2,148" : "0"}</strong> VERIFIED ATHLETES LIVE
+              <strong>{activeSportTotal}</strong>{" "}
+              {isAr
+                ? `رياضي ${selectedSport} مدرج`
+                : `LISTED ${selectedSport.toUpperCase()} ${activeSportTotal === 1 ? "ATHLETE" : "ATHLETES"}`}
             </span>
           </div>
 
@@ -583,33 +597,44 @@ export default function FullDashboardPage({
       <section className="full-dash-hero">
         <div className="full-dash-hero-title">
           <p className="eyebrow">
-            <span /> {selectedSport.toUpperCase()} FULL INTELLIGENCE DECK
+            <span />{" "}
+            {isAr
+              ? `منصة الذكاء الكاملة · ${selectedSport.toUpperCase()}`
+              : `${selectedSport.toUpperCase()} FULL INTELLIGENCE DECK`}
           </p>
           <h1>
-            Performance Leaderboard
+            {isAr ? "تصنيفات الأداء" : "Performance Leaderboard"}
             <br />
-            <em>Biomechanical Precision</em>
+            <em>{isAr ? "دقة ميكانيكية حيوية" : "Biomechanical Precision"}</em>
           </h1>
 
         </div>
 
         {/* Global Sport Pills Bar */}
         <div className="full-dash-sport-bar" role="tablist" aria-label="Scot sport categories">
-          <span className="sport-bar-label">SELECT SPORT:</span>
+          <span className="sport-bar-label">
+            {isAr ? "اختر الرياضة:" : "SELECT SPORT:"}
+          </span>
           <div className="sport-bar-chips">
-            {sports.map((item) => (
-              <button
-                key={item}
-                type="button"
-                className={`full-dash-sport-chip ${selectedSport === item ? "active" : ""}`}
-                onClick={() => handleSportChange(item)}
-                role="tab"
-                aria-selected={selectedSport === item}
-              >
-                <span>{item}</span>
-                {selectedSport === item && <span className="chip-indicator" />}
-              </button>
-            ))}
+            {sports.map((item) => {
+              const active = isSportActive(item)
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  className={`full-dash-sport-chip ${selectedSport === item ? "active" : ""} ${!active ? "coming-soon" : ""}`}
+                  onClick={() => handleSportChange(item)}
+                  role="tab"
+                  aria-selected={selectedSport === item}
+                  aria-disabled={!active || undefined}
+                  title={active ? `${item} — Active` : `${item} — Coming Soon`}
+                >
+                  <span>{item}</span>
+                  {selectedSport === item && active && <span className="chip-indicator" />}
+                  {!active && <span className="sport-coming-soon-tag">Coming Soon</span>}
+                </button>
+              )
+            })}
           </div>
         </div>
       </section>
@@ -637,23 +662,23 @@ export default function FullDashboardPage({
             <div className="tier-bar-row">
               <span className="tier-name">Elite (90+)</span>
               <div className="tier-track">
-                <div className="tier-fill elite" style={{ width: "24%" }} />
+                <div className="tier-fill elite" style={{ width: `${tierStats.elitePct}%` }} />
               </div>
-              <span className="tier-pct">24%</span>
+              <span className="tier-pct">{tierStats.elitePct}%</span>
             </div>
             <div className="tier-bar-row">
               <span className="tier-name">Pro (80-89)</span>
               <div className="tier-track">
-                <div className="tier-fill pro" style={{ width: "48%" }} />
+                <div className="tier-fill pro" style={{ width: `${tierStats.proPct}%` }} />
               </div>
-              <span className="tier-pct">48%</span>
+              <span className="tier-pct">{tierStats.proPct}%</span>
             </div>
             <div className="tier-bar-row">
               <span className="tier-name">Academy (70-79)</span>
               <div className="tier-track">
-                <div className="tier-fill academy" style={{ width: "28%" }} />
+                <div className="tier-fill academy" style={{ width: `${tierStats.academyPct}%` }} />
               </div>
-              <span className="tier-pct">28%</span>
+              <span className="tier-pct">{tierStats.academyPct}%</span>
             </div>
           </div>
         </article>
@@ -713,14 +738,14 @@ export default function FullDashboardPage({
               className={scope === "Town / City Level" ? "active" : ""}
               onClick={() => setScope("Town / City Level")}
             >
-              Town / City
+              {isAr ? "المدينة / المحلي" : "Town / City"}
             </button>
             <button
               type="button"
               className={scope === "Country / National Level" ? "active" : ""}
               onClick={() => setScope("Country / National Level")}
             >
-              Country / National
+              {isAr ? "الدولة / الوطني" : "Country / National"}
             </button>
           </div>
 
@@ -734,7 +759,11 @@ export default function FullDashboardPage({
                 setSearchQuery(e.target.value)
                 setCurrentPage(1)
               }}
-              placeholder="Filter by name, club, position, or town..."
+              placeholder={
+                isAr
+                  ? "ابحث بالاسم أو النادي أو المركز أو المدينة..."
+                  : "Filter by name, club, position, or town..."
+              }
             />
             {searchQuery && (
               <button
@@ -754,18 +783,20 @@ export default function FullDashboardPage({
           <div className="select-pill-wrap">
             <Icon name="location" size={13} />
             <select
+              aria-label={isAr ? "تصفية حسب المدينة" : "Filter by region"}
               value={regionFilter}
               onChange={(e) => {
                 setRegionFilter(e.target.value)
                 setCurrentPage(1)
               }}
             >
-              <option>All regions</option>
-              <option>Alexandria</option>
-              <option>Cairo</option>
-              <option>Madrid</option>
-              <option>London</option>
-              <option>Barcelona</option>
+              <option value="All regions">
+                {isAr ? "كل المناطق" : "All regions"}
+              </option>
+              <option value="Milan">Milan</option>
+              <option value="Madrid">Madrid</option>
+              <option value="Alexandria">Alexandria</option>
+              <option value="Cairo">Cairo</option>
             </select>
             <Icon name="chevron" size={12} />
           </div>
@@ -828,11 +859,24 @@ export default function FullDashboardPage({
           <div>
             <h2>
               {scope === "Town / City Level"
-                ? `TOWN & CITY LEADERS · ${selectedSport.toUpperCase()}`
-                : `NATIONAL & GLOBAL LEADERS · ${selectedSport.toUpperCase()}`}
+                ? isAr
+                  ? `قادة المدن · ${selectedSport.toUpperCase()}`
+                  : `TOWN & CITY LEADERS · ${selectedSport.toUpperCase()}`
+                : isAr
+                  ? `القادة الوطنيون والدوليون · ${selectedSport.toUpperCase()}`
+                  : `NATIONAL & GLOBAL LEADERS · ${selectedSport.toUpperCase()}`}
             </h2>
             <span className="results-count">
-              Showing <strong>{filteredAthletes.length}</strong> ranked athletes matching criteria
+              {isAr ? (
+                <>
+                  عرض <strong>{filteredAthletes.length}</strong> رياضي مصنف مطابق للمعايير
+                </>
+              ) : (
+                <>
+                  Showing <strong>{filteredAthletes.length}</strong> ranked{" "}
+                  {filteredAthletes.length === 1 ? "athlete" : "athletes"} matching criteria
+                </>
+              )}
             </span>
           </div>
 
@@ -972,8 +1016,8 @@ export default function FullDashboardPage({
                               image: athlete.image,
                               role: "Player",
                               sport: athlete.sport,
-                              followers: 1240,
-                              following: 86,
+                              followers: 0,
+                              following: 0,
                               bio: athlete.bio,
                               strongPoints: athlete.strongPoints,
                               weakPoints: athlete.weakPoints,
@@ -1014,7 +1058,7 @@ export default function FullDashboardPage({
                   setSearchQuery("")
                   setRegionFilter("All regions")
                   setTierFilter("all")
-                  setSelectedSport(sports[0])
+                  setSelectedSport(ACTIVE_SPORT)
                 }}
               >
                 RESET ALL FILTERS
@@ -1027,8 +1071,9 @@ export default function FullDashboardPage({
         <div className="full-dash-table-footer">
           <div className="footer-left-info">
             <span>
-              Showing {paginatedAthletes.length} of {filteredAthletes.length} filtered athletes (
-              {demoMode ? "2,148" : "0"} total verified)
+              {isAr
+                ? `عرض ${paginatedAthletes.length} من أصل ${filteredAthletes.length} رياضي (${activeSportTotal} إجمالي المدرجين)`
+                : `Showing ${paginatedAthletes.length} of ${filteredAthletes.length} filtered ${filteredAthletes.length === 1 ? "athlete" : "athletes"} (${activeSportTotal} total listed)`}
             </span>
           </div>
 

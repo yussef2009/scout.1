@@ -290,7 +290,8 @@ async def paymob_webhook(
                 org = db.query(Organization).filter(Organization.id == merchant_order_id).first()
 
             if not org:
-                org = db.query(Organization).first()
+                logger.warning(f"[Paymob Webhook] Organization not found for merchant_order_id={merchant_order_id!r}; ignoring order {order_id}")
+                return
 
             if org:
                 amount_cents = obj.get("amount_cents", 199900)

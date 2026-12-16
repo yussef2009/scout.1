@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react"
 import { Icon } from "../App"
 import type { DirectoryProfile } from "../App"
+import { ACTIVE_SPORT, isSportActive } from "../config/sports"
 
 export interface Search3DPopoverProps {
   isOpen: boolean
@@ -12,7 +13,6 @@ export interface Search3DPopoverProps {
   lang?: "en" | "ar"
   onNavigateView?: (view: string, detail?: any) => void
   onOpenLiveStream?: () => void
-  onOpenReel?: (reelId: string) => void
 }
 
 export function Search3DPopover({
@@ -33,7 +33,6 @@ export function Search3DPopover({
   lang = "en",
   onNavigateView,
   onOpenLiveStream,
-  onOpenReel,
 }: Search3DPopoverProps) {
   const [searchTerm, setSearchTerm] = useState(initialTerm)
   const [categoryFilter, setCategoryFilter] = useState<"All" | "Accounts" | "Dashboard" | "Live">("All")
@@ -48,7 +47,11 @@ export function Search3DPopover({
 
   useEffect(() => {
     if (isOpen) {
-      inputRef.current?.focus()
+      const active = document.activeElement as HTMLElement | null
+      const isTypingInHeaderSearch = Boolean(active?.classList?.contains("search-input"))
+      if (!isTypingInHeaderSearch) {
+        inputRef.current?.focus()
+      }
     }
   }, [isOpen])
 
@@ -129,13 +132,15 @@ export function Search3DPopover({
     },
   ]
 
+  const trimmedSearch = searchTerm.trim().toLowerCase()
+
   // Filter profiles
   const filteredProfiles = profiles.filter((p) => {
     const matchesSearch =
-      !searchTerm.trim() ||
-      p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.town.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.sport.toLowerCase().includes(searchTerm.toLowerCase())
+      !trimmedSearch ||
+      p.name.toLowerCase().includes(trimmedSearch) ||
+      p.town.toLowerCase().includes(trimmedSearch) ||
+      p.sport.toLowerCase().includes(trimmedSearch)
     const matchesRole = roleFilter === "All" || p.role === roleFilter
     const matchesSport = sportFilter === "All" || p.sport === sportFilter
     return matchesSearch && matchesRole && matchesSport
@@ -143,16 +148,14 @@ export function Search3DPopover({
 
   // Filter dashboard items
   const filteredDashboards = DASHBOARD_ITEMS.filter((d) => {
-    if (!searchTerm.trim()) return true
-    const q = searchTerm.toLowerCase()
-    return d.title.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q)
+    if (!trimmedSearch) return true
+    return d.title.toLowerCase().includes(trimmedSearch) || d.desc.toLowerCase().includes(trimmedSearch)
   })
 
   // Filter live items
   const filteredLive = LIVE_ITEMS.filter((l) => {
-    if (!searchTerm.trim()) return true
-    const q = searchTerm.toLowerCase()
-    return l.title.toLowerCase().includes(q) || l.desc.toLowerCase().includes(q)
+    if (!trimmedSearch) return true
+    return l.title.toLowerCase().includes(trimmedSearch) || l.desc.toLowerCase().includes(trimmedSearch)
   })
 
   const totalResults =
@@ -160,10 +163,11 @@ export function Search3DPopover({
     (categoryFilter === "All" || categoryFilter === "Dashboard" ? filteredDashboards.length : 0) +
     (categoryFilter === "All" || categoryFilter === "Live" ? filteredLive.length : 0)
 
-  const handleSelectDashboardItem = (viewName: string) => {
+  const handleSelectDashboardItem = (viewName: string, itemSport?: string) => {
     onClose()
     if (onNavigateView) {
-      onNavigateView(viewName)
+      const safeSport = itemSport && isSportActive(itemSport) ? itemSport : ACTIVE_SPORT
+      onNavigateView(viewName, { sport: safeSport })
     }
   }
 
@@ -181,6 +185,7 @@ export function Search3DPopover({
       {/* Backdrop to close popover when clicking anywhere outside */}
       <div
         className="search-3d-backdrop"
+        style={{ zIndex: 1199 }}
         onClick={onClose}
         data-testid="search-3d-backdrop"
       />
@@ -189,6 +194,7 @@ export function Search3DPopover({
       <div
         ref={containerRef}
         className="search-3d-popover"
+        style={{ zIndex: 1200 }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Search Discovery Screen"
@@ -304,8 +310,8 @@ export function Search3DPopover({
             >
               <option value="All">ALL SPORTS</option>
               {sports.map((s) => (
-                <option key={s} value={s}>
-                  {s.toUpperCase()}
+                <option key={s} value={s} disabled={!isSportActive(s)}>
+                  {isSportActive(s) ? `${s.toUpperCase()} (ACTIVE)` : `${s.toUpperCase()} — COMING SOON`}
                 </option>
               ))}
             </select>
@@ -323,11 +329,27 @@ export function Search3DPopover({
                 fontSize: "12px",
               }}
             >
-              <div style={{ marginBottom: "6px" }}>🔍</div>
+              <div style={{ marginBottom: "6px", display: "flex", justifyContent: "center", color: "rgba(255, 255, 255, 0.55)" }}>
+                <Icon name="search" size={22} />
+              </div>
               <strong style={{ color: "rgba(255, 255, 255, 0.8)", display: "block" }}>
                 NO PROFILES MATCH
               </strong>
-              <small>Try typing a different name, club, or sport filter.</small>
+              <small style={{ display: "block", marginBottom: 10 }}>
+                Try typing a different name, club, or sport filter.
+              </small>
+              <button
+                type="button"
+                className="search-3d-pill active"
+                onClick={() => {
+                  setSearchTerm("")
+                  setCategoryFilter("All")
+                  setRoleFilter("All")
+                  setSportFilter("All")
+                }}
+              >
+                Reset Filters
+              </button>
             </div>
           ) : (
             <>
@@ -341,8 +363,16 @@ export function Search3DPopover({
                     {filteredDashboards.map((dash) => (
                       <div
                         key={dash.id}
+                        role="button"
+                        tabIndex={0}
                         className="search-3d-row cursor-pointer"
-                        onClick={() => handleSelectDashboardItem(dash.view)}
+                        onClick={() => handleSelectDashboardItem(dash.view, dash.sport)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault()
+                            handleSelectDashboardItem(dash.view, dash.sport)
+                          }
+                        }}
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                           <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
@@ -364,7 +394,7 @@ export function Search3DPopover({
                           className="search-3d-view-btn"
                           onClick={(e) => {
                             e.stopPropagation()
-                            handleSelectDashboardItem(dash.view)
+                            handleSelectDashboardItem(dash.view, dash.sport)
                           }}
                         >
                           OPEN <Icon name="arrow" size={10} />
@@ -385,12 +415,23 @@ export function Search3DPopover({
                     {filteredLive.map((live) => (
                       <div
                         key={live.id}
+                        role="button"
+                        tabIndex={0}
                         className="search-3d-row cursor-pointer border-red-500/30 bg-red-950/20"
                         onClick={handleSelectLiveStream}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault()
+                            handleSelectLiveStream()
+                          }
+                        }}
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                          <div className="w-8 h-8 rounded-lg bg-red-600 text-white font-bold flex items-center justify-center shrink-0 animate-pulse text-xs">
-                            🔴
+                          <div className="w-8 h-8 rounded-lg bg-red-600 text-white font-bold flex items-center justify-center shrink-0">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                              <circle cx="12" cy="12" r="5" />
+                              <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.5" />
+                            </svg>
                           </div>
                           <div className="search-3d-profile-info">
                             <div className="search-3d-name-row">
@@ -428,8 +469,17 @@ export function Search3DPopover({
                     {filteredProfiles.map((p) => (
                       <div
                         key={p.id}
+                        role="button"
+                        tabIndex={0}
                         className="search-3d-row"
                         onClick={() => { onClose(); onSelectProfile(p); }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault()
+                            onClose()
+                            onSelectProfile(p)
+                          }
+                        }}
                         data-testid={`search-result-${p.id}`}
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
@@ -466,7 +516,10 @@ export function Search3DPopover({
                               onClick={(e) => {
                                 e.stopPropagation()
                                 onClose()
-                                onNavigateView("Dashboard", { athlete: p })
+                                onNavigateView("Dashboard", {
+                                  athlete: p,
+                                  sport: isSportActive(p.sport) ? p.sport : ACTIVE_SPORT,
+                                })
                               }}
                             >
                               DASHBOARD

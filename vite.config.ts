@@ -16,6 +16,44 @@ export default defineConfig(({ mode }) => {
     build: {
       sourcemap: emitSourcemaps ? 'inline' : false,
       minify: !emitSourcemaps,
+      rolldownOptions: {
+        output: {
+          manualChunks(id) {
+            const normalized = id.replace(/\\/g, '/')
+            if (
+              normalized.includes('/node_modules/react/') ||
+              normalized.includes('/node_modules/react-dom/') ||
+              normalized.includes('/node_modules/scheduler/')
+            ) {
+              return 'react-vendor'
+            }
+            if (normalized.includes('/node_modules/@supabase/')) {
+              return 'supabase-vendor'
+            }
+            if (normalized.includes('/node_modules/')) {
+              return 'vendor'
+            }
+            if (normalized.includes('/src/admin/')) {
+              return 'admin-feature'
+            }
+            if (
+              normalized.includes('/src/features/explore/') ||
+              normalized.includes('/src/components/ReelCard9x16') ||
+              normalized.includes('/src/components/ReelsStreamModal') ||
+              normalized.includes('/src/components/MediaEditorModal')
+            ) {
+              return 'explore-feature'
+            }
+            if (
+              normalized.includes('/src/services/') ||
+              normalized.includes('/src/video-analysis')
+            ) {
+              return 'services-feature'
+            }
+            return undefined
+          },
+        },
+      },
     },
     plugins: [
 react(),

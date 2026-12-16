@@ -9,6 +9,8 @@
  * website remain completely HIDDEN until the sign-in information matches verified credentials.
  */
 
+import { STORAGE_KEYS } from "../services/storageKeys"
+
 export interface AdminAccount {
   id: string
   email: string
@@ -104,7 +106,7 @@ export const ADMIN_ACCOUNTS: AdminAccount[] = [
   },
 ]
 
-export const ADMIN_SESSION_STORAGE_KEY = "scot_active_admin_session"
+export const ADMIN_SESSION_STORAGE_KEY = STORAGE_KEYS.ADMIN_SESSION
 
 /**
  * Verifies whether provided credentials match any account in ADMIN_ACCOUNTS.

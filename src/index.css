@@ -46,25 +46,40 @@
 }
 
 /* ==========================================================================
-   GLOBAL SCROLLBAR HIDING
-   Completely hides scrollbars across all browsers while keeping smooth scroll
+   CUSTOM THIN SCROLLBARS (DESKTOP) & CAROUSEL SCROLLBAR HIDING
    ========================================================================== */
-html,
-body,
-*,
-*::before,
-*::after {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, 0.28) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.28);
+    border-radius: 999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 55, 0.5);
+  }
 }
 
-*::-webkit-scrollbar,
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  background: transparent !important;
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 * { box-sizing: border-box; }
@@ -166,22 +181,10 @@ main {
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: filter 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              color 0.2s ease;
-  will-change: filter, opacity, transform;
-}
-.topbar nav:hover button:not(:hover),
-.desktop-nav:hover button:not(:hover) {
-  filter: blur(1.5px);
-  opacity: 0.45;
-  transform: scale(0.96);
+  transition: color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .topbar nav button:hover, .topbar nav button.active, .desktop-nav button:hover, .desktop-nav button.active {
   color: var(--white);
-  filter: blur(0px) !important;
-  opacity: 1 !important;
 }
 .topbar nav button:hover, .desktop-nav button:hover {
   transform: translateY(-1px) scale(1.05);
@@ -195,23 +198,30 @@ main {
 .icon-button { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); background: transparent; cursor: pointer; }
 .mobile-menu { display: none; }
 .topbar nav.is-open { display: flex; }
-.topbar-left { display: flex; align-items: center; gap: 16px; }
+.topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .demo-toggle-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
+  gap: 6px;
+  padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.04);
   color: var(--gray);
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: all 0.2s ease;
   user-select: none;
+}
+@media (max-width: 900px) {
+  .demo-toggle-btn {
+    display: none;
+  }
 }
 .demo-toggle-btn:hover {
   border-color: var(--gold-line);
@@ -2722,6 +2732,16 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
   .mobile-swipe-view-wrapper.slide-from-right,
   .mobile-swipe-view-wrapper.slide-from-left {
     animation: none !important;
@@ -6931,12 +6951,12 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
   --panel-raised: #fbfaf7;
   --white: #0f172a;
   --gray: #1e293b;
-  --muted: #64748b;
-  --line: rgba(0, 0, 0, 0.08);
-  --gold: #b45309;
-  --gold-bright: #d97706;
+  --muted: #475569;
+  --line: rgba(0, 0, 0, 0.1);
+  --gold: #92400e;
+  --gold-bright: #b45309;
   --gold-pale: #78350f;
-  --gold-line: rgba(180, 83, 9, 0.28);
+  --gold-line: rgba(180, 83, 9, 0.32);
   background: #f6f5f0;
   color: #0f172a;
 }
@@ -11060,32 +11080,22 @@ html.theme-cyber, body.theme-cyber, main.theme-cyber {
   color: #78350f !important;
 }
 .theme-light .composer-select-group span {
-  color: #64748b !important;
+  color: #475569 !important;
 }
 .theme-light .composer-select-group select {
   background: #ffffff !important;
   border-color: rgba(0, 0, 0, 0.12) !important;
   color: #0f172a !important;
 }
-.theme-light .post-card {
-  background: #ffffff !important;
-  border-color: rgba(0, 0, 0, 0.08) !important;
-}
-.theme-light .post-author-row strong {
-  color: #0f172a !important;
-}
-.theme-light .post-text {
-  color: #1e293b !important;
-}
 .theme-light .post-timestamp {
-  color: #64748b !important;
+  color: #475569 !important;
 }
 .theme-light .post-metric-pill {
   background: #f8f7f4 !important;
-  border-color: rgba(0, 0, 0, 0.08) !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
 }
 .theme-light .post-metric-pill span {
-  color: #64748b !important;
+  color: #475569 !important;
 }
 .theme-light .post-metric-pill strong {
   color: #0f172a !important;

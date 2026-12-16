@@ -73,6 +73,9 @@ describe("New Features Suite: Reels Stream, Media Editor, Live Stream Analysis &
   const sampleProfiles: DirectoryProfile[] = [
     {
       id: "p-1",
+      rank: 1,
+      trend: "up",
+      bio: "Verified recruit",
       name: "Marcus Vance",
       role: "Player",
       town: "Athens",
@@ -138,7 +141,7 @@ describe("New Features Suite: Reels Stream, Media Editor, Live Stream Analysis &
       const callData = handlePublish.mock.calls[0][0]
       expect(callData.content).toBe("Insane dunk from baseline!")
       expect(callData.hasReport).toBe(true)
-      expect(callData.sport).toBe("Basketball")
+      expect(callData.sport).toBe("Volleyball")
       expect(callData.postType).toBe("reel")
     })
   })
@@ -296,7 +299,7 @@ describe("New Features Suite: Reels Stream, Media Editor, Live Stream Analysis &
       const wearableRow = screen.getByText(/Wearable Sensor Telemetry/i)
       fireEvent.click(wearableRow)
 
-      expect(handleNavigate).toHaveBeenCalledWith("Wearable")
+      expect(handleNavigate).toHaveBeenCalledWith("Wearable", { sport: "Volleyball" })
     })
   })
 })

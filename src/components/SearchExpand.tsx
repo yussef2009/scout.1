@@ -41,7 +41,7 @@ export function SearchExpand({
     if (isModalOpen && !open) {
       setOpen(true)
     }
-  }, [isModalOpen, open])
+  }, [isModalOpen])
 
   useEffect(() => {
     if (open && inputRef.current) {
@@ -70,7 +70,8 @@ export function SearchExpand({
     }
   }, [open, value, autoCloseOnBlur, onCloseModal])
 
-  const handleToggle = () => {
+  const handleToggle = (e?: React.MouseEvent) => {
+    e?.stopPropagation()
     if (open && value.trim()) {
       if (onSearch) onSearch(value.trim())
       if (onOpenModal) onOpenModal(value.trim())
@@ -108,6 +109,13 @@ export function SearchExpand({
     <div
       ref={containerRef}
       className={`search-wrap ${open ? "open" : ""} ${className}`}
+      onClick={() => {
+        if (!open) {
+          setOpen(true)
+          if (onOpenModal) onOpenModal(value)
+        }
+        inputRef.current?.focus()
+      }}
       style={{
         display: "flex",
         alignItems: "center",
@@ -173,6 +181,7 @@ export function SearchExpand({
         ref={inputRef}
         className="search-input"
         placeholder={placeholder}
+        aria-label={placeholder || "Search"}
         value={value}
         onChange={handleInputChange}
         onKeyDown={handleKeyDown}
@@ -187,9 +196,11 @@ export function SearchExpand({
           marginLeft: 8,
           width: open ? "100%" : 0,
           opacity: open ? 1 : 0,
+          pointerEvents: open ? "auto" : "none",
           transition: "opacity 200ms ease 60ms",
           minWidth: 0,
         }}
+        onClick={(e) => e.stopPropagation()}
       />
       {open && value && (
         <button

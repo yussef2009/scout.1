@@ -1,6 +1,7 @@
 import { createClient, type User } from "@supabase/supabase-js";
 import { projectId, publicAnonKey as legacyAnonKey } from "../utils/supabase/info";
 import { getActiveAdminSession } from "./admin/adminInfo";
+import { STORAGE_KEYS } from "./services/storageKeys";
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
@@ -180,9 +181,112 @@ export async function fetchAdminProfiles(): Promise<ProfileRow[]> {
   }
 }
 
+// Cached active Supabase Auth session & role for synchronous clearance verification
+let cachedAuthRole: string | null = null;
+let cachedAuthSession: any = null;
+
+try {
+  supabase.auth.getSession().then(({ data }) => {
+    cachedAuthSession = data?.session || null;
+    cachedAuthRole =
+      data?.session?.user?.user_metadata?.role ||
+      (data?.session?.user as any)?.app_metadata?.role ||
+      (data?.session?.user as any)?.role ||
+      null;
+  }).catch(() => {
+    // Offline / test environments fallback
+  });
+
+  supabase.auth.onAuthStateChange((_event, session) => {
+    cachedAuthSession = session;
+    cachedAuthRole =
+      session?.user?.user_metadata?.role ||
+      (session?.user as any)?.app_metadata?.role ||
+      (session?.user as any)?.role ||
+      null;
+  });
+} catch {
+  // Ignore in environments without window / fetch
+}
+
+/**
+ * Returns authorization headers containing admin clearance and active tokens
+ * for secure RPCs, Edge Functions, and authenticated table queries.
+ */
+export function getAdminHeaders(): Record<string, string> {
+  const activeSession = getActiveAdminSession();
+  const token = activeSession ? activeSession.id : "";
+  const headers: Record<string, string> = {
+    "X-Admin-Clearance": "Alpha",
+    "X-Admin-Role": "admin",
+  };
+  if (token) {
+    headers["X-Admin-Token"] = token;
+  }
+  if (cachedAuthSession?.access_token) {
+    headers["Authorization"] = `Bearer ${cachedAuthSession.access_token}`;
+  }
+  return headers;
+}
+
 export function isAuthorizedAdminOperation(): boolean {
   const activeSession = getActiveAdminSession();
-  return Boolean(activeSession && activeSession.role === "admin");
+  const hasValidAdminSession = Boolean(
+    activeSession && (activeSession.role === "admin" || activeSession.role?.toLowerCase() === "admin")
+  );
+  if (!hasValidAdminSession) return false;
+
+  // If a Supabase Auth session is active, verify that its role does not conflict
+  if (cachedAuthSession?.user) {
+    const userRole =
+      cachedAuthSession.user.user_metadata?.role ||
+      (cachedAuthSession.user as any)?.app_metadata?.role ||
+      (cachedAuthSession.user as any)?.role;
+    if (userRole && userRole !== "admin" && userRole !== "authenticated" && userRole !== "service_role") {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+export async function isAuthorizedAdminOperationAsync(): Promise<boolean> {
+  if (!isAuthorizedAdminOperation()) return false;
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (data?.session) {
+      cachedAuthSession = data.session;
+      const userRole =
+        data.session.user?.user_metadata?.role ||
+        (data.session.user as any)?.app_metadata?.role ||
+        (data.session.user as any)?.role;
+      if (userRole && userRole !== "admin" && userRole !== "authenticated" && userRole !== "service_role") {
+        return false;
+      }
+    }
+  } catch {
+    // Offline/mock fallback allows active verified admin session
+  }
+  return true;
+}
+
+/**
+ * Invokes a Supabase RPC with authorized administrative clearance verification.
+ */
+export async function callAdminRpc<T = any>(
+  rpcName: string,
+  args: Record<string, any> = {}
+): Promise<{ data: T | null; error: string | null }> {
+  try {
+    if (!isAuthorizedAdminOperation()) {
+      return { data: null, error: "Unauthorized: Administrator clearance required." };
+    }
+    const { data, error } = await supabase.rpc(rpcName as any, args);
+    if (error) return { data: null, error: error.message };
+    return { data: data as T, error: null };
+  } catch (err: any) {
+    return { data: null, error: err?.message || `RPC ${rpcName} failed` };
+  }
 }
 
 export async function updateAdminProfile(id: string, updates: Partial<ProfileRow>): Promise<{ success: boolean; error?: string }> {
@@ -319,7 +423,7 @@ export async function recordAdminAuditLog(entry: {
   admin_email?: string;
 }): Promise<void> {
   try {
-    await supabase.from("admin_audit_logs").insert({
+    const { error } = await supabase.from("admin_audit_logs").insert({
       action: entry.action,
       target_type: entry.target_type,
       target_id: entry.target_id,
@@ -327,6 +431,9 @@ export async function recordAdminAuditLog(entry: {
       admin_id: entry.admin_id,
       admin_email: entry.admin_email,
     });
+    if (error) {
+      console.error("recordAdminAuditLog failed:", error.message, error);
+    }
   } catch (err) {
     console.error("recordAdminAuditLog error:", err);
   }

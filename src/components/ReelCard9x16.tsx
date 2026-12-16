@@ -1,40 +1,12 @@
-import React, { useState } from "react"
+import React, { useState, useRef, useEffect } from "react"
+import {
+  type FeedPost,
+  type PostComment,
+  calculateGrade,
+  isVideoMediaUrl,
+} from "../features/explore/ExploreView"
 
-export type PostComment = {
-  id: string
-  authorName: string
-  authorRole: string
-  content: string
-  timestamp: string
-}
-
-export type FeedPost = {
-  id: string
-  authorName: string
-  authorRole: "Player" | "Club" | "Scout"
-  authorImage: string
-  sport: string
-  timestamp: string
-  content: string
-  mediaUrl?: string
-  likes: number
-  isLiked?: boolean
-  commentsCount: number
-  comments?: PostComment[]
-  metrics?: { label: string; value: string }[]
-  isVerified?: boolean
-  postType?: "dispatch" | "reel" | "news"
-  streamType?: "dispatch" | "reel" | "news"
-  rating?: number
-  ratingGrade?: string
-  newsCategory?: string
-  newsHeadline?: string
-  videoUrl?: string
-  isFollowing?: boolean
-  isAudioMuted?: boolean
-  isMuted?: boolean
-  sharesCount?: number
-}
+export { type FeedPost, type PostComment, calculateGrade }
 
 export interface ReelCard9x16Props {
   post: FeedPost
@@ -84,6 +56,19 @@ export function ReelCard9x16({
   const [localComments, setLocalComments] = useState<PostComment[]>(
     post.comments || [],
   )
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const hasRealVideo = isVideoMediaUrl(post.videoUrl)
+
+  useEffect(() => {
+    const vid = videoRef.current
+    if (!vid) return
+    vid.muted = isMuted
+    if (isPlaying) {
+      vid.play().catch(() => {})
+    } else {
+      vid.pause()
+    }
+  }, [isPlaying, isMuted])
 
   const isCommentsOpen =
     controlledCommentsOpen !== undefined
@@ -250,7 +235,17 @@ export function ReelCard9x16({
       {/* Media / Video Container with Click-to-Play/Pause */}
       <div
         className="reel-media-wrapper post-media-hud-container"
+        role="button"
+        tabIndex={0}
+        aria-label={isPlaying ? "Pause reel" : "Play reel"}
         onClick={handleTogglePlay}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            if ((e.target as HTMLElement).closest("button")) return
+            e.preventDefault()
+            setIsPlaying((prev) => !prev)
+          }
+        }}
         style={{
           position: "absolute",
           inset: 0,
@@ -263,7 +258,7 @@ export function ReelCard9x16({
         }}
       >
         <img
-          src={mediaSource}
+          src={post.mediaUrl || mediaSource}
           alt="Match footage"
           className="post-media-preview reel-video"
           style={{
@@ -277,6 +272,31 @@ export function ReelCard9x16({
             e.currentTarget.style.display = "none"
           }}
         />
+        {hasRealVideo && (
+          <video
+            ref={videoRef}
+            src={post.videoUrl}
+            poster={post.mediaUrl}
+            loop
+            playsInline
+            muted={isMuted}
+            autoPlay
+            aria-label="Match footage video"
+            className="post-media-preview reel-video-player"
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              opacity: isPlaying ? 0.94 : 0.65,
+              transition: "opacity 0.25s ease",
+            }}
+            onError={(e) => {
+              e.currentTarget.style.display = "none"
+            }}
+          />
+        )}
 
         {/* Play Icon Overlay when Paused */}
         {!isPlaying && (
@@ -388,7 +408,20 @@ export function ReelCard9x16({
                 boxShadow: "0 2px 10px rgba(0, 0, 0, 0.4)",
               }}
             >
-              <span>📹</span>
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m22 8-6 4 6 4V8Z" />
+                <rect width="14" height="12" x="2" y="6" rx="2" ry="2" />
+              </svg>
               <span>REELS STREAM</span>
             </button>
           )}
@@ -768,7 +801,22 @@ export function ReelCard9x16({
               transition: "all 0.18s ease",
             }}
           >
-            <span style={{ fontSize: "16px" }}>📑</span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
             <span style={{ fontSize: "7px", fontWeight: 800, marginTop: 1 }}>REPORT</span>
           </button>
         )}
@@ -799,7 +847,8 @@ export function ReelCard9x16({
           }}
         >
           {/* Avatar with role ring */}
-          <div
+          <button
+            type="button"
             className={`post-avatar-wrap role-${(
               post.authorRole || "Player"
             ).toLowerCase()}`}
@@ -807,12 +856,15 @@ export function ReelCard9x16({
               e.stopPropagation()
               if (onSelectProfile) onSelectProfile(post.authorName)
             }}
+            aria-label={`View ${post.authorName} profile`}
             style={{
               width: 38,
               height: 38,
+              padding: 0,
               borderRadius: "50%",
               overflow: "hidden",
               border: "2px solid #fbbf24",
+              background: "transparent",
               cursor: onSelectProfile ? "pointer" : "default",
               boxShadow: "0 0 12px rgba(251, 191, 36, 0.4)",
               flexShrink: 0,
@@ -827,7 +879,7 @@ export function ReelCard9x16({
                   "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&h=160&q=80"
               }}
             />
-          </div>
+          </button>
 
           {/* Name & Verified Badge */}
           <div
@@ -838,13 +890,17 @@ export function ReelCard9x16({
               minWidth: 0,
             }}
           >
-            <strong
+            <button
+              type="button"
               className="reel-author-name"
               onClick={(e) => {
                 e.stopPropagation()
                 if (onSelectProfile) onSelectProfile(post.authorName)
               }}
               style={{
+                background: "transparent",
+                border: "none",
+                padding: 0,
                 fontSize: "13.5px",
                 fontWeight: 700,
                 color: "#f8fafc",
@@ -855,8 +911,8 @@ export function ReelCard9x16({
                 textOverflow: "ellipsis",
               }}
             >
-              {post.authorName}
-            </strong>
+              <strong>{post.authorName}</strong>
+            </button>
             {post.isVerified && (
               <span
                 className="verified-shield-icon"
@@ -1025,7 +1081,22 @@ export function ReelCard9x16({
               marginTop: "4px",
             }}
           >
-            <span>📑</span>
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
             <span>Scout Report Attached ({post.ratingGrade || "A"} · {post.rating || 94}/100)</span>
             <span>→</span>
           </button>

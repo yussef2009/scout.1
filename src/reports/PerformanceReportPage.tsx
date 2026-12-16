@@ -4,6 +4,7 @@ import type { VideoAnalysisReport, DetectedPlayer } from "../video-analysis"
 import { PitchHeatmap2D } from "../components/PitchHeatmap2D"
 import { SocialHighlightCard9x16 } from "../components/SocialHighlightCard9x16"
 import { ScoutVaultModal, type SavedScoutReport } from "../components/ScoutVaultModal"
+import { STORAGE_KEYS } from "../services/storageKeys"
 
 export const SPORT_ACCREDITATIONS: Record<string, { label: string; authority: string; codePrefix: string }> = {
   Soccer: { label: "FIFA SOTA LAB ACCREDITED", authority: "FIFA Innovation Biomechanics Standard v4.2", codePrefix: "FIFA-ST" },
@@ -72,9 +73,34 @@ export function PerformanceReportPage({
   >("nano-banana")
   const [customScoutNote, setCustomScoutNote] = useState("")
 
+  const [activeReport, setActiveReport] = useState<VideoAnalysisReport | null | undefined>(report)
+  const [activeAthleteName, setActiveAthleteName] = useState(name || "OMAR KHALIL")
+  const [activeSport, setActiveSport] = useState(sport || "Basketball")
+  const [activeRole, setActiveRole] = useState(role || "Point Guard")
+
+  useEffect(() => {
+    if (report !== undefined) setActiveReport(report)
+  }, [report])
+
+  useEffect(() => {
+    if (name) setActiveAthleteName(name)
+  }, [name])
+
+  useEffect(() => {
+    if (sport) setActiveSport(sport)
+  }, [sport])
+
+  useEffect(() => {
+    if (role) setActiveRole(role)
+  }, [role])
+
+  const athleteName = activeAthleteName || "OMAR KHALIL"
+  const currentSport = activeSport || "Basketball"
+  const currentRole = activeRole || "Point Guard"
+
   const activeAccreditation =
-    SPORT_ACCREDITATIONS[sport] ||
-    (sport.toLowerCase().includes("foot") || sport.toLowerCase().includes("soccer")
+    SPORT_ACCREDITATIONS[currentSport] ||
+    (currentSport.toLowerCase().includes("foot") || currentSport.toLowerCase().includes("soccer")
       ? SPORT_ACCREDITATIONS["Soccer"]
       : SPORT_ACCREDITATIONS["Basketball"])
 
@@ -87,7 +113,6 @@ export function PerformanceReportPage({
     symmetry: true,
   })
 
-  const athleteName = name || "OMAR KHALIL"
   const athleteId = "SC-28491-VERIFIED"
   const verificationHash = "0x8f9c42b103e226da1f8933bce82e"
   const issueDate = new Date().toLocaleDateString("en-US", {
@@ -96,52 +121,75 @@ export function PerformanceReportPage({
     year: "numeric",
   })
 
-  const overallScore = report?.overallScore ?? 94
-  const overallGrade = report?.overallGrade ?? "A+"
+  const overallScore = activeReport?.overallScore ?? 94
+  const overallGrade = activeReport?.overallGrade ?? "A+"
 
-  const strengths = report?.strengths ?? [
+  const strengths = activeReport?.strengths ?? [
     "Elite rapid force development in vertical takeoff phase (0.83s hang time).",
     "Optimal kinetic chain transfer from hip extension into explosive elevation.",
     "Bilateral landing symmetry within 2.8% variance, mitigating knee shear.",
     "Quick eccentric-to-concentric transition on ground strike (< 190ms).",
   ]
 
-  const areasToImprove = report?.areasToImprove ?? [
+  const areasToImprove = activeReport?.areasToImprove ?? [
     "Slight right-side valgus drift on rapid emergency decelerations.",
     "Initial approach step length can be lengthened by 4-6cm for higher momentum.",
     "Upper torso rotational stiffness during contested mid-air rim finishes.",
   ]
 
-  const recommendations = report?.recommendations ?? [
+  const recommendations = activeReport?.recommendations ?? [
     "Implement isometric depth drops (30cm box) 2x weekly to improve stiffness.",
     "Target single-leg Bulgarian split squats with velocity-based barbell tracking.",
     "Plyometric hurdle hops focusing on sub-180ms ground contact times.",
   ]
 
   const narrative =
-    report?.narrative ??
+    activeReport?.narrative ??
+    activeReport?.playerSummary ??
     "Omar demonstrates division-one athleticism with standout vertical displacement and exceptional hang time. His reactive strength index places him in the 96th percentile among regional prospects. Rebound transition and foot strike mechanics indicate elite tendon elasticity and explosive athletic ceiling."
+
+  const displayMetrics =
+    activeReport?.metrics && activeReport.metrics.length > 0
+      ? activeReport.metrics.map((m) => ({
+          label: m.name,
+          value: String(m.score),
+          unit: m.name.toLowerCase().includes("speed")
+            ? "km/h"
+            : m.name.toLowerCase().includes("time")
+              ? "sec"
+              : m.name.toLowerCase().includes("jump")
+                ? "cm"
+                : "pts",
+          delta: m.note || "Verified",
+        }))
+      : (sportMetrics[currentSport] || [
+          { label: "Vertical jump", value: "78.4", unit: "cm", delta: "+6.2%" },
+          { label: "Hang time", value: "0.83", unit: "sec", delta: "Elite" },
+          { label: "Takeoff acceleration", value: "3.84", unit: "m/s²", delta: "+8.2%" },
+          { label: "Ground contact", value: "186", unit: "ms", delta: "−12 ms" },
+          { label: "Landing flexion", value: "42.6", unit: "°", delta: "Low risk" },
+        ])
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem("scot_player_vault")
+      const stored = localStorage.getItem(STORAGE_KEYS.PLAYER_VAULT)
       const list = stored ? JSON.parse(stored) : []
-      const currentId = `vault-${sport.toLowerCase()}-${athleteName.toLowerCase().replace(/\s+/g, "-")}`
+      const currentId = `vault-${currentSport.toLowerCase()}-${athleteName.toLowerCase().replace(/\s+/g, "-")}`
       const exists = list.some(
         (item: any) =>
           item.id === currentId ||
-          (item.athleteName === athleteName && item.sport === sport),
+          (item.athleteName === athleteName && item.sport === currentSport),
       )
       if (!exists) {
         const newEntry = {
           id: currentId,
           athleteName,
-          sport,
-          position: role,
+          sport: currentSport,
+          position: currentRole,
           date: issueDate,
           score: overallScore,
           grade: overallGrade,
-          report: report || {
+          report: activeReport || {
             overallScore,
             overallGrade,
             playerSummary: narrative,
@@ -151,20 +199,20 @@ export function PerformanceReportPage({
           },
         }
         localStorage.setItem(
-          "scot_player_vault",
+          STORAGE_KEYS.PLAYER_VAULT,
           JSON.stringify([newEntry, ...list]),
         )
       }
     } catch {}
   }, [
     athleteName,
-    sport,
-    role,
+    currentSport,
+    currentRole,
     overallScore,
     overallGrade,
     issueDate,
     narrative,
-    report,
+    activeReport,
     strengths,
     areasToImprove,
     recommendations,
@@ -359,7 +407,7 @@ export function PerformanceReportPage({
           <div className="sheet-specs-strip">
             <div className="spec-col">
               <span>POSITION</span>
-              <strong>{role || "Point Guard"}</strong>
+              <strong>{currentRole || "Point Guard"}</strong>
             </div>
             <div className="spec-col">
               <span>HEIGHT</span>
@@ -427,16 +475,10 @@ export function PerformanceReportPage({
         {showBiometrics && (
           <>
             <div className="sheet-section-title">
-              <Icon name="bolt" size={15} /> VERIFIED BIOMECHANICAL METRICS ({sport.toUpperCase()})
+              <Icon name="bolt" size={15} /> VERIFIED BIOMECHANICAL METRICS ({currentSport.toUpperCase()})
             </div>
             <div className="sheet-metrics-grid">
-              {(sportMetrics[sport] || [
-                { label: "Vertical jump", value: "78.4", unit: "cm", delta: "+6.2%" },
-                { label: "Hang time", value: "0.83", unit: "sec", delta: "Elite" },
-                { label: "Takeoff acceleration", value: "3.84", unit: "m/s²", delta: "+8.2%" },
-                { label: "Ground contact", value: "186", unit: "ms", delta: "−12 ms" },
-                { label: "Landing flexion", value: "42.6", unit: "°", delta: "Low risk" },
-              ]).map((m, idx) => (
+              {displayMetrics.map((m, idx) => (
                 <div
                   key={idx}
                   className={`sheet-metric-card ${
@@ -521,16 +563,16 @@ export function PerformanceReportPage({
 
         {/* 2D Tactical Pitch / Court Heatmap & Action Zones */}
         <PitchHeatmap2D
-          sport={sport}
+          sport={currentSport}
           athleteName={athleteName}
-          position={role}
+          position={currentRole}
           theme={colorTheme}
-          attackingThird={report?.spatialTelemetry?.attackingThirdPct ?? 46}
-          middleThird={report?.spatialTelemetry?.middleThirdPct ?? 36}
-          defensiveThird={report?.spatialTelemetry?.defensiveThirdPct ?? 18}
+          attackingThird={activeReport?.spatialTelemetry?.attackingThirdPct ?? 46}
+          middleThird={activeReport?.spatialTelemetry?.middleThirdPct ?? 36}
+          defensiveThird={activeReport?.spatialTelemetry?.defensiveThirdPct ?? 18}
           topSprintZone={
-            report?.spatialTelemetry?.topSprintCorridor ??
-            (sport.toLowerCase().includes("foot") || sport.toLowerCase().includes("soccer")
+            activeReport?.spatialTelemetry?.topSprintCorridor ??
+            (currentSport.toLowerCase().includes("foot") || currentSport.toLowerCase().includes("soccer")
               ? "Left Half-Space & Attacking Overlap"
               : "Perimeter Wing & Low Paint")
           }
@@ -885,8 +927,8 @@ export function PerformanceReportPage({
       {/* 9:16 Vertical Social Card Exporter Modal */}
       <SocialHighlightCard9x16
         athleteName={athleteName}
-        sport={sport}
-        position={role}
+        sport={currentSport}
+        position={currentRole}
         overallScore={overallScore}
         overallGrade={overallGrade}
         strengths={strengths}
@@ -898,7 +940,11 @@ export function PerformanceReportPage({
       <ScoutVaultModal
         isOpen={showVaultModal}
         onClose={() => setShowVaultModal(false)}
-        onSelectReport={(_saved) => {
+        onSelectReport={(saved) => {
+          setActiveReport(saved.report)
+          setActiveAthleteName(saved.athleteName)
+          setActiveSport(saved.sport)
+          setActiveRole(saved.position || saved.report?.position || currentRole)
           setShowVaultModal(false)
         }}
       />

@@ -47,8 +47,8 @@ export function ScoutReportViewerModal({
     scoutRole: report?.scoutRole || "FIVB & UEFA Certified Talent Evaluator",
     sport: report?.sport || sport,
     athleteName: report?.athleteName || athleteName,
-    fileName: report?.fileName || `${athleteName.toLowerCase().replace(/\s+/g, "_")}_scouting_dossier.pdf`,
-    fileSize: report?.fileSize || "2.8 MB (PDF)",
+    fileName: report?.fileName || `${athleteName.toLowerCase().replace(/\s+/g, "_")}_scouting_dossier.html`,
+    fileSize: report?.fileSize || "14 KB (HTML Document)",
     strengths: report?.strengths || [
       "Elite vertical burst & hang time",
       "Lateral agility & quick second-jump recovery",
@@ -75,23 +75,127 @@ export function ScoutReportViewerModal({
   }
 
   const handleDownload = () => {
-    // Simulated PDF report download
-    const blob = new Blob(
-      [
-        `SCOT ATHLETIC INTELLIGENCE DOSSIER\n\n` +
-          `Athlete: ${resolvedReport.athleteName}\n` +
-          `Sport: ${resolvedReport.sport}\n` +
-          `Grade: ${resolvedReport.overallGrade} (${resolvedReport.overallScore}/100)\n` +
-          `Evaluator: ${resolvedReport.scoutName}\n\n` +
-          `TACTICAL SUMMARY:\n${resolvedReport.tacticalNotes}\n\n` +
-          `RECOMMENDATION:\n${resolvedReport.recommendation}\n`,
-      ],
-      { type: "text/plain" },
-    )
+    const rawFileName =
+      resolvedReport.fileName ||
+      `${resolvedReport.athleteName?.toLowerCase().replace(/\s+/g, "_") || "athlete"}_scouting_dossier.html`
+    const downloadFileName = rawFileName.endsWith(".pdf")
+      ? rawFileName.replace(/\.pdf$/i, ".html")
+      : rawFileName.includes(".")
+        ? rawFileName
+        : `${rawFileName}.html`
+
+    const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>${resolvedReport.title}</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090d16; color: #f3f4f6; padding: 40px; margin: 0; }
+    .card { max-width: 720px; margin: 0 auto; background: #111827; border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 16px; padding: 32px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    .header { border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; margin-bottom: 24px; }
+    .badge { display: inline-block; background: rgba(251, 191, 36, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; margin-bottom: 12px; }
+    h1 { margin: 0 0 8px 0; font-size: 24px; color: #fff; }
+    .meta { font-size: 13px; color: #9ca3af; margin-bottom: 4px; }
+    .score-box { background: rgba(0,0,0,0.4); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 10px; padding: 16px; margin: 20px 0; display: flex; justify-content: space-between; align-items: center; }
+    .score { font-size: 32px; font-weight: 900; color: #fbbf24; }
+    .grade { font-size: 16px; font-weight: bold; color: #10b981; }
+    .section { margin-top: 24px; }
+    .section-title { font-size: 12px; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; color: #fbbf24; margin-bottom: 10px; }
+    ul { margin: 0; padding-left: 20px; color: #d1d5db; }
+    li { margin-bottom: 6px; }
+    .metrics-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .metrics-table th, .metrics-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; }
+    .metrics-table th { color: #9ca3af; font-size: 11px; text-transform: uppercase; }
+    .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 11px; color: #6b7280; text-align: center; }
+    @media print { body { background: #fff; color: #000; padding: 0; } .card { border: 1px solid #ccc; box-shadow: none; background: #fff; color: #000; } h1, .meta, ul, li { color: #000; } .score { color: #000; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="badge">${resolvedReport.reportType} · Verified Biometrics</div>
+      <h1>${resolvedReport.title}</h1>
+      <div class="meta"><strong>Athlete:</strong> ${resolvedReport.athleteName} · <strong>Sport:</strong> ${resolvedReport.sport}</div>
+      <div class="meta"><strong>Evaluator:</strong> ${resolvedReport.scoutName} (${resolvedReport.scoutRole})</div>
+      <div class="meta"><strong>Date:</strong> ${resolvedReport.date}</div>
+    </div>
+
+    <div class="score-box">
+      <div>
+        <div style="font-size: 11px; color: #9ca3af; text-transform: uppercase;">Scot Performance Score</div>
+        <div class="score">${resolvedReport.overallScore}/100</div>
+      </div>
+      <div style="text-align: right;">
+        <div style="font-size: 11px; color: #9ca3af; text-transform: uppercase;">Evaluated Grade</div>
+        <div class="grade">GRADE ${resolvedReport.overallGrade}</div>
+      </div>
+    </div>
+
+    ${
+      resolvedReport.metrics && resolvedReport.metrics.length > 0
+        ? `<div class="section">
+      <div class="section-title">Verified Biomechanical Kinematics</div>
+      <table class="metrics-table">
+        <thead>
+          <tr><th>Metric</th><th>Observed Value</th><th>Benchmark / Delta</th></tr>
+        </thead>
+        <tbody>
+          ${resolvedReport.metrics
+            .map(
+              (m) =>
+                `<tr><td><strong>${m.label}</strong></td><td>${m.value}</td><td>${m.benchmark || "Verified"}</td></tr>`,
+            )
+            .join("")}
+        </tbody>
+      </table>
+    </div>`
+        : ""
+    }
+
+    ${
+      resolvedReport.strengths && resolvedReport.strengths.length > 0
+        ? `<div class="section">
+      <div class="section-title">Observed Strengths</div>
+      <ul>
+        ${resolvedReport.strengths.map((s) => `<li>${s}</li>`).join("")}
+      </ul>
+    </div>`
+        : ""
+    }
+
+    ${
+      resolvedReport.weaknesses && resolvedReport.weaknesses.length > 0
+        ? `<div class="section">
+      <div class="section-title">Areas for Refinement</div>
+      <ul>
+        ${resolvedReport.weaknesses.map((w) => `<li>${w}</li>`).join("")}
+      </ul>
+    </div>`
+        : ""
+    }
+
+    <div class="section">
+      <div class="section-title">Tactical Scouting Notes</div>
+      <p style="margin: 0; line-height: 1.6; color: #d1d5db;">${resolvedReport.tacticalNotes}</p>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Recruiter Recommendation</div>
+      <p style="margin: 0; line-height: 1.6; color: #d1d5db;">${resolvedReport.recommendation}</p>
+    </div>
+
+    <div class="footer">
+      SCOT Sports Biometric Intelligence Lab · Cryptographically Certified Evaluation · Protocol v4.2
+    </div>
+  </div>
+</body>
+</html>`
+
+    const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" })
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = resolvedReport.fileName || "scout_report.txt"
+    a.download = downloadFileName
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)

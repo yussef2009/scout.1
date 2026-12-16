@@ -6,12 +6,13 @@ from starlette.concurrency import run_in_threadpool
 from typing import Optional, List
 from sqlalchemy.orm import Session
 
+from ..config import settings
 from ..models.database import get_db
 from ..models.organization import Organization
 from ..services.storage_service import storage_service
 from ..services.gemini_service import gemini_service
 from ..services.usage_service import usage_service
-from ..dependencies.quota_guard import require_video_upload_quota
+from ..dependencies.quota_guard import require_video_upload_quota, get_current_org
 from ..schemas.analysis import DetectPlayersRequest, DetectPlayersResponse
 from ..schemas.player import DetectedPlayerSchema
 
@@ -73,7 +74,10 @@ async def upload_local_video(
 
 
 @router.get("/stream/{filename}")
-def stream_video(filename: str):
+def stream_video(
+    filename: str,
+    org: Organization = Depends(get_current_org),
+):
     """
     Streams local video files with strict path traversal prevention.
     """
@@ -85,7 +89,10 @@ def stream_video(filename: str):
 
 
 @router.post("/detect-players", response_model=DetectPlayersResponse)
-async def detect_players(req: DetectPlayersRequest):
+async def detect_players(
+    req: DetectPlayersRequest,
+    org: Organization = Depends(get_current_org),
+):
     """
     Detects 100% of distinct players (starters + substitutes) across full matches
     using adaptive temporal sampling, local entity clustering, and single-pass Gemini Vision verification.
@@ -98,7 +105,16 @@ async def detect_players(req: DetectPlayersRequest):
             filename = req.videoUrl.split("/api/v1/videos/stream/")[-1]
             local_video_path = storage_service.get_local_filepath(filename)
         elif os.path.exists(req.videoUrl):
-            local_video_path = req.videoUrl
+            abs_video_path = os.path.abspath(req.videoUrl)
+            allowed_dir = os.path.abspath(settings.LOCAL_UPLOAD_DIR)
+            try:
+                if os.path.commonpath([abs_video_path, allowed_dir]) == allowed_dir:
+                    local_video_path = abs_video_path
+                else:
+                    logger.warning("Rejected videoUrl outside LOCAL_UPLOAD_DIR: %s", req.videoUrl)
+            except ValueError:
+                # E.g. different drives on Windows
+                logger.warning("Path comparison failed for videoUrl: %s", req.videoUrl)
 
     players = await gemini_service.detect_players(
         sport_key=req.sport,

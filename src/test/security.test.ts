@@ -368,12 +368,12 @@ describe("Security & Authentication Suite", () => {
     })
 
     it("PATCH-08: verifies server CORS origin protection blocks untrusted origins", () => {
-      const isOriginAllowed = (origin: string | undefined, host: string = "localhost:3000") => {
-        if (!origin) return true
-        if (origin === `http://${host}` || origin === `https://${host}`) return true
-        if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true
-        if (origin.endsWith(".scot.ai")) return true
-        return false
+      const isOriginAllowed = (origin: string | undefined) => {
+        return (
+          !origin ||
+          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
+          /^https?:\/\/([a-z0-9-]+\.)*scot\.ai(:\d+)?$/.test(origin)
+        )
       }
 
       // Allowed origins

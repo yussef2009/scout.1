@@ -143,6 +143,7 @@ export function useWearableSensor() {
   const pollingTimerRef = useRef<number | null>(null)
   const isRequestInFlight = useRef<boolean>(false)
   const simulationStepRef = useRef<number>(0)
+  const wasSimulatedRef = useRef<boolean>(false)
 
   // Serial connection refs
   const serialPortRef = useRef<any>(null)
@@ -422,9 +423,40 @@ export function useWearableSensor() {
     setLastErrorMessage(null)
   }, [stopPolling, stopSerial])
 
-  // Restart Wi-Fi polling if interval or simulated mode changes while connected
+  // Auto-start simulator telemetry stream when isSimulated toggles on
   useEffect(() => {
-    if (transportMode === "wifi" || isSimulated) {
+    if (isSimulated) {
+      wasSimulatedRef.current = true
+      stopPolling()
+      void stopSerial()
+      setStatus("connected")
+      setLastErrorMessage(null)
+      ingestNormalizedReading(generateSimulatedReading())
+      pollingTimerRef.current = window.setInterval(() => {
+        ingestNormalizedReading(generateSimulatedReading())
+      }, pollingIntervalMs)
+      return () => {
+        stopPolling()
+      }
+    }
+
+    if (wasSimulatedRef.current) {
+      wasSimulatedRef.current = false
+      stopPolling()
+      setStatus("disconnected")
+    }
+  }, [
+    isSimulated,
+    pollingIntervalMs,
+    stopPolling,
+    stopSerial,
+    generateSimulatedReading,
+    ingestNormalizedReading,
+  ])
+
+  // Restart Wi-Fi polling if interval changes while connected
+  useEffect(() => {
+    if (!isSimulated && transportMode === "wifi") {
       if (status === "connected" || status === "connecting") {
         if (pollingTimerRef.current !== null) {
           window.clearInterval(pollingTimerRef.current)

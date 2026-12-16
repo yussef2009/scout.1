@@ -62,7 +62,11 @@ export function ExploreStreamTabs({
           aria-hidden="true"
         >
           <rect x="5" y="2" width="14" height="20" rx="3" />
-          <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+          <polygon
+            points="10 9 15 12 10 15 10 9"
+            fill="currentColor"
+            stroke="none"
+          />
         </svg>
       ),
     },
@@ -92,122 +96,11 @@ export function ExploreStreamTabs({
 
   return (
     <div
-      className="feed-stream-tabs"
+      className="feed-stream-tabs relative inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-gradient-to-b from-white/10 to-[#0e1016]/80 p-1 w-fit shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-xl"
       role="tablist"
       aria-label="Feed stream filter"
       data-testid="explore-stream-tabs"
     >
-      <style>{`
-        .feed-stream-tabs {
-          position: relative;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(14, 16, 22, 0.75) 100%);
-          backdrop-filter: blur(24px) saturate(190%);
-          -webkit-backdrop-filter: blur(24px) saturate(190%);
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          border-radius: 12px;
-          padding: 4px;
-          width: fit-content;
-          box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.18),
-                      inset 0 -1px 0 0 rgba(0, 0, 0, 0.4),
-                      0 8px 24px rgba(0, 0, 0, 0.45);
-          overflow: hidden;
-        }
-        @keyframes stream-glass-sweep {
-          0% { transform: translateX(-160%) skewX(-20deg); opacity: 0; }
-          15% { opacity: 0.5; }
-          35% { transform: translateX(250%) skewX(-20deg); opacity: 0; }
-          100% { transform: translateX(250%) skewX(-20deg); opacity: 0; }
-        }
-        .feed-stream-tabs::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          width: 50%;
-          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08) 50%, transparent);
-          pointer-events: none;
-          animation: stream-glass-sweep 8s infinite ease-in-out;
-        }
-        .stream-tab-btn {
-          position: relative;
-          z-index: 1;
-          display: inline-flex;
-          align-items: center;
-          gap: 7px;
-          background: transparent;
-          border: 1px solid transparent;
-          border-radius: 8px;
-          padding: 6px 13px;
-          font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-          font-size: 11px;
-          font-weight: 700;
-          letter-spacing: 0.06em;
-          color: var(--gray, #9ca3af);
-          cursor: pointer;
-          transition: filter 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-                      opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-                      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-                      color 0.2s ease,
-                      background 0.25s ease;
-          outline: none;
-          will-change: filter, opacity, transform;
-        }
-        .feed-stream-tabs:hover .stream-tab-btn:not(:hover) {
-          filter: blur(1.5px);
-          opacity: 0.48;
-          transform: scale(0.96);
-        }
-        .stream-tab-btn:hover {
-          color: var(--white, #ffffff);
-          background: rgba(255, 255, 255, 0.06);
-          border-color: rgba(255, 255, 255, 0.12);
-          filter: blur(0px) !important;
-          opacity: 1 !important;
-          transform: scale(1.05);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-        }
-        .stream-tab-btn.active {
-          background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
-          color: #0a0a0c;
-          border-color: rgba(251, 191, 36, 0.6);
-          box-shadow: 0 0 14px rgba(251, 191, 36, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-        }
-        .stream-tab-icon {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          line-height: 1;
-        }
-        .stream-tab-label {
-          font-size: 11px;
-          font-weight: 700;
-          letter-spacing: 0.05em;
-        }
-        .stream-count-pill {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          min-width: 18px;
-          height: 18px;
-          padding: 0 5px;
-          border-radius: 9999px;
-          font-size: 10px;
-          font-weight: 800;
-          background: rgba(255, 255, 255, 0.08);
-          color: var(--gray, #9ca3af);
-          transition: all 0.15s ease;
-        }
-        .stream-tab-btn.active .stream-count-pill {
-          background: rgba(0, 0, 0, 0.3);
-          color: #0a0a0c;
-        }
-        .stream-tab-btn:focus-visible {
-          outline: 2px solid #fbbf24;
-          outline-offset: 1px;
-        }
-      `}</style>
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id
         const count = counts[tab.id] ?? 0
@@ -220,15 +113,27 @@ export function ExploreStreamTabs({
             aria-selected={isActive}
             aria-controls={`stream-panel-${tab.id}`}
             aria-label={tab.label}
-            className={`stream-tab-btn ${isActive ? "active" : ""}`}
+            className={`stream-tab-btn relative z-10 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-sans text-[11px] font-bold tracking-wider transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-1 ${
+              isActive
+                ? "active bg-gradient-to-br from-amber-400 to-amber-600 text-neutral-950 border border-amber-400/60 shadow-[0_0_14px_rgba(251,191,36,0.35)]"
+                : "text-neutral-300 border border-transparent hover:text-white hover:bg-white/10 hover:border-white/15"
+            }`}
             onClick={() => onSelectTab(tab.id)}
             data-testid={`stream-tab-${tab.id}`}
             title={`${tab.label} (${count})`}
           >
-            <span className="stream-tab-icon">{tab.icon}</span>
-            <span className="stream-tab-label">{tab.label}</span>
+            <span className="stream-tab-icon inline-flex items-center justify-center leading-none">
+              {tab.icon}
+            </span>
+            <span className="stream-tab-label text-[11px] font-bold tracking-wide">
+              {tab.label}
+            </span>
             <span
-              className="stream-count-pill stream-count-badge"
+              className={`stream-count-pill stream-count-badge inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full text-[10px] font-extrabold ${
+                isActive
+                  ? "bg-black/25 text-neutral-950"
+                  : "bg-white/10 text-neutral-300"
+              }`}
               data-testid={`stream-count-${tab.id}`}
             >
               {count}

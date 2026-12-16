@@ -64,6 +64,8 @@ export function DeviceConnectionCard({
   const isConnecting = status === "connecting"
   const isConnected = status === "connected"
   const hasError = status === "error"
+  const isWifiDisabled = Boolean(urlError)
+  const isSerialDisabled = !isSimulated && !isSerialSupported
 
   const formattedLastTime = lastSuccessfulTime
     ? new Date(lastSuccessfulTime).toLocaleTimeString([], {
@@ -210,17 +212,19 @@ export function DeviceConnectionCard({
               {!isConnected && !isConnecting ? (
                 <button
                   type="button"
-                  className="primary-button connect-btn"
+                  className={`primary-button connect-btn${isWifiDisabled ? " connect-btn-disabled" : ""}`}
                   onClick={onConnect}
-                  disabled={Boolean(urlError)}
+                  disabled={isWifiDisabled}
+                  aria-disabled={isWifiDisabled || undefined}
                 >
                   CONNECT DEVICE
                 </button>
               ) : isConnecting ? (
                 <button
                   type="button"
-                  className="primary-button connect-btn disabled"
+                  className="primary-button connect-btn disabled connect-btn-disabled"
                   disabled
+                  aria-disabled="true"
                 >
                   <span className="btn-spinner" /> CONNECTING...
                 </button>
@@ -252,17 +256,19 @@ export function DeviceConnectionCard({
               {!isConnected && !isConnecting ? (
                 <button
                   type="button"
-                  className="primary-button connect-btn"
+                  className={`primary-button connect-btn${isSerialDisabled ? " connect-btn-disabled" : ""}`}
                   onClick={onConnect}
-                  disabled={!isSerialSupported}
+                  disabled={isSerialDisabled}
+                  aria-disabled={isSerialDisabled || undefined}
                 >
                   CONNECT USB PORT
                 </button>
               ) : isConnecting ? (
                 <button
                   type="button"
-                  className="primary-button connect-btn disabled"
+                  className="primary-button connect-btn disabled connect-btn-disabled"
                   disabled
+                  aria-disabled="true"
                 >
                   <span className="btn-spinner" /> CONNECTING...
                 </button>
