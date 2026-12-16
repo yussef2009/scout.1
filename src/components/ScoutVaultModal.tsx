@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from "react"
 import { Icon } from "../App"
 import type { VideoAnalysisReport } from "../video-analysis"
 import { STORAGE_KEYS } from "../services/storageKeys"
+import { isSportActive } from "../config/sports"
 
 export interface SavedScoutReport {
   id: string
@@ -239,10 +240,17 @@ export const ScoutVaultModal: React.FC<ScoutVaultModalProps> = ({
               <small>No scouting dossiers match your current filter query.</small>
             </div>
           ) : (
-            filteredReports.map((r) => (
+            filteredReports.map((r) => {
+              const sportActive = isSportActive(r.sport)
+              return (
               <div
                 key={r.id}
                 className="vault-3d-row"
+                title={
+                  sportActive
+                    ? `Open ${r.athleteName} report`
+                    : `${r.sport} is coming soon — opens archived report view only`
+                }
                 onClick={() => {
                   onSelectReport(r)
                   onClose()
@@ -250,9 +258,25 @@ export const ScoutVaultModal: React.FC<ScoutVaultModalProps> = ({
                 data-testid={`vault-row-${r.id}`}
               >
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 2 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 2, flexWrap: "wrap" }}>
                     <strong className="vault-3d-athlete-name">{r.athleteName}</strong>
                     <span className="vault-3d-sport-tag">{r.sport}</span>
+                    {!sportActive && (
+                      <span
+                        className="vault-3d-coming-soon-tag"
+                        style={{
+                          fontSize: "9px",
+                          fontWeight: 700,
+                          padding: "1px 6px",
+                          borderRadius: "999px",
+                          background: "rgba(251, 191, 36, 0.14)",
+                          border: "1px solid rgba(251, 191, 36, 0.35)",
+                          color: "#fbbf24",
+                        }}
+                      >
+                        Coming Soon
+                      </span>
+                    )}
                     <span className="vault-3d-position-tag">{r.position}</span>
                   </div>
                   <div className="vault-3d-date-meta">
@@ -297,7 +321,8 @@ export const ScoutVaultModal: React.FC<ScoutVaultModalProps> = ({
                   )}
                 </div>
               </div>
-            ))
+              )
+            })
           )}
         </div>
       </div>

@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { render, screen, fireEvent, within } from "@testing-library/react"
 import React, { act } from "react"
-import App from "../App"
+import { directoryProfiles, sports } from "../App"
+import ExploreView from "../features/explore/ExploreView"
 import { NewsBulletinCard, calculateGrade as calculateNewsGrade } from "../components/NewsBulletinCard"
 import { ReelCard9x16 } from "../components/ReelCard9x16"
 import { SocialPostCard, calculateGrade as calculateSocialGrade } from "../components/SocialPostCard"
@@ -32,12 +33,34 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+function AuthenticatedExploreHarness() {
+  const [followingList, setFollowingList] = React.useState<string[]>([
+    "Ziad El-Sayed",
+    "Malak Nabil",
+    "FC Barcelona Academy",
+  ])
+  return (
+    <ExploreView
+      sport="Volleyball"
+      onSelectProfile={vi.fn()}
+      currentUserName="Elena Rostova"
+      currentUserRole="Player"
+      followingList={followingList}
+      onToggleFollow={(name) =>
+        setFollowingList((prev) =>
+          prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name],
+        )
+      }
+      sports={sports}
+      directoryProfiles={directoryProfiles}
+      authenticated={true}
+      onRequireAuth={vi.fn()}
+    />
+  )
+}
+
 async function renderAndNavigateToExplore() {
-  const utils = render(<App />)
-  const exploreBtn = screen.getAllByRole("button", { name: /Explore/i })[0]
-  await act(async () => {
-    fireEvent.click(exploreBtn)
-  })
+  const utils = render(<AuthenticatedExploreHarness />)
   return utils
 }
 
@@ -138,16 +161,16 @@ describe("Milestone 4 Challenger 1: Adversarial Stress Testing", () => {
       expect(isPostAuthorInStream("Al Ahly SC Academy")).toBe(true)
     })
 
-    it("1.2 mutually exclusive filter combination (Basketball + News) displays empty state and RESET restores stream", async () => {
+    it("1.2 mutually exclusive filter combination (Volleyball + News) displays empty state and RESET restores stream", async () => {
       await renderAndNavigateToExplore()
 
-      // Select Basketball pill
-      const basketballPill = screen.getByRole("button", { name: "BASKETBALL" })
+      // Select active Volleyball pill
+      const volleyballPill = screen.getByRole("button", { name: /^VOLLEYBALL$/i })
       await act(async () => {
-        fireEvent.click(basketballPill)
+        fireEvent.click(volleyballPill)
       })
 
-      // Select News tab (No initial posts have both Basketball AND News)
+      // Select News tab (No initial posts have both Volleyball AND News)
       const newsTab = getStreamTab("News")
       await act(async () => {
         fireEvent.click(newsTab)
@@ -161,7 +184,8 @@ describe("Milestone 4 Challenger 1: Adversarial Stress Testing", () => {
         fireEvent.click(resetBtn)
       })
 
-      // All 5 posts should now be restored
+      // All 6 posts should now be restored
+      expect(isPostAuthorInStream("Elena Rostova")).toBe(true)
       expect(isPostAuthorInStream("Al Ahly SC Academy")).toBe(true)
       expect(isPostAuthorInStream("Omar Khalil")).toBe(true)
       expect(isPostAuthorInStream("EMEA Talent Scouts Ltd")).toBe(true)
@@ -213,19 +237,19 @@ describe("Milestone 4 Challenger 1: Adversarial Stress Testing", () => {
       const reelsTab = getStreamTab("Reels")
       const newsTab = getStreamTab("News")
 
-      // Stream tabs should display accurate counts: 5 total, 2 reels, 3 news
-      expect(allTab.textContent).toContain("5")
-      expect(reelsTab.textContent).toContain("2")
+      // Stream tabs should display accurate counts: 6 total, 3 reels, 3 news
+      expect(allTab.textContent).toContain("6")
+      expect(reelsTab.textContent).toContain("3")
       expect(newsTab.textContent).toContain("3")
 
-      // Even when filtering by sport, the stream tab badges reflect total available counts
-      const soccerPill = screen.getByRole("button", { name: "SOCCER" })
+      // Even when filtering by sport (or clicking Coming Soon), the stream tab badges reflect total available counts
+      const volleyballPill = screen.getByRole("button", { name: /^VOLLEYBALL$/i })
       await act(async () => {
-        fireEvent.click(soccerPill)
+        fireEvent.click(volleyballPill)
       })
 
-      expect(allTab.textContent).toContain("5")
-      expect(reelsTab.textContent).toContain("2")
+      expect(allTab.textContent).toContain("6")
+      expect(reelsTab.textContent).toContain("3")
       expect(newsTab.textContent).toContain("3")
     })
 
@@ -813,11 +837,11 @@ describe("Milestone 4 Challenger 1: Adversarial Stress Testing", () => {
         fireEvent.click(publishBtn)
       })
 
-      // Stream counters should increment: All from 5 to 6, Reels from 2 to 3
+      // Stream counters should increment: All from 6 to 7, Reels from 3 to 4
       const allTab = getStreamTab("All")
       const reelsTab = getStreamTab("Reels")
-      expect(allTab.textContent).toContain("6")
-      expect(reelsTab.textContent).toContain("3")
+      expect(allTab.textContent).toContain("7")
+      expect(reelsTab.textContent).toContain("4")
 
       // Switch to Reels tab: verify newly published reel appears with 9:16 aspect ratio
       await act(async () => {
@@ -896,7 +920,7 @@ describe("Milestone 4 Challenger 1: Adversarial Stress Testing", () => {
       expect(isPostAuthorInStream("Omar Khalil")).toBe(true)
 
       const allTab = getStreamTab("All")
-      expect(allTab.textContent).toContain("5")
+      expect(allTab.textContent).toContain("6")
     })
 
     it("4.6 safely handles HTML and special characters in published content (XSS safety)", async () => {

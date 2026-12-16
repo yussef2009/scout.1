@@ -1,5 +1,6 @@
 import React, { useState } from "react"
 import { STORAGE_KEYS } from "../../services/storageKeys"
+import { ACTIVE_SPORT, isSportActive } from "../../config/sports"
 import {
   ExploreStreamTabs,
   type StreamTab,
@@ -78,6 +79,54 @@ return (
 }
 
 export const INITIAL_POSTS: FeedPost[] = [
+  {
+    id: "post-vb-1",
+    authorName: "Elena Rostova",
+    authorRole: "Player",
+    authorImage:
+      "https://images.unsplash.com/photo-1547347298-4074fc3086f0?auto=format&fit=crop&w=160&h=160&q=80",
+    sport: "Volleyball",
+    timestamp: "12m ago",
+    content:
+      "High-reach approach spike and block timing audit from Milan training camp. 3.12m contact height with 104 km/h spike velocity.",
+    mediaUrl:
+      "https://images.unsplash.com/photo-1547347298-4074fc3086f0?auto=format&fit=crop&w=800&q=80",
+    videoUrl:
+      "https://images.unsplash.com/photo-1547347298-4074fc3086f0?auto=format&fit=crop&w=800&q=80",
+    likes: 54,
+    commentsCount: 0,
+    comments: [],
+    isVerified: true,
+    postType: "reel",
+    streamType: "reel",
+    rating: 96,
+    ratingGrade: "A+",
+    hasReport: true,
+    reportData: {
+      title: "Elena Rostova · Volleyball Combine Dossier",
+      reportType: "Match Scouting",
+      overallScore: 96,
+      overallGrade: "A+",
+      athleteName: "Elena Rostova",
+      sport: "Volleyball",
+      fileName: "elena_rostova_volleyball_dossier.pdf",
+      fileSize: "2.1 MB (PDF)",
+      tacticalNotes:
+        "Explosive 4-step approach with consistent 3.12m contact reach.",
+      strengths: [
+        "3.12m spike reach",
+        "104 km/h arm swing velocity",
+        "Quick block recovery",
+      ],
+      weaknesses: ["Back-row dig transition speed"],
+      recommendation: "Verified Volleyball Prospect.",
+      verifiedBadge: true,
+    },
+    metrics: [
+      { label: "SPIKE REACH", value: "3.12 M" },
+      { label: "SPIKE VELOCITY", value: "104 KM/H" },
+    ],
+  },
   {
     id: "post-1",
     authorName: "Al Ahly SC Academy",
@@ -417,6 +466,8 @@ export interface ExploreViewProps {
   onToggleFollow?: (authorName: string) => void
   sports?: string[]
   directoryProfiles?: any[]
+  authenticated?: boolean
+  onRequireAuth?: () => void
 }
 
 export function ExploreView({
@@ -428,6 +479,8 @@ export function ExploreView({
   onToggleFollow,
   sports = DEFAULT_SPORTS,
   directoryProfiles = [],
+  authenticated = false,
+  onRequireAuth,
 }: ExploreViewProps) {
   const [streamFilter, setStreamFilter] = useState<StreamTab>("all")
   const [filter, setFilter] = useState<
@@ -470,7 +523,9 @@ export function ExploreView({
     }
   })
   const [newContent, setNewContent] = useState("")
-  const [newSport, setNewSport] = useState(sport)
+  const [newSport, setNewSport] = useState(() =>
+    isSportActive(sport) ? sport : ACTIVE_SPORT,
+  )
   const [selectedMediaIndex, setSelectedMediaIndex] = useState(0)
   const [selectedMetrics, setSelectedMetrics] = useState<
     {
@@ -521,6 +576,13 @@ export function ExploreView({
     setTimeout(() => setToastMessage(null), 3000)
   }
 
+  const requireAuthAction = (): boolean => {
+    if (authenticated) return true
+    onRequireAuth?.()
+    showToast("Sign in required to publish, comment, follow, or save intel.")
+    return false
+  }
+
   const savePosts = (updated: FeedPost[]) => {
     setPosts(updated)
     try {
@@ -535,7 +597,24 @@ export function ExploreView({
     if (match) {
       onSelectProfile(match)
     } else if (typeof target === "object" && target !== null) {
-      onSelectProfile(target)
+      const fallback = {
+        id: `spotlight-${authorName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        name: authorName,
+        role: "Player",
+        sport: target.sport || ACTIVE_SPORT,
+        score: target.rating || 90,
+        image: target.image,
+        meta: `${target.role || "Athlete"} · ${target.location || "Verified"}`,
+        town: target.location || "Global",
+        country: "",
+        flag: "",
+        rank: 1,
+        trend: "+2.4",
+        followers: 0,
+        following: 0,
+        bio: target.breakthrough || "Verified SCOT athlete spotlight.",
+      }
+      onSelectProfile(fallback)
     }
   }
 
@@ -548,6 +627,7 @@ export function ExploreView({
   }
 
   const handleCreatePost = () => {
+    if (!requireAuthAction()) return
     if (!newContent.trim()) return
     const mediaUrl = SAMPLE_MEDIA_OPTIONS[selectedMediaIndex]?.url || undefined
     const computedGrade = calculateGrade(newRating)
@@ -636,6 +716,7 @@ export function ExploreView({
   }
 
   const handlePublishFromMediaEditor = (data: MediaEditorPublishData) => {
+    if (!requireAuthAction()) return
     const computedGrade = calculateGrade(data.rating)
     const post: FeedPost = {
       id: `post-${Date.now()}`,
@@ -675,6 +756,7 @@ export function ExploreView({
   }
 
   const toggleLike = (id: string) => {
+    if (!requireAuthAction()) return
     savePosts(
       posts.map((p) => {
         if (p.id !== id) return p
@@ -689,6 +771,7 @@ export function ExploreView({
   }
 
   const toggleBookmark = (id: string) => {
+    if (!requireAuthAction()) return
     setSavedPostIds((prev) => {
       const isSaved = !prev[id]
       const next = { ...prev, [id]: isSaved }
@@ -703,6 +786,7 @@ export function ExploreView({
   }
 
   const handleAddComment = (postId: string) => {
+    if (!requireAuthAction()) return
     const draft = commentDrafts[postId]?.trim()
     if (!draft) return
     const newComment: PostComment = {
@@ -781,6 +865,11 @@ export function ExploreView({
       return 0
     })
 
+  const visibleSpotlights =
+    selectedSportFilter === "all"
+      ? SPOTLIGHT_ATHLETES
+      : SPOTLIGHT_ATHLETES.filter((a) => a.sport === selectedSportFilter)
+
   const listedAthletesCount = directoryProfiles.filter(
     (p) => p.role === "Player",
   ).length
@@ -810,7 +899,7 @@ export function ExploreView({
 
       {/* Compact Above-the-Fold Explore Header + Live Match Pill + Network Stats */}
       <section className="explore-header-card !p-3.5 sm:!p-4 !mb-3">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="explore-header-top-row">
           <div className="explore-header-meta min-w-0">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span
@@ -830,7 +919,7 @@ export function ExploreView({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="explore-header-right">
             <div className="explore-stats-row !flex !flex-wrap !gap-1.5">
               <div className="explore-stat-badge !px-2.5 !py-1.5 !min-w-0">
                 <span className="!text-[9px]">INDEXED</span>
@@ -883,18 +972,29 @@ export function ExploreView({
           >
             <span>ALL SPORTS</span>
           </button>
-          {sports.map((s) => (
-            <button
-              type="button"
-              key={s}
-              className={`sport-hero-pill ${selectedSportFilter === s ? "active" : ""}`}
-              onClick={() =>
-                setSelectedSportFilter(selectedSportFilter === s ? "all" : s)
-              }
-            >
-              <span>{s.toUpperCase()}</span>
-            </button>
-          ))}
+          {sports.map((s) => {
+            const active = isSportActive(s)
+            return (
+              <button
+                type="button"
+                key={s}
+                className={`sport-hero-pill ${selectedSportFilter === s ? "active" : ""} ${!active ? "coming-soon" : ""}`}
+                aria-disabled={!active || undefined}
+                onClick={() => {
+                  if (!active) {
+                    showToast(
+                      `${s} is coming soon. Volleyball is currently active.`,
+                    )
+                    return
+                  }
+                  setSelectedSportFilter(selectedSportFilter === s ? "all" : s)
+                }}
+              >
+                <span>{s.toUpperCase()}</span>
+                {!active && <span className="sport-hero-soon-tag">SOON</span>}
+              </button>
+            )
+          })}
         </div>
       </section>
 
@@ -937,12 +1037,12 @@ export function ExploreView({
         </div>
 
         <div className="explore-spotlights-container !flex !items-stretch !gap-2.5 !overflow-x-auto !pb-1">
-          {SPOTLIGHT_ATHLETES.map((athlete) => (
+          {visibleSpotlights.map((athlete) => (
             <button
               type="button"
               key={athlete.name}
               className="explore-spotlight-card !flex !items-center !gap-2.5 !p-2 !min-w-[215px] !text-left cursor-pointer"
-              onClick={() => handleSelectAuthor(athlete.name)}
+              onClick={() => handleSelectAuthor(athlete)}
               title={`View ${athlete.name}'s talent dossier (${athlete.breakthrough})`}
             >
               <div className="relative shrink-0">
@@ -980,6 +1080,18 @@ export function ExploreView({
 
       {/* Stream Tabs, Sort Pills, Search & Composer Trigger Bar */}
       <div className="feed-controls-bar">
+        {!authenticated && (
+          <div className="explore-auth-banner" role="status">
+            <span>Public read-only view — Sign in to publish or interact</span>
+            <button
+              type="button"
+              className="explore-auth-banner-btn"
+              onClick={() => onRequireAuth?.()}
+            >
+              Sign In
+            </button>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-2.5 w-full">
           <div className="flex flex-wrap items-center gap-2">
             <ExploreStreamTabs
@@ -1022,7 +1134,10 @@ export function ExploreView({
             <button
               type="button"
               className={`feed-filter-btn feed-new-dispatch-btn ${showComposer ? "active" : ""}`}
-              onClick={() => setShowComposer(!showComposer)}
+              onClick={() => {
+                if (!showComposer && !requireAuthAction()) return
+                setShowComposer(!showComposer)
+              }}
               title={
                 showComposer ? "Close dispatch composer" : "Add new post (+)"
               }
@@ -1059,7 +1174,10 @@ export function ExploreView({
 
             <button
               type="button"
-              onClick={() => setShowMediaEditor(true)}
+              onClick={() => {
+                if (!requireAuthAction()) return
+                setShowMediaEditor(true)
+              }}
               className="feed-filter-btn media-editor-btn"
               title="Open full Media Editor for highlights and reels"
               style={{
@@ -1443,11 +1561,15 @@ export function ExploreView({
                 <span>SPORT:</span>
                 <select
                   value={newSport}
-                  onChange={(e) => setNewSport(e.target.value)}
+                  onChange={(e) => {
+                    if (isSportActive(e.target.value)) {
+                      setNewSport(e.target.value)
+                    }
+                  }}
                 >
                   {sports.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
+                    <option key={s} value={s} disabled={!isSportActive(s)}>
+                      {isSportActive(s) ? s : `${s} — Coming Soon`}
                     </option>
                   ))}
                 </select>
@@ -1475,6 +1597,7 @@ export function ExploreView({
                 type="button"
                 className="outline-button"
                 onClick={() => {
+                  if (!requireAuthAction()) return
                   setShowComposer(false)
                   setShowMediaEditor(true)
                 }}
@@ -1585,6 +1708,7 @@ export function ExploreView({
                   post={post}
                   isFollowing={postIsFollowing}
                   onToggleFollow={(authorName) => {
+                    if (!requireAuthAction()) return
                     if (onToggleFollow) {
                       onToggleFollow(authorName)
                     }
@@ -1734,9 +1858,11 @@ export function ExploreView({
           posts={posts}
           onToggleLike={toggleLike}
           onToggleFollow={(author) => {
+            if (!requireAuthAction()) return
             if (onToggleFollow) onToggleFollow(author)
           }}
           onAddComment={(postId, text) => {
+            if (!requireAuthAction()) return
             setCommentDrafts((prev) => ({ ...prev, [postId]: text }))
             const newComment: PostComment = {
               id: `comm-${Date.now()}`,
@@ -1775,6 +1901,8 @@ export function ExploreView({
           onSelectProfile={handleSelectAuthor}
           currentUserName={currentUserName}
           currentUserRole={currentUserRole}
+          authenticated={authenticated}
+          onRequireAuth={onRequireAuth}
         />
       )}
 

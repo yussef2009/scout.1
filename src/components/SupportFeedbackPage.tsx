@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
 import { Icon } from "../App"
 import { STORAGE_KEYS } from "../services/storageKeys"
 
@@ -103,58 +103,71 @@ export function SupportFeedbackPage({
   const [replyEmail, setReplyEmail] = useState(() => userEmail || "")
   const [rating, setRating] = useState<number | null>(null)
   const [errorMsg, setErrorMsg] = useState("")
+  const [subjectError, setSubjectError] = useState("")
+  const [messageError, setMessageError] = useState("")
+  const [emailError, setEmailError] = useState("")
   const [successMsg, setSuccessMsg] = useState("")
   const [tickets, setTickets] = useState<SupportTicket[]>(() =>
     loadStoredTickets()
   )
+  const subjectRef = useRef<HTMLInputElement>(null)
+  const messageRef = useRef<HTMLTextAreaElement>(null)
+  const emailRef = useRef<HTMLInputElement>(null)
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setErrorMsg("")
+    setSubjectError("")
+    setMessageError("")
+    setEmailError("")
     setSuccessMsg("")
 
     const trimmedSubject = subject.trim()
     const trimmedMessage = message.trim()
     const trimmedEmail = replyEmail.trim()
 
+    let nextSubjectErr = ""
+    let nextMessageErr = ""
+    let nextEmailErr = ""
+
     if (!trimmedSubject) {
-      setErrorMsg(
-        isArabic
-          ? "يرجى إدخال عنوان الموضوع."
-          : "Please enter a subject for your request."
-      )
-      return
+      nextSubjectErr = isArabic
+        ? "يرجى إدخال عنوان الموضوع."
+        : "Please enter a subject for your request."
+    } else if (trimmedSubject.length > 120) {
+      nextSubjectErr = isArabic
+        ? "يجب ألا يتجاوز الموضوع 120 حرفاً."
+        : "Subject must be 120 characters or fewer."
     }
-    if (trimmedSubject.length > 120) {
-      setErrorMsg(
-        isArabic
-          ? "يجب ألا يتجاوز الموضوع 120 حرفاً."
-          : "Subject must be 120 characters or fewer."
-      )
-      return
-    }
+
     if (trimmedMessage.length < 10) {
-      setErrorMsg(
-        isArabic
-          ? "يرجى كتابة رسالة لا تقل عن 10 أحرف."
-          : "Please enter a message of at least 10 characters."
-      )
-      return
+      nextMessageErr = isArabic
+        ? "يرجى كتابة رسالة لا تقل عن 10 أحرف."
+        : "Please enter a message of at least 10 characters."
+    } else if (trimmedMessage.length > 2000) {
+      nextMessageErr = isArabic
+        ? "يجب ألا تتجاوز الرسالة 2000 حرف."
+        : "Message must be 2000 characters or fewer."
     }
-    if (trimmedMessage.length > 2000) {
-      setErrorMsg(
-        isArabic
-          ? "يجب ألا تتجاوز الرسالة 2000 حرف."
-          : "Message must be 2000 characters or fewer."
-      )
-      return
-    }
+
     if (trimmedEmail && !EMAIL_REGEX.test(trimmedEmail)) {
-      setErrorMsg(
-        isArabic
-          ? "يرجى إدخال بريد إلكتروني صحيح للرد."
-          : "Please enter a valid reply email address."
-      )
+      nextEmailErr = isArabic
+        ? "يرجى إدخال بريد إلكتروني صحيح للرد."
+        : "Please enter a valid reply email address."
+    }
+
+    if (nextSubjectErr || nextMessageErr || nextEmailErr) {
+      setSubjectError(nextSubjectErr)
+      setMessageError(nextMessageErr)
+      setEmailError(nextEmailErr)
+      setErrorMsg(nextSubjectErr || nextMessageErr || nextEmailErr)
+      if (nextSubjectErr) {
+        subjectRef.current?.focus()
+      } else if (nextMessageErr) {
+        messageRef.current?.focus()
+      } else if (nextEmailErr) {
+        emailRef.current?.focus()
+      }
       return
     }
 
@@ -264,18 +277,26 @@ export function SupportFeedbackPage({
                   {isArabic ? "الموضوع" : "Subject"}
                 </label>
                 <input
+                  ref={subjectRef}
                   id="support-subject"
                   type="text"
                   required
                   maxLength={120}
                   value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
+                  aria-invalid={Boolean(subjectError) || undefined}
+                  onChange={(e) => {
+                    setSubject(e.target.value)
+                    if (subjectError) setSubjectError("")
+                  }}
                   placeholder={
                     isArabic
                       ? "ملخص قصير للمشكلة أو الاقتراح"
                       : "Brief summary of your issue or suggestion"
                   }
                 />
+                {subjectError && (
+                  <span className="scot-field-error">{subjectError}</span>
+                )}
               </div>
 
               <div className="scot-support-field">
@@ -283,18 +304,26 @@ export function SupportFeedbackPage({
                   {isArabic ? "الرسالة" : "Message"}
                 </label>
                 <textarea
+                  ref={messageRef}
                   id="support-message"
                   required
                   rows={5}
                   maxLength={2000}
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  aria-invalid={Boolean(messageError) || undefined}
+                  onChange={(e) => {
+                    setMessage(e.target.value)
+                    if (messageError) setMessageError("")
+                  }}
                   placeholder={
                     isArabic
                       ? "اشرح ما حدث أو كيف يمكننا تحسين التجربة (10 أحرف على الأقل)"
                       : "Describe what happened or how we can improve (at least 10 characters)"
                   }
                 />
+                {messageError && (
+                  <span className="scot-field-error">{messageError}</span>
+                )}
               </div>
 
               <div className="scot-support-field">
@@ -302,12 +331,20 @@ export function SupportFeedbackPage({
                   {isArabic ? "البريد الإلكتروني للرد (اختياري)" : "Reply Email (optional)"}
                 </label>
                 <input
+                  ref={emailRef}
                   id="support-email"
                   type="email"
                   value={replyEmail}
-                  onChange={(e) => setReplyEmail(e.target.value)}
+                  aria-invalid={Boolean(emailError) || undefined}
+                  onChange={(e) => {
+                    setReplyEmail(e.target.value)
+                    if (emailError) setEmailError("")
+                  }}
                   placeholder="name@example.com"
                 />
+                {emailError && (
+                  <span className="scot-field-error">{emailError}</span>
+                )}
               </div>
 
               <div className="scot-support-field">

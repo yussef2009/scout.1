@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react"
 import React, { act } from "react"
-import App from "../App"
+import { directoryProfiles, sports } from "../App"
+import ExploreView from "../features/explore/ExploreView"
 
 // Polyfills and Mock Setup for JSDOM
 const originalClipboard = navigator.clipboard
@@ -29,13 +30,35 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-// Helper: Render App and navigate to Explore FeedView
+function AuthenticatedExploreHarness() {
+  const [followingList, setFollowingList] = React.useState<string[]>([
+    "Ziad El-Sayed",
+    "Malak Nabil",
+    "FC Barcelona Academy",
+  ])
+  return (
+    <ExploreView
+      sport="Volleyball"
+      onSelectProfile={vi.fn()}
+      currentUserName="Elena Rostova"
+      currentUserRole="Player"
+      followingList={followingList}
+      onToggleFollow={(name) =>
+        setFollowingList((prev) =>
+          prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name],
+        )
+      }
+      sports={sports}
+      directoryProfiles={directoryProfiles}
+      authenticated={true}
+      onRequireAuth={vi.fn()}
+    />
+  )
+}
+
+// Helper: Render authenticated Explore FeedView
 async function renderAndNavigateToExplore() {
-  const utils = render(<App />)
-  const exploreBtn = screen.getAllByRole("button", { name: /Explore/i })[0]
-  await act(async () => {
-    fireEvent.click(exploreBtn)
-  })
+  const utils = render(<AuthenticatedExploreHarness />)
   return utils
 }
 
@@ -216,10 +239,10 @@ describe("Tier 1 - Feature Coverage Suite", () => {
 
     it("2.5 preserves role and sport filters when switching stream tabs", async () => {
       await renderAndNavigateToExplore()
-      // Filter by Basketball
-      const basketballPill = screen.getByRole("button", { name: "BASKETBALL" })
+      // Filter by active Volleyball sport
+      const volleyballPill = screen.getByRole("button", { name: /^VOLLEYBALL$/i })
       await act(async () => {
-        fireEvent.click(basketballPill)
+        fireEvent.click(volleyballPill)
       })
 
       const reelsTab = getStreamTab("Reels")
@@ -227,8 +250,8 @@ describe("Tier 1 - Feature Coverage Suite", () => {
         fireEvent.click(reelsTab)
       })
 
-      // Basketball reel should remain visible
-      expect(isPostAuthorInStream("Omar Khalil")).toBe(true)
+      // Volleyball reel should remain visible
+      expect(isPostAuthorInStream("Elena Rostova")).toBe(true)
       // Soccer should not appear
       expect(isPostAuthorInStream("Al Ahly SC Academy")).toBe(false)
     })
@@ -930,12 +953,12 @@ describe("Tier 2 - Boundary & Corner Cases", () => {
    ========================================================================= */
 
 describe("Tier 3 - Cross-Feature Combinations", () => {
-  it("3.1 combining Reels stream tab with Basketball sport quick-pill shows only Basketball Reels", async () => {
+  it("3.1 combining Reels stream tab with active Volleyball sport quick-pill shows only Volleyball Reels", async () => {
     await renderAndNavigateToExplore()
 
-    const basketballPill = screen.getByRole("button", { name: "BASKETBALL" })
+    const volleyballPill = screen.getByRole("button", { name: /^VOLLEYBALL$/i })
     await act(async () => {
-      fireEvent.click(basketballPill)
+      fireEvent.click(volleyballPill)
     })
 
     const reelsTab = getStreamTab("Reels")
@@ -943,14 +966,16 @@ describe("Tier 3 - Cross-Feature Combinations", () => {
       fireEvent.click(reelsTab)
     })
 
-    expect(isPostAuthorInStream("Omar Khalil")).toBe(true)
+    expect(isPostAuthorInStream("Elena Rostova")).toBe(true)
     expect(isPostAuthorInStream("Al Ahly SC Academy")).toBe(false)
   })
 
-  it("3.2 combining News stream tab with Soccer sport quick-pill shows only Soccer News", async () => {
+  it("3.2 combining News stream tab while Soccer sport quick-pill is Coming Soon preserves All Sports News", async () => {
     await renderAndNavigateToExplore()
 
-    const soccerPill = screen.getByRole("button", { name: "SOCCER" })
+    const sportPills = document.querySelector(".explore-hero-sport-pills") as HTMLElement
+    const soccerPill = within(sportPills).getByRole("button", { name: /SOCCER/i })
+    expect(soccerPill).toHaveAttribute("aria-disabled", "true")
     await act(async () => {
       fireEvent.click(soccerPill)
     })
@@ -1145,29 +1170,31 @@ describe("Tier 4 - Real-World User Scenarios", () => {
     expect(screen.getByText(/Live shooting drill highlights: 14\/15 beyond the arc/i)).toBeInTheDocument()
   })
 
-  it("4.4 Scenario 4: Cross-Sport Radar Discovery - User switches sports, tests stream responsiveness, and resets", async () => {
+  it("4.4 Scenario 4: Cross-Sport Radar Discovery - User filters active Volleyball, verifies Coming Soon pills, and resets", async () => {
     await renderAndNavigateToExplore()
 
-    // 1. Click Basketball quick pill
-    const basketballPill = screen.getByRole("button", { name: "BASKETBALL" })
+    // 1. Click active Volleyball quick pill
+    const volleyballPill = screen.getByRole("button", { name: /^VOLLEYBALL$/i })
     await act(async () => {
-      fireEvent.click(basketballPill)
+      fireEvent.click(volleyballPill)
     })
-    expect(isPostAuthorInStream("Omar Khalil")).toBe(true)
+    expect(isPostAuthorInStream("Elena Rostova")).toBe(true)
     expect(isPostAuthorInStream("Al Ahly SC Academy")).toBe(false)
 
-    // 2. Click Soccer quick pill
-    const soccerPill = screen.getByRole("button", { name: "SOCCER" })
+    // 2. Verify Coming Soon quick pills do not switch away from Volleyball
+    const sportPills = document.querySelector(".explore-hero-sport-pills") as HTMLElement
+    const soccerPill = within(sportPills).getByRole("button", { name: /SOCCER/i })
+    expect(soccerPill).toHaveAttribute("aria-disabled", "true")
     await act(async () => {
       fireEvent.click(soccerPill)
     })
-    expect(isPostAuthorInStream("Al Ahly SC Academy")).toBe(true)
-    expect(isPostAuthorInStream("Omar Khalil")).toBe(false)
+    expect(isPostAuthorInStream("Elena Rostova")).toBe(true)
+    expect(isPostAuthorInStream("Al Ahly SC Academy")).toBe(false)
 
-    // 3. Reset filters
-    const allTab = getStreamTab("All")
+    // 3. Reset sport filter via ALL SPORTS pill
+    const allSportsPill = within(sportPills).getByRole("button", { name: /ALL SPORTS/i })
     await act(async () => {
-      fireEvent.click(allTab)
+      fireEvent.click(allSportsPill)
     })
     expect(isPostAuthorInStream("Al Ahly SC Academy")).toBe(true)
   })

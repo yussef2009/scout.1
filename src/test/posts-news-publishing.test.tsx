@@ -6,7 +6,8 @@ import NewsBulletinCard, {
   type FeedPost,
 } from "../components/NewsBulletinCard"
 import SocialPostCard from "../components/SocialPostCard"
-import App from "../App"
+import { directoryProfiles, sports } from "../App"
+import ExploreView from "../features/explore/ExploreView"
 
 describe("Posts & News Social UI + Multi-Type Publishing Suite", () => {
   const sampleNewsPost: FeedPost = {
@@ -304,11 +305,20 @@ describe("Posts & News Social UI + Multi-Type Publishing Suite", () => {
      ----------------------------------------------------------------------- */
   describe("3. Multi-Type Publishing & Stream Integration", () => {
     async function navigateToExploreAndOpenComposer() {
-      render(<App />)
-      const exploreBtn = screen.getAllByRole("button", { name: "Explore" })[0]
-      await act(async () => {
-        fireEvent.click(exploreBtn)
-      })
+      render(
+        <ExploreView
+          sport="Volleyball"
+          onSelectProfile={vi.fn()}
+          currentUserName="Elena Rostova"
+          currentUserRole="Player"
+          followingList={[]}
+          onToggleFollow={vi.fn()}
+          sports={sports}
+          directoryProfiles={directoryProfiles}
+          authenticated={true}
+          onRequireAuth={vi.fn()}
+        />,
+      )
 
       const addBtn =
         screen.queryByRole("button", { name: /Add new post/i }) ||

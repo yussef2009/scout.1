@@ -69,7 +69,7 @@ export function LiveMatchStreamView({
   const [matchSeconds, setMatchSeconds] = useState(42)
   const [homeScore, setHomeScore] = useState(2)
   const [awayScore, setAwayScore] = useState(1)
-  const [viewerCount, setViewerCount] = useState(1428)
+  const [viewerCount] = useState(1)
   const [events, setEvents] = useState<LiveAnalysisEvent[]>(INITIAL_EVENTS)
 
   // Add Live Analysis form state
@@ -177,7 +177,7 @@ export function LiveMatchStreamView({
                   LIVE SCOUTING BROADCAST
                 </span>
                 <span className="text-[11px] font-mono text-amber-300">
-                  {viewerCount.toLocaleString()} SCOUTS & AGENTS ONLINE
+                  {viewerCount} LOCAL VIEWER
                 </span>
               </div>
               <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white mt-1">

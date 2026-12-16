@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { render, screen, fireEvent, within } from "@testing-library/react"
 import React, { act } from "react"
-import App from "../App"
+import { directoryProfiles, sports } from "../App"
+import ExploreView from "../features/explore/ExploreView"
 
 const originalClipboard = navigator.clipboard
 
@@ -28,12 +29,34 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+function AuthenticatedExploreHarness() {
+  const [followingList, setFollowingList] = React.useState<string[]>([
+    "Ziad El-Sayed",
+    "Malak Nabil",
+    "FC Barcelona Academy",
+  ])
+  return (
+    <ExploreView
+      sport="Volleyball"
+      onSelectProfile={vi.fn()}
+      currentUserName="Elena Rostova"
+      currentUserRole="Player"
+      followingList={followingList}
+      onToggleFollow={(name) =>
+        setFollowingList((prev) =>
+          prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name],
+        )
+      }
+      sports={sports}
+      directoryProfiles={directoryProfiles}
+      authenticated={true}
+      onRequireAuth={vi.fn()}
+    />
+  )
+}
+
 async function renderAndNavigateToExplore() {
-  const utils = render(<App />)
-  const exploreBtn = screen.getAllByRole("button", { name: /Explore/i })[0]
-  await act(async () => {
-    fireEvent.click(exploreBtn)
-  })
+  const utils = render(<AuthenticatedExploreHarness />)
   return utils
 }
 

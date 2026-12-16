@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react"
 import { SpeedInsights } from "@vercel/speed-insights/react"
 import {
   analyzeVideoPlayer,
@@ -24,7 +24,6 @@ import {
 } from "./supabase"
 import { STORAGE_KEYS } from "./services/storageKeys"
 import { SCOT_LOGO_CREST } from "./logo-data"
-import WearablePage from "./wearable/WearablePage"
 import FullDashboardPage from "./dashboard/FullDashboardPage"
 import SportBackground from "./SportBackground"
 import {
@@ -32,7 +31,6 @@ import {
   initialDemoClips,
   type MediaClip,
 } from "./media/MediaCenterPage"
-import { PerformanceReportPage } from "./reports/PerformanceReportPage"
 import { NanoBananaAnalysisView } from "./components/NanoBananaAnalysisView"
 import { ScoutVaultModal, type SavedScoutReport } from "./components/ScoutVaultModal"
 import {
@@ -41,8 +39,15 @@ import {
   type TutorialRole,
   TUTORIAL_DATA,
 } from "./components/InteractiveTutorial"
-import AdminPortalPage from "./admin/AdminPortalPage"
 import PlansPage from "./plans/PlansPage"
+
+const WearablePage = lazy(() => import("./wearable/WearablePage"))
+const PerformanceReportPage = lazy(() =>
+  import("./reports/PerformanceReportPage").then((m) => ({
+    default: m.PerformanceReportPage,
+  })),
+)
+const AdminPortalPage = lazy(() => import("./admin/AdminPortalPage"))
 import SearchExpand from "./components/SearchExpand"
 import Search3DPopover from "./components/Search3DPopover"
 import ExploreView, {
@@ -85,12 +90,19 @@ import {
 import LandingHeroSection from "./components/LandingHeroSection"
 import SiteFooter from "./components/SiteFooter"
 import SupportFeedbackPage from "./components/SupportFeedbackPage"
+import NotFoundPage from "./components/NotFoundPage"
+import {
+  resolveViewFromPath,
+  getPathForView,
+  VIEW_TITLES,
+} from "./config/routes"
 import {
   ACTIVE_SPORT,
   SPORTS,
   isSportActive,
   getSportStatusLabel,
 } from "./config/sports"
+import { VOLLEYBALL_ATHLETES } from "./config/athletes"
 
 export interface PerformanceReport {
   id: string
@@ -496,64 +508,19 @@ export const sportMetrics: Record<string, {
   ],
 }
 
-const athletes = [
-  {
-    rank: 1,
-    name: "Omar Khalil",
-    meta: "Point Guard · 21",
-    town: "Alexandria",
-    country: "EG",
-    flag: "🇪🇬",
-    hang: 0.83,
-    vertical: 78.4,
-    score: 94,
-    trend: "+2.4",
-    image:
-      "https://images.unsplash.com/photo-1772480476707-cc5170235189?auto=format&fit=crop&w=160&h=160&q=80",
-  },
-  {
-    rank: 2,
-    name: "Mateo Ruiz",
-    meta: "Shooting Guard · 23",
-    town: "Madrid",
-    country: "ES",
-    flag: "🇪🇸",
-    hang: 0.79,
-    vertical: 75.1,
-    score: 91,
-    trend: "+1.8",
-    image:
-      "https://images.unsplash.com/photo-1759694390162-bf13852b2650?auto=format&fit=crop&w=160&h=160&q=80",
-  },
-  {
-    rank: 3,
-    name: "Adam Hassan",
-    meta: "Small Forward · 20",
-    town: "Cairo",
-    country: "EG",
-    flag: "🇪🇬",
-    hang: 0.76,
-    vertical: 72.8,
-    score: 89,
-    trend: "+3.1",
-    image:
-      "https://images.unsplash.com/photo-1762025858816-bb383940763a?auto=format&fit=crop&w=160&h=160&q=80",
-  },
-  {
-    rank: 4,
-    name: "Leo Bennett",
-    meta: "Point Guard · 22",
-    town: "London",
-    country: "GB",
-    flag: "🇬🇧",
-    hang: 0.74,
-    vertical: 70.6,
-    score: 87,
-    trend: "+0.9",
-    image:
-      "https://images.unsplash.com/photo-1762025721967-76b6280f8e04?auto=format&fit=crop&w=160&h=160&q=80",
-  },
-]
+const athletes = VOLLEYBALL_ATHLETES.map((a) => ({
+  rank: a.rank,
+  name: a.name,
+  meta: a.meta,
+  town: a.town,
+  country: a.countryCode,
+  flag: a.flag,
+  hang: a.hang,
+  vertical: a.vertical,
+  score: a.score,
+  trend: a.trend,
+  image: a.image,
+}))
 
 export const SPORT_POSITIONS: Record<string, string[]> = {
   Basketball: [
@@ -741,6 +708,12 @@ function AuthModal({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
+  const [nameError, setNameError] = useState("")
+  const [emailError, setEmailError] = useState("")
+  const [passwordError, setPasswordError] = useState("")
+  const nameInputRef = useRef<HTMLInputElement>(null)
+  const emailInputRef = useRef<HTMLInputElement>(null)
+  const passwordInputRef = useRef<HTMLInputElement>(null)
 
   const isSpecialCodeVerified = useMemo(() => {
     const clean = specialCode.trim().toUpperCase()
@@ -776,7 +749,7 @@ function AuthModal({
         ? "Alexandria Falcons"
         : role.startsWith("Scout")
           ? "Independent Scout"
-          : "Omar Khalil"),
+          : "SCOT Athlete"),
     country,
     city: city.trim(),
     specialCode: isSpecialCodeVerified
@@ -788,20 +761,46 @@ function AuthModal({
   const submitEmail = async () => {
     setError("")
     setNotice("")
-    if (!email.trim() || !password) {
-      setError("Enter your email address and password.")
-      return
+    setNameError("")
+    setEmailError("")
+    setPasswordError("")
+
+    const trimmedName = name.trim()
+    const trimmedEmail = email.trim()
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
+
+    let firstInvalid: "name" | "email" | "password" | null = null
+    if (mode === "Register" && !trimmedName) {
+      setNameError("Enter your name or organization name to create your profile.")
+      firstInvalid = "name"
     }
-    if (mode === "Register" && password.length < 8) {
-      setError("Choose a password with at least 8 characters.")
-      return
+    if (!trimmedEmail || !emailValid) {
+      setEmailError("Enter a valid email address.")
+      if (!firstInvalid) firstInvalid = "email"
     }
-    if (mode === "Register" && !name.trim()) {
-      setError("Enter your name or organization name to create your profile.")
+    if (!password) {
+      setPasswordError("Enter your password.")
+      if (!firstInvalid) firstInvalid = "password"
+    } else if (mode === "Register" && password.length < 8) {
+      setPasswordError("Choose a password with at least 8 characters.")
+      if (!firstInvalid) firstInvalid = "password"
+    }
+
+    if (firstInvalid) {
+      setError("Please fix the highlighted fields below.")
+      if (firstInvalid === "name") nameInputRef.current?.focus()
+      else if (firstInvalid === "email") emailInputRef.current?.focus()
+      else passwordInputRef.current?.focus()
       return
     }
 
     if (mode === "Register") {
+      if (!isSupabaseConfigured) {
+        setError(
+          "Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your local environment.",
+        )
+        return
+      }
       // Launch 3-minute email verification step
       const code = Math.floor(100000 + Math.random() * 900000).toString()
       setGeneratedOtp(code)
@@ -826,6 +825,11 @@ function AuthModal({
         }
         onClose()
         return
+      }
+      if (!isSupabaseConfigured) {
+        throw new Error(
+          "Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your local environment.",
+        )
       }
 
       const requiresConfirmation = await onEmailAuth({
@@ -1319,14 +1323,20 @@ function AuthModal({
                     ? "CLUB / ACADEMY NAME"
                     : "FULL NAME"}
                   <input
+                    ref={nameInputRef}
                     value={name}
-                    onChange={(event) => setName(event.target.value)}
+                    aria-invalid={Boolean(nameError) || undefined}
+                    onChange={(event) => {
+                      setName(event.target.value)
+                      if (nameError) setNameError("")
+                    }}
                     placeholder={
                       role === "Club / Academy"
                         ? "Alexandria Falcons"
                         : "Your full name"
                     }
                   />
+                  {nameError && <span className="scot-field-error">{nameError}</span>}
                 </label>
               )}
               {mode === "Register" && role === "Scout / Agent" && (
@@ -1342,26 +1352,40 @@ function AuthModal({
               <label className="field-label">
                 EMAIL ADDRESS
                 <input
+                  ref={emailInputRef}
                   type="email"
                   autoComplete="email"
                   required
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  aria-invalid={Boolean(emailError) || undefined}
+                  onChange={(event) => {
+                    setEmail(event.target.value)
+                    if (emailError) setEmailError("")
+                  }}
                   placeholder="name@example.com"
                 />
+                {emailError && <span className="scot-field-error">{emailError}</span>}
               </label>
               <label className="field-label">
                 PASSWORD
                 <input
+                  ref={passwordInputRef}
                   type="password"
                   autoComplete={
                     mode === "Register" ? "new-password" : "current-password"
                   }
                   required
                   value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  aria-invalid={Boolean(passwordError) || undefined}
+                  onChange={(event) => {
+                    setPassword(event.target.value)
+                    if (passwordError) setPasswordError("")
+                  }}
                   placeholder="8+ characters"
                 />
+                {passwordError && (
+                  <span className="scot-field-error">{passwordError}</span>
+                )}
               </label>
               {mode === "Register" && role === "Player" && (
                 <>
@@ -1618,7 +1642,7 @@ function AuthModal({
             )}
             <button
               className="primary-button auth-submit"
-              disabled={busy || !isSupabaseConfigured}
+              disabled={busy}
               onClick={submitEmail}
             >
               {busy
@@ -1661,6 +1685,8 @@ function RolePanel({
   onToggleDemo,
   userPlan,
   onOpenPlans,
+  authenticated = false,
+  lang = "en",
 }: {
   role: string
   setRole: (role: string) => void
@@ -1670,18 +1696,31 @@ function RolePanel({
   onToggleDemo: (enabled: boolean) => void
   userPlan?: string
   onOpenPlans?: () => void
+  authenticated?: boolean
+  lang?: "en" | "ar"
 }) {
+  const isAr = lang === "ar"
+  const spotlightAthlete = VOLLEYBALL_ATHLETES[0]
+  const trendingCount = athletes.filter((a) => a.trend.startsWith("+")).length
   return (
     <aside className="role-panel">
       <div className="role-heading">
         <div>
-          <span className="section-kicker">ROLE INTELLIGENCE</span>
+          <span className="section-kicker">
+            {isAr ? "ذكاء الدور الرياضي" : "ROLE INTELLIGENCE"}
+          </span>
           <h3>
             {role === "Player"
-              ? "PERSONAL SPOTLIGHT"
+              ? isAr
+                ? "تسليط الضوء الشخصي"
+                : "PERSONAL SPOTLIGHT"
               : role === "Club"
-                ? "TEAM AGGREGATION"
-                : "FLIGHT TELEMETRY"}
+                ? isAr
+                  ? "تجميع الفريق"
+                  : "TEAM AGGREGATION"
+                : isAr
+                  ? "قياسات الطيران"
+                  : "FLIGHT TELEMETRY"}
           </h3>
         </div>
         <div className="mini-tabs">
@@ -1700,33 +1739,31 @@ function RolePanel({
         (demoMode ? (
           <div className="spotlight">
             <div className="spotlight-profile">
-              <img src={athletes[0].image} alt="Omar Khalil" />
+              <img src={spotlightAthlete.image} alt={spotlightAthlete.name} />
               <div>
-                <strong>Omar Khalil</strong>
-                <span>Alexandria Falcons</span>
+                <strong>{spotlightAthlete.name}</strong>
+                <span>{spotlightAthlete.team}</span>
               </div>
-              <b>#01</b>
+              <b>#{String(spotlightAthlete.rank).padStart(2, "0")}</b>
             </div>
             <div className="spotlight-score">
-              <ScoreRing score={94} />
+              <ScoreRing score={spotlightAthlete.score} />
               <div>
-                <span>National rank</span>
-                <strong>Top 2%</strong>
+                <span>Volleyball rank</span>
+                <strong>Top listed</strong>
                 <small>
-                  <Icon name="trend" size={13} /> 6 places this month
+                  <Icon name="trend" size={13} /> {spotlightAthlete.trend} this month
                 </small>
               </div>
             </div>
             <div className="stat-pair">
               <div>
-                <span>Peak velocity</span>
-                <strong>
-                  8.42 <small>m/s</small>
-                </strong>
+                <span>{spotlightAthlete.secondaryLabel}</span>
+                <strong>{spotlightAthlete.secondaryMetric}</strong>
               </div>
               <div>
-                <span>Power index</span>
-                <strong>88.6</strong>
+                <span>{spotlightAthlete.primaryLabel}</span>
+                <strong>{spotlightAthlete.primaryMetric}</strong>
               </div>
             </div>
           </div>
@@ -1749,7 +1786,9 @@ function RolePanel({
               </div>
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                  <strong>{userName}</strong>
+                  <strong>
+                    {authenticated && userName ? userName : "Guest Session"}
+                  </strong>
                   {onOpenPlans && (
                     <button
                       type="button"
@@ -1771,12 +1810,16 @@ function RolePanel({
                       }}
                     >
                       <span style={{ color: "#f59e0b" }}>⚡</span>
-                      <span>{userPlan || "PRO ACADEMY"}</span>
+                      <span>{authenticated ? userPlan || "FREE" : "FREE"}</span>
                       <span style={{ fontSize: "8px", opacity: 0.7 }}>›</span>
                     </button>
                   )}
                 </div>
-                <span>Personal Athlete Session</span>
+                <span>
+                  {authenticated
+                    ? "Personal Athlete Session"
+                    : "Sign in to track your session"}
+                </span>
               </div>
               <b style={{ fontSize: 13, color: "var(--muted)" }}>STANDBY</b>
             </div>
@@ -1806,9 +1849,13 @@ function RolePanel({
         (demoMode ? (
           <div className="club-view">
             <div className="club-total">
-              <span>ACTIVE ROSTER</span>
-              <strong>24</strong>
-              <small>18 athletes trending upward</small>
+              <span>{isAr ? "القائمة النشطة" : "ACTIVE ROSTER"}</span>
+              <strong>{athletes.length}</strong>
+              <small>
+                {isAr
+                  ? `${trendingCount} رياضيين في تصاعد`
+                  : `${trendingCount} ${trendingCount === 1 ? "athlete" : "athletes"} trending upward`}
+              </small>
             </div>
             <div className="bars">
               {[
@@ -2010,6 +2057,8 @@ function ProfileView({
   onSaveProfileRecord,
   userPlan,
   onOpenPlans,
+  authenticated = false,
+  onRequireAuth,
 }: {
   sport: string
   role: string
@@ -2028,6 +2077,8 @@ function ProfileView({
   onSaveProfileRecord?: (record: ProfileRecord) => void
   userPlan?: string
   onOpenPlans?: () => void
+  authenticated?: boolean
+  onRequireAuth?: () => void
 }) {
   const [videoFile, setVideoFile] = useState<File | null>(null)
   const [videoUrl, setVideoUrl] = useState("")
@@ -2670,6 +2721,33 @@ function ProfileView({
       selected.includes(playerId)
         ? selected.filter((id) => id !== playerId)
         : [...selected, playerId],
+    )
+  }
+
+  if (!authenticated) {
+    return (
+      <div className="page-shell subpage-shell">
+        <section
+          className="scot-support-card"
+          style={{ maxWidth: 640, margin: "40px auto", textAlign: "center" }}
+        >
+          <p className="eyebrow" style={{ justifyContent: "center" }}>
+            <span /> ATHLETE WORKSPACE
+          </p>
+          <h1>Sign in to access your athlete profile</h1>
+          <p className="scot-support-subtitle" style={{ margin: "12px auto 24px" }}>
+            Create an athlete, coach, club, or scout account to upload match film, store biomechanical reports, and manage your public ranking profile.
+          </p>
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() => onRequireAuth?.()}
+          >
+            <span>Sign In / Join SCOT</span>
+            <Icon name="arrow" size={14} />
+          </button>
+        </section>
+      </div>
     )
   }
 
@@ -4074,7 +4152,7 @@ function ProfileView({
                   </div>
                   <div>
                     <strong>
-                      {demoMode ? "OMAR KHALIL" : name.toUpperCase()}
+                      {(name || athletes[0].name).toUpperCase()}
                     </strong>
                     <span>
                       {sport} · {role}
@@ -5576,6 +5654,25 @@ export type DirectoryProfile = {
 }
 
 export const directoryProfiles: DirectoryProfile[] = [
+  ...VOLLEYBALL_ATHLETES.map((a) => ({
+    id: a.id,
+    rank: a.rank,
+    name: a.name,
+    meta: a.meta,
+    town: a.town,
+    country: a.countryCode,
+    flag: a.flag,
+    score: a.score,
+    trend: a.trend,
+    image: a.image,
+    role: "Player" as const,
+    sport: a.sport,
+    followers: 0,
+    following: 0,
+    bio: a.bio,
+    strongPoints: a.strongPoints,
+    weakPoints: a.weakPoints,
+  })),
   {
     id: "profile-1",
     rank: 1,
@@ -5590,8 +5687,8 @@ export const directoryProfiles: DirectoryProfile[] = [
       "https://images.unsplash.com/photo-1772480476707-cc5170235189?auto=format&fit=crop&w=160&h=160&q=80",
     role: "Player",
     sport: "Basketball",
-    followers: 1420,
-    following: 112,
+    followers: 0,
+    following: 0,
     bio: "Elite transition playmaker and floor general with 78.4cm verified vertical jump and high deceleration control.",
     strongPoints: [
       "Explosive vertical jump",
@@ -5617,8 +5714,8 @@ export const directoryProfiles: DirectoryProfile[] = [
       "https://images.unsplash.com/photo-1759694390162-bf13852b2650?auto=format&fit=crop&w=160&h=160&q=80",
     role: "Player",
     sport: "Basketball",
-    followers: 980,
-    following: 84,
+    followers: 0,
+    following: 0,
     bio: "Perimeter marksman with smooth high-release mechanics and consistent catch-and-shoot rhythm under contest.",
     strongPoints: [
       "Catch-and-shoot release",
@@ -5644,8 +5741,8 @@ export const directoryProfiles: DirectoryProfile[] = [
       "https://images.unsplash.com/photo-1762025858816-bb383940763a?auto=format&fit=crop&w=160&h=160&q=80",
     role: "Player",
     sport: "Basketball",
-    followers: 1150,
-    following: 130,
+    followers: 0,
+    following: 0,
     bio: "Two-way wing athlete with exceptional length and rim pressure, averaging +3.1 monthly trend.",
     strongPoints: [
       "Length and defensive deflections",
@@ -5671,8 +5768,8 @@ export const directoryProfiles: DirectoryProfile[] = [
       "https://images.unsplash.com/photo-1762025721967-76b6280f8e04?auto=format&fit=crop&w=160&h=160&q=80",
     role: "Player",
     sport: "Basketball",
-    followers: 860,
-    following: 95,
+    followers: 0,
+    following: 0,
     bio: "Tempo orchestrator with tight pick-and-roll pocket passing and poise against aggressive traps.",
     strongPoints: [
       "Pick-and-roll navigation",
@@ -5695,8 +5792,8 @@ export const directoryProfiles: DirectoryProfile[] = [
       "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=160&h=160&q=80",
     role: "Club",
     sport: "Soccer",
-    followers: 32400,
-    following: 48,
+    followers: 0,
+    following: 0,
     bio: "Historic football academy developing top international talent across U-16, U-18, and senior squads.",
     strongPoints: [
       "High counter-pressing structure",
@@ -5722,8 +5819,8 @@ export const directoryProfiles: DirectoryProfile[] = [
       "https://images.unsplash.com/photo-1517927033932-b3d18e61fb3a?auto=format&fit=crop&w=160&h=160&q=80",
     role: "Club",
     sport: "Soccer",
-    followers: 84200,
-    following: 62,
+    followers: 0,
+    following: 0,
     bio: "World-class talent incubator focused on elite technical execution, tactical awareness, and competitive mentality.",
     strongPoints: [
       "Positional fluid attacking",
@@ -5749,8 +5846,8 @@ export const directoryProfiles: DirectoryProfile[] = [
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&h=160&q=80",
     role: "Scout",
     sport: "Soccer",
-    followers: 12800,
-    following: 340,
+    followers: 0,
+    following: 0,
     bio: "Accredited talent identification syndicate scouting premier youth tournaments across Africa and Europe.",
     strongPoints: [
       "Predictive career trajectory modeling",
@@ -6421,7 +6518,7 @@ function SettingsView({
               <div className="settings-tutorial-quick-banner">
                 <div className="banner-text">
                   <span className="section-kicker">ONBOARDING & PRODUCT TOUR</span>
-                  <strong>NEED A QUICK WALKTHROUGH OF YOUR {role.toUpperCase()} TOOLS?</strong>
+                  <strong>{`NEED A QUICK WALKTHROUGH OF YOUR ${role.toUpperCase()} TOOLS?`}</strong>
                   <p>
                     Launch the guided product tour tailored to your account type ({role}). Master smart metrics, AI video analysis, and scouting telemetry.
                   </p>
@@ -7144,7 +7241,11 @@ function SettingsView({
                   DEFAULT SPORT
                   <select
                     value={sport}
-                    onChange={(event) => setSport(event.target.value)}
+                    onChange={(event) => {
+                      if (isSportActive(event.target.value)) {
+                        setSport(event.target.value)
+                      }
+                    }}
                   >
                     {sports.map((item) => (
                       <option
@@ -7659,14 +7760,45 @@ function App() {
   const [role, setRole] = useState("Player")
   const [authOpen, setAuthOpen] = useState(false)
   const [authenticated, setAuthenticated] = useState(false)
-  const [userName, setUserName] = useState("Omar Khalil")
+  const [userName, setUserName] = useState("")
   const [userEmail, setUserEmail] = useState("")
   const [supabaseUser, setSupabaseUser] = useState<SupabaseUser | null>(null)
   const [profileLoaded, setProfileLoaded] = useState(false)
   const [authReady, setAuthReady] = useState(false)
   const [authError, setAuthError] = useState("")
   const [apiKey, setApiKey] = useState("")
-  const [view, setView] = useState("Dashboard")
+  const [view, setView] = useState<string>(() =>
+    resolveViewFromPath(
+      typeof window !== "undefined" ? window.location.pathname : "/",
+    ),
+  )
+
+  const navigateView = (nextView: string, replace = false) => {
+    setView(nextView)
+    if (typeof window === "undefined") return
+    if (nextView === "NotFound") return
+    const targetPath = getPathForView(nextView)
+    if (window.location.pathname !== targetPath) {
+      if (replace) {
+        window.history.replaceState(null, "", targetPath)
+      } else {
+        window.history.pushState(null, "", targetPath)
+      }
+    }
+  }
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setView(resolveViewFromPath(window.location.pathname))
+    }
+    window.addEventListener("popstate", handlePopState)
+    return () => window.removeEventListener("popstate", handlePopState)
+  }, [])
+
+  useEffect(() => {
+    document.title = VIEW_TITLES[view] ?? VIEW_TITLES.Dashboard
+  }, [view])
+
   const [pointedBottomTab, setPointedBottomTab] = useState<string | null>(null)
   const [isMouseUser, setIsMouseUser] = useState(false)
   const [isPageChanging, setIsPageChanging] = useState(false)
@@ -7683,7 +7815,7 @@ function App() {
     setPageSlideDirection(direction)
     setIsPageChanging(true)
     setSwipeOffset(0)
-    setView(newTab)
+    navigateView(newTab)
     setPointedBottomTab(null)
     window.scrollTo({ top: 0, behavior: "smooth" })
 
@@ -7786,11 +7918,22 @@ function App() {
     return (localStorage.getItem(STORAGE_KEYS.APP_LANG) as "en" | "ar") || "en"
   })
   const [vaultModalOpen, setVaultModalOpen] = useState(false)
-  const [userPlan, setUserPlan] = useState<string>(() => {
-    return localStorage.getItem(STORAGE_KEYS.USER_PLAN) || "PRO ACADEMY"
-  })
+  const [userPlan, setUserPlan] = useState<string>("FREE")
+
+  useEffect(() => {
+    if (!authenticated) {
+      setUserPlan("FREE")
+      return
+    }
+    const saved = localStorage.getItem(STORAGE_KEYS.USER_PLAN)
+    if (saved) setUserPlan(saved)
+  }, [authenticated])
 
   const handleUpdateUserPlan = (plan: string) => {
+    if (!authenticated) {
+      setAuthOpen(true)
+      return
+    }
     setUserPlan(plan)
     localStorage.setItem(STORAGE_KEYS.USER_PLAN, plan)
   }
@@ -7883,7 +8026,7 @@ function App() {
   }
 
   const handleTutorialNavigateView = (targetView: string) => {
-    setView(targetView)
+    navigateView(targetView)
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
@@ -7893,7 +8036,7 @@ function App() {
   // Security guard: Ensure unauthenticated users cannot access the Admin view
   useEffect(() => {
     if (view === "Admin" && !isAdminLoggedIn) {
-      setView("Dashboard")
+      navigateView("Dashboard", true)
     }
   }, [view, isAdminLoggedIn])
 
@@ -7980,19 +8123,21 @@ function App() {
   const [replySentSuccess, setReplySentSuccess] = useState(false)
 
   const unreadNotificationsCount = useMemo(() => {
+    if (!authenticated) return 0
     return notifications.filter((n) => {
       if (n.type === "post" && !postNotificationsActive) return false
       return !n.read
     }).length
-  }, [notifications, postNotificationsActive])
+  }, [authenticated, notifications, postNotificationsActive])
 
   const filteredNotifications = useMemo(() => {
+    if (!authenticated) return []
     return notifications.filter((n) => {
       if (n.type === "post" && !postNotificationsActive) return false
       if (notificationsTab === "all") return true
       return n.type === notificationsTab
     })
-  }, [notifications, notificationsTab, postNotificationsActive])
+  }, [authenticated, notifications, notificationsTab, postNotificationsActive])
 
   const markAllNotificationsAsRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
@@ -8099,6 +8244,10 @@ function App() {
   })
 
   const handleToggleFollow = (targetName: string) => {
+    if (!authenticated) {
+      setAuthOpen(true)
+      return
+    }
     setFollowingList((prev) => {
       const next = prev.includes(targetName)
         ? prev.filter((n) => n !== targetName)
@@ -8319,7 +8468,12 @@ function App() {
                 user.email?.split("@")[0] ||
                 "SCOT athlete",
               role: pending.role || metadataRole || "Player",
-              sport: pending.sport || metadataSport || "Basketball",
+              sport:
+                pending.sport && isSportActive(pending.sport)
+                  ? pending.sport
+                  : isSportActive(metadataSport)
+                    ? metadataSport
+                    : ACTIVE_SPORT,
               country: pending.country || "Egypt",
               city: pending.city || "",
               preferences: {},
@@ -8334,7 +8488,11 @@ function App() {
         const preferences = preferenceRecord(profile.preferences)
         setUserName(profile.full_name)
         setRole(profileRole(profile.role))
-        setSport(profile.sport || "Basketball")
+        setSport(
+          profile.sport && isSportActive(profile.sport)
+            ? profile.sport
+            : ACTIVE_SPORT,
+        )
         setCountry(profile.country || "Egypt")
         setCity(profile.city || "")
         setTheme(preferenceString(preferences.theme, "Dark"))
@@ -8382,7 +8540,7 @@ function App() {
         if (pendingValue) {
           try {
             const pending = authProfileDraft(JSON.parse(pendingValue))
-            setView(pending.mode === "Register" ? "Profile" : "Dashboard")
+            navigateView(pending.mode === "Register" ? "Profile" : "Dashboard", true)
           } catch {
             localStorage.removeItem(STORAGE_KEYS.PENDING_AUTH_PROFILE)
           }
@@ -8559,7 +8717,7 @@ function App() {
 
   const completeAuth = (mode: AuthMode) => {
     setAuthOpen(false)
-    setView(mode === "Register" ? "Profile" : "Dashboard")
+    navigateView(mode === "Register" ? "Profile" : "Dashboard")
     try {
       const choice = localStorage.getItem(STORAGE_KEYS.ONBOARDING_CHOICE)
       if (!choice) {
@@ -8571,12 +8729,15 @@ function App() {
   const handleSignOut = async () => {
     clearActiveAdminSession()
     setActiveAdmin(null)
+    setAuthenticated(false)
+    setUserName("")
+    setUserPlan("FREE")
     setApiKey("")
     try {
       localStorage.removeItem(STORAGE_KEYS.LEGACY_GEMINI_KEY)
     } catch {}
     if (view === "Admin") {
-      setView("Dashboard")
+      navigateView("Dashboard", true)
     }
     if (!supabase) return
     try {
@@ -8589,12 +8750,27 @@ function App() {
 
   const visibleAthletes = useMemo(() => {
     if (!demoMode) return []
-    return athletes.filter(
-      (athlete) =>
-        (region === "All regions" || athlete.town === region) &&
-        athlete.name.toLowerCase().includes(query.toLowerCase()),
-    )
-  }, [demoMode, region, query])
+    const normalizedQuery = query.trim().toLowerCase()
+    const filtered = athletes.filter((athlete) => {
+      const matchesRegion =
+        region === "All regions" ||
+        athlete.town.toLowerCase() === region.toLowerCase()
+      if (!matchesRegion) return false
+      if (!normalizedQuery) return true
+      return (
+        athlete.name.toLowerCase().includes(normalizedQuery) ||
+        athlete.meta.toLowerCase().includes(normalizedQuery) ||
+        athlete.town.toLowerCase().includes(normalizedQuery) ||
+        athlete.country.toLowerCase().includes(normalizedQuery)
+      )
+    })
+    if (scope === "Country / National Level") {
+      return [...filtered].sort(
+        (a, b) => a.country.localeCompare(b.country) || b.score - a.score,
+      )
+    }
+    return [...filtered].sort((a, b) => a.rank - b.rank)
+  }, [demoMode, region, query, scope])
 
   const activeMetrics = useMemo(() => {
     const base = filterMetrics
@@ -8692,7 +8868,7 @@ function App() {
         <div className="topbar-left">
           <Logo
             onClick={() => {
-              setView("Dashboard")
+              navigateView("Dashboard")
               setMenuOpen(false)
               window.scrollTo({ top: 0, behavior: "smooth" })
             }}
@@ -8787,14 +8963,23 @@ function App() {
                   setSearchQuery("")
                   if (detail?.athlete) {
                     setViewingProfile(detail.athlete)
+                    if (isSportActive(detail.athlete.sport)) {
+                      setSport(detail.athlete.sport)
+                      setSportNotice("")
+                    } else {
+                      setSport(ACTIVE_SPORT)
+                      setSportNotice(
+                        `${detail.athlete.sport} is coming soon. Showing ${ACTIVE_SPORT} dashboard.`,
+                      )
+                    }
                   }
-                  setView(newView)
+                  navigateView(newView)
                   window.scrollTo({ top: 0, behavior: "smooth" })
                 }}
                 onOpenLiveStream={() => {
                   setSearchOpen(false)
                   setSearchQuery("")
-                  setView("Explore")
+                  navigateView("Explore")
                   window.scrollTo({ top: 0, behavior: "smooth" })
                 }}
                 sports={sports}
@@ -8827,7 +9012,7 @@ function App() {
                 onClose={() => setVaultModalOpen(false)}
                 onSelectReport={(_saved) => {
                   setVaultModalOpen(false)
-                  setView("PerformanceReport")
+                  navigateView("PerformanceReport")
                 }}
               />
             )}
@@ -8850,7 +9035,7 @@ function App() {
             title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
           >
             <Icon name="wifi" size={12} />
-            {lang === "ar" ? "عربي" : "EN"}
+            {lang === "ar" ? "EN" : "عربي"}
           </button>
           <span className="role-badge desktop-only">
             <i />{" "}
@@ -8898,16 +9083,16 @@ function App() {
                     <div className="notifications-title-wrap">
                       <Icon name="bell" size={15} />
                       <strong>NOTIFICATIONS</strong>
-                      {unreadNotificationsCount > 0 && (
+                      {authenticated && (
                         <span
                           className="stamp-verified-label"
                           style={{ padding: "2px 6px", fontSize: 10 }}
                         >
-                          {unreadNotificationsCount} NEW
+                          {unreadNotificationsCount} NEW · {filteredNotifications.length} SHOWN
                         </span>
                       )}
                     </div>
-                    {unreadNotificationsCount > 0 && (
+                    {authenticated && unreadNotificationsCount > 0 && (
                       <button
                         type="button"
                         className="notifications-mark-read-btn"
@@ -8918,6 +9103,41 @@ function App() {
                     )}
                   </div>
 
+                  {!authenticated ? (
+                    <div
+                      style={{
+                        padding: "28px 18px",
+                        textAlign: "center",
+                        display: "grid",
+                        gap: 12,
+                      }}
+                    >
+                      <strong style={{ fontSize: 14 }}>
+                        Sign in to view notifications
+                      </strong>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: 13,
+                          color: "var(--muted)",
+                          lineHeight: 1.5,
+                        }}
+                      >
+                        Scouting inquiries, coach follows, and verified session alerts appear here after you sign in.
+                      </p>
+                      <button
+                        type="button"
+                        className="primary-button"
+                        onClick={() => {
+                          setNotificationsOpen(false)
+                          setAuthOpen(true)
+                        }}
+                      >
+                        Sign In / Join SCOT
+                      </button>
+                    </div>
+                  ) : (
+                    <>
                   {/* Filter Tabs */}
                   <div className="notifications-tabs">
                     {[
@@ -9042,7 +9262,7 @@ function App() {
                                   className="notif-action-btn"
                                   onClick={(e) => {
                                     e.stopPropagation()
-                                    setView("Explore")
+                                    navigateView("Explore")
                                     setNotificationsOpen(false)
                                   }}
                                 >
@@ -9066,6 +9286,8 @@ function App() {
                       </div>
                     )}
                   </div>
+                    </>
+                  )}
                 </div>
               </>
             )}
@@ -9090,7 +9312,7 @@ function App() {
               <span className="account-btn-avatar">
                 {authenticated ? (
                   <span className="account-btn-initials">
-                    {userName.slice(0, 2).toUpperCase()}
+                    {(userName || "SC").slice(0, 2).toUpperCase()}
                   </span>
                 ) : (
                   <Icon name="user" size={16} />
@@ -9125,7 +9347,7 @@ function App() {
                           <button
                             type="button"
                             onClick={() => {
-                              setView("Plans")
+                              navigateView("Plans")
                               setAccountMenuOpen(false)
                             }}
                             className="account-plan-badge"
@@ -9164,7 +9386,7 @@ function App() {
                         type="button"
                         className="account-dropdown-item"
                         onClick={() => {
-                          setView("Profile")
+                          navigateView("Profile")
                           setAccountMenuOpen(false)
                         }}
                       >
@@ -9175,7 +9397,7 @@ function App() {
                         type="button"
                         className="account-dropdown-item"
                         onClick={() => {
-                          setView("Plans")
+                          navigateView("Plans")
                           setAccountMenuOpen(false)
                         }}
                       >
@@ -9186,7 +9408,7 @@ function App() {
                         type="button"
                         className="account-dropdown-item"
                         onClick={() => {
-                          setView("Wearable")
+                          navigateView("Wearable")
                           setAccountMenuOpen(false)
                         }}
                       >
@@ -9197,7 +9419,7 @@ function App() {
                         type="button"
                         className="account-dropdown-item"
                         onClick={() => {
-                          setView("Settings")
+                          navigateView("Settings")
                           setAccountMenuOpen(false)
                         }}
                       >
@@ -9244,7 +9466,7 @@ function App() {
                       type="button"
                       className="account-dropdown-item"
                       onClick={() => {
-                        setView("Settings")
+                        navigateView("Settings")
                         setAccountMenuOpen(false)
                       }}
                     >
@@ -9349,7 +9571,7 @@ function App() {
                     view === item.id || (item.id === "Dashboard" && view === "FullDashboard") ? "active" : ""
                   }`}
                   onClick={() => {
-                    setView(item.id)
+                    navigateView(item.id)
                     setMenuOpen(false)
                     window.scrollTo({ top: 0, behavior: "smooth" })
                   }}
@@ -9477,6 +9699,8 @@ function App() {
           onToggleFollow={handleToggleFollow}
           sports={sports}
           directoryProfiles={directoryProfiles}
+          authenticated={authenticated}
+          onRequireAuth={() => setAuthOpen(true)}
         />
       )}
 
@@ -9590,10 +9814,10 @@ function App() {
             }
             networkStatBadge={lang === "ar" ? "مباشر" : "LIVE"}
             onGetStarted={() =>
-              authenticated ? setView("Profile") : setAuthOpen(true)
+              authenticated ? navigateView("Profile") : setAuthOpen(true)
             }
             onExploreRankings={() => {
-              setView("FullDashboard")
+              navigateView("FullDashboard")
               window.scrollTo({ top: 0, behavior: "smooth" })
             }}
             onSearchAthletes={() => setSearchOpen(true)}
@@ -9601,19 +9825,28 @@ function App() {
 
           <section className="control-deck">
             <div className="scope-switch">
-              <span>COMPETITION SCOPE</span>
+              <span>{lang === "ar" ? "نطاق المنافسة" : "COMPETITION SCOPE"}</span>
               <div>
-                {["Town / City Level", "Country / National Level"].map(
-                  (item) => (
-                    <button
-                      key={item}
-                      className={scope === item ? "active" : ""}
-                      onClick={() => setScope(item)}
-                    >
-                      {item}
-                    </button>
-                  ),
-                )}
+                {[
+                  {
+                    id: "Town / City Level",
+                    en: "Town / City Level",
+                    ar: "مستوى المدينة / المحافظة",
+                  },
+                  {
+                    id: "Country / National Level",
+                    en: "Country / National Level",
+                    ar: "المستوى الوطني / الدولي",
+                  },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    className={scope === item.id ? "active" : ""}
+                    onClick={() => setScope(item.id)}
+                  >
+                    {lang === "ar" ? item.ar : item.en}
+                  </button>
+                ))}
               </div>
             </div>
             <div className="filter-group">
@@ -9628,33 +9861,35 @@ function App() {
                 }}
                 onClick={() => setSearchOpen(true)}
               >
-                <Icon name="search" size={14} /> FILTER & SEARCH
+                <Icon name="search" size={14} />{" "}
+                {lang === "ar" ? "تصفية وبحث" : "FILTER & SEARCH"}
               </button>
               <label>
-                <span>SEARCH ATHLETE</span>
+                <span>{lang === "ar" ? "بحث عن رياضي" : "SEARCH ATHLETE"}</span>
                 <div className="input-wrap">
                   <Icon name="search" size={16} />
                   <input
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Name or team..."
+                    placeholder={lang === "ar" ? "الاسم أو الفريق..." : "Name or team..."}
                   />
                 </div>
               </label>
               <label>
-                <span>REGION</span>
+                <span>{lang === "ar" ? "المنطقة" : "REGION"}</span>
                 <div className="select-wrap">
                   <Icon name="location" size={16} />
                   <select
                     value={region}
                     onChange={(event) => setRegion(event.target.value)}
                   >
-                    <option>All regions</option>
-                    <option>Alexandria</option>
-                    <option>Cairo</option>
-                    <option>Madrid</option>
-                    <option>London</option>
-                    <option value="Barcelona">Barcelona, Spain</option>
+                    <option value="All regions">
+                      {lang === "ar" ? "كل المناطق" : "All regions"}
+                    </option>
+                    <option value="Milan">Milan</option>
+                    <option value="Madrid">Madrid</option>
+                    <option value="Alexandria">Alexandria</option>
+                    <option value="Cairo">Cairo</option>
                   </select>
                   <Icon name="chevron" size={15} />
                 </div>
@@ -9664,10 +9899,14 @@ function App() {
 
           <section className="smart-metrics">
             <div className="metric-context">
-              <span className="section-kicker">SMART METRICS</span>
-              <strong>{sport.toUpperCase()} SIGNAL</strong>
+              <span className="section-kicker">
+                {lang === "ar" ? "المقاييس الذكية" : "SMART METRICS"}
+              </span>
+              <strong>{`${sport.toUpperCase()} SIGNAL`}</strong>
               <small>
-                Only performance variables relevant to this sport are active.
+                {lang === "ar"
+                  ? "تظهر فقط متغيرات الأداء الخاصة بهذه الرياضة."
+                  : "Only performance variables relevant to this sport are active."}
               </small>
             </div>
             {activeMetrics.map((metric, index) => (
@@ -9697,11 +9936,17 @@ function App() {
             <section className="leaderboard-card" id="leaderboard">
               <div className="card-header">
                 <div>
-                  <span className="section-kicker">SCOT INDEX · WEEK 18</span>
+                  <span className="section-kicker">
+                    {lang === "ar" ? "مؤشر سكوت · الأسبوع ١٨" : "SCOT INDEX · WEEK 18"}
+                  </span>
                   <h2>
                     {scope === "Town / City Level"
-                      ? "TOWN / CITY LEADERS"
-                      : "COUNTRY LEADERS"}
+                      ? lang === "ar"
+                        ? "متصدرو المدن والمحافظات"
+                        : "TOWN / CITY LEADERS"
+                      : lang === "ar"
+                        ? "متصدرو الدول"
+                        : "COUNTRY LEADERS"}
                   </h2>
                 </div>
                 <span className="updated">
@@ -9807,24 +10052,42 @@ function App() {
                   </div>
                 ) : !visibleAthletes.length ? (
                   <div className="empty-state">
-                    NO ATHLETES MATCH THIS SIGNAL.
+                    <p>
+                      {lang === "ar"
+                        ? "لا يوجد رياضيون يطابقون هذا البحث."
+                        : "NO ATHLETES MATCH THIS SIGNAL."}
+                    </p>
+                    <button
+                      type="button"
+                      className="outline-button"
+                      style={{ marginTop: 12 }}
+                      onClick={() => {
+                        setQuery("")
+                        setRegion("All regions")
+                      }}
+                    >
+                      {lang === "ar" ? "مسح الفلاتر" : "Clear Filters"}
+                    </button>
                   </div>
                 ) : null}
               </div>
               <div className="table-footer">
                 <span>
-                  Showing {visibleAthletes.length} of {demoMode ? athletes.length : 0}{" "}
-                  ranked athletes
+                  {lang === "ar"
+                    ? `عرض ${visibleAthletes.length} من أصل ${demoMode ? athletes.length : 0} رياضي مصنف`
+                    : `Showing ${visibleAthletes.length} of ${demoMode ? athletes.length : 0} ranked ${visibleAthletes.length === 1 ? "athlete" : "athletes"}`}
                 </span>
                 <button
                   className="text-button"
                   onClick={() => {
-                    setView("FullDashboard")
+                    navigateView("FullDashboard")
                     window.scrollTo({ top: 0, behavior: "smooth" })
                   }}
                   title="Open full interactive athlete dashboard with deep analytics and comparison"
                 >
-                  EXPLORE FULL RANKINGS & PROFILES{" "}
+                  {lang === "ar"
+                    ? "استكشف التصنيفات والملفات الكاملة"
+                    : "EXPLORE FULL RANKINGS & PROFILES"}{" "}
                   <Icon name="arrow" size={15} />
                 </button>
               </div>
@@ -9832,12 +10095,14 @@ function App() {
             <RolePanel
               role={role}
               setRole={setRole}
-              onOpenProfile={() => setView("Profile")}
+              onOpenProfile={() => navigateView("Profile")}
               demoMode={demoMode}
               userName={userName}
               onToggleDemo={toggleDemoMode}
               userPlan={userPlan}
-              onOpenPlans={() => setView("Plans")}
+              onOpenPlans={() => navigateView("Plans")}
+              authenticated={authenticated}
+              lang={lang}
             />
           </div>
         </div>
@@ -9849,13 +10114,14 @@ function App() {
           setSport={setSport}
           theme={theme}
           demoMode={demoMode}
+          lang={lang}
           onSelectProfile={setViewingProfile}
           onBackToOverview={() => {
-            setView("Dashboard")
+            navigateView("Dashboard")
             window.scrollTo({ top: 0, behavior: "smooth" })
           }}
           onOpenSearch={() => setSearchOpen(true)}
-          onOpenSettings={() => setView("Settings")}
+          onOpenSettings={() => navigateView("Settings")}
         />
       )}
       {view === "Profile" && (
@@ -9866,55 +10132,77 @@ function App() {
           model={model}
           frameCount={frameCount}
           apiKey={apiKey}
-          onOpenSettings={() => setView("Settings")}
+          onOpenSettings={() => navigateView("Settings")}
           onModelChange={selectModel}
           demoMode={demoMode}
           mediaClips={mediaClips}
           onAddMediaClip={handleAddMediaClip}
-          onOpenMediaCenter={() => setView("MediaCenter")}
+          onOpenMediaCenter={() => navigateView("MediaCenter")}
           onOpenPerformanceReport={(rep) => {
             setActiveReportForExport(rep ?? null)
-            setView("PerformanceReport")
+            navigateView("PerformanceReport")
           }}
           profileRecords={profileRecords}
           onSaveProfileRecord={handleSaveProfileRecord}
           userPlan={userPlan}
-          onOpenPlans={() => setView("Plans")}
+          onOpenPlans={() => navigateView("Plans")}
+          authenticated={authenticated}
+          onRequireAuth={() => setAuthOpen(true)}
         />
       )}
       {view === "Plans" && (
         <PlansPage
-          onBack={() => setView("Profile")}
+          onBack={() => navigateView("Profile")}
           currentPlan={userPlan}
           onSelectPlan={handleUpdateUserPlan}
           lang={lang}
+          authenticated={authenticated}
+          onRequireAuth={() => setAuthOpen(true)}
         />
       )}
       {view === "MediaCenter" && (
         <MediaCenterPage
-          onBack={() => setView("Profile")}
+          onBack={() => navigateView("Profile")}
           sport={sport}
           name={userName}
           role={role}
           mediaClips={mediaClips}
           onDeleteClip={handleDeleteMediaClip}
           onAddClip={handleAddMediaClip}
-          onOpenReport={() => setView("PerformanceReport")}
+          onOpenReport={() => navigateView("PerformanceReport")}
         />
       )}
       {view === "PerformanceReport" && (
-        <PerformanceReportPage
-          onBack={() => setView("Profile")}
-          name={userName}
-          sport={sport}
-          role={role}
-          country={country}
-          city={city}
-          report={activeReportForExport}
-          onOpenMedia={() => setView("MediaCenter")}
-        />
+        <Suspense
+          fallback={
+            <div className="page-shell" style={{ padding: "48px 24px", textAlign: "center" }}>
+              Loading performance report...
+            </div>
+          }
+        >
+          <PerformanceReportPage
+            onBack={() => navigateView("Profile")}
+            name={userName}
+            sport={sport}
+            role={role}
+            country={country}
+            city={city}
+            report={activeReportForExport}
+            onOpenMedia={() => navigateView("MediaCenter")}
+          />
+        </Suspense>
       )}
-      {view === "Wearable" && <WearablePage theme={theme} />}
+      {view === "Wearable" && (
+        <Suspense
+          fallback={
+            <div className="page-shell" style={{ padding: "48px 24px", textAlign: "center" }}>
+              Loading wearable telemetry...
+            </div>
+          }
+        >
+          <WearablePage theme={theme} lang={lang} />
+        </Suspense>
+      )}
       {view === "Settings" && (
         <SettingsView
           theme={theme}
@@ -10004,27 +10292,46 @@ function App() {
           userName={userName}
           userEmail={userEmail}
           isAdminLoggedIn={isAdminLoggedIn}
-          onBack={() => setView("Dashboard")}
+          onBack={() => navigateView("Dashboard")}
+        />
+      )}
+      {view === "NotFound" && (
+        <NotFoundPage
+          lang={lang}
+          attemptedPath={
+            typeof window !== "undefined" ? window.location.pathname : "/"
+          }
+          onGoHome={() => navigateView("Dashboard")}
+          onOpenRankings={() => navigateView("FullDashboard")}
+          onOpenSupport={() => navigateView("Support")}
         />
       )}
       </div>
 
       {view === "Admin" && isAdminLoggedIn && (
-        <AdminPortalPage
-          onExitAdmin={() => {
-            clearActiveAdminSession()
-            setActiveAdmin(null)
-            setView("Dashboard")
-          }}
-          currentTheme={theme}
-          onThemeChange={setTheme}
-          adminAccount={activeAdmin}
-          onAdminSignOut={() => {
-            clearActiveAdminSession()
-            setActiveAdmin(null)
-            setView("Dashboard")
-          }}
-        />
+        <Suspense
+          fallback={
+            <div className="page-shell" style={{ padding: "48px 24px", textAlign: "center" }}>
+              Loading admin portal...
+            </div>
+          }
+        >
+          <AdminPortalPage
+            onExitAdmin={() => {
+              clearActiveAdminSession()
+              setActiveAdmin(null)
+              navigateView("Dashboard")
+            }}
+            currentTheme={theme}
+            onThemeChange={setTheme}
+            adminAccount={activeAdmin}
+            onAdminSignOut={() => {
+              clearActiveAdminSession()
+              setActiveAdmin(null)
+              navigateView("Dashboard")
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Mobile Sticky Bottom Navigation Bar — Liquid Glass & Synced Page Transitions */}
@@ -10132,12 +10439,12 @@ function App() {
           lang={lang}
           demoMode={demoMode}
           onNavigate={(target) => {
-            setView(target)
+            navigateView(target)
             window.scrollTo({ top: 0, behavior: "smooth" })
           }}
           onOpenAuth={() => setAuthOpen(true)}
           onJumpHowItWorks={() => {
-            setView("Dashboard")
+            navigateView("Dashboard")
             setTimeout(
               () =>
                 document
@@ -10156,7 +10463,7 @@ function App() {
           onAuthenticated={completeAuth}
           onAdminAuthenticated={(admin) => {
             setActiveAdmin(admin)
-            setView("Admin")
+            navigateView("Admin")
             setAuthOpen(false)
           }}
         />
@@ -10169,8 +10476,16 @@ function App() {
           onToggleFollow={handleToggleFollow}
           onOpenDashboard={(p) => {
             setViewingProfile(null)
-            setSport(p.sport)
-            setView("Dashboard")
+            if (isSportActive(p.sport)) {
+              setSport(p.sport)
+              setSportNotice("")
+            } else {
+              setSport(ACTIVE_SPORT)
+              setSportNotice(
+                `${p.sport} is coming soon. Showing ${ACTIVE_SPORT} dashboard.`,
+              )
+            }
+            navigateView("Dashboard")
             window.scrollTo({ top: 0, behavior: "smooth" })
           }}
         />

@@ -21,6 +21,8 @@ export interface ReelsStreamModalProps {
   onSelectProfile?: (profileOrName: any) => void
   currentUserName?: string
   currentUserRole?: string
+  authenticated?: boolean
+  onRequireAuth?: () => void
 }
 
 export function ReelsStreamModal({
@@ -39,10 +41,12 @@ export function ReelsStreamModal({
   onSelectProfile,
   currentUserName = "Verified Scout",
   currentUserRole = "Scout",
+  authenticated = true,
+  onRequireAuth,
 }: ReelsStreamModalProps) {
-  // Filter for reel-eligible posts
+  // Filter strictly for reel posts to match ExploreStreamTabs count
   const reelPosts = posts.filter(
-    (p) => p.postType === "reel" || p.streamType === "reel" || !!p.mediaUrl || !!p.videoUrl,
+    (p) => p.postType === "reel" || p.streamType === "reel",
   )
 
   const effectiveReels = reelPosts.length > 0 ? reelPosts : posts
@@ -138,6 +142,10 @@ export function ReelsStreamModal({
 
   // Trigger double tap heart explosion
   const handleDoubleTap = (post: FeedPost) => {
+    if (!authenticated) {
+      onRequireAuth?.()
+      return
+    }
     if (!post.isLiked) {
       onToggleLike(post.id)
     }
@@ -148,6 +156,10 @@ export function ReelsStreamModal({
   }
 
   const handleSendComment = (postId: string) => {
+    if (!authenticated) {
+      onRequireAuth?.()
+      return
+    }
     const text = commentInput.trim()
     if (!text) return
     onAddComment(postId, text)
@@ -379,6 +391,10 @@ export function ReelsStreamModal({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation()
+                          if (!authenticated) {
+                            onRequireAuth?.()
+                            return
+                          }
                           onToggleFollow(post.authorName)
                         }}
                         className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs font-black flex items-center justify-center border-2 border-black transition-all cursor-pointer shadow"
@@ -393,7 +409,13 @@ export function ReelsStreamModal({
                   <div className="flex flex-col items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => onToggleLike(post.id)}
+                      onClick={() => {
+                        if (!authenticated) {
+                          onRequireAuth?.()
+                          return
+                        }
+                        onToggleLike(post.id)
+                      }}
                       className={`w-11 h-11 rounded-full flex items-center justify-center transition-transform motion-reduce:transition-none active:scale-125 cursor-pointer backdrop-blur-md ${
                         isLiked ? "bg-red-600/20 text-red-500 scale-110" : "bg-black/50 text-white hover:bg-black/70"
                       }`}
@@ -480,7 +502,13 @@ export function ReelsStreamModal({
                   <div className="flex flex-col items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => onSaveToVault?.(post.id)}
+                      onClick={() => {
+                        if (!authenticated) {
+                          onRequireAuth?.()
+                          return
+                        }
+                        onSaveToVault?.(post.id)
+                      }}
                       className={`w-11 h-11 rounded-full flex items-center justify-center transition-transform motion-reduce:transition-none active:scale-110 cursor-pointer backdrop-blur-md ${
                         isSaved ? "bg-amber-400 text-black shadow-lg shadow-amber-500/30" : "bg-black/50 text-white hover:bg-black/70"
                       }`}
@@ -581,7 +609,13 @@ export function ReelsStreamModal({
                     </span>
                     <button
                       type="button"
-                      onClick={() => onToggleFollow(post.authorName)}
+                      onClick={() => {
+                        if (!authenticated) {
+                          onRequireAuth?.()
+                          return
+                        }
+                        onToggleFollow(post.authorName)
+                      }}
                       className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded transition-all cursor-pointer ${
                         isFollowing
                           ? "bg-white/10 text-neutral-300 border border-white/20"

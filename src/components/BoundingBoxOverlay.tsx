@@ -132,19 +132,22 @@ export const BoundingBoxOverlay: React.FC<BoundingBoxOverlayProps> = ({
             </text>
 
             {/* Confidence / Quality Pill */}
-            {p.confidence > 0 && (
-              <text
-                x={xmax - 6}
-                y={ymax - 12}
-                textAnchor="end"
-                fill={strokeColor}
-                fontSize="18"
-                fontWeight="bold"
-                fontFamily="Outfit, sans-serif"
-              >
-                {p.confidence}% CONF
-              </text>
-            )}
+            {p.confidence > 0 && (() => {
+              const confPct = Math.round(p.confidence <= 1 ? p.confidence * 100 : p.confidence)
+              return (
+                <text
+                  x={xmax - 6}
+                  y={ymax - 12}
+                  textAnchor="end"
+                  fill={strokeColor}
+                  fontSize="18"
+                  fontWeight="bold"
+                  fontFamily="Outfit, sans-serif"
+                >
+                  {confPct}% CONF
+                </text>
+              )
+            })()}
           </g>
         )
       })}

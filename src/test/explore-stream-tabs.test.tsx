@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { render, screen, fireEvent } from "@testing-library/react"
+import { render, screen, fireEvent, within } from "@testing-library/react"
 import React from "react"
 import App from "../App"
 import { ExploreStreamTabs } from "../components/ExploreStreamTabs"
@@ -124,7 +124,7 @@ describe("Explore Feed Stream Filtering Integration Suite", () => {
     localStorage.clear()
   })
 
-  it("renders ExploreStreamTabs in Explore view with initial counts (All: 5, Reels: 2, News: 3)", async () => {
+  it("renders ExploreStreamTabs in Explore view with initial counts (All: 6, Reels: 3, News: 3)", async () => {
     render(<App />)
 
     const exploreNavBtn = screen.getAllByRole("button", { name: "Explore" })[0]
@@ -141,8 +141,8 @@ describe("Explore Feed Stream Filtering Integration Suite", () => {
     expect(reelsTab).toHaveAttribute("aria-selected", "false")
     expect(newsTab).toHaveAttribute("aria-selected", "false")
 
-    expect(screen.getByTestId("stream-count-all")).toHaveTextContent("5")
-    expect(screen.getByTestId("stream-count-reels")).toHaveTextContent("2")
+    expect(screen.getByTestId("stream-count-all")).toHaveTextContent("6")
+    expect(screen.getByTestId("stream-count-reels")).toHaveTextContent("3")
     expect(screen.getByTestId("stream-count-news")).toHaveTextContent("3")
   })
 
@@ -187,22 +187,27 @@ describe("Explore Feed Stream Filtering Integration Suite", () => {
     expect(screen.queryByText(/Catch-and-shoot mechanics breakdown/i)).not.toBeInTheDocument()
   })
 
-  it("combines stream filter with sport filter pills", async () => {
+  it("combines stream filter with active Volleyball sport filter pill", async () => {
     render(<App />)
 
     const exploreNavBtn = screen.getAllByRole("button", { name: "Explore" })[0]
     fireEvent.click(exploreNavBtn)
 
-    // Select News tab
-    const newsTab = screen.getByTestId("stream-tab-news")
-    fireEvent.click(newsTab)
+    // Select Reels tab
+    const reelsTab = screen.getByTestId("stream-tab-reels")
+    fireEvent.click(reelsTab)
 
-    // Click 'SOCCER' pill in hero
-    const soccerPill = screen.getByRole("button", { name: "SOCCER" })
-    fireEvent.click(soccerPill)
+    // Inactive sport pill is marked Coming Soon
+    const sportPills = document.querySelector(".explore-hero-sport-pills") as HTMLElement
+    const soccerPill = within(sportPills).getByRole("button", { name: /SOCCER/i })
+    expect(soccerPill).toHaveAttribute("aria-disabled", "true")
 
-    // Soccer news should appear
-    expect(screen.getByText(/Official lineup assessment for our U-18 squad/i)).toBeInTheDocument()
+    // Click active 'VOLLEYBALL' pill in hero
+    const volleyballPill = within(sportPills).getByRole("button", { name: /^VOLLEYBALL$/i })
+    fireEvent.click(volleyballPill)
+
+    // Volleyball reel should appear
+    expect(screen.getByText(/High-reach approach spike and block timing audit/i)).toBeInTheDocument()
 
     // Basketball reels should not appear
     expect(screen.queryByText(/Vertical takeoff workout/i)).not.toBeInTheDocument()

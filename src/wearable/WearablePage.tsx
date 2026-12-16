@@ -6,9 +6,11 @@ import { AccelerationChart } from "./AccelerationChart"
 
 interface WearablePageProps {
   theme?: string
+  lang?: "en" | "ar"
 }
 
-export function WearablePage({ theme = "Dark" }: WearablePageProps) {
+export function WearablePage({ theme = "Dark", lang = "en" }: WearablePageProps) {
+  const isAr = lang === "ar"
   const {
     transportMode,
     setTransportMode,
@@ -66,36 +68,60 @@ export function WearablePage({ theme = "Dark" }: WearablePageProps) {
   const gyroUnit = lastReading?.gyroUnit || "rad/s"
 
   return (
-    <div className={`page-shell wearable-page-shell ${theme === "Light" ? "theme-light" : ""}`} data-theme={theme}>
+    <div
+      className={`page-shell wearable-page-shell ${theme === "Light" ? "theme-light" : ""}`}
+      data-theme={theme}
+      dir={isAr ? "rtl" : "ltr"}
+    >
       {/* Page Header */}
       <section className="subpage-heading wearable-heading">
         <div className="heading-content">
           <p className="eyebrow">
-            <span /> HARDWARE SENSOR TELEMETRY · ESP32 + MPU6500 / MPU6050
+            <span />{" "}
+            {isAr
+              ? "قياسات المستشعر الحيوي · ESP32 + MPU6500 / MPU6050"
+              : "HARDWARE SENSOR TELEMETRY · ESP32 + MPU6500 / MPU6050"}
           </p>
           <div className="title-row">
             <h1>
-              WEARABLE
+              {isAr ? "تحليلات" : "WEARABLE"}
               <br />
-              <em>ANALYTICS.</em>
+              <em>{isAr ? "المستشعر." : "ANALYTICS."}</em>
             </h1>
             <div className="header-status-badge">
               <span className={`status-dot ${status}`} />
               <span className="status-badge-text">
                 {status === "connected"
                   ? isSimulated
-                    ? "SIMULATOR ACTIVE"
+                    ? isAr
+                      ? "المحاكاة نشطة"
+                      : "SIMULATOR ACTIVE"
                     : transportMode === "serial"
-                      ? `USB STREAMING (${lastReading?.sensorModel || "MPU"})`
-                      : `LIVE WI-FI (${lastReading?.sensorModel || "MPU"})`
+                      ? isAr
+                        ? `بث USB مباشر (${lastReading?.sensorModel || "MPU"})`
+                        : `USB STREAMING (${lastReading?.sensorModel || "MPU"})`
+                      : isAr
+                        ? `اتصال WI-FI مباشر (${lastReading?.sensorModel || "MPU"})`
+                        : `LIVE WI-FI (${lastReading?.sensorModel || "MPU"})`
                   : status === "connecting"
-                    ? "CONNECTING SENSOR"
+                    ? isAr
+                      ? "جارٍ الاتصال بالمستشعر"
+                      : "CONNECTING SENSOR"
                     : status === "error"
-                      ? "LINK ERROR"
-                      : "DISCONNECTED"}
+                      ? isAr
+                        ? "خطأ في الاتصال"
+                        : "LINK ERROR"
+                      : isAr
+                        ? "غير متصل"
+                        : "DISCONNECTED"}
               </span>
             </div>
           </div>
+          <p style={{ marginTop: 8, color: "var(--scot-text-secondary, #b6bccd)", fontSize: 13 }}>
+            {isAr
+              ? "استقبل قراءات التسارع والجيروسكوب المباشرة عبر Wi-Fi أو USB أو وضع المحاكاة الاختباري."
+              : "Stream live accelerometer and gyroscope telemetry over Wi-Fi, USB Serial, or bench simulator mode."}
+          </p>
         </div>
       </section>
 

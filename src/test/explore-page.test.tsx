@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from "vitest"
 import { render, screen, fireEvent } from "@testing-library/react"
 import React from "react"
-import App, { directoryProfiles } from "../App"
+import App, { directoryProfiles, sports } from "../App"
+import ExploreView from "../features/explore/ExploreView"
 
 describe("Explore Page UI/UX Redesign Suite", () => {
   it("renders Explore view with Hero, Spotlights, and Sport Pills", async () => {
@@ -33,7 +34,7 @@ describe("Explore Page UI/UX Redesign Suite", () => {
 
     // 3. Weekly Talent Spotlights Carousel
     expect(screen.getByText("SCOUT RADAR · TOP RECRUITS OF THE WEEK")).toBeInTheDocument()
-    expect(screen.getByText("Elena Rostova")).toBeInTheDocument()
+    expect(screen.getAllByText("Elena Rostova").length).toBeGreaterThan(0)
     expect(screen.getAllByText("Omar Khalil").length).toBeGreaterThan(0)
     expect(screen.getByText("Tariq Mansour")).toBeInTheDocument()
     expect(screen.getByText("Maya Lin")).toBeInTheDocument()
@@ -45,19 +46,32 @@ describe("Explore Page UI/UX Redesign Suite", () => {
     const exploreNavBtn = screen.getAllByRole("button", { name: "Explore" })[0]
     fireEvent.click(exploreNavBtn)
 
-    // Click 'BASKETBALL' pill in hero
-    const basketballPill = screen.getByRole("button", { name: "BASKETBALL" })
-    fireEvent.click(basketballPill)
+    // Click 'VOLLEYBALL' active pill in hero and verify inactive pills are marked Coming Soon
+    const volleyballPill = screen.getByRole("button", { name: /^VOLLEYBALL$/i })
+    fireEvent.click(volleyballPill)
 
-    // Verify basketball dispatches are displayed
-    expect(screen.getByText("Mateo Ruiz")).toBeInTheDocument()
+    const basketballPill = screen.getByRole("button", { name: /BASKETBALL/i })
+    expect(basketballPill).toHaveAttribute("aria-disabled", "true")
+
+    // Verify Volleyball intel is displayed
+    expect(screen.getAllByText("Elena Rostova").length).toBeGreaterThan(0)
   })
 
-  it("toggles the New Dispatch composer with the + sign button", async () => {
-    render(<App />)
-
-    const exploreNavBtn = screen.getAllByRole("button", { name: "Explore" })[0]
-    fireEvent.click(exploreNavBtn)
+  it("toggles the New Dispatch composer with the + sign button when authenticated", async () => {
+    render(
+      <ExploreView
+        sport="Volleyball"
+        onSelectProfile={vi.fn()}
+        currentUserName="Elena Rostova"
+        currentUserRole="Player"
+        followingList={[]}
+        onToggleFollow={vi.fn()}
+        sports={sports}
+        directoryProfiles={directoryProfiles}
+        authenticated={true}
+        onRequireAuth={vi.fn()}
+      />,
+    )
 
     const dispatchBtn = screen.getByRole("button", { name: /Add new post/i })
     fireEvent.click(dispatchBtn)

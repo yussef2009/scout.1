@@ -3,6 +3,19 @@ import { Icon } from "../App"
 import { BoundingBoxOverlay } from "../components/BoundingBoxOverlay"
 import type { DetectedPlayer } from "../video-analysis"
 
+export const MEDIA_FALLBACK_POSTER =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#121726"/><stop offset="100%" stop-color="#1c2540"/></linearGradient></defs><rect width="800" height="450" fill="url(#bg)"/><rect x="28" y="28" width="744" height="394" rx="18" fill="none" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="2"/><text x="400" y="212" text-anchor="middle" fill="#fbbf24" font-family="sans-serif" font-size="28" font-weight="700">SCOT FOOTAGE ARCHIVE</text><text x="400" y="248" text-anchor="middle" fill="#cbd5e1" font-family="sans-serif" font-size="16">VERIFIED BIOMECHANICAL CLIP POSTER</text></svg>`,
+  )
+
+const handleClipImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+  const img = e.currentTarget
+  if (img.dataset.fallbackApplied) return
+  img.dataset.fallbackApplied = "1"
+  img.src = MEDIA_FALLBACK_POSTER
+}
+
 export interface MediaClip {
   id: string
   session: string
@@ -27,9 +40,9 @@ export const initialDemoClips: MediaClip[] = [
     value: "0.83s",
     label: "Hang time",
     image:
-      "https://images.unsplash.com/photo-1762025884013-8a42741468e2?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1547347298-4074fc3086f0?auto=format&fit=crop&w=800&q=80",
     date: "Oct 18, 2026",
-    sport: "Basketball",
+    sport: "Volleyball",
     duration: "0:18",
     overallScore: 94,
     grade: "A+",
@@ -42,9 +55,9 @@ export const initialDemoClips: MediaClip[] = [
     value: "78.4cm",
     label: "Vertical",
     image:
-      "https://images.unsplash.com/photo-1762025753986-b6227fe6debb?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=800&q=80",
     date: "Oct 16, 2026",
-    sport: "Basketball",
+    sport: "Volleyball",
     duration: "0:22",
     overallScore: 92,
     grade: "A",
@@ -57,7 +70,7 @@ export const initialDemoClips: MediaClip[] = [
     value: "186ms",
     label: "Contact",
     image:
-      "https://images.unsplash.com/photo-1762025721967-76b6280f8e04?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
     date: "Oct 14, 2026",
     sport: "Basketball",
     duration: "0:29",
@@ -293,7 +306,7 @@ export function MediaCenterPage({
       value: "Ready",
       label: "Uploaded Motion",
       image:
-        "https://images.unsplash.com/photo-1762025884013-8a42741468e2?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1547347298-4074fc3086f0?auto=format&fit=crop&w=800&q=80",
       videoUrl: URL.createObjectURL(file),
       date: new Date().toLocaleDateString("en-US", {
         month: "short",
@@ -331,7 +344,8 @@ export function MediaCenterPage({
             onChange={handleFileUpload}
           />
           <button
-            className="secondary-button"
+            type="button"
+            className="primary-button media-upload-btn"
             onClick={() => fileInputRef.current?.click()}
           >
             <Icon name="bolt" size={14} /> Upload Video to Center
@@ -414,8 +428,12 @@ export function MediaCenterPage({
               className="media-clip-tile"
               onClick={() => setActiveClipModal(clip)}
             >
-              <div className="clip-thumb-wrap">
-                <img src={clip.image} alt={clip.title} />
+              <div className="clip-thumb-wrap media-card-thumb">
+                <img
+                  src={clip.image || MEDIA_FALLBACK_POSTER}
+                  alt={clip.title}
+                  onError={handleClipImageError}
+                />
                 <div className="clip-play-badge">
                   <Icon name="play" size={16} />
                 </div>
@@ -526,7 +544,12 @@ export function MediaCenterPage({
                 />
               ) : (
                 <div className="media-modal-freezeframe" style={{ position: "relative", width: "100%", height: 380 }}>
-                  <img src={activeClipModal.image} alt={activeClipModal.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  <img
+                    src={activeClipModal.image || MEDIA_FALLBACK_POSTER}
+                    alt={activeClipModal.title}
+                    onError={handleClipImageError}
+                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  />
                   <div className="freezeframe-overlay">
                     <span className="ai-overlay-tag">
                       <Icon name="shield" size={12} /> BIOMECHANICAL MOTION TRACKING

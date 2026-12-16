@@ -83,12 +83,12 @@ describe("Design Tasks 3 & 4 — Support & Feedback + Honest Athlete Counts", ()
     expect(within(hero).getByText(/LISTED ATHLETES/i)).toBeInTheDocument()
     expect(screen.getByText(/Showing 4 of 4 ranked athletes/i)).toBeInTheDocument()
 
-    // FullDashboard: 1 listed Volleyball athlete, no 2,148
+    // FullDashboard: 4 listed Volleyball athletes matching Home Dashboard, no 2,148
     fireEvent.click(within(hero).getByRole("button", { name: /Explore Rankings/i }))
     expect(screen.queryByText(/2,148/)).not.toBeInTheDocument()
     expect(screen.getByText(/LISTED VOLLEYBALL ATHLETES/i)).toBeInTheDocument()
     expect(
-      screen.getByText(/Showing 1 of 1 filtered athletes \(1 total listed\)/i),
+      screen.getByText(/Showing 4 of 4 filtered athletes \(4 total listed\)/i),
     ).toBeInTheDocument()
 
     // Explore: no 12.8K+ or 1,420+

@@ -1,24 +1,52 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 export interface PlansPageProps {
   onBack: () => void
   currentPlan?: string
   onSelectPlan?: (planId: string) => void
   lang?: "en" | "ar"
+  authenticated?: boolean
+  onRequireAuth?: () => void
 }
 
 export function PlansPage({
   onBack,
-  currentPlan = "PRO ACADEMY",
+  currentPlan = "FREE",
   onSelectPlan,
   lang = "en",
+  authenticated = false,
+  onRequireAuth,
 }: PlansPageProps) {
   const isAr = lang === "ar"
   const [currency, setCurrency] = useState<"EGP" | "USD">("EGP")
   const [cycle, setCycle] = useState<"monthly" | "annual">("monthly")
-  const [activePlan, setActivePlan] = useState(currentPlan)
+  const [activePlan, setActivePlan] = useState<string>(authenticated ? currentPlan : "FREE")
   const [fawryModal, setFawryModal] = useState<{ code: string; plan: string; amount: number } | null>(null)
+  const [checkoutModal, setCheckoutModal] = useState<{
+    planId: string
+    planTitle: string
+    amount: number
+    currency: "EGP" | "USD"
+    cycle: "monthly" | "annual"
+  } | null>(null)
+  const [authNotice, setAuthNotice] = useState("")
   const [successToast, setSuccessToast] = useState("")
+
+  useEffect(() => {
+    setActivePlan(authenticated ? currentPlan : "FREE")
+  }, [authenticated, currentPlan])
+
+  useEffect(() => {
+    if (!fawryModal && !checkoutModal) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setFawryModal(null)
+        setCheckoutModal(null)
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [fawryModal, checkoutModal])
 
   const plans = [
     {
@@ -45,8 +73,8 @@ export function PlansPage({
       titleAr: "المدرب المستقل",
       taglineEn: "For private trainers, local analysts & independent scouts in Egypt",
       taglineAr: "للمدربين الخصوصيين ومحللي الأداء ومستكشفي المواهب المستقلين",
-      priceEgp: { monthly: 499, annual: 4990 },
-      priceUsd: { monthly: 15, annual: 149 },
+      priceEgp: { monthly: 499, annual: 4790 },
+      priceUsd: { monthly: 15, annual: 144 },
       badgeEn: "Egyptian Coach Choice",
       badgeAr: "المفضل للمدربين في مصر",
       limits: [
@@ -64,8 +92,8 @@ export function PlansPage({
       titleAr: "الأكاديمية المحترفة",
       taglineEn: "Tailored for Premier Egyptian academies & regional football clubs",
       taglineAr: "مصمم خصيصاً لأكاديميات وقطاعات الناشئين في مصر والشرق الأوسط",
-      priceEgp: { monthly: 1999, annual: 19990 },
-      priceUsd: { monthly: 49, annual: 490 },
+      priceEgp: { monthly: 1999, annual: 19190 },
+      priceUsd: { monthly: 49, annual: 470 },
       badgeEn: "Most Popular in Egypt",
       badgeAr: "الأكثر طلباً للأكاديميات المصرية",
       limits: [
@@ -83,8 +111,8 @@ export function PlansPage({
       titleAr: "الأندية والاتحادات",
       taglineEn: "Complete infrastructure for Premier League clubs & national federations",
       taglineAr: "بنية تحتية متكاملة لأندية الدوري الممتاز والاتحادات الرياضية",
-      priceEgp: { monthly: 6999, annual: 69990 },
-      priceUsd: { monthly: 199, annual: 1990 },
+      priceEgp: { monthly: 6999, annual: 67190 },
+      priceUsd: { monthly: 199, annual: 1910 },
       badgeEn: "Premier League Tier",
       badgeAr: "لأندية الدوري الممتاز",
       limits: [
@@ -98,19 +126,58 @@ export function PlansPage({
     },
   ]
 
-  const handleSelect = (plan: typeof plans[0]) => {
-    setActivePlan(plan.id)
-    if (onSelectPlan) onSelectPlan(plan.id)
+  const showStatusNotice = (msg: string) => {
+    setSuccessToast(msg)
+    setTimeout(() => setSuccessToast(""), 4000)
+  }
 
-    setSuccessToast(
-      isAr
-        ? `تم تحديث الباقة بنجاح إلى: ${plan.titleAr}`
-        : `Subscription successfully updated to: ${plan.titleEn}`
-    )
-    setTimeout(() => setSuccessToast(""), 3500)
+  const handleSelect = (plan: typeof plans[0]) => {
+    if (!authenticated) {
+      setAuthNotice(
+        isAr
+          ? "يرجى تسجيل الدخول أولاً لاختيار باقة اشتراك."
+          : "Please sign in first to select or manage a subscription plan."
+      )
+      onRequireAuth?.()
+      return
+    }
+
+    setAuthNotice("")
+    const priceObj = currency === "EGP" ? plan.priceEgp : plan.priceUsd
+    const price = cycle === "annual" ? priceObj.annual : priceObj.monthly
+
+    if (plan.id === "FREE" || price === 0) {
+      setActivePlan("FREE")
+      if (onSelectPlan) onSelectPlan("FREE")
+      showStatusNotice(
+        isAr
+          ? `تم تحديث الباقة بنجاح إلى: ${plan.titleAr}`
+          : `Subscription successfully updated to: ${plan.titleEn}`
+      )
+      return
+    }
+
+    setCheckoutModal({
+      planId: plan.id,
+      planTitle: isAr ? plan.titleAr : plan.titleEn,
+      amount: price,
+      currency,
+      cycle,
+    })
   }
 
   const handleFawryCheckout = (plan: typeof plans[0]) => {
+    if (!authenticated) {
+      setAuthNotice(
+        isAr
+          ? "يرجى تسجيل الدخول أولاً لاختيار باقة اشتراك."
+          : "Please sign in first to select or manage a subscription plan."
+      )
+      onRequireAuth?.()
+      return
+    }
+
+    setAuthNotice("")
     const code = Math.floor(1000000000 + Math.random() * 9000000000).toString()
     setFawryModal({
       code,
@@ -178,9 +245,52 @@ export function PlansPage({
         </div>
       </section>
 
-      {/* Success Notification Banner */}
+      {/* Auth Notice Alert */}
+      {authNotice && (
+        <div
+          role="alert"
+          style={{
+            padding: "12px 18px",
+            borderRadius: 12,
+            background: "rgba(239, 68, 68, 0.14)",
+            border: "1px solid rgba(239, 68, 68, 0.42)",
+            color: "#fca5a5",
+            fontSize: 13,
+            fontWeight: 600,
+            marginBottom: 16,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            flexWrap: "wrap",
+          }}
+        >
+          <span>{authNotice}</span>
+          {onRequireAuth && (
+            <button
+              type="button"
+              onClick={onRequireAuth}
+              style={{
+                padding: "6px 12px",
+                borderRadius: 8,
+                border: "1px solid rgba(252, 165, 165, 0.4)",
+                background: "rgba(239, 68, 68, 0.18)",
+                color: "#fff",
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              {isAr ? "تسجيل الدخول" : "Sign In"}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Success / Status Notification Banner */}
       {successToast && (
         <div
+          role="status"
           style={{
             padding: "12px 18px",
             borderRadius: 12,
@@ -524,22 +634,147 @@ export function PlansPage({
         })}
       </div>
 
-      {/* Fawry Cash Code Modal */}
-      {fawryModal && (
+      {/* Checkout Confirmation Modal */}
+      {checkoutModal && (
         <div
+          onClick={() => setCheckoutModal(null)}
           style={{
             position: "fixed",
             inset: 0,
-            zIndex: 9999,
+            zIndex: 1200,
             display: "grid",
             placeItems: "center",
             background: "rgba(0,0,0,0.85)",
             backdropFilter: "blur(8px)",
             padding: 16,
+            paddingTop: "max(24px, env(safe-area-inset-top))",
+            overflowY: "auto",
           }}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Checkout confirmation"
+            onClick={(e) => e.stopPropagation()}
             style={{
+              position: "relative",
+              maxWidth: 440,
+              width: "100%",
+              padding: 24,
+              borderRadius: 20,
+              background: "#0c1228",
+              border: "1px solid rgba(99, 102, 241, 0.45)",
+              boxShadow: "0 0 40px rgba(79, 70, 229, 0.25)",
+              color: "#fff",
+              textAlign: isAr ? "right" : "left",
+            }}
+          >
+            <button
+              type="button"
+              aria-label="Close checkout dialog"
+              onClick={() => setCheckoutModal(null)}
+              style={{
+                position: "absolute",
+                top: 14,
+                right: 14,
+                width: 34,
+                height: 34,
+                borderRadius: 10,
+                background: "rgba(255,255,255,0.08)",
+                border: "1px solid rgba(255,255,255,0.16)",
+                color: "#fff",
+                display: "grid",
+                placeItems: "center",
+                cursor: "pointer",
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+
+            <p className="eyebrow" style={{ marginBottom: 6 }}>
+              <span /> {isAr ? "تأكيد طلب الترقية" : "PLAN UPGRADE REQUEST"}
+            </p>
+            <h3 style={{ fontSize: 20, fontWeight: 800, margin: "0 0 8px 0" }}>
+              {checkoutModal.planTitle}
+            </h3>
+            <p style={{ fontSize: 13, color: "#cbd5e1", margin: "0 0 16px 0", lineHeight: 1.5 }}>
+              {isAr
+                ? `المبلغ المطلوب: ${checkoutModal.amount.toLocaleString()} ${checkoutModal.currency} (${checkoutModal.cycle === "annual" ? "سنوي" : "شهري"}). لن يتم خصم أي مبلغ أو تفعيل الباقة حتى يتم التحقق من الدفع.`
+                : `Selected billing: ${checkoutModal.amount.toLocaleString()} ${checkoutModal.currency} (${checkoutModal.cycle}). Payment verification is required before activation — no charge has been made.`}
+            </p>
+
+            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                onClick={() => setCheckoutModal(null)}
+                style={{
+                  padding: "10px 16px",
+                  borderRadius: 10,
+                  background: "rgba(255,255,255,0.06)",
+                  border: "1px solid rgba(255,255,255,0.16)",
+                  color: "#e2e8f0",
+                  fontWeight: 600,
+                  fontSize: 13,
+                  cursor: "pointer",
+                }}
+              >
+                {isAr ? "إلغاء" : "Cancel"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const title = checkoutModal.planTitle
+                  setCheckoutModal(null)
+                  showStatusNotice(
+                    isAr
+                      ? `مطلوب التحقق من الدفع قبل تفعيل ${title}. لم يتم خصم أي مبلغ.`
+                      : `Payment verification required before ${title} activates. No charge has been made.`
+                  )
+                }}
+                style={{
+                  padding: "10px 16px",
+                  borderRadius: 10,
+                  background: "linear-gradient(135deg, #4f46e5, #06b6d4)",
+                  color: "#fff",
+                  fontWeight: 700,
+                  fontSize: 13,
+                  border: "none",
+                  cursor: "pointer",
+                }}
+              >
+                {isAr ? "إرسال طلب الدفع" : "Submit Payment Request"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Fawry Cash Code Modal */}
+      {fawryModal && (
+        <div
+          onClick={() => setFawryModal(null)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 1200,
+            display: "grid",
+            placeItems: "center",
+            background: "rgba(0,0,0,0.85)",
+            backdropFilter: "blur(8px)",
+            padding: 16,
+            paddingTop: "max(24px, env(safe-area-inset-top))",
+            overflowY: "auto",
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Fawry payment reference"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: "relative",
               maxWidth: 420,
               width: "100%",
               padding: 24,
@@ -551,6 +786,30 @@ export function PlansPage({
               textAlign: "center",
             }}
           >
+            <button
+              type="button"
+              aria-label="Close Fawry dialog"
+              onClick={() => setFawryModal(null)}
+              style={{
+                position: "absolute",
+                top: 14,
+                right: 14,
+                width: 34,
+                height: 34,
+                borderRadius: 10,
+                background: "rgba(255,255,255,0.08)",
+                border: "1px solid rgba(255,255,255,0.16)",
+                color: "#fff",
+                display: "grid",
+                placeItems: "center",
+                cursor: "pointer",
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+
             <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 48, height: 48, borderRadius: 12, background: "rgba(245, 158, 11, 0.14)", color: "#fbbf24", marginBottom: 10 }}>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -589,27 +848,49 @@ export function PlansPage({
                 : "Present this 10-digit code at any Fawry retail kiosk or supermarket. Pay under service code 788."}
             </p>
 
-            <button
-              type="button"
-              onClick={() => {
-                setActivePlan(fawryModal.plan)
-                if (onSelectPlan) onSelectPlan(fawryModal.plan)
-                setFawryModal(null)
-              }}
-              style={{
-                width: "100%",
-                padding: "10px",
-                borderRadius: 10,
-                background: "linear-gradient(135deg, #f59e0b, #d97706)",
-                color: "#000",
-                fontWeight: 800,
-                fontSize: 13,
-                border: "none",
-                cursor: "pointer",
-              }}
-            >
-              {isAr ? "تم، تفعيل الباقة والعودة" : "Done, Activate & Return"}
-            </button>
+            <div style={{ display: "flex", gap: 10 }}>
+              <button
+                type="button"
+                onClick={() => setFawryModal(null)}
+                style={{
+                  padding: "10px 14px",
+                  borderRadius: 10,
+                  background: "rgba(255,255,255,0.06)",
+                  border: "1px solid rgba(255,255,255,0.16)",
+                  color: "#e2e8f0",
+                  fontWeight: 600,
+                  fontSize: 13,
+                  cursor: "pointer",
+                }}
+              >
+                {isAr ? "إلغاء" : "Cancel"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const code = fawryModal.code
+                  setFawryModal(null)
+                  showStatusNotice(
+                    isAr
+                      ? `تم حفظ الرقم المرجعي ${code}. تظل الباقة قيد الانتظار حتى التحقق من الدفع.`
+                      : `Fawry reference ${code} saved. Plan remains pending until payment verification.`
+                  )
+                }}
+                style={{
+                  flex: 1,
+                  padding: "10px",
+                  borderRadius: 10,
+                  background: "linear-gradient(135deg, #f59e0b, #d97706)",
+                  color: "#000",
+                  fontWeight: 800,
+                  fontSize: 13,
+                  border: "none",
+                  cursor: "pointer",
+                }}
+              >
+                {isAr ? "تم حفظ الرقم المرجعي" : "I Saved the Reference Code"}
+              </button>
+            </div>
           </div>
         </div>
       )}
