@@ -168,8 +168,11 @@ export function PlansPage({
             <span style={{ fontSize: 10, fontFamily: "monospace", color: "var(--muted)", textTransform: "uppercase", display: "block" }}>
               {isAr ? "باقتك النشطة حالياً" : "Current Active Plan"}
             </span>
-            <strong style={{ fontSize: 18, color: "#38bdf8", fontFamily: "'Space Grotesk', sans-serif" }}>
-              ⚡ {activePlan}
+            <strong style={{ fontSize: 18, color: "#38bdf8", fontFamily: "'Space Grotesk', sans-serif", display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              {activePlan}
             </strong>
           </div>
         </div>
@@ -228,11 +231,19 @@ export function PlansPage({
                 fontWeight: 700,
                 border: "none",
                 cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
                 background: currency === "EGP" ? "linear-gradient(135deg, #059669, #0d9488)" : "transparent",
                 color: currency === "EGP" ? "#fff" : "var(--muted)",
               }}
             >
-              🇪🇬 {isAr ? "الجنيه المصري (EGP)" : "EGP (Egypt PPP)"}
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="12" rx="2" />
+                <circle cx="12" cy="12" r="2" />
+                <path d="M6 12h.01M18 12h.01" />
+              </svg>
+              {isAr ? "الجنيه المصري (EGP)" : "EGP (Egypt PPP)"}
             </button>
             <button
               type="button"
@@ -244,11 +255,19 @@ export function PlansPage({
                 fontWeight: 700,
                 border: "none",
                 cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
                 background: currency === "USD" ? "linear-gradient(135deg, #4f46e5, #06b6d4)" : "transparent",
                 color: currency === "USD" ? "#fff" : "var(--muted)",
               }}
             >
-              🌐 {isAr ? "دولار أمريكي (USD)" : "USD (Global)"}
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+              {isAr ? "دولار أمريكي (USD)" : "USD (Global)"}
             </button>
           </div>
         </div>
@@ -311,17 +330,32 @@ export function PlansPage({
           {isAr ? "طرق السداد المعتمدة في مصر:" : "Egyptian Local Payment Methods:"}
         </span>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <span style={{ padding: "3px 8px", borderRadius: 6, background: "rgba(255,255,255,0.06)", color: "#38bdf8" }}>
-            💳 Meeza (بطاقة ميزة)
+          <span style={{ padding: "3px 8px", borderRadius: 6, background: "rgba(255,255,255,0.06)", color: "#38bdf8", display: "inline-flex", alignItems: "center", gap: 5 }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+              <line x1="1" y1="10" x2="23" y2="10" />
+            </svg>
+            Meeza (بطاقة ميزة)
           </span>
-          <span style={{ padding: "3px 8px", borderRadius: 6, background: "rgba(255,255,255,0.06)", color: "#f59e0b" }}>
-            🏪 Fawry Pay (فوري كاش)
+          <span style={{ padding: "3px 8px", borderRadius: 6, background: "rgba(255,255,255,0.06)", color: "#f59e0b", display: "inline-flex", alignItems: "center", gap: 5 }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+            Fawry Pay (فوري كاش)
           </span>
-          <span style={{ padding: "3px 8px", borderRadius: 6, background: "rgba(255,255,255,0.06)", color: "#10b981" }}>
-            📱 Vodafone Cash / InstaPay
+          <span style={{ padding: "3px 8px", borderRadius: 6, background: "rgba(255,255,255,0.06)", color: "#10b981", display: "inline-flex", alignItems: "center", gap: 5 }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+              <line x1="12" y1="18" x2="12.01" y2="18" />
+            </svg>
+            Vodafone Cash / InstaPay
           </span>
-          <span style={{ padding: "3px 8px", borderRadius: 6, background: "rgba(255,255,255,0.06)", color: "#a855f7" }}>
-            🏦 Visa / Mastercard
+          <span style={{ padding: "3px 8px", borderRadius: 6, background: "rgba(255,255,255,0.06)", color: "#a855f7", display: "inline-flex", alignItems: "center", gap: 5 }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3" />
+            </svg>
+            Visa / Mastercard
           </span>
         </div>
       </div>
@@ -471,9 +505,17 @@ export function PlansPage({
                       border: "1px solid rgba(245, 158, 11, 0.3)",
                       color: "#fbbf24",
                       cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 6,
                     }}
                   >
-                    🏪 {isAr ? "كود فوري كاش للدفع" : "Pay Cash via Fawry Code"}
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                      <polyline points="9 22 9 12 15 12 15 22" />
+                    </svg>
+                    {isAr ? "كود فوري كاش للدفع" : "Pay Cash via Fawry Code"}
                   </button>
                 )}
               </div>
@@ -509,7 +551,12 @@ export function PlansPage({
               textAlign: "center",
             }}
           >
-            <div style={{ fontSize: 32, marginBottom: 8 }}>🏪</div>
+            <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 48, height: 48, borderRadius: 12, background: "rgba(245, 158, 11, 0.14)", color: "#fbbf24", marginBottom: 10 }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+            </div>
             <h3 style={{ fontSize: 18, fontWeight: 800, color: "#fbbf24", margin: "0 0 6px 0" }}>
               {isAr ? "كود السداد النقدي عبر فوري" : "Fawry Cash Payment Reference"}
             </h3>

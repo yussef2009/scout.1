@@ -86,20 +86,17 @@ function isPathForbidden(pathname) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const host = req.headers.host || 'localhost';
   const origin = req.headers.origin;
 
-  // Security: Restrict allowed CORS origins to localhost, local dev server, and scot.ai domains
+  // Security: Restrict allowed CORS origins strictly against allowlist
   const isAllowedOrigin = !origin ||
-    origin === `http://${host}` ||
-    origin === `https://${host}` ||
     /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
-    origin.endsWith('.scot.ai');
+    /^https?:\/\/([a-z0-9-]+\.)*scot\.ai(:\d+)?$/.test(origin);
 
   if (origin && isAllowedOrigin) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   } else if (!origin) {
-    res.setHeader('Access-Control-Allow-Origin', `http://${host}`);
+    res.setHeader('Access-Control-Allow-Origin', '*');
   } else {
     res.setHeader('Access-Control-Allow-Origin', 'null');
   }
@@ -170,10 +167,13 @@ const server = http.createServer(async (req, res) => {
         const model = ALLOWED_MODELS.has(requestedModel) ? requestedModel : 'gemini-2.5-flash';
         const payload = parsed.body || parsed;
 
-        const targetUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${GEMINI_API_KEY}`;
+        const targetUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
         const fetchRes = await fetch(targetUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': GEMINI_API_KEY,
+          },
           body: JSON.stringify(payload),
         });
 
@@ -201,11 +201,12 @@ const server = http.createServer(async (req, res) => {
   const hasDist = fs.existsSync(distDir);
   const staticRoot = hasDist ? distDir : __dirname;
 
+  const resolvedStaticRoot = path.resolve(staticRoot);
   const safeRelPath = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
-  const resolvedPath = path.resolve(staticRoot, safeRelPath);
+  const resolvedPath = path.resolve(resolvedStaticRoot, safeRelPath);
 
   // Security check: Prevent path traversal outside static root
-  if (!resolvedPath.startsWith(path.resolve(staticRoot))) {
+  if (resolvedPath !== resolvedStaticRoot && !resolvedPath.startsWith(resolvedStaticRoot + path.sep)) {
     res.writeHead(403, { 'Content-Type': 'text/plain' });
     res.end('Forbidden');
     return;

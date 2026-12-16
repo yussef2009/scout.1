@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from "react"
-import { type FeedPost, type PostComment } from "./ReelCard9x16"
-import { type AttachedReportData } from "./ScoutReportViewerModal"
+import {
+  type FeedPost,
+  type PostComment,
+  isVideoMediaUrl,
+} from "../features/explore/ExploreView"
 
 export interface ReelsStreamModalProps {
   isOpen: boolean
@@ -62,6 +65,21 @@ export function ReelsStreamModal({
 
   const containerRef = useRef<HTMLDivElement>(null)
   const itemRefs = useRef<(HTMLDivElement | null)[]>([])
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([])
+
+  // Sync active video play/pause and mute state
+  useEffect(() => {
+    if (!isOpen) return
+    videoRefs.current.forEach((vid, idx) => {
+      if (!vid) return
+      vid.muted = isAudioMuted
+      if (idx === activeIndex && isPlaying) {
+        vid.play().catch(() => {})
+      } else {
+        vid.pause()
+      }
+    })
+  }, [isOpen, activeIndex, isPlaying, isAudioMuted])
 
   // Scroll to initial index on open
   useEffect(() => {
@@ -138,18 +156,33 @@ export function ReelsStreamModal({
 
   return (
     <div
-      className="fixed inset-0 z-[9999] bg-black text-white flex flex-col items-center justify-center overflow-hidden animate-fadeIn"
+      className="fixed inset-0 z-[9999] bg-black text-white flex flex-col items-center justify-center overflow-hidden animate-fadeIn motion-reduce:animate-none"
       role="dialog"
+      aria-modal="true"
       aria-label="Instagram Style Fullscreen Reels Stream"
     >
       {/* Top Floating App Bar */}
       <header className="absolute top-0 inset-x-0 z-50 flex items-center justify-between px-4 sm:px-6 py-4 bg-gradient-to-b from-black/80 via-black/40 to-transparent pointer-events-auto">
         <div className="flex items-center gap-2">
-          <span className="text-xl">📹</span>
-          <h2 className="text-sm sm:text-base font-black tracking-wider uppercase text-white font-mono flex items-center gap-1.5">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="text-amber-400"
+            aria-hidden="true"
+          >
+            <path d="m22 8-6 4 6 4V8Z" />
+            <rect width="14" height="12" x="2" y="6" rx="2" ry="2" />
+          </svg>
+          <h2 className="text-sm sm:text-base font-black tracking-wider uppercase text-white font-mono flex items-center gap-2">
             <span>REELS STREAM</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-600 text-white font-bold animate-pulse">
-              LIVE
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold">
+              {activeIndex + 1} / {effectiveReels.length}
             </span>
           </h2>
         </div>
@@ -158,19 +191,63 @@ export function ReelsStreamModal({
           <button
             type="button"
             onClick={() => setIsAudioMuted(!isAudioMuted)}
-            className="px-3 py-1.5 rounded-full bg-black/60 border border-white/20 text-xs font-mono font-bold text-neutral-200 hover:text-white flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-md"
+            className="px-3 py-1.5 rounded-full bg-black/60 border border-white/20 text-xs font-mono font-bold text-neutral-200 hover:text-white flex items-center gap-1.5 transition-all motion-reduce:transition-none cursor-pointer backdrop-blur-md"
             aria-label={isAudioMuted ? "Unmute reel audio" : "Mute reel audio"}
           >
-            <span>{isAudioMuted ? "🔇 MUTED" : "🔊 AUDIO ON"}</span>
+            {isAudioMuted ? (
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            ) : (
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+              </svg>
+            )}
+            <span>{isAudioMuted ? "MUTED" : "AUDIO ON"}</span>
           </button>
 
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-black/60 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white text-base transition-all cursor-pointer backdrop-blur-md"
+            className="w-9 h-9 rounded-full bg-black/60 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white text-base transition-all motion-reduce:transition-none cursor-pointer backdrop-blur-md"
             aria-label="Close reels stream"
           >
-            ✕
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
           </button>
         </div>
       </header>
@@ -195,7 +272,9 @@ export function ReelsStreamModal({
           return (
             <div
               key={post.id}
-              ref={(el) => (itemRefs.current[index] = el)}
+              ref={(el) => {
+                itemRefs.current[index] = el
+              }}
               className="w-full h-screen min-h-screen snap-start snap-always relative flex items-center justify-center bg-black overflow-hidden"
               style={{ height: "100vh" }}
             >
@@ -205,15 +284,35 @@ export function ReelsStreamModal({
                 onDoubleClick={() => handleDoubleTap(post)}
               >
                 {/* Background Video / Media */}
-                <img
-                  src={mediaSource}
-                  alt={post.content || "Reel media"}
-                  className="w-full h-full object-cover pointer-events-none"
-                  style={{
-                    opacity: isActive ? 1 : 0.4,
-                    transition: "opacity 0.3s ease",
-                  }}
-                />
+                {isVideoMediaUrl(post.videoUrl) ? (
+                  <video
+                    ref={(el) => {
+                      videoRefs.current[index] = el
+                    }}
+                    src={post.videoUrl}
+                    poster={post.mediaUrl}
+                    loop
+                    playsInline
+                    muted={isAudioMuted}
+                    autoPlay={isActive}
+                    aria-label={post.content || "Reel video"}
+                    className="w-full h-full object-cover pointer-events-none"
+                    style={{
+                      opacity: isActive ? 1 : 0.4,
+                      transition: "opacity 0.3s ease",
+                    }}
+                  />
+                ) : (
+                  <img
+                    src={mediaSource}
+                    alt={post.content || "Reel media"}
+                    className="w-full h-full object-cover pointer-events-none"
+                    style={{
+                      opacity: isActive ? 1 : 0.4,
+                      transition: "opacity 0.3s ease",
+                    }}
+                  />
+                )}
 
                 {/* Cyber Cinematic Scanlines & Vignette */}
                 <div
@@ -226,17 +325,26 @@ export function ReelsStreamModal({
 
                 {/* Double-Tap Heart Burst Animation */}
                 {heartBurstPostId === post.id && (
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-40 animate-ping">
-                    <span className="text-8xl drop-shadow-[0_0_25px_rgba(239,68,68,0.8)]">
-                      ❤️
-                    </span>
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-40 animate-ping motion-reduce:animate-none">
+                    <svg
+                      width="84"
+                      height="84"
+                      viewBox="0 0 24 24"
+                      fill="#ef4444"
+                      stroke="#ef4444"
+                      strokeWidth="1.5"
+                      className="drop-shadow-[0_0_25px_rgba(239,68,68,0.8)]"
+                      aria-hidden="true"
+                    >
+                      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                    </svg>
                   </div>
                 )}
 
                 {/* Top Corner Reticles (Instagram + HUD) */}
                 <div className="absolute top-4 left-4 z-20 flex items-center gap-2">
                   <span className="px-2 py-0.5 rounded-full bg-black/60 border border-amber-400/50 text-[10px] font-mono text-amber-300 font-bold backdrop-blur-md flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none" />
                     60 FPS CV
                   </span>
                   {post.rating && (
@@ -249,8 +357,13 @@ export function ReelsStreamModal({
                 {/* Right Vertical Action Bar (Instagram Layout) */}
                 <aside className="absolute right-3 sm:right-4 bottom-20 z-30 flex flex-col items-center gap-4.5">
                   {/* Author Avatar with Gradient Story Ring */}
-                  <div className="relative group cursor-pointer" onClick={() => onSelectProfile?.(post.authorName)}>
-                    <div className="w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-amber-400 via-rose-500 to-emerald-400 shadow-lg">
+                  <div className="relative group">
+                    <button
+                      type="button"
+                      onClick={() => onSelectProfile?.(post.authorName)}
+                      aria-label={`View ${post.authorName} profile`}
+                      className="w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-amber-400 via-rose-500 to-emerald-400 shadow-lg cursor-pointer border-0 block"
+                    >
                       <img
                         src={post.authorImage}
                         alt={post.authorName}
@@ -260,7 +373,7 @@ export function ReelsStreamModal({
                             "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&h=160&q=80"
                         }}
                       />
-                    </div>
+                    </button>
                     {!isFollowing && (
                       <button
                         type="button"
@@ -281,12 +394,24 @@ export function ReelsStreamModal({
                     <button
                       type="button"
                       onClick={() => onToggleLike(post.id)}
-                      className={`w-11 h-11 rounded-full flex items-center justify-center text-2xl transition-transform active:scale-125 cursor-pointer backdrop-blur-md ${
+                      className={`w-11 h-11 rounded-full flex items-center justify-center transition-transform motion-reduce:transition-none active:scale-125 cursor-pointer backdrop-blur-md ${
                         isLiked ? "bg-red-600/20 text-red-500 scale-110" : "bg-black/50 text-white hover:bg-black/70"
                       }`}
                       aria-label={isLiked ? "Unlike reel" : "Like reel"}
                     >
-                      {isLiked ? "❤️" : "🤍"}
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill={isLiked ? "currentColor" : "none"}
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                      </svg>
                     </button>
                     <span className="text-[11px] font-mono font-bold text-white drop-shadow">
                       {post.likes}
@@ -298,10 +423,22 @@ export function ReelsStreamModal({
                     <button
                       type="button"
                       onClick={() => setCommentsOpenPostId(commentsOpenPostId === post.id ? null : post.id)}
-                      className="w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center text-xl transition-transform active:scale-110 cursor-pointer backdrop-blur-md"
+                      className="w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center transition-transform motion-reduce:transition-none active:scale-110 cursor-pointer backdrop-blur-md"
                       aria-label="View and add comments"
                     >
-                      💬
+                      <svg
+                        width="19"
+                        height="19"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                      </svg>
                     </button>
                     <span className="text-[11px] font-mono font-bold text-white drop-shadow">
                       {commentsList.length || post.commentsCount || 0}
@@ -313,10 +450,26 @@ export function ReelsStreamModal({
                     <button
                       type="button"
                       onClick={() => onShare(post)}
-                      className="w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center text-xl transition-transform active:scale-110 cursor-pointer backdrop-blur-md"
+                      className="w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center transition-transform motion-reduce:transition-none active:scale-110 cursor-pointer backdrop-blur-md"
                       aria-label="Share reel"
                     >
-                      ↗️
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="18" cy="5" r="3" />
+                        <circle cx="6" cy="12" r="3" />
+                        <circle cx="18" cy="19" r="3" />
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                      </svg>
                     </button>
                     <span className="text-[10px] font-mono text-neutral-300 drop-shadow">
                       Share
@@ -328,12 +481,24 @@ export function ReelsStreamModal({
                     <button
                       type="button"
                       onClick={() => onSaveToVault?.(post.id)}
-                      className={`w-11 h-11 rounded-full flex items-center justify-center text-xl transition-transform active:scale-110 cursor-pointer backdrop-blur-md ${
+                      className={`w-11 h-11 rounded-full flex items-center justify-center transition-transform motion-reduce:transition-none active:scale-110 cursor-pointer backdrop-blur-md ${
                         isSaved ? "bg-amber-400 text-black shadow-lg shadow-amber-500/30" : "bg-black/50 text-white hover:bg-black/70"
                       }`}
                       aria-label={isSaved ? "Remove from Scout Vault" : "Save to Scout Vault"}
                     >
-                      🏷️
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill={isSaved ? "currentColor" : "none"}
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                      </svg>
                     </button>
                     <span className="text-[10px] font-mono text-neutral-300 drop-shadow">
                       Vault
@@ -346,11 +511,26 @@ export function ReelsStreamModal({
                       <button
                         type="button"
                         onClick={() => onOpenReport?.(post)}
-                        className="w-11 h-11 rounded-full bg-gradient-to-tr from-amber-400 to-amber-600 text-black font-black flex items-center justify-center text-lg shadow-lg shadow-amber-500/30 transition-transform active:scale-110 cursor-pointer animate-pulse"
+                        className="w-11 h-11 rounded-full bg-gradient-to-tr from-amber-400 to-amber-600 text-black font-black flex items-center justify-center shadow-lg shadow-amber-500/30 transition-transform motion-reduce:transition-none active:scale-110 cursor-pointer"
                         title="View Attached Scout Dossier"
                         aria-label="View Attached Scout Dossier"
                       >
-                        📑
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                          <polyline points="14 2 14 8 20 8" />
+                          <line x1="16" y1="13" x2="8" y2="13" />
+                          <line x1="16" y1="17" x2="8" y2="17" />
+                        </svg>
                       </button>
                       <span className="text-[9px] font-mono font-bold text-amber-300 drop-shadow">
                         REPORT
@@ -359,9 +539,23 @@ export function ReelsStreamModal({
                   )}
 
                   {/* Rotating Music Disc (Instagram Style) */}
-                  <div className="mt-1 w-9 h-9 rounded-full border border-amber-400/40 p-1 bg-black/80 flex items-center justify-center animate-spin" style={{ animationDuration: "5s" }}>
-                    <div className="w-full h-full rounded-full bg-neutral-900 border border-neutral-700 flex items-center justify-center text-amber-400 text-[10px]">
-                      🎵
+                  <div className="mt-1 w-9 h-9 rounded-full border border-amber-400/40 p-1 bg-black/80 flex items-center justify-center animate-spin motion-reduce:animate-none" style={{ animationDuration: "5s" }}>
+                    <div className="w-full h-full rounded-full bg-neutral-900 border border-neutral-700 flex items-center justify-center text-amber-400">
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M9 18V5l12-2v13" />
+                        <circle cx="6" cy="18" r="3" />
+                        <circle cx="18" cy="16" r="3" />
+                      </svg>
                     </div>
                   </div>
                 </aside>
@@ -370,12 +564,13 @@ export function ReelsStreamModal({
                 <div className="absolute bottom-0 inset-x-0 p-4 pb-6 z-20 flex flex-col gap-2 bg-gradient-to-t from-black via-black/80 to-transparent pointer-events-auto max-w-[calc(100%-60px)]">
                   {/* Author Row */}
                   <div className="flex items-center gap-2 flex-wrap">
-                    <strong
-                      className="text-sm font-bold text-white hover:text-amber-300 transition-colors cursor-pointer"
+                    <button
+                      type="button"
+                      className="text-sm font-bold text-white hover:text-amber-300 transition-colors motion-reduce:transition-none cursor-pointer bg-transparent border-0 p-0 text-left"
                       onClick={() => onSelectProfile?.(post.authorName)}
                     >
-                      {post.authorName}
-                    </strong>
+                      <strong>{post.authorName}</strong>
+                    </button>
                     {post.isVerified && (
                       <span className="text-amber-400 text-xs" title="Verified Athletic Identity">
                         ✓
@@ -425,7 +620,22 @@ export function ReelsStreamModal({
                       onClick={() => onOpenReport?.(post)}
                       className="self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 text-[11px] font-mono font-bold transition-all cursor-pointer shadow-sm shadow-amber-500/10"
                     >
-                      <span>📑</span>
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                      </svg>
                       <span>Scout Report Attached ({post.ratingGrade || "A"} - {post.rating || 94}/100)</span>
                       <span className="text-amber-200">→</span>
                     </button>

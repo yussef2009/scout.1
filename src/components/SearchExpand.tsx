@@ -173,6 +173,7 @@ export function SearchExpand({
         ref={inputRef}
         className="search-input"
         placeholder={placeholder}
+        aria-label={placeholder || "Search"}
         value={value}
         onChange={handleInputChange}
         onKeyDown={handleKeyDown}

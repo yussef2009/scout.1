@@ -73,6 +73,9 @@ describe("New Features Suite: Reels Stream, Media Editor, Live Stream Analysis &
   const sampleProfiles: DirectoryProfile[] = [
     {
       id: "p-1",
+      rank: 1,
+      trend: "up",
+      bio: "Verified recruit",
       name: "Marcus Vance",
       role: "Player",
       town: "Athens",

@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest"
 import { cleanup } from "@testing-library/react"
-import { afterEach } from "vitest"
+import { afterEach, vi } from "vitest"
 
 // Automatically cleanup after each test
 afterEach(() => {
@@ -9,8 +9,8 @@ afterEach(() => {
   sessionStorage.clear()
 })
 
-// Polyfill window.scrollTo if missing in JSDOM
+// Polyfill window.scrollTo in JSDOM (replace non-implemented stub)
 if (typeof window !== "undefined") {
-  window.scrollTo = window.scrollTo || (() => {})
+  window.scrollTo = vi.fn()
 }
 

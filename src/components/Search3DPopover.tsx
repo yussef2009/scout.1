@@ -12,7 +12,6 @@ export interface Search3DPopoverProps {
   lang?: "en" | "ar"
   onNavigateView?: (view: string, detail?: any) => void
   onOpenLiveStream?: () => void
-  onOpenReel?: (reelId: string) => void
 }
 
 export function Search3DPopover({
@@ -33,7 +32,6 @@ export function Search3DPopover({
   lang = "en",
   onNavigateView,
   onOpenLiveStream,
-  onOpenReel,
 }: Search3DPopoverProps) {
   const [searchTerm, setSearchTerm] = useState(initialTerm)
   const [categoryFilter, setCategoryFilter] = useState<"All" | "Accounts" | "Dashboard" | "Live">("All")
@@ -323,7 +321,9 @@ export function Search3DPopover({
                 fontSize: "12px",
               }}
             >
-              <div style={{ marginBottom: "6px" }}>🔍</div>
+              <div style={{ marginBottom: "6px", display: "flex", justifyContent: "center", color: "rgba(255, 255, 255, 0.55)" }}>
+                <Icon name="search" size={22} />
+              </div>
               <strong style={{ color: "rgba(255, 255, 255, 0.8)", display: "block" }}>
                 NO PROFILES MATCH
               </strong>
@@ -341,8 +341,16 @@ export function Search3DPopover({
                     {filteredDashboards.map((dash) => (
                       <div
                         key={dash.id}
+                        role="button"
+                        tabIndex={0}
                         className="search-3d-row cursor-pointer"
                         onClick={() => handleSelectDashboardItem(dash.view)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault()
+                            handleSelectDashboardItem(dash.view)
+                          }
+                        }}
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                           <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
@@ -385,12 +393,23 @@ export function Search3DPopover({
                     {filteredLive.map((live) => (
                       <div
                         key={live.id}
+                        role="button"
+                        tabIndex={0}
                         className="search-3d-row cursor-pointer border-red-500/30 bg-red-950/20"
                         onClick={handleSelectLiveStream}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault()
+                            handleSelectLiveStream()
+                          }
+                        }}
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                          <div className="w-8 h-8 rounded-lg bg-red-600 text-white font-bold flex items-center justify-center shrink-0 animate-pulse text-xs">
-                            🔴
+                          <div className="w-8 h-8 rounded-lg bg-red-600 text-white font-bold flex items-center justify-center shrink-0">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                              <circle cx="12" cy="12" r="5" />
+                              <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.5" />
+                            </svg>
                           </div>
                           <div className="search-3d-profile-info">
                             <div className="search-3d-name-row">
@@ -428,8 +447,17 @@ export function Search3DPopover({
                     {filteredProfiles.map((p) => (
                       <div
                         key={p.id}
+                        role="button"
+                        tabIndex={0}
                         className="search-3d-row"
                         onClick={() => { onClose(); onSelectProfile(p); }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault()
+                            onClose()
+                            onSelectProfile(p)
+                          }
+                        }}
                         data-testid={`search-result-${p.id}`}
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>

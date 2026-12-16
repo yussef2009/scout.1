@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react"
 import { Icon } from "../App"
 import type { VideoAnalysisReport } from "../video-analysis"
+import { STORAGE_KEYS } from "../services/storageKeys"
 
 export interface SavedScoutReport {
   id: string
@@ -34,7 +35,7 @@ export const ScoutVaultModal: React.FC<ScoutVaultModalProps> = ({
   useEffect(() => {
     if (!isOpen) return
     try {
-      const stored = localStorage.getItem("scot_player_vault")
+      const stored = localStorage.getItem(STORAGE_KEYS.PLAYER_VAULT)
       if (stored) {
         setReports(JSON.parse(stored))
       } else {
@@ -108,7 +109,7 @@ export const ScoutVaultModal: React.FC<ScoutVaultModalProps> = ({
           },
         ]
         setReports(defaultReports)
-        localStorage.setItem("scot_player_vault", JSON.stringify(defaultReports))
+        localStorage.setItem(STORAGE_KEYS.PLAYER_VAULT, JSON.stringify(defaultReports))
       }
     } catch {}
   }, [isOpen])

@@ -1,40 +1,11 @@
 import React, { useState } from "react"
+import {
+  type FeedPost,
+  type PostComment,
+  calculateGrade,
+} from "../features/explore/ExploreView"
 
-export type PostComment = {
-  id: string
-  authorName: string
-  authorRole: string
-  content: string
-  timestamp: string
-}
-
-export type FeedPost = {
-  id: string
-  authorName: string
-  authorRole: "Player" | "Club" | "Scout"
-  authorImage: string
-  sport: string
-  timestamp: string
-  content: string
-  mediaUrl?: string
-  likes: number
-  isLiked?: boolean
-  commentsCount: number
-  comments?: PostComment[]
-  metrics?: { label: string; value: string }[]
-  isVerified?: boolean
-  postType?: "dispatch" | "reel" | "news"
-  streamType?: "dispatch" | "reel" | "news"
-  rating?: number
-  ratingGrade?: string
-  newsCategory?: string
-  newsHeadline?: string
-  videoUrl?: string
-  isFollowing?: boolean
-  isAudioMuted?: boolean
-  isMuted?: boolean
-  sharesCount?: number
-}
+export { type FeedPost, type PostComment, calculateGrade }
 
 export interface SocialPostCardProps {
   post: FeedPost
@@ -52,19 +23,6 @@ export interface SocialPostCardProps {
   currentUserRole?: string
   isSaved?: boolean
   onOpenReport?: (post: FeedPost) => void
-}
-
-export function calculateGrade(rating: number): string {
-  if (rating >= 96) return "A+"
-  if (rating >= 93) return "A"
-  if (rating >= 90) return "A-"
-  if (rating >= 85) return "B+"
-  if (rating >= 80) return "B"
-  if (rating >= 75) return "B-"
-  if (rating >= 70) return "C+"
-  if (rating >= 65) return "C"
-  if (rating >= 60) return "C-"
-  return "D"
 }
 
 export function SocialPostCard({
@@ -152,8 +110,11 @@ export function SocialPostCard({
     >
       {/* Post Header */}
       <div className="post-header">
-        <div
-          className={`post-avatar-wrap role-${post.authorRole.toLowerCase()}`}
+        <button
+          type="button"
+          className={`post-avatar-wrap role-${post.authorRole.toLowerCase()} p-0 border-0 bg-transparent cursor-pointer`}
+          onClick={() => onSelectProfile?.(post.authorName)}
+          aria-label={`View ${post.authorName} profile`}
         >
           <img
             src={post.authorImage}
@@ -162,18 +123,18 @@ export function SocialPostCard({
               e.currentTarget.src =
                 "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&h=160&q=80"
             }}
-            onClick={() => onSelectProfile?.(post.authorName)}
           />
-        </div>
+        </button>
 
         <div className="post-header-info">
           <div className="post-author-row flex items-center gap-1.5 flex-wrap">
-            <strong
-              className="cursor-pointer hover:text-amber-300 transition-colors"
+            <button
+              type="button"
+              className="bg-transparent border-0 p-0 text-left font-bold text-inherit cursor-pointer hover:text-amber-300 transition-colors motion-reduce:transition-none"
               onClick={() => onSelectProfile?.(post.authorName)}
             >
-              {post.authorName}
-            </strong>
+              <strong>{post.authorName}</strong>
+            </button>
             {post.isVerified && (
               <span
                 className="verified-shield-icon text-amber-400 inline-flex items-center"
@@ -326,7 +287,22 @@ export function SocialPostCard({
           onClick={() => onOpenReport?.(post)}
           className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold transition-all my-2 cursor-pointer shadow-sm shadow-amber-500/10"
         >
-          <span>📑</span>
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
           <span>Scout Report Attached ({post.ratingGrade || "A"} · {post.rating || 94}/100)</span>
           <span className="text-amber-200">View Dossier →</span>
         </button>

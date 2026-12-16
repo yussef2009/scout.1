@@ -1,40 +1,11 @@
 import React, { useState } from "react"
+import {
+  type FeedPost,
+  type PostComment,
+  calculateGrade,
+} from "../features/explore/ExploreView"
 
-export type PostComment = {
-  id: string
-  authorName: string
-  authorRole: string
-  content: string
-  timestamp: string
-}
-
-export type FeedPost = {
-  id: string
-  authorName: string
-  authorRole: "Player" | "Club" | "Scout"
-  authorImage: string
-  sport: string
-  timestamp: string
-  content: string
-  mediaUrl?: string
-  likes: number
-  isLiked?: boolean
-  commentsCount: number
-  comments?: PostComment[]
-  metrics?: { label: string; value: string }[]
-  isVerified?: boolean
-  postType?: "dispatch" | "reel" | "news"
-  streamType?: "dispatch" | "reel" | "news"
-  rating?: number
-  ratingGrade?: string
-  newsCategory?: string
-  newsHeadline?: string
-  videoUrl?: string
-  isFollowing?: boolean
-  isAudioMuted?: boolean
-  isMuted?: boolean
-  sharesCount?: number
-}
+export { type FeedPost, type PostComment, calculateGrade }
 
 export interface NewsBulletinCardProps {
   post: FeedPost
@@ -51,19 +22,6 @@ export interface NewsBulletinCardProps {
   currentUserName?: string
   currentUserRole?: string
   isSaved?: boolean
-}
-
-export function calculateGrade(rating: number): string {
-  if (rating >= 96) return "A+"
-  if (rating >= 93) return "A"
-  if (rating >= 90) return "A-"
-  if (rating >= 85) return "B+"
-  if (rating >= 80) return "B"
-  if (rating >= 75) return "B-"
-  if (rating >= 70) return "C+"
-  if (rating >= 65) return "C"
-  if (rating >= 60) return "C-"
-  return "D"
 }
 
 export function NewsBulletinCard({
@@ -183,7 +141,7 @@ export function NewsBulletinCard({
           <span
             className={`bulletin-category-tag inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider uppercase border ${categoryBadgeClass}`}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse motion-reduce:animate-none" />
             {categoryUpper}
           </span>
           <span className="sport-indicator-chip text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-white/5 text-neutral-300 border border-white/10">
@@ -210,8 +168,11 @@ export function NewsBulletinCard({
 
       {/* Post Header */}
       <div className="post-header">
-        <div
-          className={`post-avatar-wrap role-${post.authorRole.toLowerCase()}`}
+        <button
+          type="button"
+          className={`post-avatar-wrap role-${post.authorRole.toLowerCase()} p-0 border-0 bg-transparent cursor-pointer`}
+          onClick={() => onSelectProfile?.(post.authorName)}
+          aria-label={`View ${post.authorName} profile`}
         >
           <img
             src={post.authorImage}
@@ -220,18 +181,18 @@ export function NewsBulletinCard({
               e.currentTarget.src =
                 "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&h=160&q=80"
             }}
-            onClick={() => onSelectProfile?.(post.authorName)}
           />
-        </div>
+        </button>
 
         <div className="post-header-info">
           <div className="post-author-row flex items-center gap-1.5">
-            <strong
-              className="cursor-pointer hover:text-amber-300 transition-colors"
+            <button
+              type="button"
+              className="bg-transparent border-0 p-0 text-left font-bold text-inherit cursor-pointer hover:text-amber-300 transition-colors motion-reduce:transition-none"
               onClick={() => onSelectProfile?.(post.authorName)}
             >
-              {post.authorName}
-            </strong>
+              <strong>{post.authorName}</strong>
+            </button>
             {post.isVerified && (
               <span
                 className="verified-shield-icon text-amber-400 inline-flex items-center"

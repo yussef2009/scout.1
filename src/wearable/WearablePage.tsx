@@ -66,7 +66,7 @@ export function WearablePage({ theme = "Dark" }: WearablePageProps) {
   const gyroUnit = lastReading?.gyroUnit || "rad/s"
 
   return (
-    <div className="page-shell wearable-page-shell">
+    <div className={`page-shell wearable-page-shell ${theme === "Light" ? "theme-light" : ""}`} data-theme={theme}>
       {/* Page Header */}
       <section className="subpage-heading wearable-heading">
         <div className="heading-content">

@@ -5,7 +5,9 @@ import {
   getAdminRegistrations,
   syncRegistrationsFromSupabase,
   verifyAndApproveRegistration,
+  verifyAndApproveRegistrationAsync,
   rejectRegistration,
+  rejectRegistrationAsync,
   getSpecialCodes,
   addSpecialCode,
   revokeSpecialCode,
@@ -127,6 +129,10 @@ export default function AdminPortalPage({
   const [newCodeRole, setNewCodeRole] = useState<"Club" | "Scout">("Club")
   const [newCodeEntity, setNewCodeEntity] = useState("")
   const [generatedCodeResult, setGeneratedCodeResult] = useState<string | null>(null)
+  const [pendingRevokeCode, setPendingRevokeCode] = useState<string | null>(null)
+  const [modalFormError, setModalFormError] = useState<string | null>(null)
+  const [isFallbackMode, setIsFallbackMode] = useState(false)
+  const [fallbackReasons, setFallbackReasons] = useState<string[]>([])
 
   // Audit Logs State
   const [auditLogs, setAuditLogs] = useState<AdminAuditLogRow[]>([])
@@ -300,6 +306,8 @@ export default function AdminPortalPage({
   // Data Fetching & Syncing
   // -------------------------------------------------------------
   const loadAllAdminData = async () => {
+    const reasons: string[] = []
+
     // 1. Registrations & Codes
     const syncedRegs = await syncRegistrationsFromSupabase()
     setRegistrations(syncedRegs)
@@ -310,7 +318,8 @@ export default function AdminPortalPage({
     if (profs && profs.length > 0) {
       setProfiles(profs)
     } else {
-      // Local fallback profiles if table empty
+      reasons.push("profiles")
+      // Local fallback profiles if table empty or Supabase unreachable
       setProfiles([
         {
           id: "0b375a6c-ec66-4e0e-8027-9400fd568ae1",
@@ -393,6 +402,7 @@ export default function AdminPortalPage({
         setSelectedSportId(schemas[0].id)
       }
     } else {
+      reasons.push("sport schemas")
       // Default initial schemas
       const defaultSchemas: SportSchemaRow[] = [
         {
@@ -458,6 +468,7 @@ export default function AdminPortalPage({
     if (logs && logs.length > 0) {
       setAuditLogs(logs)
     } else {
+      reasons.push("audit logs")
       setAuditLogs([
         {
           id: "log-init-1",
@@ -470,6 +481,9 @@ export default function AdminPortalPage({
         },
       ])
     }
+
+    setIsFallbackMode(reasons.length > 0)
+    setFallbackReasons(reasons)
 
     // 5. Hardware WebGPU probe
     if (typeof navigator !== "undefined" && "gpu" in navigator) {
@@ -550,6 +564,22 @@ export default function AdminPortalPage({
           role: "admin",
         })
         setIsAuthorizedAdmin(true)
+
+        // Supabase Auth Bridge (Feature 6):
+        // Synchronize Supabase Auth session so database mutations to profiles
+        // and verification_requests are authorized under RLS, retaining offline fallback
+        try {
+          const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+            email: adminAuthEmail.trim(),
+            password: adminAuthPassword,
+          })
+          if (!authError && authData?.user) {
+            await evaluateAdminClearance(authData.user)
+          }
+        } catch (authErr) {
+          console.info("Offline/Local admin clearance active (Supabase Auth bridge skipped):", authErr)
+        }
+
         showToast(`Security Clearance Alpha Verified: Welcome ${matched.name}`)
         setIsAuthSubmitting(false)
         return
@@ -574,39 +604,6 @@ export default function AdminPortalPage({
     } finally {
       setIsAuthSubmitting(false)
     }
-  }
-
-  // Developer Bypass / Quick Demo Clearance
-  const handleBypassAdminLogin = () => {
-    const demoAdminProfile: ProfileRow = {
-      id: "0b375a6c-ec66-4e0e-8027-9400fd568ae1",
-      email: "yussefessam21@gmail.com",
-      full_name: "Yussef Essam (Primary Admin)",
-      role: "admin",
-      sport: "Volleyball",
-      country: "Egypt",
-      city: "Alexandria",
-      is_verified: true,
-      status: "active",
-      preferences: {},
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    }
-    saveAdminSession({
-      id: demoAdminProfile.id,
-      email: demoAdminProfile.email || "yussefessam21@gmail.com",
-      password: "admin",
-      name: demoAdminProfile.full_name,
-      role: "admin",
-    })
-    setCurrentAdminProfile(demoAdminProfile)
-    setCurrentAdminUser({
-      id: demoAdminProfile.id,
-      email: demoAdminProfile.email,
-      role: "authenticated",
-    })
-    setIsAuthorizedAdmin(true)
-    showToast("Elevated Security Clearance Alpha granted (System Administrator)")
   }
 
   const handleSignOutAdmin = async () => {
@@ -748,12 +745,18 @@ export default function AdminPortalPage({
   const pendingCount = registrations.filter((r) => r.status === "pending").length
   const verifiedCount = registrations.filter((r) => r.status === "verified").length
 
-  const handleApprove = (id: string) => {
-    const res = verifyAndApproveRegistration(id, undefined, currentAdminProfile?.email || undefined)
+  const handleApprove = async (id: string) => {
+    const res = await verifyAndApproveRegistrationAsync(id, undefined, currentAdminProfile?.email || undefined)
     if (res.success && res.code) {
       setRegistrations(getAdminRegistrations())
       setCodes(getSpecialCodes())
-      showToast(`Approved! Cryptographic code ${res.code} issued and profile accredited.`)
+      if (res.error) {
+        showToast(`Approved locally (${res.code}). Remote notice: ${res.error}`)
+      } else {
+        showToast(`Approved! Cryptographic code ${res.code} issued and profile accredited.`)
+      }
+    } else {
+      showToast(`Approval error: ${res.error || "Unable to approve registration"}`)
     }
   }
 
@@ -762,11 +765,19 @@ export default function AdminPortalPage({
     setRejectReasonInput("Federation credentials could not be verified with sporting regulatory body.")
   }
 
-  const handleConfirmReject = () => {
+  const handleConfirmReject = async () => {
     if (!rejectModalTarget) return
-    rejectRegistration(rejectModalTarget.id, rejectReasonInput, currentAdminProfile?.email || undefined)
+    const res = await rejectRegistrationAsync(rejectModalTarget.id, rejectReasonInput, currentAdminProfile?.email || undefined)
     setRegistrations(getAdminRegistrations())
-    showToast(`Accreditation request rejected for ${rejectModalTarget.name}`)
+    if (res.success) {
+      if (res.error) {
+        showToast(`Accreditation rejected for ${rejectModalTarget.name} (Remote note: ${res.error})`)
+      } else {
+        showToast(`Accreditation request rejected for ${rejectModalTarget.name}`)
+      }
+    } else {
+      showToast(`Rejection error: ${res.error || "Unable to reject registration"}`)
+    }
     setRejectModalTarget(null)
   }
 
@@ -777,9 +788,10 @@ export default function AdminPortalPage({
 
   const handleGenerateManualCode = () => {
     if (!newCodeEntity.trim()) {
-      alert("Please provide the Club or Scout entity name.")
+      setModalFormError("Please provide the Club or Scout entity name.")
       return
     }
+    setModalFormError(null)
     const generated = generateSpecialCode(newCodeRole, newCodeEntity.trim())
     addSpecialCode({
       code: generated,
@@ -801,17 +813,20 @@ export default function AdminPortalPage({
   }
 
   const handleRevokeCode = (code: string) => {
-    if (window.confirm(`Are you sure you want to revoke code ${code}?`)) {
-      revokeSpecialCode(code)
-      setCodes(getSpecialCodes())
-      showToast(`Code ${code} has been revoked.`)
-      recordAdminAuditLog({
-        action: "REVOKE_SPECIAL_CODE",
-        target_type: "special_code",
-        target_id: code,
-        admin_email: currentAdminProfile?.email || "admin@scot.io",
-      })
-    }
+    setPendingRevokeCode(code)
+  }
+
+  const confirmRevokeCode = (code: string) => {
+    revokeSpecialCode(code)
+    setCodes(getSpecialCodes())
+    setPendingRevokeCode(null)
+    showToast(`Code ${code} has been revoked.`)
+    recordAdminAuditLog({
+      action: "REVOKE_SPECIAL_CODE",
+      target_type: "special_code",
+      target_id: code,
+      admin_email: currentAdminProfile?.email || "admin@scot.io",
+    })
   }
 
   const filteredRegistrations = useMemo(() => {
@@ -895,9 +910,10 @@ export default function AdminPortalPage({
 
   const handleAddNewSport = async () => {
     if (!newSportName.trim()) {
-      alert("Please enter a sport name")
+      setModalFormError("Please enter a sport name.")
       return
     }
+    setModalFormError(null)
     const cleanId = (newSportId.trim() || newSportName.trim().toLowerCase().replace(/\s+/g, "_"))
     const newSchema: SportSchemaRow = {
       id: cleanId,
@@ -923,9 +939,10 @@ export default function AdminPortalPage({
 
   const handleAddNewMetricToSport = () => {
     if (!newMetricLabel.trim()) {
-      alert("Please enter a metric label")
+      setModalFormError("Please enter a metric label.")
       return
     }
+    setModalFormError(null)
     if (!activeSportSchema) return
 
     const key = newMetricKey.trim() || newMetricLabel.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_")
@@ -1097,15 +1114,6 @@ export default function AdminPortalPage({
             <button
               type="button"
               className="admin-secondary-btn"
-              onClick={handleBypassAdminLogin}
-              style={{ borderColor: "rgba(255, 215, 0, 0.4)", color: "#ffd700" }}
-            >
-              ELEVATE TO ADMIN (DEVELOPER PREVIEW BYPASS)
-            </button>
-
-            <button
-              type="button"
-              className="admin-secondary-btn"
               onClick={onExitAdmin}
             >
               ← RETURN TO SCOT ATHLETE DASHBOARD
@@ -1176,18 +1184,6 @@ export default function AdminPortalPage({
               {isAuthSubmitting ? "AUTHENTICATING..." : "⚡ ACCESS ADMIN GOVERNANCE PORTAL"}
             </button>
           </form>
-
-          {/* Quick Dev Switch */}
-          <div className="admin-auth-quick-dev">
-            <span>DEVELOPER PREVIEW & EVALUATION SHORTCUT:</span>
-            <button
-              type="button"
-              className="admin-auth-quick-btn"
-              onClick={handleBypassAdminLogin}
-            >
-              ⚡ Instant Enter as Primary Admin (Yussef Essam - Clearance Alpha)
-            </button>
-          </div>
 
           <div className="admin-auth-back-link">
             <button type="button" onClick={onExitAdmin}>
@@ -1271,6 +1267,34 @@ export default function AdminPortalPage({
           </button>
         </div>
       </header>
+
+      {isFallbackMode && (
+        <div
+          className="admin-error-banner"
+          role="status"
+          style={{
+            margin: "12px 24px 0",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+            background: "rgba(245, 158, 11, 0.14)",
+            borderColor: "rgba(245, 158, 11, 0.45)",
+            color: "#fbbf24",
+          }}
+        >
+          <span>
+            <strong>LOCAL FALLBACK MODE ACTIVE:</strong> Supabase is unreachable or returned empty records ({fallbackReasons.join(", ")}). Displaying cached/local fallback data instead of live production data.
+          </span>
+          <button
+            type="button"
+            className="admin-sm-btn"
+            onClick={loadAllAdminData}
+          >
+            RETRY SYNC
+          </button>
+        </div>
+      )}
 
       {/* Main Admin Workspace Shell */}
       <div className="admin-shell">
@@ -1996,16 +2020,20 @@ export default function AdminPortalPage({
                           <button
                             type="button"
                             className="admin-reissue-btn"
-                            onClick={() => {
+                            onClick={async () => {
                               const newCode = generateSpecialCode(app.role, app.name)
-                              verifyAndApproveRegistration(
+                              const res = await verifyAndApproveRegistrationAsync(
                                 app.id,
                                 `Re-issued new special access credentials: ${newCode}`,
                                 currentAdminProfile?.email || undefined
                               )
                               setRegistrations(getAdminRegistrations())
                               setCodes(getSpecialCodes())
-                              showToast(`New code ${newCode} generated for ${app.name}`)
+                              if (res.error) {
+                                showToast(`New code ${newCode} generated locally for ${app.name} (Remote note: ${res.error})`)
+                              } else {
+                                showToast(`New code ${newCode} generated for ${app.name}`)
+                              }
                             }}
                           >
                             ↻ RE-ISSUE NEW SPECIAL CODE
@@ -2375,13 +2403,32 @@ export default function AdminPortalPage({
                               COPY
                             </button>
                             {c.status === "active" && (
-                              <button
-                                type="button"
-                                className="admin-sm-btn danger"
-                                onClick={() => handleRevokeCode(c.code)}
-                              >
-                                REVOKE
-                              </button>
+                              pendingRevokeCode === c.code ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="admin-sm-btn danger"
+                                    onClick={() => confirmRevokeCode(c.code)}
+                                  >
+                                    CONFIRM REVOKE
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="admin-sm-btn"
+                                    onClick={() => setPendingRevokeCode(null)}
+                                  >
+                                    CANCEL
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="admin-sm-btn danger"
+                                  onClick={() => handleRevokeCode(c.code)}
+                                >
+                                  REVOKE
+                                </button>
+                              )
                             )}
                           </div>
                         </td>
@@ -2784,6 +2831,11 @@ export default function AdminPortalPage({
             </div>
 
             <div>
+              {modalFormError && (
+                <div className="admin-error-banner" role="alert" style={{ marginBottom: 12 }}>
+                  {modalFormError}
+                </div>
+              )}
               <div className="admin-field-label">
                 <span>SPORT NAME</span>
                 <input
@@ -2846,6 +2898,11 @@ export default function AdminPortalPage({
             </div>
 
             <div>
+              {modalFormError && (
+                <div className="admin-error-banner" role="alert" style={{ marginBottom: 12 }}>
+                  {modalFormError}
+                </div>
+              )}
               <div className="admin-field-label">
                 <span>METRIC LABEL</span>
                 <input
@@ -2899,7 +2956,7 @@ export default function AdminPortalPage({
               <button
                 type="button"
                 className="admin-secondary-btn"
-                onClick={() => setShowAddMetricModal(false)}
+                onClick={() => { setShowAddMetricModal(false); setModalFormError(null) }}
               >
                 CANCEL
               </button>
@@ -2958,6 +3015,11 @@ export default function AdminPortalPage({
                 </select>
               </div>
 
+              {modalFormError && (
+                <div className="admin-error-banner" role="alert" style={{ marginBottom: 12 }}>
+                  {modalFormError}
+                </div>
+              )}
               {generatedCodeResult && (
                 <div className="admin-code-result-card">
                   <span>DISPATCHED CRYPTOGRAPHIC ACCESS CODE:</span>
