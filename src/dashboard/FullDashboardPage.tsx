@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from "react"
+import React, { useState, useMemo, useRef } from "react"
 import {
   Icon,
   ScoreRing,
   sports,
   type DirectoryProfile,
 } from "../App"
+import { ACTIVE_SPORT, isSportActive } from "../config/sports"
 
 export interface FullDashboardAthlete {
   id: string
@@ -405,7 +406,9 @@ export default function FullDashboardPage({
   onBackToOverview,
   onOpenSearch,
 }: FullDashboardPageProps) {
-  const [selectedSport, setSelectedSport] = useState<string>(sport)
+  const [selectedSport, setSelectedSport] = useState<string>(() =>
+    isSportActive(sport) ? sport : ACTIVE_SPORT
+  )
   const [scope, setScope] = useState<"Town / City Level" | "Country / National Level">("Town / City Level")
   const [searchQuery, setSearchQuery] = useState("")
   const [regionFilter, setRegionFilter] = useState("All regions")
@@ -415,15 +418,31 @@ export default function FullDashboardPage({
   const [compareList, setCompareList] = useState<FullDashboardAthlete[]>([])
   const [isCompareModalOpen, setIsCompareModalOpen] = useState(false)
   const [exportNotice, setExportNotice] = useState("")
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const pageSize = 8
 
   // Sync external sport changes
   const handleSportChange = (s: string) => {
+    if (!isSportActive(s)) {
+      setExportNotice(`${s} analytics are coming soon. Volleyball is currently active.`)
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current)
+      noticeTimerRef.current = setTimeout(() => setExportNotice(""), 4000)
+      return
+    }
+    setExportNotice("")
     setSelectedSport(s)
     setSport(s)
     setCurrentPage(1)
   }
+
+  const activeSportTotal = useMemo(
+    () =>
+      demoMode
+        ? FULL_ATHLETES_ROSTER.filter((a) => a.sport === selectedSport).length
+        : 0,
+    [demoMode, selectedSport],
+  )
 
   // Filter athletes
   const filteredAthletes = useMemo(() => {
@@ -544,7 +563,7 @@ export default function FullDashboardPage({
           <div className="network-pill-status">
             <span className="pulse-dot active" />
             <span>
-              <strong>{demoMode ? "2,148" : "0"}</strong> VERIFIED ATHLETES LIVE
+              <strong>{activeSportTotal}</strong> LISTED {selectedSport.toUpperCase()} ATHLETES
             </span>
           </div>
 
@@ -597,19 +616,25 @@ export default function FullDashboardPage({
         <div className="full-dash-sport-bar" role="tablist" aria-label="Scot sport categories">
           <span className="sport-bar-label">SELECT SPORT:</span>
           <div className="sport-bar-chips">
-            {sports.map((item) => (
-              <button
-                key={item}
-                type="button"
-                className={`full-dash-sport-chip ${selectedSport === item ? "active" : ""}`}
-                onClick={() => handleSportChange(item)}
-                role="tab"
-                aria-selected={selectedSport === item}
-              >
-                <span>{item}</span>
-                {selectedSport === item && <span className="chip-indicator" />}
-              </button>
-            ))}
+            {sports.map((item) => {
+              const active = isSportActive(item)
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  className={`full-dash-sport-chip ${selectedSport === item ? "active" : ""} ${!active ? "coming-soon" : ""}`}
+                  onClick={() => handleSportChange(item)}
+                  role="tab"
+                  aria-selected={selectedSport === item}
+                  aria-disabled={!active || undefined}
+                  title={active ? `${item} — Active` : `${item} — Coming Soon`}
+                >
+                  <span>{item}</span>
+                  {selectedSport === item && active && <span className="chip-indicator" />}
+                  {!active && <span className="sport-coming-soon-tag">Coming Soon</span>}
+                </button>
+              )
+            })}
           </div>
         </div>
       </section>
@@ -1014,7 +1039,7 @@ export default function FullDashboardPage({
                   setSearchQuery("")
                   setRegionFilter("All regions")
                   setTierFilter("all")
-                  setSelectedSport(sports[0])
+                  setSelectedSport(ACTIVE_SPORT)
                 }}
               >
                 RESET ALL FILTERS
@@ -1028,7 +1053,7 @@ export default function FullDashboardPage({
           <div className="footer-left-info">
             <span>
               Showing {paginatedAthletes.length} of {filteredAthletes.length} filtered athletes (
-              {demoMode ? "2,148" : "0"} total verified)
+              {activeSportTotal} total listed)
             </span>
           </div>
 

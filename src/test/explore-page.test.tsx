@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest"
 import { render, screen, fireEvent } from "@testing-library/react"
 import React from "react"
-import App from "../App"
+import App, { directoryProfiles } from "../App"
 
 describe("Explore Page UI/UX Redesign Suite", () => {
   it("renders Explore view with Hero, Spotlights, and Sport Pills", async () => {
@@ -15,9 +15,19 @@ describe("Explore Page UI/UX Redesign Suite", () => {
     expect(screen.getByText(/LIVE TALENT RADAR · 60 FPS COMPUTER VISION/i)).toBeInTheDocument()
     expect(screen.getByText("EXPLORE ATHLETIC INTEL & SCOUT NETWORK")).toBeInTheDocument()
 
-    // 2. High-Tech Stat Badges
-    expect(screen.getByText("12.8K+")).toBeInTheDocument()
-    expect(screen.getByText("1,420+")).toBeInTheDocument()
+    // 2. High-Tech Stat Badges (honest counts matching directoryProfiles)
+    const expectedPlayersCount = String(
+      directoryProfiles.filter((p) => p.role === "Player").length,
+    )
+    const expectedScoutsClubsCount = String(
+      directoryProfiles.filter((p) => p.role === "Scout" || p.role === "Club").length,
+    )
+    expect(screen.queryByText("12.8K+")).not.toBeInTheDocument()
+    expect(screen.queryByText("1,420+")).not.toBeInTheDocument()
+    const statsRow = document.querySelector(".explore-stats-row") as HTMLElement
+    expect(statsRow).toBeInTheDocument()
+    expect(statsRow).toHaveTextContent(expectedPlayersCount)
+    expect(statsRow).toHaveTextContent(expectedScoutsClubsCount)
     expect(screen.getByText("60 FPS")).toBeInTheDocument()
     expect(screen.getByText("99.2%")).toBeInTheDocument()
 
