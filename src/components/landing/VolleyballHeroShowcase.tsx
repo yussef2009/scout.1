@@ -123,6 +123,8 @@ export function VolleyballHeroShowcase({ lang }: VolleyballHeroShowcaseProps) {
             y="127"
             textAnchor="middle"
             className="scot-court-net-label"
+            direction={isAr ? "rtl" : "ltr"}
+            unicodeBidi="isolate"
           >
             {isAr ? "الشبكة · 2.43م" : "NET · 2.43m"}
           </text>
@@ -171,10 +173,24 @@ export function VolleyballHeroShowcase({ lang }: VolleyballHeroShowcaseProps) {
               fill="rgba(12, 13, 18, 0.92)"
               stroke="rgba(212, 175, 55, 0.55)"
             />
-            <text x="74" y="14" textAnchor="middle" className="scot-court-callout-kicker">
+            <text
+              x="74"
+              y="14"
+              textAnchor="middle"
+              className="scot-court-callout-kicker"
+              direction={isAr ? "rtl" : "ltr"}
+              unicodeBidi="isolate"
+            >
               {isAr ? "ذروة Z4 · لاعب #09" : "Z4 APEX · #09"}
             </text>
-            <text x="74" y="27" textAnchor="middle" className="scot-court-callout-val">
+            <text
+              x="74"
+              y="27"
+              textAnchor="middle"
+              className="scot-court-callout-val"
+              direction={isAr ? "rtl" : "ltr"}
+              unicodeBidi="isolate"
+            >
               {isAr ? "81.2 سم · 0.86 ث" : "81.2 cm · 0.86 s"}
             </text>
           </g>
@@ -194,20 +210,20 @@ export function VolleyballHeroShowcase({ lang }: VolleyballHeroShowcaseProps) {
       <div className="scot-showcase-metrics">
         <div className="scot-showcase-metric">
           <span>{isAr ? "ارتفاع القفز" : "Approach Jump"}</span>
-          <strong dir="ltr">
-            81.2 <small>{isAr ? "سم" : "cm"}</small>
+          <strong dir={isAr ? "rtl" : "ltr"}>
+            <bdi dir="ltr">81.2</bdi> <small>{isAr ? "سم" : "cm"}</small>
           </strong>
         </div>
         <div className="scot-showcase-metric">
           <span>{isAr ? "مدة الطيران" : "Hang Time"}</span>
-          <strong dir="ltr">
-            0.86 <small>{isAr ? "ث" : "s"}</small>
+          <strong dir={isAr ? "rtl" : "ltr"}>
+            <bdi dir="ltr">0.86</bdi> <small>{isAr ? "ث" : "s"}</small>
           </strong>
         </div>
         <div className="scot-showcase-metric">
           <span>{isAr ? "لمس الأرض" : "Ground Contact"}</span>
-          <strong dir="ltr">
-            192 <small>{isAr ? "م.ث" : "ms"}</small>
+          <strong dir={isAr ? "rtl" : "ltr"}>
+            <bdi dir="ltr">192</bdi> <small>{isAr ? "م.ث" : "ms"}</small>
           </strong>
         </div>
       </div>

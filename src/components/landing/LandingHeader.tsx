@@ -27,7 +27,26 @@ export function LandingHeader({
   const reducedMotion = usePrefersReducedMotion()
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState<string>("")
   const accountMenuRef = useRef<HTMLDivElement>(null)
+
+  const scrollToSection = (sectionId: string, hash?: string) => {
+    setAccountMenuOpen(false)
+    setMobileMenuOpen(false)
+    setActiveSection(sectionId)
+    if (hash) {
+      try {
+        window.history.replaceState(null, "", hash)
+      } catch {}
+    }
+    const target = document.getElementById(sectionId)
+    if (target && typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      })
+    }
+  }
 
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
@@ -44,25 +63,40 @@ export function LandingHeader({
         setMobileMenuOpen(false)
       }
     }
+    const syncFromHash = () => {
+      const rawHash = window.location.hash.replace(/^#/, "")
+      if (!rawHash) return
+      const validIds = LANDING_NAV_ITEMS.map((item) => item.id)
+      if (validIds.includes(rawHash as (typeof validIds)[number])) {
+        setActiveSection(rawHash)
+        const target = document.getElementById(rawHash)
+        if (target && typeof target.scrollIntoView === "function") {
+          target.scrollIntoView({
+            behavior: reducedMotion ? "auto" : "smooth",
+            block: "start",
+          })
+        }
+      }
+    }
 
+    syncFromHash()
     document.addEventListener("mousedown", handleOutsideClick)
     window.addEventListener("keydown", handleEscape)
+    window.addEventListener("hashchange", syncFromHash)
     return () => {
       document.removeEventListener("mousedown", handleOutsideClick)
       window.removeEventListener("keydown", handleEscape)
+      window.removeEventListener("hashchange", syncFromHash)
     }
-  }, [])
+  }, [reducedMotion])
 
-  const scrollToSection = (sectionId: string) => {
-    setAccountMenuOpen(false)
-    setMobileMenuOpen(false)
-    const target = document.getElementById(sectionId)
-    if (target && typeof target.scrollIntoView === "function") {
-      target.scrollIntoView({
-        behavior: reducedMotion ? "auto" : "smooth",
-        block: "start",
-      })
-    }
+  const handleHashClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    sectionId: string,
+    href: string,
+  ) => {
+    event.preventDefault()
+    scrollToSection(sectionId, href)
   }
 
   return (
@@ -88,7 +122,7 @@ export function LandingHeader({
               />
             </span>
             <span className="logo-text">
-              <span className="logo-wordmark">
+              <span className="logo-wordmark" dir="ltr">
                 SC<span>O</span>T
               </span>
             </span>
@@ -100,13 +134,15 @@ export function LandingHeader({
           aria-label={isAr ? "التنقل في المنصة" : "Product navigation"}
         >
           {LANDING_NAV_ITEMS.map((item) => (
-            <button
+            <a
               key={item.id}
-              type="button"
-              onClick={() => scrollToSection(item.id)}
+              href={item.href}
+              className={activeSection === item.id ? "active" : ""}
+              aria-current={activeSection === item.id ? "location" : undefined}
+              onClick={(event) => handleHashClick(event, item.id, item.href)}
             >
               {isAr ? item.labelAr : item.labelEn}
-            </button>
+            </a>
           ))}
         </nav>
 
@@ -197,15 +233,17 @@ export function LandingHeader({
                       style={{ margin: "12px 0 8px" }}
                     />
 
-                    <button
-                      type="button"
+                    <a
+                      href="#pricing"
                       role="menuitem"
                       className="account-dropdown-item"
-                      onClick={() => scrollToSection("pricing")}
+                      onClick={(event) =>
+                        handleHashClick(event, "pricing", "#pricing")
+                      }
                     >
                       <LandingIcon name="bolt" size={14} />
                       <span>{isAr ? "الباقات والأسعار" : "Pricing & Plans"}</span>
-                    </button>
+                    </a>
 
                     <button
                       type="button"
@@ -303,11 +341,12 @@ export function LandingHeader({
 
             <div className="mobile-tab-links">
               {LANDING_NAV_ITEMS.map((item) => (
-                <button
+                <a
                   key={item.id}
-                  type="button"
-                  className="mobile-tab-link"
-                  onClick={() => scrollToSection(item.id)}
+                  href={item.href}
+                  className={`mobile-tab-link ${activeSection === item.id ? "active" : ""}`}
+                  aria-current={activeSection === item.id ? "location" : undefined}
+                  onClick={(event) => handleHashClick(event, item.id, item.href)}
                 >
                   <span className="mobile-tab-link-icon">
                     <LandingIcon name="arrow" size={15} />
@@ -317,7 +356,7 @@ export function LandingHeader({
                       {isAr ? item.labelAr : item.labelEn}
                     </span>
                   </div>
-                </button>
+                </a>
               ))}
             </div>
 
