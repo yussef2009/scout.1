@@ -34,6 +34,11 @@ export const STORAGE_KEYS = {
   PROFILE_RECORDS: "scot_profile_records",
   LEGACY_GEMINI_KEY: "scoutai_gemini_key",
   SUPPORT_FEEDBACK: "scot_support_feedback",
+  AUTH_CACHE: "scot_auth_cache_v1",
+  REMEMBER_ME: "scot_remember_me",
+  SESSION_MARKER: "scot_session_active",
+  LAST_EMAIL: "scot_last_email",
+  SIGNUP_DRAFT: "scot_signup_draft_v1",
 } as const
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS]

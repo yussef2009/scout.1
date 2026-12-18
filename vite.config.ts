@@ -18,39 +18,73 @@ export default defineConfig(({ mode }) => {
       minify: !emitSourcemaps,
       rolldownOptions: {
         output: {
-          manualChunks(id) {
-            const normalized = id.replace(/\\/g, '/')
-            if (
-              normalized.includes('/node_modules/react/') ||
-              normalized.includes('/node_modules/react-dom/') ||
-              normalized.includes('/node_modules/scheduler/')
-            ) {
-              return 'react-vendor'
-            }
-            if (normalized.includes('/node_modules/@supabase/')) {
-              return 'supabase-vendor'
-            }
-            if (normalized.includes('/node_modules/')) {
-              return 'vendor'
-            }
-            if (normalized.includes('/src/admin/')) {
-              return 'admin-feature'
-            }
-            if (
-              normalized.includes('/src/features/explore/') ||
-              normalized.includes('/src/components/ReelCard9x16') ||
-              normalized.includes('/src/components/ReelsStreamModal') ||
-              normalized.includes('/src/components/MediaEditorModal')
-            ) {
-              return 'explore-feature'
-            }
-            if (
-              normalized.includes('/src/services/') ||
-              normalized.includes('/src/video-analysis')
-            ) {
-              return 'services-feature'
-            }
-            return undefined
+          strictExecutionOrder: true,
+          codeSplitting: {
+            includeDependenciesRecursively: false,
+            minSize: 5000,
+            maxSize: 380000,
+            groups: [
+              {
+                name: 'react-vendor',
+                priority: 50,
+                test: /[/\\]node_modules[/\\](react|react-dom|scheduler)[/\\]/,
+              },
+              {
+                name: 'supabase-vendor',
+                priority: 45,
+                test: /[/\\]node_modules[/\\]@supabase[/\\]/,
+              },
+              {
+                name: 'vendor',
+                priority: 40,
+                test: /[/\\]node_modules[/\\]/,
+              },
+              {
+                name: 'admin-feature',
+                priority: 30,
+                test: /[/\\]src[/\\]admin[/\\]/,
+              },
+              {
+                name: 'wearable-feature',
+                priority: 30,
+                test: /[/\\]src[/\\]wearable[/\\]/,
+              },
+              {
+                name: 'dashboard-feature',
+                priority: 30,
+                test: /[/\\]src[/\\]dashboard[/\\]/,
+              },
+              {
+                name: 'media-feature',
+                priority: 30,
+                test: /[/\\]src[/\\]media[/\\]/,
+              },
+              {
+                name: 'plans-feature',
+                priority: 30,
+                test: /[/\\]src[/\\]plans[/\\]/,
+              },
+              {
+                name: 'instagram-profile-feature',
+                priority: 30,
+                test: /[/\\]src[/\\]components[/\\]InstagramProfilePage/,
+              },
+              {
+                name: 'ui-components',
+                priority: 25,
+                test: /[/\\]src[/\\]components[/\\]/,
+              },
+              {
+                name: 'config-feature',
+                priority: 25,
+                test: /[/\\]src[/\\]config[/\\]/,
+              },
+              {
+                name: 'services-feature',
+                priority: 25,
+                test: /[/\\]src[/\\](services[/\\]|video-analysis)/,
+              },
+            ],
           },
         },
       },

@@ -73,7 +73,7 @@ describe("React Layout & Workflow Component Suite", () => {
         />
       )
 
-      expect(screen.getByText("Free Scout")).toBeInTheDocument()
+      expect(screen.getByText("Free Explorer")).toBeInTheDocument()
       expect(screen.getByText("Starter Coach")).toBeInTheDocument()
       expect(screen.getByText("Pro Academy")).toBeInTheDocument()
       expect(screen.getByText("Enterprise Club")).toBeInTheDocument()
@@ -107,7 +107,7 @@ describe("React Layout & Workflow Component Suite", () => {
     it("supports Arabic layout mode (lang='ar')", () => {
       render(<PlansPage onBack={vi.fn()} lang="ar" />)
 
-      expect(screen.getByText("المستكشف المجاني")).toBeInTheDocument()
+      expect(screen.getByText("الاستكشاف المجاني")).toBeInTheDocument()
       expect(screen.getByText("المدرب المستقل")).toBeInTheDocument()
       expect(screen.getByText("الأكاديمية المحترفة")).toBeInTheDocument()
       expect(screen.getByText("الأندية والاتحادات")).toBeInTheDocument()

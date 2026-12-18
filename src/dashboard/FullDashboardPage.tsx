@@ -8,6 +8,19 @@ import {
 import { ACTIVE_SPORT, isSportActive } from "../config/sports"
 import { VOLLEYBALL_ATHLETES, computeTierDistribution } from "../config/athletes"
 
+const SPORT_AR: Record<string, string> = {
+  Volleyball: "كرة الطائرة",
+  Basketball: "كرة السلة",
+  Soccer: "كرة القدم",
+  Tennis: "التنس",
+  Boxing: "الملاكمة",
+  Swimming: "السباحة",
+  "Track & Field": "ألعاب القوى",
+  Gymnastics: "الجمباز",
+  Cycling: "الدراجات",
+  Baseball: "البيسبول",
+}
+
 export interface FullDashboardAthlete {
   id: string
   rank: number
@@ -386,6 +399,7 @@ export default function FullDashboardPage({
   onOpenSearch,
 }: FullDashboardPageProps) {
   const isAr = lang === "ar"
+  const localizedSport = (s: string) => (isAr ? SPORT_AR[s] || s : s)
   const [selectedSport, setSelectedSport] = useState<string>(() =>
     isSportActive(sport) ? sport : ACTIVE_SPORT
   )
@@ -405,7 +419,11 @@ export default function FullDashboardPage({
   // Sync external sport changes
   const handleSportChange = (s: string) => {
     if (!isSportActive(s)) {
-      setExportNotice(`${s} analytics are coming soon. Volleyball is currently active.`)
+      setExportNotice(
+        isAr
+          ? `تحليلات ${localizedSport(s)} قريباً. كرة الطائرة نشطة حالياً.`
+          : `${s} analytics are coming soon. Volleyball is currently active.`,
+      )
       if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current)
       noticeTimerRef.current = setTimeout(() => setExportNotice(""), 4000)
       return
@@ -505,7 +523,9 @@ export default function FullDashboardPage({
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-    setExportNotice("CSV Leaderboard report exported successfully.")
+    setExportNotice(
+      isAr ? "تم تصدير تقرير التصنيفات CSV بنجاح." : "CSV Leaderboard report exported successfully.",
+    )
     setTimeout(() => setExportNotice(""), 3500)
   }
 
@@ -557,7 +577,7 @@ export default function FullDashboardPage({
             <span>
               <strong>{activeSportTotal}</strong>{" "}
               {isAr
-                ? `رياضي ${selectedSport} مدرج`
+                ? `رياضي ${localizedSport(selectedSport)} مدرج`
                 : `LISTED ${selectedSport.toUpperCase()} ${activeSportTotal === 1 ? "ATHLETE" : "ATHLETES"}`}
             </span>
           </div>
@@ -567,10 +587,10 @@ export default function FullDashboardPage({
             className="outline-button"
             style={{ minHeight: 36, padding: "0 14px", gap: 7, fontSize: 10 }}
             onClick={handleExportCSV}
-            title="Download verified dataset as CSV"
+            title={isAr ? "تصدير البيانات الموثقة كملف CSV" : "Download verified dataset as CSV"}
           >
             <Icon name="chart" size={13} />
-            <span>EXPORT CSV</span>
+            <span>{isAr ? "تصدير CSV" : "EXPORT CSV"}</span>
           </button>
 
           <button
@@ -578,10 +598,10 @@ export default function FullDashboardPage({
             className="outline-button"
             style={{ minHeight: 36, padding: "0 14px", gap: 7, fontSize: 10 }}
             onClick={onOpenSearch}
-            title="Global athlete and scout directory search"
+            title={isAr ? "البحث في دليل الرياضيين والكشافين" : "Global athlete and scout directory search"}
           >
             <Icon name="search" size={13} />
-            <span>SEARCH</span>
+            <span>{isAr ? "بحث" : "SEARCH"}</span>
           </button>
         </div>
       </div>
@@ -599,7 +619,7 @@ export default function FullDashboardPage({
           <p className="eyebrow">
             <span />{" "}
             {isAr
-              ? `منصة الذكاء الكاملة · ${selectedSport.toUpperCase()}`
+              ? `منصة الذكاء الكاملة · ${localizedSport(selectedSport)}`
               : `${selectedSport.toUpperCase()} FULL INTELLIGENCE DECK`}
           </p>
           <h1>
@@ -611,9 +631,13 @@ export default function FullDashboardPage({
         </div>
 
         {/* Global Sport Pills Bar */}
-        <div className="full-dash-sport-bar" role="tablist" aria-label="Scot sport categories">
+        <div
+          className="full-dash-sport-bar"
+          role="tablist"
+          aria-label={isAr ? "فئات رياضات سكوت" : "Scot sport categories"}
+        >
           <span className="sport-bar-label">
-            {isAr ? "اختر الرياضة:" : "SELECT SPORT:"}
+            {isAr ? "حالة الرياضات:" : "SELECT SPORT:"}
           </span>
           <div className="sport-bar-chips">
             {sports.map((item) => {
@@ -627,11 +651,19 @@ export default function FullDashboardPage({
                   role="tab"
                   aria-selected={selectedSport === item}
                   aria-disabled={!active || undefined}
-                  title={active ? `${item} — Active` : `${item} — Coming Soon`}
+                  title={
+                    active
+                      ? `${localizedSport(item)} — ${isAr ? "نشط" : "Active"}`
+                      : `${localizedSport(item)} — ${isAr ? "قريباً" : "Coming Soon"}`
+                  }
                 >
-                  <span>{item}</span>
+                  <span>{localizedSport(item)}</span>
                   {selectedSport === item && active && <span className="chip-indicator" />}
-                  {!active && <span className="sport-coming-soon-tag">Coming Soon</span>}
+                  {!active && (
+                    <span className="sport-coming-soon-tag">
+                      {isAr ? "قريباً" : "Coming Soon"}
+                    </span>
+                  )}
                 </button>
               )
             })}
@@ -643,38 +675,42 @@ export default function FullDashboardPage({
       <section className="full-dash-kpi-grid">
         {/* KPI 1: Active Sport Benchmark */}
         <article className="full-dash-kpi-card">
-          <span className="kpi-kicker">SPORT BENCHMARK</span>
-          <strong className="kpi-title">{selectedSport.toUpperCase()} SIGNAL</strong>
+          <span className="kpi-kicker">{isAr ? "معيار الرياضة" : "SPORT BENCHMARK"}</span>
+          <strong className="kpi-title">
+            {isAr ? `إشارة ${localizedSport(selectedSport)}` : `${selectedSport.toUpperCase()} SIGNAL`}
+          </strong>
           <div className="kpi-metric-val">
             <span>{activeTopAthlete.primaryMetric}</span>
             <small>{activeTopAthlete.primaryLabel}</small>
           </div>
           <p className="kpi-note">
-            Top recorded benchmark in {selectedSport} with ±2.4% vision model variance.
+            {isAr
+              ? `أعلى معيار مسجل في ${localizedSport(selectedSport)} بنسبة تباين ±2.4% لنموذج الرؤية.`
+              : `Top recorded benchmark in ${selectedSport} with ±2.4% vision model variance.`}
           </p>
         </article>
 
         {/* KPI 2: Tier Distribution */}
         <article className="full-dash-kpi-card">
-          <span className="kpi-kicker">DISTRIBUTION SPREAD</span>
-          <strong className="kpi-title">SCOT INDEX TIERS</strong>
+          <span className="kpi-kicker">{isAr ? "توزيع المستويات" : "DISTRIBUTION SPREAD"}</span>
+          <strong className="kpi-title">{isAr ? "فئات مؤشر SCOT" : "SCOT INDEX TIERS"}</strong>
           <div className="tier-breakdown-bars">
             <div className="tier-bar-row">
-              <span className="tier-name">Elite (90+)</span>
+              <span className="tier-name">{isAr ? "النخبة (90+)" : "Elite (90+)"}</span>
               <div className="tier-track">
                 <div className="tier-fill elite" style={{ width: `${tierStats.elitePct}%` }} />
               </div>
               <span className="tier-pct">{tierStats.elitePct}%</span>
             </div>
             <div className="tier-bar-row">
-              <span className="tier-name">Pro (80-89)</span>
+              <span className="tier-name">{isAr ? "محترف (80-89)" : "Pro (80-89)"}</span>
               <div className="tier-track">
                 <div className="tier-fill pro" style={{ width: `${tierStats.proPct}%` }} />
               </div>
               <span className="tier-pct">{tierStats.proPct}%</span>
             </div>
             <div className="tier-bar-row">
-              <span className="tier-name">Academy (70-79)</span>
+              <span className="tier-name">{isAr ? "أكاديمية (70-79)" : "Academy (70-79)"}</span>
               <div className="tier-track">
                 <div className="tier-fill academy" style={{ width: `${tierStats.academyPct}%` }} />
               </div>
@@ -685,7 +721,7 @@ export default function FullDashboardPage({
 
         {/* KPI 3: Top Performer Spotlight */}
         <article className="full-dash-kpi-card spotlight-card">
-          <span className="kpi-kicker">#1 SEEDED PROSPECT</span>
+          <span className="kpi-kicker">{isAr ? "المتصدر #1" : "#1 SEEDED PROSPECT"}</span>
           <div className="kpi-spotlight-athlete">
             <img src={activeTopAthlete.image} alt={activeTopAthlete.name} />
             <div>
@@ -697,7 +733,9 @@ export default function FullDashboardPage({
             <ScoreRing score={activeTopAthlete.score} />
           </div>
           <div className="kpi-spotlight-stats">
-            <span>Acceleration: {activeTopAthlete.acceleration}</span>
+            <span>
+              {isAr ? `التسارع: ${activeTopAthlete.acceleration}` : `Acceleration: ${activeTopAthlete.acceleration}`}
+            </span>
             <span className="trend-badge">
               <Icon name="trend" size={11} /> {activeTopAthlete.trend}
             </span>
@@ -706,24 +744,26 @@ export default function FullDashboardPage({
 
         {/* KPI 4: Computer Vision Telemetry */}
         <article className="full-dash-kpi-card">
-          <span className="kpi-kicker">VERIFICATION ENGINE</span>
-          <strong className="kpi-title">COMPUTER VISION</strong>
+          <span className="kpi-kicker">{isAr ? "محرك التوثيق" : "VERIFICATION ENGINE"}</span>
+          <strong className="kpi-title">{isAr ? "الرؤية الحاسوبية" : "COMPUTER VISION"}</strong>
           <div className="kpi-engine-stats">
             <div className="stat-unit">
               <strong>60 FPS</strong>
-              <small>Tracking Rate</small>
+              <small>{isAr ? "معدل التتبع" : "Tracking Rate"}</small>
             </div>
             <div className="stat-unit">
               <strong>99.2%</strong>
-              <small>Kinematic Lock</small>
+              <small>{isAr ? "دقة القفل الحركي" : "Kinematic Lock"}</small>
             </div>
             <div className="stat-unit">
               <strong>±2.4%</strong>
-              <small>Variance</small>
+              <small>{isAr ? "التباين" : "Variance"}</small>
             </div>
           </div>
           <p className="kpi-note">
-            Sub-pixel landmark tracking synchronized across limb angles & ground reaction.
+            {isAr
+              ? "تتبع المعالم بدقة تحت البكسل متزامن عبر زوايا الأطراف ورد الفعل الأرضي."
+              : "Sub-pixel landmark tracking synchronized across limb angles & ground reaction."}
           </p>
         </article>
       </section>
@@ -805,16 +845,17 @@ export default function FullDashboardPage({
           <div className="select-pill-wrap">
             <Icon name="shield" size={13} />
             <select
+              aria-label={isAr ? "تصفية حسب الفئة" : "Filter by tier"}
               value={tierFilter}
               onChange={(e) => {
                 setTierFilter(e.target.value as any)
                 setCurrentPage(1)
               }}
             >
-              <option value="all">All Tiers</option>
-              <option value="elite">Elite (90+)</option>
-              <option value="pro">Pro (80-89)</option>
-              <option value="academy">Academy (&lt;80)</option>
+              <option value="all">{isAr ? "كل الفئات" : "All Tiers"}</option>
+              <option value="elite">{isAr ? "النخبة (90+)" : "Elite (90+)"}</option>
+              <option value="pro">{isAr ? "محترف (80-89)" : "Pro (80-89)"}</option>
+              <option value="academy">{isAr ? "أكاديمية (<80)" : "Academy (<80)"}</option>
             </select>
             <Icon name="chevron" size={12} />
           </div>
@@ -823,15 +864,16 @@ export default function FullDashboardPage({
           <div className="select-pill-wrap">
             <Icon name="trend" size={13} />
             <select
+              aria-label={isAr ? "ترتيب حسب" : "Sort by"}
               value={sortBy}
               onChange={(e) => {
                 setSortBy(e.target.value as any)
                 setCurrentPage(1)
               }}
             >
-              <option value="rank">Sort: Rank (1 to N)</option>
-              <option value="score">Sort: Scot Score (High)</option>
-              <option value="trend">Sort: Monthly Trend (+)</option>
+              <option value="rank">{isAr ? "الترتيب: المركز (1 إلى N)" : "Sort: Rank (1 to N)"}</option>
+              <option value="score">{isAr ? "الترتيب: درجة SCOT (الأعلى)" : "Sort: Scot Score (High)"}</option>
+              <option value="trend">{isAr ? "الترتيب: التطور الشهري (+)" : "Sort: Monthly Trend (+)"}</option>
             </select>
             <Icon name="chevron" size={12} />
           </div>
@@ -847,7 +889,7 @@ export default function FullDashboardPage({
                 setTierFilter("all")
               }}
             >
-              RESET
+              {isAr ? "إعادة ضبط" : "RESET"}
             </button>
           )}
         </div>
@@ -860,10 +902,10 @@ export default function FullDashboardPage({
             <h2>
               {scope === "Town / City Level"
                 ? isAr
-                  ? `قادة المدن · ${selectedSport.toUpperCase()}`
+                  ? `قادة المدن · ${localizedSport(selectedSport)}`
                   : `TOWN & CITY LEADERS · ${selectedSport.toUpperCase()}`
                 : isAr
-                  ? `القادة الوطنيون والدوليون · ${selectedSport.toUpperCase()}`
+                  ? `القادة الوطنيون والدوليون · ${localizedSport(selectedSport)}`
                   : `NATIONAL & GLOBAL LEADERS · ${selectedSport.toUpperCase()}`}
             </h2>
             <span className="results-count">
@@ -883,7 +925,9 @@ export default function FullDashboardPage({
           {compareList.length > 0 && (
             <div className="compare-counter-pill">
               <span>
-                {compareList.length} of 2 athletes selected for head-to-head
+                {isAr
+                  ? `تم اختيار ${compareList.length} من 2 للمقارنة`
+                  : `${compareList.length} of 2 athletes selected for head-to-head`}
               </span>
               <button
                 type="button"
@@ -891,13 +935,13 @@ export default function FullDashboardPage({
                 style={{ minHeight: 30, padding: "0 12px", fontSize: 9 }}
                 onClick={() => setIsCompareModalOpen(true)}
               >
-                COMPARE NOW <Icon name="arrow" size={11} />
+                {isAr ? "قارن الآن" : "COMPARE NOW"} <Icon name="arrow" size={11} />
               </button>
               <button
                 type="button"
                 className="clear-compare-btn"
                 onClick={() => setCompareList([])}
-                title="Clear comparison selection"
+                title={isAr ? "مسح اختيار المقارنة" : "Clear comparison selection"}
               >
                 <Icon name="close" size={12} />
               </button>
@@ -909,14 +953,14 @@ export default function FullDashboardPage({
           <table className="full-dash-table">
             <thead>
               <tr>
-                <th>RANK / ATHLETE</th>
-                <th>POSITION / TEAM</th>
-                <th>LOCATION</th>
-                <th>PRIMARY BIOMECHANICS</th>
-                <th>ACCELERATION</th>
-                <th>SCOT SCORE</th>
-                <th>AUDIT STATUS</th>
-                <th style={{ textAlign: "right" }}>ACTIONS</th>
+                <th>{isAr ? "المركز / الرياضي" : "RANK / ATHLETE"}</th>
+                <th>{isAr ? "المركز / الفريق" : "POSITION / TEAM"}</th>
+                <th>{isAr ? "الموقع" : "LOCATION"}</th>
+                <th>{isAr ? "المقياس الأساسي" : "PRIMARY BIOMECHANICS"}</th>
+                <th>{isAr ? "التسارع" : "ACCELERATION"}</th>
+                <th>{isAr ? "درجة SCOT" : "SCOT SCORE"}</th>
+                <th>{isAr ? "حالة التدقيق" : "AUDIT STATUS"}</th>
+                <th style={{ textAlign: isAr ? "left" : "right" }}>{isAr ? "الإجراءات" : "ACTIONS"}</th>
               </tr>
             </thead>
             <tbody>
@@ -947,7 +991,11 @@ export default function FullDashboardPage({
                               </span>
                             )}
                           </div>
-                          <small>Age {athlete.age} · {athlete.sport}</small>
+                          <small>
+                            {isAr
+                              ? `العمر ${athlete.age} · ${localizedSport(athlete.sport)}`
+                              : `Age ${athlete.age} · ${athlete.sport}`}
+                          </small>
                         </div>
                       </div>
                     </td>
@@ -992,12 +1040,18 @@ export default function FullDashboardPage({
                     <td>
                       <span className={`audit-badge ${athlete.scoutAudited ? "audited" : "verified"}`}>
                         <span className="dot" />
-                        {athlete.scoutAudited ? "SCOUT AUDITED" : "VISION VERIFIED"}
+                        {athlete.scoutAudited
+                          ? isAr
+                            ? "مدقق من الكشاف"
+                            : "SCOUT AUDITED"
+                          : isAr
+                            ? "موثق بالرؤية"
+                            : "VISION VERIFIED"}
                       </span>
                     </td>
 
                     {/* Actions */}
-                    <td style={{ textAlign: "right" }}>
+                    <td style={{ textAlign: isAr ? "left" : "right" }}>
                       <div className="action-buttons-cell">
                         <button
                           type="button"
@@ -1024,19 +1078,33 @@ export default function FullDashboardPage({
                             }
                             onSelectProfile(directoryMatch)
                           }}
-                          title="View public athletic dossier"
+                          title={isAr ? "عرض الملف الرياضي العام" : "View public athletic dossier"}
                         >
                           <Icon name="user" size={12} />
-                          <span>PROFILE</span>
+                          <span>{isAr ? "الملف" : "PROFILE"}</span>
                         </button>
 
                         <button
                           type="button"
                           className={`table-compare-btn ${isCompared ? "active" : ""}`}
                           onClick={() => toggleCompare(athlete)}
-                          title={isCompared ? "Remove from comparison" : "Add to head-to-head comparison"}
+                          title={
+                            isCompared
+                              ? isAr
+                                ? "إزالة من المقارنة"
+                                : "Remove from comparison"
+                              : isAr
+                                ? "إضافة للمقارنة الثنائية"
+                                : "Add to head-to-head comparison"
+                          }
                         >
-                          {isCompared ? "COMPARING" : "COMPARE"}
+                          {isCompared
+                            ? isAr
+                              ? "قيد المقارنة"
+                              : "COMPARING"
+                            : isAr
+                              ? "مقارنة"
+                              : "COMPARE"}
                         </button>
                       </div>
                     </td>
@@ -1049,7 +1117,11 @@ export default function FullDashboardPage({
           {filteredAthletes.length === 0 && (
             <div className="empty-state">
               <Icon name="search" size={28} />
-              <p>NO ATHLETES MATCH THE CURRENT FILTER SELECTION.</p>
+              <p>
+                {isAr
+                  ? "لا يوجد رياضيون مطابقون لمعايير التصفية الحالية."
+                  : "NO ATHLETES MATCH THE CURRENT FILTER SELECTION."}
+              </p>
               <button
                 type="button"
                 className="outline-button"
@@ -1061,7 +1133,7 @@ export default function FullDashboardPage({
                   setSelectedSport(ACTIVE_SPORT)
                 }}
               >
-                RESET ALL FILTERS
+                {isAr ? "إعادة ضبط الفلاتر" : "RESET ALL FILTERS"}
               </button>
             </div>
           )}
@@ -1083,9 +1155,9 @@ export default function FullDashboardPage({
               className="page-nav-btn"
               disabled={currentPage <= 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              aria-label="Previous page"
+              aria-label={isAr ? "الصفحة السابقة" : "Previous page"}
             >
-              PREV
+              {isAr ? "السابق" : "PREV"}
             </button>
 
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
@@ -1104,9 +1176,9 @@ export default function FullDashboardPage({
               className="page-nav-btn"
               disabled={currentPage >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              aria-label="Next page"
+              aria-label={isAr ? "الصفحة التالية" : "Next page"}
             >
-              NEXT
+              {isAr ? "التالي" : "NEXT"}
             </button>
           </div>
         </div>
@@ -1124,25 +1196,29 @@ export default function FullDashboardPage({
             <div className="compare-modal-header">
               <div className="compare-modal-title">
                 <Icon name="chart" size={16} />
-                <strong>HEAD-TO-HEAD BIOMECHANICAL AUDIT</strong>
+                <strong>
+                  {isAr ? "تدقيق المقارنة الميكانيكية الحيوية" : "HEAD-TO-HEAD BIOMECHANICAL AUDIT"}
+                </strong>
               </div>
               <button
                 type="button"
                 className="modal-close-btn"
                 onClick={() => setIsCompareModalOpen(false)}
-                aria-label="Close modal"
+                aria-label={isAr ? "إغلاق نافذة المقارنة" : "Close modal"}
               >
                 <Icon name="close" size={14} />
               </button>
             </div>
 
             <div className="compare-athletes-grid">
-              {compareList.map((ath, idx) => (
+              {compareList.map((ath) => (
                 <div key={ath.id} className="compare-athlete-col">
                   <div className="compare-ath-top">
                     <img src={ath.image} alt={ath.name} />
                     <div>
-                      <span className="compare-rank-badge">#{ath.rank} SEED</span>
+                      <span className="compare-rank-badge">
+                        {isAr ? `المصنف #${ath.rank}` : `#${ath.rank} SEED`}
+                      </span>
                       <h3>{ath.name}</h3>
                       <small>
                         {ath.position} · {ath.team}
@@ -1158,19 +1234,23 @@ export default function FullDashboardPage({
 
                   <div className="compare-metrics-list">
                     <div className="compare-metric-row">
-                      <span>Primary Benchmark ({ath.primaryLabel})</span>
+                      <span>
+                        {isAr ? `المقياس الأساسي (${ath.primaryLabel})` : `Primary Benchmark (${ath.primaryLabel})`}
+                      </span>
                       <strong>{ath.primaryMetric}</strong>
                     </div>
                     <div className="compare-metric-row">
-                      <span>Secondary ({ath.secondaryLabel})</span>
+                      <span>
+                        {isAr ? `الثانوي (${ath.secondaryLabel})` : `Secondary (${ath.secondaryLabel})`}
+                      </span>
                       <strong>{ath.secondaryMetric}</strong>
                     </div>
                     <div className="compare-metric-row">
-                      <span>Acceleration Dynamic</span>
+                      <span>{isAr ? "ديناميكية التسارع" : "Acceleration Dynamic"}</span>
                       <strong>{ath.acceleration}</strong>
                     </div>
                     <div className="compare-metric-row">
-                      <span>Monthly Trajectory</span>
+                      <span>{isAr ? "المسار الشهري" : "Monthly Trajectory"}</span>
                       <strong className="trend">
                         <Icon name="trend" size={12} /> {ath.trend}
                       </strong>
@@ -1178,7 +1258,9 @@ export default function FullDashboardPage({
                   </div>
 
                   <div className="compare-strengths">
-                    <span className="strength-header">KEY STRENGTHS:</span>
+                    <span className="strength-header">
+                      {isAr ? "نقاط القوة الرئيسية:" : "KEY STRENGTHS:"}
+                    </span>
                     <ul>
                       {ath.strongPoints.map((s) => (
                         <li key={s}>{s}</li>
@@ -1205,15 +1287,15 @@ export default function FullDashboardPage({
                         image: ath.image,
                         role: "Player",
                         sport: ath.sport,
-                        followers: 1240,
-                        following: 86,
+                        followers: 0,
+                        following: 0,
                         bio: ath.bio,
                         strongPoints: ath.strongPoints,
                         weakPoints: ath.weakPoints,
                       })
                     }}
                   >
-                    INSPECT FULL PROFILE <Icon name="arrow" size={12} />
+                    {isAr ? "استعراض الملف الكامل" : "INSPECT FULL PROFILE"} <Icon name="arrow" size={12} />
                   </button>
                 </div>
               ))}
@@ -1221,8 +1303,12 @@ export default function FullDashboardPage({
               {compareList.length === 1 && (
                 <div className="compare-athlete-col empty-slot">
                   <Icon name="user" size={32} />
-                  <strong>SELECT SECOND ATHLETE</strong>
-                  <p>Choose another athlete from the table to unlock delta biomechanics comparison.</p>
+                  <strong>{isAr ? "اختر الرياضي الثاني" : "SELECT SECOND ATHLETE"}</strong>
+                  <p>
+                    {isAr
+                      ? "اختر رياضياً آخر من الجدول لفتح مقارنة الفوارق الميكانيكية."
+                      : "Choose another athlete from the table to unlock delta biomechanics comparison."}
+                  </p>
                 </div>
               )}
             </div>

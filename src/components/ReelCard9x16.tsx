@@ -4,7 +4,7 @@ import {
   type PostComment,
   calculateGrade,
   isVideoMediaUrl,
-} from "../features/explore/ExploreView"
+} from "../types/feed"
 
 export { type FeedPost, type PostComment, calculateGrade }
 

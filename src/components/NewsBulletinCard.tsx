@@ -3,7 +3,7 @@ import {
   type FeedPost,
   type PostComment,
   calculateGrade,
-} from "../features/explore/ExploreView"
+} from "../types/feed"
 
 export { type FeedPost, type PostComment, calculateGrade }
 

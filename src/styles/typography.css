@@ -1,0 +1,117 @@
+:root {
+  --font-sans: "Inter", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: clamp(22px, 2.2vw, 28px);
+  --fs-3xl: clamp(28px, 3.2vw, 38px);
+}
+
+html {
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+}
+
+body *:not(code):not(kbd):not(pre):not(samp):not(.mono) {
+  font-family: var(--font-sans) !important;
+}
+
+code,
+kbd,
+pre,
+samp,
+.mono {
+  font-family: var(--font-mono) !important;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-transform: none;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: var(--fs-3xl) !important;
+}
+
+.hero-heading h1,
+.scot-hero-banner h1 {
+  font-size: clamp(30px, 4vw, 44px) !important;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.subpage-heading h1,
+.full-dash-hero-title h1,
+.media-hero-title,
+.media-center-hero h1,
+.admin-auth-title-block h1 {
+  font-size: var(--fs-3xl) !important;
+  line-height: 1.15;
+}
+
+.telemetry-copy h2,
+.auth-modal h2,
+.auth-card h1,
+.auth-card h2 {
+  font-size: var(--fs-2xl);
+  line-height: 1.2;
+}
+
+.card-header h2,
+.panel-title h2 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.role-heading h3 {
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.network-stat strong {
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.section-kicker,
+.eyebrow,
+small,
+label > span,
+.field-label {
+  font-size: max(var(--fs-xs), 12px);
+  letter-spacing: 0.06em;
+}
+
+.scot-hero-subtitle {
+  font-size: var(--fs-base);
+  line-height: 1.6;
+}
+
+.topbar .desktop-nav button,
+.landing-topbar button,
+.primary-button,
+.outline-button,
+.scot-ghost-button {
+  font-size: var(--fs-sm);
+}
+
+[dir="rtl"] body *,
+[dir="rtl"] * {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}

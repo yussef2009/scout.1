@@ -1,7 +1,10 @@
 export const VIEW_TO_PATH: Record<string, string> = {
-  Dashboard: "/",
+  Landing: "/",
+  SignUp: "/signup",
+  SignIn: "/signin",
+  Dashboard: "/dashboard",
   FullDashboard: "/rankings",
-  Explore: "/explore",
+  Analyze: "/analyze",
   Wearable: "/wearable",
   Profile: "/profile",
   Plans: "/plans",
@@ -13,9 +16,12 @@ export const VIEW_TO_PATH: Record<string, string> = {
 }
 
 export const VIEW_TITLES: Record<string, string> = {
-  Dashboard: "SCOT — Athletic Performance Intelligence",
+  Landing: "SCOT — Athletic Performance Intelligence",
+  SignUp: "Create your account | SCOT",
+  SignIn: "Sign in | SCOT",
+  Dashboard: "Dashboard | SCOT",
   FullDashboard: "Rankings & Leaderboard | SCOT",
-  Explore: "Explore Intel & Reels | SCOT",
+  Analyze: "Analyze & Live Cam | SCOT",
   Wearable: "Wearable Sensor Telemetry | SCOT",
   Profile: "Athlete Profile | SCOT",
   Plans: "Plans & Institutional Access | SCOT",
@@ -27,12 +33,30 @@ export const VIEW_TITLES: Record<string, string> = {
   NotFound: "404 — Page Not Found | SCOT",
 }
 
+export const PUBLIC_VIEWS = new Set<string>([
+  "Landing",
+  "SignUp",
+  "SignIn",
+  "Plans",
+  "Support",
+  "NotFound",
+])
+
+export const SHELLLESS_VIEWS = new Set<string>([
+  "Landing",
+  "SignUp",
+  "SignIn",
+  "Admin",
+])
+
 export function resolveViewFromPath(pathname: string): string {
   const cleanPath = (pathname || "/").split("?")[0].split("#")[0] || "/"
   const normalized = cleanPath.length > 1 ? cleanPath.replace(/\/+$/, "") : cleanPath
   const match = Object.entries(VIEW_TO_PATH).find(([, path]) => path === normalized)
   return match ? match[0] : "NotFound"
 }
+
+export const pathToView = resolveViewFromPath
 
 export function getPathForView(view: string): string {
   return VIEW_TO_PATH[view] ?? "/"

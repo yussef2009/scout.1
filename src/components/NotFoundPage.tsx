@@ -29,6 +29,10 @@ export function NotFoundPage({
           <Logo onClick={onGoHome} />
         </div>
 
+        <span className="section-kicker">
+          {isAr ? "خطأ في المسار · SCOT" : "ROUTE SIGNAL MISSING · SCOT"}
+        </span>
+
         <div className="scot-notfound-code" aria-hidden="true">
           404
         </div>
@@ -41,13 +45,14 @@ export function NotFoundPage({
           {isAr ? (
             <>
               المسار <code className="scot-notfound-path">{attemptedPath || "/"}</code> غير موجود في
-              منصة سكوت للتحليل الرياضي. يمكنك العودة للرئيسية أو استعراض التصنيفات.
+              منصة SCOT للتحليل الرياضي. يمكنك العودة إلى الرئيسية أو تصفح التصنيفات أو التواصل مع
+              الدعم.
             </>
           ) : (
             <>
               The route <code className="scot-notfound-path">{attemptedPath || "/"}</code> does not
-              match an active SCOT workspace view. Return to the main dashboard or jump to live
-              rankings.
+              match an active SCOT workspace view. Return to the main dashboard, browse verified
+              rankings, or reach out to support.
             </>
           )}
         </p>

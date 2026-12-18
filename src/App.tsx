@@ -32,7 +32,6 @@ import {
   type MediaClip,
 } from "./media/MediaCenterPage"
 import { NanoBananaAnalysisView } from "./components/NanoBananaAnalysisView"
-import { ScoutVaultModal, type SavedScoutReport } from "./components/ScoutVaultModal"
 import {
   OnboardingChoiceModal,
   InteractiveTutorialTour,
@@ -40,6 +39,24 @@ import {
   TUTORIAL_DATA,
 } from "./components/InteractiveTutorial"
 import PlansPage from "./plans/PlansPage"
+import InstagramProfilePage from "./components/InstagramProfilePage"
+import LandingPage from "./landing/LandingPage"
+import AuthPage from "./auth/AuthPage"
+import {
+  clearAuthCache,
+  getLastEmail,
+  markSessionActive,
+  readAuthCache,
+  shouldForgetSessionOnBoot,
+  writeAuthCache,
+} from "./services/authCache"
+import {
+  authProfileDraft,
+  type AuthMode,
+  type AuthPayload,
+  type AuthProfileDraft,
+  type AuthProvider,
+} from "./types/auth"
 
 const WearablePage = lazy(() => import("./wearable/WearablePage"))
 const PerformanceReportPage = lazy(() =>
@@ -50,11 +67,16 @@ const PerformanceReportPage = lazy(() =>
 const AdminPortalPage = lazy(() => import("./admin/AdminPortalPage"))
 import SearchExpand from "./components/SearchExpand"
 import Search3DPopover from "./components/Search3DPopover"
-import ExploreView, {
+import {
   type FeedPost,
   type PostComment,
   calculateGrade,
-} from "./features/explore/ExploreView"
+} from "./types/feed"
+import {
+  getComingSoonNotice,
+  getSportName,
+  getTranslations,
+} from "./config/i18n"
 import ExploreStreamTabs, {
   type StreamTab,
   type ExploreStreamTabsProps,
@@ -71,11 +93,7 @@ import SocialPostCard, {
 import CloudToolsConnectorModal from "./components/CloudToolsConnectorModal"
 import {
   type AdminAccount,
-  ADMIN_ACCOUNTS,
-  verifyAdminCredentials,
-  isConfiguredAdminEmail,
   getActiveAdminSession,
-  saveAdminSession,
   clearActiveAdminSession,
 } from "./admin/adminInfo"
 import {
@@ -83,11 +101,8 @@ import {
   isValidScoutCode,
   getAllClubCodes,
   getAllScoutCodes,
-  submitClubOrScoutRegistration,
   getAdminRegistrations,
-  type AdminRegistration,
 } from "./admin/adminStore"
-import LandingHeroSection from "./components/LandingHeroSection"
 import SiteFooter from "./components/SiteFooter"
 import SupportFeedbackPage from "./components/SupportFeedbackPage"
 import NotFoundPage from "./components/NotFoundPage"
@@ -95,6 +110,8 @@ import {
   resolveViewFromPath,
   getPathForView,
   VIEW_TITLES,
+  PUBLIC_VIEWS,
+  SHELLLESS_VIEWS,
 } from "./config/routes"
 import {
   ACTIVE_SPORT,
@@ -135,7 +152,7 @@ export interface NotificationItem {
   badge?: string
 }
 
-export type IconName = "bolt" | "search" | "chevron" | "location" | "trend" | "play" | "close" | "google" | "facebook" | "arrow" | "shield" | "menu" | "video" | "camera" | "home" | "chart" | "user" | "settings" | "activity" | "cpu" | "wifi" | "bell" | "refresh"
+export type IconName = "bolt" | "search" | "chevron" | "location" | "trend" | "play" | "close" | "google" | "facebook" | "arrow" | "shield" | "menu" | "video" | "camera" | "home" | "chart" | "user" | "settings" | "activity" | "cpu" | "wifi" | "bell" | "refresh" | "globe" | "plus"
 
 export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, React.ReactNode> = {
@@ -264,6 +281,20 @@ export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
         <path d="M13.73 21a2 2 0 0 1-3.46 0" />
       </>
     ),
+    globe: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18" />
+        <path d="M12 3a14 14 0 0 1 0 18" />
+        <path d="M12 3a14 14 0 0 0 0 18" />
+      </>
+    ),
+    plus: (
+      <>
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </>
+    ),
     refresh: (
       <>
         <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
@@ -301,7 +332,7 @@ export const SPORT_ICONS: Record<string, string> = {
   Baseball: "BSB",
 }
 
-function SportSvgIcon({ sport, size = 14 }: { sport: string; size?: number }) {
+export function SportSvgIcon({ sport, size = 14 }: { sport: string; size?: number }) {
   const common = {
     width: size,
     height: size,
@@ -616,53 +647,18 @@ export function Logo({ onClick }: { onClick?: () => void }) {
   )
 }
 
-type AuthMode = "Register" | "Sign in"
-type AuthPayload = {
-  mode: AuthMode
-  role: string
-  sport: string
-  name: string
-  email: string
-  password: string
-  country: string
-  city: string
-  specialCode?: string
-  isAccredited?: boolean
-}
-type AuthProfileDraft = Omit<AuthPayload, "password" | "email">
-type AuthProvider = "google" | "facebook"
-
 function toPanelRole(role: string) {
   if (role.startsWith("Club")) return "Club"
   if (role.startsWith("Scout")) return "Scout"
   return "Player"
 }
 
-function preferenceRecord(value: unknown): Record<string, unknown> {
-  return isRecord(value) ? value : {}
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
 }
 
-function authProfileDraft(value: unknown): Partial<AuthProfileDraft> {
-  if (!isRecord(value)) return {}
-  return {
-    mode:
-      value.mode === "Register" || value.mode === "Sign in"
-        ? value.mode
-        : undefined,
-    role: typeof value.role === "string" ? value.role : undefined,
-    sport: typeof value.sport === "string" ? value.sport : undefined,
-    name: typeof value.name === "string" ? value.name : undefined,
-    country: typeof value.country === "string" ? value.country : undefined,
-    city: typeof value.city === "string" ? value.city : undefined,
-    specialCode:
-      typeof value.specialCode === "string" ? value.specialCode : undefined,
-    isAccredited:
-      typeof value.isAccredited === "boolean" ? value.isAccredited : undefined,
-  }
+function preferenceRecord(value: unknown): Record<string, unknown> {
+  return isRecord(value) ? value : {}
 }
 
 function profileRole(value: unknown): string {
@@ -676,993 +672,6 @@ function preferenceString(value: unknown, fallback: string): string {
 
 export const VALID_CLUB_CODES = getAllClubCodes()
 export const VALID_SCOUT_CODES = getAllScoutCodes()
-
-function AuthModal({
-  onClose,
-  onEmailAuth,
-  onOAuth,
-  onAuthenticated,
-  onAdminAuthenticated,
-}: {
-  onClose: () => void
-  onEmailAuth: (payload: AuthPayload) => Promise<boolean>
-  onOAuth: (provider: AuthProvider, profile: AuthProfileDraft) => Promise<void>
-  onAuthenticated: (mode: AuthMode) => void
-  onAdminAuthenticated?: (admin: AdminAccount) => void
-}) {
-  const [role, setRole] = useState("Player")
-  const [mode, setMode] = useState<AuthMode>("Register")
-  const [step, setStep] = useState<"form" | "verify-email" | "submitted-to-admin">("form")
-  const [submittedApp, setSubmittedApp] = useState<AdminRegistration | null>(null)
-  const [adminCodeInput, setAdminCodeInput] = useState("")
-  const [name, setName] = useState("")
-  const [sport, setSelectedSport] = useState<string>(ACTIVE_SPORT)
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [country, setCountry] = useState("Egypt")
-  const [city, setCity] = useState("")
-  const [specialCode, setSpecialCode] = useState("")
-  const [emailCode, setEmailCode] = useState("")
-  const [generatedOtp, setGeneratedOtp] = useState("")
-  const [timeLeft, setTimeLeft] = useState(180) // 3 minutes = 180 seconds
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState("")
-  const [notice, setNotice] = useState("")
-  const [nameError, setNameError] = useState("")
-  const [emailError, setEmailError] = useState("")
-  const [passwordError, setPasswordError] = useState("")
-  const nameInputRef = useRef<HTMLInputElement>(null)
-  const emailInputRef = useRef<HTMLInputElement>(null)
-  const passwordInputRef = useRef<HTMLInputElement>(null)
-
-  const isSpecialCodeVerified = useMemo(() => {
-    const clean = specialCode.trim().toUpperCase()
-    if (!clean) return false
-    if (role === "Club / Academy") return isValidClubCode(clean)
-    if (role === "Scout / Agent") return isValidScoutCode(clean)
-    return false
-  }, [specialCode, role])
-
-
-  // 3-minute Countdown Timer
-  useEffect(() => {
-    if (step !== "verify-email" || timeLeft <= 0) return
-    const interval = window.setInterval(() => {
-      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0))
-    }, 1000)
-    return () => window.clearInterval(interval)
-  }, [step, timeLeft])
-
-  const formatTimer = (secs: number) => {
-    const m = Math.floor(secs / 60)
-    const s = secs % 60
-    return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`
-  }
-
-  const profileDraft = (): AuthProfileDraft => ({
-    mode,
-    role,
-    sport,
-    name:
-      name.trim() ||
-      (role.startsWith("Club")
-        ? "Alexandria Falcons"
-        : role.startsWith("Scout")
-          ? "Independent Scout"
-          : "SCOT Athlete"),
-    country,
-    city: city.trim(),
-    specialCode: isSpecialCodeVerified
-      ? specialCode.trim().toUpperCase()
-      : undefined,
-    isAccredited: isSpecialCodeVerified,
-  })
-
-  const submitEmail = async () => {
-    setError("")
-    setNotice("")
-    setNameError("")
-    setEmailError("")
-    setPasswordError("")
-
-    const trimmedName = name.trim()
-    const trimmedEmail = email.trim()
-    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
-
-    let firstInvalid: "name" | "email" | "password" | null = null
-    if (mode === "Register" && !trimmedName) {
-      setNameError("Enter your name or organization name to create your profile.")
-      firstInvalid = "name"
-    }
-    if (!trimmedEmail || !emailValid) {
-      setEmailError("Enter a valid email address.")
-      if (!firstInvalid) firstInvalid = "email"
-    }
-    if (!password) {
-      setPasswordError("Enter your password.")
-      if (!firstInvalid) firstInvalid = "password"
-    } else if (mode === "Register" && password.length < 8) {
-      setPasswordError("Choose a password with at least 8 characters.")
-      if (!firstInvalid) firstInvalid = "password"
-    }
-
-    if (firstInvalid) {
-      setError("Please fix the highlighted fields below.")
-      if (firstInvalid === "name") nameInputRef.current?.focus()
-      else if (firstInvalid === "email") emailInputRef.current?.focus()
-      else passwordInputRef.current?.focus()
-      return
-    }
-
-    if (mode === "Register") {
-      if (!isSupabaseConfigured) {
-        setError(
-          "Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your local environment.",
-        )
-        return
-      }
-      // Launch 3-minute email verification step
-      const code = Math.floor(100000 + Math.random() * 900000).toString()
-      setGeneratedOtp(code)
-      setTimeLeft(180)
-      setEmailCode("")
-      setStep("verify-email")
-      setNotice(
-        `A 6-digit confirmation code was sent to ${email}. You have 3 minutes to verify.`,
-      )
-      return
-    }
-
-    // Direct sign in
-    setBusy(true)
-    try {
-      // Check if credentials match administrator info file
-      const matchedAdmin = verifyAdminCredentials(email, password)
-      if (matchedAdmin) {
-        saveAdminSession(matchedAdmin)
-        if (onAdminAuthenticated) {
-          onAdminAuthenticated(matchedAdmin)
-        }
-        onClose()
-        return
-      }
-      if (!isSupabaseConfigured) {
-        throw new Error(
-          "Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your local environment.",
-        )
-      }
-
-      const requiresConfirmation = await onEmailAuth({
-        ...profileDraft(),
-        email: email.trim(),
-        password,
-      })
-      if (requiresConfirmation) {
-        setNotice("Check your email to confirm your address, then sign in.")
-      } else {
-        if (isConfiguredAdminEmail(email)) {
-          const matched = ADMIN_ACCOUNTS.find(
-            (a) => a.email.toLowerCase() === email.trim().toLowerCase()
-          ) || {
-            id: `admin-${Date.now()}`,
-            email: email.trim(),
-            password: "",
-            name: "Yussef Essam",
-            role: "admin",
-          }
-          saveAdminSession(matched)
-          if (onAdminAuthenticated) {
-            onAdminAuthenticated(matched)
-          }
-          onClose()
-          return
-        }
-        onAuthenticated(mode)
-      }
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Supabase authentication failed.",
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleResendOtp = () => {
-    const code = Math.floor(100000 + Math.random() * 900000).toString()
-    setGeneratedOtp(code)
-    setTimeLeft(180)
-    setEmailCode("")
-    setError("")
-    setNotice(
-      `New 6-digit confirmation code dispatched to ${email}. Timer reset to 3 minutes.`,
-    )
-    setTimeout(() => setNotice(""), 4000)
-  }
-
-  const handleConfirmVerification = async () => {
-    setError("")
-    if (timeLeft <= 0) {
-      setError(
-        "This code expired after 3 minutes. Click 'RESEND CODE' to generate a fresh verification code.",
-      )
-      return
-    }
-    if (emailCode.trim() !== generatedOtp) {
-      setError("Incorrect 6-digit code. Please check and try again.")
-      return
-    }
-
-    setBusy(true)
-    try {
-      // If registering as Club or Scout without an already-verified special code, dispatch registration to admin
-      if (mode === "Register" && (role === "Club / Academy" || role === "Scout / Agent") && !isSpecialCodeVerified) {
-        const regRole = role === "Club / Academy" ? "Club" : "Scout"
-        const app = submitClubOrScoutRegistration({
-          role: regRole,
-          name: name.trim() || (regRole === "Club" ? "Alexandria Falcons" : "Independent Scout"),
-          email: email.trim(),
-          country,
-          city: city.trim(),
-          sport,
-          organizationType: role === "Club / Academy" ? "Youth Academy / Sporting Club" : "Licensed Evaluator Agency",
-          benchmark: "High-cadence transition evaluation, 60 FPS keyframe verification",
-        })
-        setSubmittedApp(app)
-        setStep("submitted-to-admin")
-        setBusy(false)
-        return
-      }
-
-      if (isSpecialCodeVerified) {
-        localStorage.setItem(
-          STORAGE_KEYS.ACCREDITED_CODE,
-          specialCode.trim().toUpperCase(),
-        )
-        localStorage.setItem(STORAGE_KEYS.IS_ACCREDITED, "true")
-      }
-      await onEmailAuth({
-        ...profileDraft(),
-        email: email.trim(),
-        password,
-        specialCode: isSpecialCodeVerified
-          ? specialCode.trim().toUpperCase()
-          : undefined,
-        isAccredited: isSpecialCodeVerified,
-      })
-      onAuthenticated(mode)
-    } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "Profile registration failed.",
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleEnterIssuedCode = async (codeToVerify: string) => {
-    setError("")
-    const clean = codeToVerify.trim().toUpperCase()
-    const isOk = (role === "Club / Academy" && isValidClubCode(clean)) ||
-                 (role === "Scout / Agent" && isValidScoutCode(clean))
-    if (!isOk) {
-      setError("Special code not recognized. Ensure Admin has approved your application and issued a code.")
-      return
-    }
-    setSpecialCode(clean)
-    setBusy(true)
-    try {
-      localStorage.setItem(STORAGE_KEYS.ACCREDITED_CODE, clean)
-      localStorage.setItem(STORAGE_KEYS.IS_ACCREDITED, "true")
-      await onEmailAuth({
-        ...profileDraft(),
-        email: email.trim(),
-        password,
-        specialCode: clean,
-        isAccredited: true,
-      })
-      onAuthenticated(mode)
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Profile registration failed.")
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const signInWithProvider = async (provider: AuthProvider) => {
-    setError("")
-    setNotice("")
-    setBusy(true)
-    try {
-      await onOAuth(provider, profileDraft())
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : `Could not start ${provider} sign-in.`,
-      )
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
-      <section
-        className="auth-modal onboarding-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="auth-title"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <button
-          className="icon-button close-button"
-          onClick={onClose}
-          aria-label="Close sign in dialog"
-        >
-          <Icon name="close" />
-        </button>
-        <div className="modal-brand">
-          <Logo />
-        </div>
-        <div className="auth-heading">
-          <div>
-            <p className="eyebrow">BUILD YOUR PERFORMANCE IDENTITY</p>
-            <h2 id="auth-title">
-              {step === "submitted-to-admin"
-                ? "ADMIN VERIFICATION."
-                : step === "verify-email"
-                  ? "CONFIRM EMAIL."
-                  : mode === "Register"
-                    ? "JOIN THE NETWORK."
-                    : "WELCOME BACK."}
-            </h2>
-            <p className="modal-copy">
-              One account. Local analysis. Global opportunity.
-            </p>
-          </div>
-          {step === "form" && (
-            <div className="mode-switch">
-              {(["Register", "Sign in"] as const).map((item) => (
-                <button
-                  key={item}
-                  className={mode === item ? "active" : ""}
-                  onClick={() => setMode(item)}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {step === "submitted-to-admin" ? (
-          <div className="verification-code-card">
-            <div style={{ textAlign: "center", padding: "10px 0" }}>
-              <div style={{ fontSize: 36, marginBottom: 8 }}>🛡️</div>
-              <span className="section-kicker" style={{ color: "var(--gold-bright)" }}>
-                APPLICATION DISPATCHED TO ADMIN
-              </span>
-              <h3 style={{ margin: "4px 0 10px", fontSize: 18, color: "var(--white)" }}>
-                REGISTRATION PENDING ADMIN AUDIT
-              </h3>
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", background: "rgba(234, 179, 8, 0.15)", border: "1px solid rgba(234, 179, 8, 0.4)", borderRadius: 4, color: "#facc15", fontSize: 11, fontWeight: 700 }}>
-                ⏳ STATUS: PENDING VERIFICATION
-              </div>
-            </div>
-
-            <div className="special-code-box" style={{ margin: 0, padding: 14 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                <span style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700 }}>APPLICATION TRACKING ID:</span>
-                <strong style={{ fontFamily: "monospace", color: "var(--gold-bright)", fontSize: 13 }}>
-                  {submittedApp?.id || "REG-2026-CLUB-881"}
-                </strong>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700 }}>REGISTERED ENTITY:</span>
-                <strong style={{ color: "var(--white)", fontSize: 12 }}>{submittedApp?.name || name}</strong>
-              </div>
-            </div>
-
-            <p style={{ fontSize: 12, color: "var(--muted)", margin: 0, lineHeight: 1.5 }}>
-              Your {role} accreditation request has been dispatched to the Scot Admin Command Console.
-              Once an administrator audits your federation credentials, an official Special Code will be generated and issued for your account.
-            </p>
-
-            <div style={{ background: "rgba(255, 255, 255, 0.03)", padding: 14, borderRadius: 6, border: "1px solid var(--line)" }}>
-              <label className="field-label" style={{ margin: "0 0 8px 0" }}>
-                ENTER SPECIAL CODE (ONCE ISSUED BY ADMIN):
-                <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
-                  <input
-                    type="text"
-                    value={adminCodeInput}
-                    onChange={(e) => setAdminCodeInput(e.target.value.toUpperCase())}
-                    placeholder="e.g. SCOT-CLUB-VIP"
-                    style={{ textTransform: "uppercase", flex: 1 }}
-                  />
-                  <button
-                    type="button"
-                    className="primary-button"
-                    style={{ whiteSpace: "nowrap", padding: "0 14px", minHeight: 38 }}
-                    disabled={!adminCodeInput.trim() || busy}
-                    onClick={() => handleEnterIssuedCode(adminCodeInput)}
-                  >
-                    ACTIVATE NOW
-                  </button>
-                </div>
-              </label>
-            </div>
-
-            {error && (
-              <p className="analysis-error" role="alert">
-                {error}
-              </p>
-            )}
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
-              <button
-                type="button"
-                className="text-button"
-                onClick={onClose}
-              >
-                CLOSE FOR NOW & WAIT FOR VERIFICATION
-              </button>
-            </div>
-          </div>
-        ) : step === "verify-email" ? (
-          <div className="verification-code-card">
-            <div className="verification-timer-banner">
-              <div>
-                <span
-                  style={{
-                    fontSize: 9,
-                    color: "var(--muted)",
-                    letterSpacing: "0.1em",
-                    display: "block",
-                  }}
-                >
-                  EXPIRES IN (MAX 3 MIN)
-                </span>
-                <span
-                  className={`verification-timer-clock ${
-                    timeLeft <= 30 && timeLeft > 0
-                      ? "warning"
-                      : timeLeft === 0
-                        ? "expired"
-                        : ""
-                  }`}
-                >
-                  <Icon name="bolt" size={16} /> {formatTimer(timeLeft)}
-                </span>
-              </div>
-              <button
-                type="button"
-                className="code-hint-pill"
-                onClick={() => setEmailCode(generatedOtp)}
-                title="Click to automatically fill the code"
-              >
-                ⚡ FILL OTP: {generatedOtp}
-              </button>
-              <div
-                className={`timer-progress-track ${
-                  timeLeft === 0 ? "expired" : ""
-                }`}
-                style={{ width: `${(timeLeft / 180) * 100}%` }}
-              />
-            </div>
-
-            <p style={{ fontSize: 12, color: "#cbd5e1", margin: 0 }}>
-              Enter the 6-digit verification code sent to{" "}
-              <strong>{email}</strong> within 3 minutes to confirm your
-              identity.
-            </p>
-
-            <input
-              type="text"
-              className="otp-input-field"
-              maxLength={6}
-              value={emailCode}
-              onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, ""))}
-              placeholder="• • • • • •"
-              disabled={timeLeft === 0}
-              autoFocus
-            />
-
-            {isSpecialCodeVerified && (
-              <div className="special-code-box verified" style={{ margin: 0 }}>
-                <span className="accredited-badge">
-                  <Icon name="shield" size={12} /> SPECIAL CODE LINKED:{" "}
-                  {specialCode.toUpperCase()} (
-                  {role === "Club / Academy"
-                    ? "OFFICIALLY ACCREDITED CLUB"
-                    : "LICENSED PRO SCOUTER"}
-                  )
-                </span>
-              </div>
-            )}
-
-            {timeLeft === 0 && (
-              <p className="analysis-error" role="alert">
-                ⚠️ This verification code has expired after 3 minutes. Request a
-                new code below.
-              </p>
-            )}
-
-            {error && (
-              <p className="analysis-error" role="alert">
-                {error}
-              </p>
-            )}
-            {notice && (
-              <p className="model-list-status" role="status">
-                {notice}
-              </p>
-            )}
-
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 10,
-                marginTop: 8,
-              }}
-            >
-              <button
-                type="button"
-                className="primary-button auth-submit"
-                disabled={busy || timeLeft === 0 || emailCode.length < 6}
-                onClick={handleConfirmVerification}
-              >
-                {busy ? "VERIFYING…" : "CONFIRM CODE & ENTER WORKSPACE"}{" "}
-                <Icon name="arrow" size={15} />
-              </button>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={handleResendOtp}
-                >
-                  ↻ RESEND CODE (RESET 3 MIN)
-                </button>
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => {
-                    setStep("form")
-                    setError("")
-                  }}
-                >
-                  ← EDIT REGISTRATION DETAILS
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="social-row">
-              <button
-                type="button"
-                disabled={busy || !isSupabaseConfigured}
-                onClick={() => signInWithProvider("google")}
-              >
-                <Icon name="google" /> Continue with Google
-              </button>
-              <button
-                type="button"
-                disabled={busy || !isSupabaseConfigured}
-                onClick={() => signInWithProvider("facebook")}
-              >
-                <Icon name="facebook" /> Continue with Facebook
-              </button>
-            </div>
-            {!isSupabaseConfigured && (
-              <p className="analysis-error" role="alert">
-                Supabase is not configured. Add VITE_SUPABASE_URL and
-                VITE_SUPABASE_ANON_KEY to your local environment.
-              </p>
-            )}
-            <div className="divider">
-              <span>
-                {mode === "Register"
-                  ? "OR REGISTER WITH EMAIL"
-                  : "OR SIGN IN WITH EMAIL"}
-              </span>
-            </div>
-            {mode === "Register" ? (
-              <>
-                <span className="form-section-label">
-                  01 · SELECT YOUR ROLE
-                </span>
-                <div className="role-cards">
-                  {[
-                    ["Player", "Build your performance profile"],
-                    ["Club / Academy", "Manage talent and benchmarks"],
-                    ["Scout / Agent", "Discover verified athletes"],
-                  ].map(([name, copy]) => (
-                    <button
-                      key={name}
-                      className={role === name ? "active" : ""}
-                      onClick={() => setRole(name)}
-                    >
-                      <span className="radio-dot">
-                        <i />
-                      </span>
-                      <strong>{name}</strong>
-                      <small>{copy}</small>
-                    </button>
-                  ))}
-                </div>
-                <span className="form-section-label">
-                  02 · {role.toUpperCase()} DETAILS
-                </span>
-              </>
-            ) : (
-              <label className="field-label">
-                WORKSPACE ROLE
-                <select
-                  value={role}
-                  onChange={(event) => setRole(event.target.value)}
-                >
-                  <option>Player</option>
-                  <option>Club / Academy</option>
-                  <option>Scout / Agent</option>
-                </select>
-              </label>
-            )}
-            <div className="registration-grid">
-              {mode === "Register" && (
-                <label className="field-label">
-                  {role === "Club / Academy"
-                    ? "CLUB / ACADEMY NAME"
-                    : "FULL NAME"}
-                  <input
-                    ref={nameInputRef}
-                    value={name}
-                    aria-invalid={Boolean(nameError) || undefined}
-                    onChange={(event) => {
-                      setName(event.target.value)
-                      if (nameError) setNameError("")
-                    }}
-                    placeholder={
-                      role === "Club / Academy"
-                        ? "Alexandria Falcons"
-                        : "Your full name"
-                    }
-                  />
-                  {nameError && <span className="scot-field-error">{nameError}</span>}
-                </label>
-              )}
-              {mode === "Register" && role === "Scout / Agent" && (
-                <label className="field-label">
-                  AFFILIATION
-                  <select>
-                    <option>Club Scout</option>
-                    <option>Independent Agent</option>
-                    <option>University Recruiter</option>
-                  </select>
-                </label>
-              )}
-              <label className="field-label">
-                EMAIL ADDRESS
-                <input
-                  ref={emailInputRef}
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  aria-invalid={Boolean(emailError) || undefined}
-                  onChange={(event) => {
-                    setEmail(event.target.value)
-                    if (emailError) setEmailError("")
-                  }}
-                  placeholder="name@example.com"
-                />
-                {emailError && <span className="scot-field-error">{emailError}</span>}
-              </label>
-              <label className="field-label">
-                PASSWORD
-                <input
-                  ref={passwordInputRef}
-                  type="password"
-                  autoComplete={
-                    mode === "Register" ? "new-password" : "current-password"
-                  }
-                  required
-                  value={password}
-                  aria-invalid={Boolean(passwordError) || undefined}
-                  onChange={(event) => {
-                    setPassword(event.target.value)
-                    if (passwordError) setPasswordError("")
-                  }}
-                  placeholder="8+ characters"
-                />
-                {passwordError && (
-                  <span className="scot-field-error">{passwordError}</span>
-                )}
-              </label>
-              {mode === "Register" && role === "Player" && (
-                <>
-                  <label className="field-label">
-                    COUNTRY
-                    <select
-                      value={country}
-                      onChange={(event) => setCountry(event.target.value)}
-                    >
-                      <option>Egypt</option>
-                      <option>Spain</option>
-                      <option>United Kingdom</option>
-                      <option>United States</option>
-                    </select>
-                  </label>
-                  <label className="field-label">
-                    CITY / TOWN
-                    <input
-                      value={city}
-                      onChange={(event) => setCity(event.target.value)}
-                      placeholder="Alexandria"
-                    />
-                  </label>
-                  <label className="field-label">
-                    PRIMARY SPORT
-                    <select
-                      value={sport}
-                      onChange={(event) => setSelectedSport(event.target.value)}
-                    >
-                      {sports.map((item) => (
-                        <option
-                          key={item}
-                          value={item}
-                          disabled={!isSportActive(item)}
-                        >
-                          {isSportActive(item)
-                            ? `${item} (Active)`
-                            : `${item} — Coming Soon`}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="field-label">
-                    DATE OF BIRTH
-                    <input type="date" />
-                  </label>
-                  <label className="field-label">
-                    HEIGHT / WEIGHT
-                    <div className="split-fields">
-                      <input type="number" placeholder="Height cm" />
-                      <input type="number" placeholder="Weight kg" />
-                    </div>
-                  </label>
-                  <label className="field-label">
-                    WINGSPAN
-                    <input type="number" placeholder="Wingspan cm" />
-                  </label>
-                  <label className="field-label">
-                    DOMINANT SIDE
-                    <select>
-                      <option>Right hand / foot</option>
-                      <option>Left hand / foot</option>
-                      <option>Ambidextrous</option>
-                    </select>
-                  </label>
-                  <label className="field-label">
-                    PERFORMANCE TARGET
-                    <input placeholder="e.g. 80 cm vertical" />
-                  </label>
-                </>
-              )}
-              {mode === "Register" && role === "Club / Academy" && (
-                <>
-                  <label className="field-label">
-                    COUNTRY / REGION
-                    <select
-                      value={country}
-                      onChange={(event) => setCountry(event.target.value)}
-                    >
-                      <option>Egypt</option>
-                      <option>Spain</option>
-                      <option>United Kingdom</option>
-                      <option>United States</option>
-                    </select>
-                  </label>
-                  <label className="field-label">
-                    CITY / TOWN
-                    <input
-                      value={city}
-                      onChange={(event) => setCity(event.target.value)}
-                      placeholder="Alexandria"
-                    />
-                  </label>
-                  <label className="field-label">
-                    COMPETITION LEVEL
-                    <select>
-                      <option>Youth Academy U-18</option>
-                      <option>Regional League</option>
-                      <option>Professional</option>
-                    </select>
-                  </label>
-                  <label className="field-label">
-                    SPORTS MANAGED
-                    <input placeholder="Basketball, Volleyball..." />
-                  </label>
-                  <label className="field-label wide-field">
-                    INITIAL ROSTER IMPORT
-                    <span className="mini-drop">DROP CSV ROSTER OR BROWSE</span>
-                  </label>
-                  <label className="field-label wide-field">
-                    PERFORMANCE BENCHMARK
-                    <input placeholder="e.g. Minimum 65 cm vertical jump" />
-                  </label>
-                  <div
-                    className={`special-code-box wide-field ${
-                      isSpecialCodeVerified ? "verified" : ""
-                    }`}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                      }}
-                    >
-                      <label className="field-label" style={{ margin: 0 }}>
-                        SPECIAL CLUB ACCREDITATION CODE (OPTIONAL)
-                      </label>
-                      {isSpecialCodeVerified && (
-                        <span className="accredited-badge">
-                          <Icon name="shield" size={11} /> VERIFIED CLUB
-                        </span>
-                      )}
-                    </div>
-                    <input
-                      value={specialCode}
-                      onChange={(e) => setSpecialCode(e.target.value)}
-                      placeholder="e.g. SCOT-CLUB-VIP or FIFA-ACAD-2026"
-                      style={{ textTransform: "uppercase" }}
-                    />
-                    <div
-                      style={{
-                        display: "flex",
-                        gap: 6,
-                        alignItems: "center",
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <small style={{ color: "var(--muted)", fontSize: 10 }}>
-                        OFFICIAL CLUB CODES:
-                      </small>
-                      {VALID_CLUB_CODES.map((c) => (
-                        <button
-                          key={c}
-                          type="button"
-                          className="code-suggestion-chip"
-                          onClick={() => setSpecialCode(c)}
-                        >
-                          {c}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-              {mode === "Register" && role === "Scout / Agent" && (
-                <>
-                  <label className="field-label">
-                    LICENSE / ID NUMBER
-                    <input placeholder="Professional ID" />
-                  </label>
-                  <label className="field-label">
-                    TARGET REGIONS
-                    <input placeholder="Egypt, Spain, UK" />
-                  </label>
-                  <label className="field-label">
-                    SPORTS FOCUS
-                    <input placeholder="Basketball, Track..." />
-                  </label>
-                  <label className="field-label">
-                    AGE GROUP
-                    <select>
-                      <option>U-18</option>
-                      <option>18–23</option>
-                      <option>Open</option>
-                    </select>
-                  </label>
-                  <label className="field-label wide-field">
-                    RATING ALERTS
-                    <input placeholder="Alert me when rating exceeds 90 in Alexandria" />
-                  </label>
-                  <div
-                    className={`special-code-box wide-field ${
-                      isSpecialCodeVerified ? "verified" : ""
-                    }`}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                      }}
-                    >
-                      <label className="field-label" style={{ margin: 0 }}>
-                        SPECIAL SCOUT ACCREDITATION CODE (OPTIONAL)
-                      </label>
-                      {isSpecialCodeVerified && (
-                        <span className="accredited-badge">
-                          <Icon name="shield" size={11} /> LICENSED PRO SCOUT
-                        </span>
-                      )}
-                    </div>
-                    <input
-                      value={specialCode}
-                      onChange={(e) => setSpecialCode(e.target.value)}
-                      placeholder="e.g. SCOT-PRO-SCOUT or UEFA-SCT-88"
-                      style={{ textTransform: "uppercase" }}
-                    />
-                    <div
-                      style={{
-                        display: "flex",
-                        gap: 6,
-                        alignItems: "center",
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <small style={{ color: "var(--muted)", fontSize: 10 }}>
-                        OFFICIAL SCOUT CODES:
-                      </small>
-                      {VALID_SCOUT_CODES.map((c) => (
-                        <button
-                          key={c}
-                          type="button"
-                          className="code-suggestion-chip"
-                          onClick={() => setSpecialCode(c)}
-                        >
-                          {c}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-            {error && (
-              <p className="analysis-error" role="alert">
-                {error}
-              </p>
-            )}
-            {notice && (
-              <p className="model-list-status" role="status">
-                {notice}
-              </p>
-            )}
-            <button
-              className="primary-button auth-submit"
-              disabled={busy}
-              onClick={submitEmail}
-            >
-              {busy
-                ? "CONNECTING…"
-                : mode === "Register"
-                  ? `VERIFY EMAIL & CREATE ${role.toUpperCase()} PROFILE`
-                  : "SIGN IN TO SCOT"}{" "}
-              <Icon name="arrow" />
-            </button>
-          </>
-        )}
-
-        <p className="legal">
-          <Icon name="shield" size={14} /> Your data is encrypted and never
-          sold.
-        </p>
-      </section>
-    </div>
-  )
-}
 
 export function ScoreRing({ score }: { score: number }) {
   return (
@@ -1730,7 +739,13 @@ function RolePanel({
               className={role === item ? "active" : ""}
               onClick={() => setRole(item)}
             >
-              {item}
+              {isAr
+                ? item === "Player"
+                  ? "لاعب"
+                  : item === "Club"
+                    ? "نادٍ"
+                    : "كشاف"
+                : item}
             </button>
           ))}
         </div>
@@ -1749,20 +764,25 @@ function RolePanel({
             <div className="spotlight-score">
               <ScoreRing score={spotlightAthlete.score} />
               <div>
-                <span>Volleyball rank</span>
-                <strong>Top listed</strong>
+                <span>{isAr ? "تصنيف الكرة الطائرة" : "Volleyball rank"}</span>
+                <strong>{isAr ? "المتصدر المدرج" : "Top listed"}</strong>
                 <small>
-                  <Icon name="trend" size={13} /> {spotlightAthlete.trend} this month
+                  <Icon name="trend" size={13} /> {spotlightAthlete.trend}{" "}
+                  {isAr ? "هذا الشهر" : "this month"}
                 </small>
               </div>
             </div>
             <div className="stat-pair">
               <div>
-                <span>{spotlightAthlete.secondaryLabel}</span>
+                <span>
+                  {isAr ? "سرعة الضرب" : spotlightAthlete.secondaryLabel}
+                </span>
                 <strong>{spotlightAthlete.secondaryMetric}</strong>
               </div>
               <div>
-                <span>{spotlightAthlete.primaryLabel}</span>
+                <span>
+                  {isAr ? "ارتفاع اللمس" : spotlightAthlete.primaryLabel}
+                </span>
                 <strong>{spotlightAthlete.primaryMetric}</strong>
               </div>
             </div>
@@ -1787,13 +807,17 @@ function RolePanel({
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                   <strong>
-                    {authenticated && userName ? userName : "Guest Session"}
+                    {authenticated && userName
+                      ? userName
+                      : isAr
+                        ? "جلسة زائر"
+                        : "Guest Session"}
                   </strong>
                   {onOpenPlans && (
                     <button
                       type="button"
                       onClick={onOpenPlans}
-                      title="View Plan & Quotas"
+                      title={isAr ? "عرض الباقات والحصص" : "View Plan & Quotas"}
                       style={{
                         display: "inline-flex",
                         alignItems: "center",
@@ -1803,13 +827,12 @@ function RolePanel({
                         fontSize: "9px",
                         fontWeight: 800,
                         letterSpacing: "0.04em",
-                        background: "linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.2))",
-                        color: "#38bdf8",
-                        border: "1px solid rgba(56, 189, 248, 0.4)",
+                        background: "rgba(212, 167, 56, 0.14)",
+                        color: "var(--gold-bright)",
+                        border: "1px solid rgba(212, 167, 56, 0.35)",
                         cursor: "pointer",
                       }}
                     >
-                      <span style={{ color: "#f59e0b" }}>⚡</span>
                       <span>{authenticated ? userPlan || "FREE" : "FREE"}</span>
                       <span style={{ fontSize: "8px", opacity: 0.7 }}>›</span>
                     </button>
@@ -1817,29 +840,35 @@ function RolePanel({
                 </div>
                 <span>
                   {authenticated
-                    ? "Personal Athlete Session"
-                    : "Sign in to track your session"}
+                    ? isAr
+                      ? "جلسة رياضي شخصية"
+                      : "Personal Athlete Session"
+                    : isAr
+                      ? "سجّل الدخول لمتابعة جلستك"
+                      : "Sign in to track your session"}
                 </span>
               </div>
-              <b style={{ fontSize: 13, color: "var(--muted)" }}>STANDBY</b>
+              <b style={{ fontSize: 13, color: "var(--muted)" }}>
+                {isAr ? "جاهز" : "STANDBY"}
+              </b>
             </div>
             <div className="spotlight-score">
               <ScoreRing score={0} />
               <div>
-                <span>Current status</span>
-                <strong>Awaiting Video</strong>
+                <span>{isAr ? "الحالة الحالية" : "Current status"}</span>
+                <strong>{isAr ? "بانتظار الفيديو" : "Awaiting Video"}</strong>
                 <small style={{ color: "var(--muted)" }}>
-                  No live sessions recorded
+                  {isAr ? "لا توجد جلسات مباشرة" : "No live sessions recorded"}
                 </small>
               </div>
             </div>
             <div className="stat-pair">
               <div>
-                <span>Peak velocity</span>
+                <span>{isAr ? "أقصى سرعة" : "Peak velocity"}</span>
                 <strong>—</strong>
               </div>
               <div>
-                <span>Power index</span>
+                <span>{isAr ? "مؤشر القوة" : "Power index"}</span>
                 <strong>—</strong>
               </div>
             </div>
@@ -1859,11 +888,11 @@ function RolePanel({
             </div>
             <div className="bars">
               {[
-                ["Explosiveness", 86],
-                ["Recovery", 71],
-                ["Consistency", 78],
+                [isAr ? "الانفجار الحركي" : "Explosiveness", 86],
+                [isAr ? "الاستشفاء" : "Recovery", 71],
+                [isAr ? "الثبات" : "Consistency", 78],
               ].map(([label, value]) => (
-                <div key={label}>
+                <div key={String(label)}>
                   <span>
                     {label}
                     <b>{value}%</b>
@@ -1878,19 +907,19 @@ function RolePanel({
         ) : (
           <div className="club-view">
             <div className="club-total">
-              <span>ACTIVE ROSTER</span>
+              <span>{isAr ? "القائمة النشطة" : "ACTIVE ROSTER"}</span>
               <strong>0</strong>
               <small style={{ color: "var(--muted)" }}>
-                Workspace in clean mode
+                {isAr ? "مساحة العمل في الوضع النظيف" : "Workspace in clean mode"}
               </small>
             </div>
             <div className="bars">
               {[
-                ["Explosiveness", 0],
-                ["Recovery", 0],
-                ["Consistency", 0],
+                [isAr ? "الانفجار الحركي" : "Explosiveness", 0],
+                [isAr ? "الاستشفاء" : "Recovery", 0],
+                [isAr ? "الثبات" : "Consistency", 0],
               ].map(([label, value]) => (
-                <div key={label}>
+                <div key={String(label)}>
                   <span>
                     {label}
                     <b>0%</b>
@@ -1923,9 +952,9 @@ function RolePanel({
               />
             </svg>
             <div className="radar-labels">
-              <span>Acceleration</span>
-              <span>Control</span>
-              <span>Landing</span>
+              <span>{isAr ? "التسارع" : "Acceleration"}</span>
+              <span>{isAr ? "التحكم" : "Control"}</span>
+              <span>{isAr ? "الهبوط" : "Landing"}</span>
             </div>
           </div>
         ) : (
@@ -1940,9 +969,9 @@ function RolePanel({
               </g>
             </svg>
             <div className="radar-labels">
-              <span>Acceleration</span>
-              <span>Control</span>
-              <span>Landing</span>
+              <span>{isAr ? "التسارع" : "Acceleration"}</span>
+              <span>{isAr ? "التحكم" : "Control"}</span>
+              <span>{isAr ? "الهبوط" : "Landing"}</span>
             </div>
           </div>
         ))}
@@ -1955,7 +984,13 @@ function RolePanel({
         }}
       >
         <button className="text-button" onClick={onOpenProfile}>
-          {`VIEW FULL ${role === "Club" ? "ROSTER" : role === "Scout" ? "WATCHLIST" : "ATHLETE"} PROFILE`}{" "}
+          {isAr
+            ? role === "Club"
+              ? "عرض ملف قائمة الفريق"
+              : role === "Scout"
+                ? "عرض ملف قائمة المتابعة"
+                : "عرض الملف الرياضي الكامل"
+            : `VIEW FULL ${role === "Club" ? "ROSTER" : role === "Scout" ? "WATCHLIST" : "ATHLETE"} PROFILE`}{" "}
           <Icon name="arrow" size={15} />
         </button>
         {!demoMode && (
@@ -1964,7 +999,7 @@ function RolePanel({
             style={{ color: "var(--gold)" }}
             onClick={() => onToggleDemo(true)}
           >
-            LOAD DEMO
+            {isAr ? "تحميل العرض التجريبي" : "LOAD DEMO"}
           </button>
         )}
       </div>
@@ -2039,7 +1074,7 @@ async function cropFrameFromImage(
   })
 }
 
-function ProfileView({
+function AnalyzeView({
   sport,
   role,
   name,
@@ -2059,6 +1094,9 @@ function ProfileView({
   onOpenPlans,
   authenticated = false,
   onRequireAuth,
+  lang = "en",
+  theme = "Dark",
+  onOpenProfile,
 }: {
   sport: string
   role: string
@@ -2079,7 +1117,12 @@ function ProfileView({
   onOpenPlans?: () => void
   authenticated?: boolean
   onRequireAuth?: () => void
+  lang?: "en" | "ar"
+  theme?: string
+  onOpenProfile?: () => void
 }) {
+  const isAr = lang === "ar"
+  const t = getTranslations(lang)
   const [videoFile, setVideoFile] = useState<File | null>(null)
   const [videoUrl, setVideoUrl] = useState("")
   const [frames, setFrames] = useState<VideoFrame[]>([])
@@ -2724,190 +1767,113 @@ function ProfileView({
     )
   }
 
-  if (!authenticated) {
-    return (
-      <div className="page-shell subpage-shell">
-        <section
-          className="scot-support-card"
-          style={{ maxWidth: 640, margin: "40px auto", textAlign: "center" }}
-        >
-          <p className="eyebrow" style={{ justifyContent: "center" }}>
-            <span /> ATHLETE WORKSPACE
-          </p>
-          <h1>Sign in to access your athlete profile</h1>
-          <p className="scot-support-subtitle" style={{ margin: "12px auto 24px" }}>
-            Create an athlete, coach, club, or scout account to upload match film, store biomechanical reports, and manage your public ranking profile.
-          </p>
-          <button
-            type="button"
-            className="primary-button"
-            onClick={() => onRequireAuth?.()}
-          >
-            <span>Sign In / Join SCOT</span>
-            <Icon name="arrow" size={14} />
-          </button>
-        </section>
-      </div>
-    )
-  }
-
   return (
-    <div className="page-shell subpage-shell">
+    <div className="page-shell subpage-shell" dir={isAr ? "rtl" : "ltr"}>
       <section className="subpage-heading">
         <div>
           <p className="eyebrow">
-            <span /> {role.toUpperCase()} WORKSPACE · {sport.toUpperCase()}
+            <span /> {t.analyze.eyebrow} · {getSportName(sport, lang).toUpperCase()}
           </p>
           <h1>
-            {role === "Club"
-              ? "ROSTER"
-              : role === "Scout"
-                ? "SCOUTING"
-                : "PERFORMANCE"}
+            {isAr ? "مختبر التحليل" : "BIOMECHANICAL"}
             <br />
-            <em>PROFILE.</em>
+            <em>{isAr ? "والبث المباشر." : "ANALYZE LAB."}</em>
           </h1>
+          <p className="scot-hero-subtitle" style={{ marginTop: 10 }}>
+            {t.analyze.subtitle}
+          </p>
         </div>
-        <div className="profile-identity">
-          <img src={athletes[0].image} alt={name} />
+        <div className="profile-identity" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
           <div>
             <span>
-              VERIFIED{" "}
-              {role === "Club"
-                ? "CLUB"
-                : role === "Scout"
-                  ? "SCOUT"
-                  : "ATHLETE"}
+              {authenticated
+                ? isAr
+                  ? `${name || "رياضي SCOT"}`
+                  : name || "SCOT Athlete"
+                : isAr
+                  ? "جلسة معاينة"
+                  : "Preview Session"}
             </span>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", margin: "4px 0" }}>
-              <strong style={{ margin: 0 }}>{name}</strong>
-              <button
-                type="button"
-                onClick={onOpenPlans}
-                className="profile-plan-badge"
-                title="View Subscription Plans & Quotas"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "5px",
-                  padding: "2px 8px",
-                  borderRadius: "9999px",
-                  fontSize: "10px",
-                  fontWeight: 800,
-                  fontFamily: "'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif",
-                  letterSpacing: "0.05em",
-                  textTransform: "uppercase",
-                  background: "linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.22))",
-                  color: "#38bdf8",
-                  border: "1px solid rgba(56, 189, 248, 0.45)",
-                  boxShadow: "0 0 10px rgba(56, 189, 248, 0.25)",
-                  cursor: "pointer",
-                  transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
-                }}
-              >
-                <span style={{ fontSize: "11px", color: "#f59e0b" }}>⚡</span>
-                <span>{userPlan || "PRO ACADEMY"}</span>
-                <span style={{ fontSize: "10px", opacity: 0.75 }}>›</span>
-              </button>
-            </div>
-            <small>
-              {sport} ·{" "}
-              {role === "Player"
-                ? "Point Guard"
-                : role === "Club"
-                  ? "Academy operations"
-                  : "Talent pipeline"}
-            </small>
-            <div className="follow-counter-bar">
-              <span
-                className="follow-counter-item"
-                onClick={() => setShowFollowModal("followers")}
-              >
-                <strong>{followers.length}</strong> Followers
-              </span>
-              <span
-                className="follow-counter-item"
-                onClick={() => setShowFollowModal("following")}
-              >
-                <strong>{following.length}</strong> Following
-              </span>
-            </div>
-          </div>
-          <ScoreRing score={94} />
-        </div>
-      </section>
-
-      {/* Followers / Following Modal */}
-      {showFollowModal && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setShowFollowModal(null)}
-        >
-          <div
-            className="search-modal-shell"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="panel-title">
-              <div>
-                <span className="section-kicker">NETWORK</span>
-                <h2>
-                  {showFollowModal === "followers" ? "FOLLOWERS" : "FOLLOWING"}
-                </h2>
-              </div>
-              <button
-                className="icon-button"
-                onClick={() => setShowFollowModal(null)}
-              >
-                <Icon name="close" size={16} />
-              </button>
-            </div>
-            <div className="search-results-list" style={{ marginTop: 16 }}>
-              {(showFollowModal === "followers" ? followers : following).map(
-                (user, i) => (
-                  <div key={i} className="search-result-row">
-                    <img src={athletes[i % athletes.length].image} alt={user} />
-                    <div>
-                      <strong>{user}</strong>
-                      <small>Verified Network Member</small>
-                    </div>
-                    <span className="verified-stamp">
-                      <Icon name="shield" size={12} /> CONNECTED
-                    </span>
-                  </div>
-                ),
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", margin: "6px 0" }}>
+              {onOpenProfile && (
+                <button
+                  type="button"
+                  className="outline-button"
+                  onClick={onOpenProfile}
+                >
+                  <Icon name="user" size={14} />
+                  <span>{isAr ? "عرض الملف الشخصي" : "View Athlete Profile"}</span>
+                </button>
+              )}
+              {!authenticated && onRequireAuth && (
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={onRequireAuth}
+                >
+                  <span>{isAr ? "تسجيل الدخول لحفظ التقارير" : "Sign In to Save Reports"}</span>
+                </button>
+              )}
+              {onOpenPlans && (
+                <button
+                  type="button"
+                  onClick={onOpenPlans}
+                  className="profile-plan-badge"
+                  title={isAr ? "عرض الباقات والحصص" : "View Subscription Plans & Quotas"}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    padding: "4px 10px",
+                    borderRadius: "9999px",
+                    fontSize: "10px",
+                    fontWeight: 800,
+                    letterSpacing: "0.05em",
+                    textTransform: "uppercase",
+                    background: "rgba(212, 167, 56, 0.14)",
+                    color: "var(--gold-bright)",
+                    border: "1px solid rgba(212, 167, 56, 0.35)",
+                    cursor: "pointer",
+                  }}
+                >
+                  <span>{authenticated ? userPlan || "FREE" : "FREE"}</span>
+                </button>
               )}
             </div>
           </div>
         </div>
-      )}
+      </section>
 
-      {/* Profile tab navigation */}
+      {/* Analyze tab navigation */}
       <div className="profile-tabs">
         <button
           className={activeTab === "analysis" ? "active" : ""}
           onClick={() => setActiveTab("analysis")}
         >
-          <Icon name="play" size={14} /> VIDEO ANALYSIS
+          <Icon name="play" size={14} />{" "}
+          {isAr ? "تحليل الفيديو" : "VIDEO ANALYSIS"}
         </button>
         <button
           className={activeTab === "live" ? "active" : ""}
           onClick={() => setActiveTab("live")}
         >
-          <Icon name="video" size={14} /> LIVE CAM & TOUCH ANALYSIS
+          <Icon name="video" size={14} />{" "}
+          {isAr ? "الكاميرا المباشرة والمستشعر" : "LIVE CAM & TOUCH ANALYSIS"}
         </button>
         {role === "Club" && (
           <button
             className={activeTab === "teams" ? "active" : ""}
             onClick={() => setActiveTab("teams")}
           >
-            <Icon name="shield" size={14} /> MY TEAMS
+            <Icon name="shield" size={14} /> {isAr ? "فرقي" : "MY TEAMS"}
           </button>
         )}
         <button
           className={activeTab === "privacy" ? "active" : ""}
           onClick={() => setActiveTab("privacy")}
         >
-          <Icon name="shield" size={14} /> PRIVACY SETTINGS
+          <Icon name="shield" size={14} />{" "}
+          {isAr ? "إعدادات الخصوصية" : "PRIVACY SETTINGS"}
         </button>
       </div>
 
@@ -2918,25 +1884,28 @@ function ProfileView({
             <section className="upload-card">
               <div className="panel-title">
                 <div>
-                  <span className="section-kicker">NEW ANALYSIS</span>
-                  <h2>VIDEO INPUT</h2>
+                  <span className="section-kicker">
+                    {isAr ? "تحليل جديد" : "NEW ANALYSIS"}
+                  </span>
+                  <h2>{isAr ? "إدخال الفيديو" : "VIDEO INPUT"}</h2>
                 </div>
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                   <span
                     className="secure-label"
                     style={{
                       cursor: "pointer",
-                      background: "rgba(224, 174, 82, 0.12)",
+                      background: "rgba(212, 167, 56, 0.12)",
                       color: "var(--gold)",
-                      borderColor: "rgba(224, 174, 82, 0.3)",
+                      borderColor: "rgba(212, 167, 56, 0.3)",
                     }}
                     onClick={onOpenSettings}
-                    title="Active AI Vision Model · Click to change in Settings"
+                    title={isAr ? "نموذج الذكاء الاصطناعي النشط · انقر للتغيير في الإعدادات" : "Active AI Vision Model · Click to change in Settings"}
                   >
                     <Icon name="bolt" size={13} /> {model}
                   </span>
                   <span className="secure-label">
-                    <Icon name="shield" size={13} /> GEMINI · DIRECT API
+                    <Icon name="shield" size={13} />{" "}
+                    {isAr ? "GEMINI · اتصال مباشر" : "GEMINI · DIRECT API"}
                   </span>
                 </div>
               </div>
@@ -2957,14 +1926,25 @@ function ProfileView({
                 <span className="drop-icon">
                   <Icon name={videoFile ? "shield" : "arrow"} size={24} />
                 </span>
-                <strong>{videoFile?.name ?? "DROP PERFORMANCE FOOTAGE"}</strong>
+                <strong>
+                  {videoFile?.name ??
+                    (isAr ? "اسحب مقطع الفيديو هنا" : "DROP PERFORMANCE FOOTAGE")}
+                </strong>
                 <small>
                   {videoFile
                     ? `${model} · ${(videoFile.size / (1024 * 1024)).toFixed(1)} MB`
-                    : "MP4, MOV, or WebM · Maximum 2 GB · keyframes extracted on-device"}
+                    : isAr
+                      ? "MP4 أو MOV أو WebM · بحد أقصى 2 جيجابايت · استخراج الإطارات محلياً"
+                      : "MP4, MOV, or WebM · Maximum 2 GB · keyframes extracted on-device"}
                 </small>
                 <span className="browse-button">
-                  {videoFile ? "REPLACE VIDEO" : "BROWSE FILES"}
+                  {videoFile
+                    ? isAr
+                      ? "تبديل الفيديو"
+                      : "REPLACE VIDEO"
+                    : isAr
+                      ? "تصفح الملفات"
+                      : "BROWSE FILES"}
                 </span>
               </label>
               {videoUrl && (
@@ -4244,7 +3224,7 @@ function ProfileView({
                     >
                       <span
                         style={{
-                          font: "700 22px 'Space Grotesk'",
+                          font: "700 22px 'Inter', sans-serif",
                           color: "var(--gold-bright)",
                         }}
                       >
@@ -4309,6 +3289,8 @@ function ProfileView({
           role={role}
           apiKey={apiKey}
           model={model}
+          lang={lang}
+          theme={theme}
         />
       )}
 
@@ -4561,13 +3543,20 @@ function LiveRecordingPanel({
   role: _role,
   apiKey: _apiKey,
   model = "gemini-2.5-flash",
+  lang = "en",
+  theme = "Dark",
 }: {
   sport: string
   name: string
   role: string
   apiKey?: string
   model?: string
+  lang?: "en" | "ar"
+  theme?: string
 }) {
+  const isAr = lang === "ar"
+  const t = getTranslations(lang)
+  const [wearableOpen, setWearableOpen] = useState(false)
   const [activeCamId, setActiveCamId] = useState("cam-broadcast")
   const [isRecording, setIsRecording] = useState(false)
   const [recordingSeconds, setRecordingSeconds] = useState(0)
@@ -4741,7 +3730,7 @@ function LiveRecordingPanel({
       ctx.fillStyle = "rgba(10, 10, 12, 0.85)"
       ctx.fillRect(athleteX - boxW / 2, athleteY - boxH / 2 - 20, boxW + 40, 16)
       ctx.fillStyle = "#ffd700"
-      ctx.font = "bold 9px 'Space Grotesk', sans-serif"
+      ctx.font = "bold 9px 'Inter', sans-serif"
       ctx.fillText(
         `${name.toUpperCase()} #10 · 94%`,
         athleteX - boxW / 2 + 4,
@@ -4912,8 +3901,10 @@ function LiveRecordingPanel({
     <div className="live-recording-panel">
       <div className="panel-title">
         <div>
-          <span className="section-kicker">REAL-TIME BIOMECHANICAL SUITE</span>
-          <h2>LIVE MULTI-CAM & TOUCH POINT STUDIO</h2>
+          <span className="section-kicker">
+            {isAr ? "منظومة التحليل المباشر" : "REAL-TIME BIOMECHANICAL SUITE"}
+          </span>
+          <h2>{t.analyze.liveCamTitle}</h2>
         </div>
         <div className="camera-selector-strip">
           {CAM_ANGLES.map((cam) => (
@@ -4928,8 +3919,52 @@ function LiveRecordingPanel({
               <Icon name="video" size={13} /> {cam.label}
             </button>
           ))}
+          <button
+            type="button"
+            data-testid="live-cam-wearable-btn"
+            className={`live-cam-wearable-btn ${wearableOpen ? "active" : ""}`}
+            onClick={() => setWearableOpen((prev) => !prev)}
+            aria-label={isAr ? "إضافة جهاز الاستشعار" : "Connect Wearable Sensor"}
+            aria-expanded={wearableOpen}
+          >
+            <Icon name="plus" size={14} />
+            <span>{wearableOpen ? t.analyze.wearableCloseBtn : t.analyze.wearableBtn.replace(/^\+\s*/, "")}</span>
+          </button>
         </div>
       </div>
+
+      {wearableOpen && (
+        <div
+          className="live-cam-wearable-drawer"
+          role="region"
+          aria-label={t.wearableDrawer.title}
+        >
+          <div className="live-cam-wearable-drawer-header">
+            <div>
+              <strong>{t.wearableDrawer.title}</strong>
+              <small>{t.wearableDrawer.subtitle}</small>
+            </div>
+            <button
+              type="button"
+              className="outline-button"
+              onClick={() => setWearableOpen(false)}
+              aria-label={isAr ? "إغلاق مستشعر الارتداء" : "Close Wearable Sensor"}
+            >
+              <Icon name="close" size={14} />
+              <span>{t.header.close}</span>
+            </button>
+          </div>
+          <Suspense
+            fallback={
+              <div style={{ padding: "24px", textAlign: "center", color: "var(--muted)" }}>
+                {isAr ? "جارٍ تحميل مختبر المستشعر..." : "Loading wearable telemetry..."}
+              </div>
+            }
+          >
+            <WearablePage theme={theme} lang={lang} />
+          </Suspense>
+        </div>
+      )}
 
       {deviceError && (
         <div className="analysis-error" role="alert">
@@ -4969,7 +4004,7 @@ function LiveRecordingPanel({
                 <small
                   style={{
                     color: "var(--muted)",
-                    fontFamily: "'Space Grotesk', monospace",
+                    fontFamily: "'Inter', sans-serif",
                   }}
                 >
                   TELEMETRY: X: 14.2m · Y: 8.4m · Z: 2.8m · 60 FPS
@@ -6121,7 +5156,7 @@ function PublicProfileModal({
 }
 
 // ──────────────────────────────────────────────────────────────
-// Explore / Feed Re-exports (source of truth: ./features/explore/ExploreView)
+// Feed Re-exports (source of truth: ./types/feed)
 // ──────────────────────────────────────────────────────────────
 
 export {
@@ -6176,6 +5211,7 @@ function SettingsView({
   onStartTutorial,
   onResetOnboardingChoice,
   onOpenCloudTools,
+  lang = "en",
 }: {
   theme: string
   setTheme: (theme: string) => void
@@ -6214,7 +5250,9 @@ function SettingsView({
   onStartTutorial?: (role: TutorialRole) => void
   onResetOnboardingChoice?: () => void
   onOpenCloudTools?: () => void
+  lang?: "en" | "ar"
 }) {
+  const isAr = lang === "ar"
   const [section, setSection] = useState("Account & Security")
   const [avatarUrl, setAvatarUrl] = useState<string>(() => {
     try {
@@ -6378,44 +5416,48 @@ function SettingsView({
   }, [apiKeyDraft, section])
 
   return (
-    <div className="page-shell settings-shell">
+    <div className="page-shell settings-shell" dir={isAr ? "rtl" : "ltr"}>
       <section className="subpage-heading settings-heading">
         <div>
           <p className="eyebrow">
-            <span /> SYSTEM PREFERENCES
+            <span /> {isAr ? "تفضيلات النظام" : "SYSTEM PREFERENCES"}
           </p>
           <h1>
-            CONTROL
+            {isAr ? "مركز" : "CONTROL"}
             <br />
-            <em>CENTER.</em>
+            <em>{isAr ? "التحكم." : "CENTER."}</em>
           </h1>
 
         </div>
       </section>
       <div className="settings-layout">
         <aside className="settings-nav">
-          <span>SETTINGS</span>
+          <span>{isAr ? "الإعدادات" : "SETTINGS"}</span>
           {[
-            "Account & Security",
-            "Athletic & Role Profile",
-            "Interface & Theme",
-            "Regional Preferences",
-            "Sport & Dashboard",
-            "AI Vision Engine",
-            "Interactive Tutorial",
+            { id: "Account & Security", ar: "الحساب والأمان" },
+            { id: "Athletic & Role Profile", ar: "الملف الرياضي والدور" },
+            { id: "Interface & Theme", ar: "الواجهة والمظهر" },
+            { id: "Regional Preferences", ar: "التفضيلات الإقليمية" },
+            { id: "Sport & Dashboard", ar: "الرياضة ولوحة التحكم" },
+            { id: "AI Vision Engine", ar: "محرك الذكاء البصري" },
+            { id: "Interactive Tutorial", ar: "الجولة التفاعلية" },
           ].map((item) => (
             <button
-              key={item}
-              className={section === item ? "active" : ""}
-              onClick={() => setSection(item)}
+              key={item.id}
+              className={section === item.id ? "active" : ""}
+              onClick={() => setSection(item.id)}
             >
-              {item === "Interactive Tutorial" ? "🎓 Interactive Tutorial" : item}
+              {isAr ? item.ar : item.id}
             </button>
           ))}
-          <span>LOCAL WORKSPACE</span>
+          <span>{isAr ? "مساحة العمل المحلية" : "LOCAL WORKSPACE"}</span>
           <div className="storage-indicator">
-            <b>ON DEVICE</b>
-            <small>VIDEO KEYFRAMES PREPARED LOCALLY</small>
+            <b>{isAr ? "على الجهاز" : "ON DEVICE"}</b>
+            <small>
+              {isAr
+                ? "تُجهز إطارات الفيديو محلياً"
+                : "VIDEO KEYFRAMES PREPARED LOCALLY"}
+            </small>
             <i>
               <em />
             </i>
@@ -7750,18 +6792,22 @@ const genericMetrics = [
 ]
 
 function App() {
-  const [sport, setSport] = useState<string>(ACTIVE_SPORT)
+  const initialCache = useMemo(() => readAuthCache(), [])
+  const [sport, setSport] = useState<string>(() =>
+    initialCache?.sport && isSportActive(initialCache.sport)
+      ? initialCache.sport
+      : ACTIVE_SPORT,
+  )
   const [sportNotice, setSportNotice] = useState("")
-  const [showSportsMenu, setShowSportsMenu] = useState(false)
-  const [hoveredSport, setHoveredSport] = useState<string | null>(null)
   const [scope, setScope] = useState("Town / City Level")
   const [region, setRegion] = useState("All regions")
   const [query, setQuery] = useState("")
-  const [role, setRole] = useState("Player")
-  const [authOpen, setAuthOpen] = useState(false)
-  const [authenticated, setAuthenticated] = useState(false)
-  const [userName, setUserName] = useState("")
-  const [userEmail, setUserEmail] = useState("")
+  const [role, setRole] = useState(() => initialCache?.role || "Player")
+  const [postAuthView, setPostAuthView] = useState<string | null>(null)
+  const [authenticated, setAuthenticated] = useState(() => Boolean(initialCache))
+  const [userName, setUserName] = useState(() => initialCache?.name || "")
+  const [userHandle, setUserHandle] = useState(() => initialCache?.username || "")
+  const [userEmail, setUserEmail] = useState(() => initialCache?.email || "")
   const [supabaseUser, setSupabaseUser] = useState<SupabaseUser | null>(null)
   const [profileLoaded, setProfileLoaded] = useState(false)
   const [authReady, setAuthReady] = useState(false)
@@ -7787,6 +6833,11 @@ function App() {
     }
   }
 
+  const openAuth = (mode: "register" | "signin" = "signin") => {
+    navigateView(mode === "register" ? "SignUp" : "SignIn")
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+
   useEffect(() => {
     const handlePopState = () => {
       setView(resolveViewFromPath(window.location.pathname))
@@ -7809,7 +6860,21 @@ function App() {
   const touchStartYRef = useRef<number | null>(null)
   const touchStartTimeRef = useRef<number>(0)
 
-  const MOBILE_SWIPE_TABS = ["Dashboard", "Explore", "Wearable", "Profile", "Settings"] as const
+  const MOBILE_SWIPE_TABS = ["Dashboard", "Analyze", "Profile", "Settings"] as const
+
+  const [siteBanner, setSiteBanner] = useState<string>(() => {
+    try {
+      return localStorage.getItem("scot_site_banner_v1") || ""
+    } catch {
+      return ""
+    }
+  })
+
+  useEffect(() => {
+    try {
+      setSiteBanner(localStorage.getItem("scot_site_banner_v1") || "")
+    } catch {}
+  }, [view])
 
   const changeTabWithTransition = (newTab: string, direction: "left" | "right") => {
     setPageSlideDirection(direction)
@@ -7890,7 +6955,7 @@ function App() {
     }
 
     const normalizedView =
-      view === "FullDashboard" ? "Dashboard" : view === "Home" ? "Explore" : view
+      view === "FullDashboard" ? "Dashboard" : view
     const currentIndex = MOBILE_SWIPE_TABS.indexOf(normalizedView as any)
     if (currentIndex === -1) {
       setSwipeOffset(0)
@@ -7917,7 +6982,7 @@ function App() {
   const [lang, setLang] = useState<"en" | "ar">(() => {
     return (localStorage.getItem(STORAGE_KEYS.APP_LANG) as "en" | "ar") || "en"
   })
-  const [vaultModalOpen, setVaultModalOpen] = useState(false)
+  const t = getTranslations(lang)
   const [userPlan, setUserPlan] = useState<string>("FREE")
 
   useEffect(() => {
@@ -7931,7 +6996,7 @@ function App() {
 
   const handleUpdateUserPlan = (plan: string) => {
     if (!authenticated) {
-      setAuthOpen(true)
+      openAuth("signin")
       return
     }
     setUserPlan(plan)
@@ -8032,13 +7097,32 @@ function App() {
 
   const [activeAdmin, setActiveAdmin] = useState<AdminAccount | null>(() => getActiveAdminSession())
   const isAdminLoggedIn = Boolean(activeAdmin)
+  const isSignedIn = authenticated || isAdminLoggedIn
 
   // Security guard: Ensure unauthenticated users cannot access the Admin view
   useEffect(() => {
     if (view === "Admin" && !isAdminLoggedIn) {
-      navigateView("Dashboard", true)
+      navigateView(isSignedIn ? "Dashboard" : "Landing", true)
     }
-  }, [view, isAdminLoggedIn])
+  }, [view, isAdminLoggedIn, isSignedIn])
+
+  // Route gating: keep main pages behind sign-in and redirect returning users from landing/auth
+  useEffect(() => {
+    if (!authReady) return
+    if (!isSignedIn && !PUBLIC_VIEWS.has(view) && view !== "Admin") {
+      setPostAuthView(view)
+      navigateView(getLastEmail() ? "SignIn" : "SignUp", true)
+      return
+    }
+    if (
+      isSignedIn &&
+      (view === "Landing" || view === "SignUp" || view === "SignIn")
+    ) {
+      const target = postAuthView || "Dashboard"
+      setPostAuthView(null)
+      navigateView(target, true)
+    }
+  }, [authReady, isSignedIn, view])
 
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
@@ -8215,8 +7299,6 @@ function App() {
       if (e.key !== "Escape") return
       if (activeMessageReply) setActiveMessageReply(null)
       if (viewingProfile) setViewingProfile(null)
-      if (authOpen) setAuthOpen(false)
-      if (vaultModalOpen) setVaultModalOpen(false)
       if (notificationsOpen) setNotificationsOpen(false)
       if (accountMenuOpen) setAccountMenuOpen(false)
       if (menuOpen) setMenuOpen(false)
@@ -8226,12 +7308,20 @@ function App() {
   }, [
     activeMessageReply,
     viewingProfile,
-    authOpen,
-    vaultModalOpen,
     notificationsOpen,
     accountMenuOpen,
     menuOpen,
   ])
+  const [followersList] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.FOLLOWERS)
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (Array.isArray(parsed)) return parsed
+      }
+    } catch {}
+    return []
+  })
   const [followingList, setFollowingList] = useState<string[]>(() => {
     try {
       return JSON.parse(
@@ -8245,7 +7335,7 @@ function App() {
 
   const handleToggleFollow = (targetName: string) => {
     if (!authenticated) {
-      setAuthOpen(true)
+      openAuth("signin")
       return
     }
     setFollowingList((prev) => {
@@ -8423,7 +7513,9 @@ function App() {
       setAuthenticated(Boolean(user))
       setProfileLoaded(false)
       if (!user) {
+        clearAuthCache()
         setUserEmail("")
+        setUserHandle("")
         setApiKey("")
         return
       }
@@ -8486,15 +7578,37 @@ function App() {
 
         if (!active) return
         const preferences = preferenceRecord(profile.preferences)
-        setUserName(profile.full_name)
-        setRole(profileRole(profile.role))
-        setSport(
+        const resolvedHandle =
+          typeof user.user_metadata?.username === "string"
+            ? user.user_metadata.username
+            : ""
+        const resolvedRole = profileRole(profile.role)
+        const resolvedSport =
           profile.sport && isSportActive(profile.sport)
             ? profile.sport
-            : ACTIVE_SPORT,
-        )
+            : ACTIVE_SPORT
+        setUserName(profile.full_name)
+        setUserHandle(resolvedHandle)
+        setRole(resolvedRole)
+        setSport(resolvedSport)
         setCountry(profile.country || "Egypt")
         setCity(profile.city || "")
+        writeAuthCache({
+          id: user.id,
+          email: user.email ?? "",
+          name: profile.full_name,
+          username: resolvedHandle || undefined,
+          role: resolvedRole,
+          sport: resolvedSport,
+          plan: (() => {
+            try {
+              return localStorage.getItem(STORAGE_KEYS.USER_PLAN) || "FREE"
+            } catch {
+              return "FREE"
+            }
+          })(),
+          savedAt: Date.now(),
+        })
         setTheme(preferenceString(preferences.theme, "Dark"))
         setAccent(preferenceString(preferences.accent, "Pure Gold"))
         setUnits(preferenceString(preferences.units, "Metric"))
@@ -8539,8 +7653,10 @@ function App() {
         const pendingValue = localStorage.getItem(STORAGE_KEYS.PENDING_AUTH_PROFILE)
         if (pendingValue) {
           try {
-            const pending = authProfileDraft(JSON.parse(pendingValue))
-            navigateView(pending.mode === "Register" ? "Profile" : "Dashboard", true)
+            authProfileDraft(JSON.parse(pendingValue))
+            const target = postAuthView || "Dashboard"
+            setPostAuthView(null)
+            navigateView(target, true)
           } catch {
             localStorage.removeItem(STORAGE_KEYS.PENDING_AUTH_PROFILE)
           }
@@ -8562,9 +7678,23 @@ function App() {
         window.setTimeout(() => void hydrateProfile(session?.user ?? null), 0)
       },
     )
-    void client.auth
-      .getSession()
-      .then(({ data, error }) => {
+
+    const bootAuth = async () => {
+      try {
+        if (shouldForgetSessionOnBoot()) {
+          clearAuthCache()
+          clearActiveAdminSession()
+          setActiveAdmin(null)
+          setAuthenticated(false)
+          setUserName("")
+          setUserEmail("")
+          setUserHandle("")
+          try {
+            await client.auth.signOut({ scope: "local" })
+          } catch {}
+        }
+        markSessionActive()
+        const { data, error } = await client.auth.getSession()
         if (!active) return
         if (error) {
           setAuthError(
@@ -8573,9 +7703,8 @@ function App() {
           setAuthReady(true)
           return
         }
-        void hydrateProfile(data.session?.user ?? null)
-      })
-      .catch((cause: unknown) => {
+        await hydrateProfile(data.session?.user ?? null)
+      } catch (cause: unknown) {
         if (!active) return
         setAuthError(
           cause instanceof Error
@@ -8583,7 +7712,9 @@ function App() {
             : "Could not restore your Supabase session.",
         )
         setAuthReady(true)
-      })
+      }
+    }
+    void bootAuth()
 
     return () => {
       active = false
@@ -8660,6 +7791,8 @@ function App() {
           role: payload.role,
           sport: payload.sport,
           name: payload.name,
+          username: payload.username,
+          position: payload.position,
           country: payload.country,
           city: payload.city,
         }),
@@ -8672,6 +7805,8 @@ function App() {
             emailRedirectTo: window.location.origin,
             data: {
               full_name: payload.name,
+              username: payload.username,
+              position: payload.position,
               role: payload.role,
               sport: payload.sport,
               country: payload.country,
@@ -8681,6 +7816,28 @@ function App() {
         })
         if (error) throw error
         if (!data.session) return true
+        const user = data.session.user
+        const resolvedName = payload.name || (user.user_metadata?.full_name as string) || user.email?.split("@")[0] || "SCOT Athlete"
+        const resolvedHandle = payload.username || (user.user_metadata?.username as string) || ""
+        const resolvedRole = profileRole(payload.role || user.user_metadata?.role)
+        const resolvedSport = isSportActive(payload.sport) ? payload.sport : ACTIVE_SPORT
+        setSupabaseUser(user)
+        setAuthenticated(true)
+        setUserEmail(user.email ?? payload.email)
+        setUserName(resolvedName)
+        setUserHandle(resolvedHandle)
+        setRole(resolvedRole)
+        setSport(resolvedSport)
+        writeAuthCache({
+          id: user.id,
+          email: user.email ?? payload.email,
+          name: resolvedName,
+          username: resolvedHandle || undefined,
+          role: resolvedRole,
+          sport: resolvedSport,
+          plan: userPlan,
+          savedAt: Date.now(),
+        })
         return false
       } catch (cause) {
         localStorage.removeItem(STORAGE_KEYS.PENDING_AUTH_PROFILE)
@@ -8688,11 +7845,42 @@ function App() {
       }
     }
     localStorage.removeItem(STORAGE_KEYS.PENDING_AUTH_PROFILE)
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: payload.email,
       password: payload.password,
     })
     if (error) throw error
+    if (data?.session?.user) {
+      const user = data.session.user
+      const resolvedName =
+        (typeof user.user_metadata?.full_name === "string" && user.user_metadata.full_name) ||
+        user.email?.split("@")[0] ||
+        "SCOT Athlete"
+      const resolvedHandle =
+        typeof user.user_metadata?.username === "string" ? user.user_metadata.username : ""
+      const resolvedRole = profileRole(user.user_metadata?.role || payload.role)
+      const resolvedSport =
+        typeof user.user_metadata?.sport === "string" && isSportActive(user.user_metadata.sport)
+          ? user.user_metadata.sport
+          : ACTIVE_SPORT
+      setSupabaseUser(user)
+      setAuthenticated(true)
+      setUserEmail(user.email ?? payload.email)
+      setUserName(resolvedName)
+      setUserHandle(resolvedHandle)
+      setRole(resolvedRole)
+      setSport(resolvedSport)
+      writeAuthCache({
+        id: user.id,
+        email: user.email ?? payload.email,
+        name: resolvedName,
+        username: resolvedHandle || undefined,
+        role: resolvedRole,
+        sport: resolvedSport,
+        plan: userPlan,
+        savedAt: Date.now(),
+      })
+    }
     return false
   }
 
@@ -8715,9 +7903,10 @@ function App() {
     }
   }
 
-  const completeAuth = (mode: AuthMode) => {
-    setAuthOpen(false)
-    navigateView(mode === "Register" ? "Profile" : "Dashboard")
+  const completeAuth = (_mode: AuthMode) => {
+    const target = postAuthView || "Dashboard"
+    setPostAuthView(null)
+    navigateView(target, true)
     try {
       const choice = localStorage.getItem(STORAGE_KEYS.ONBOARDING_CHOICE)
       if (!choice) {
@@ -8728,17 +7917,18 @@ function App() {
 
   const handleSignOut = async () => {
     clearActiveAdminSession()
+    clearAuthCache()
     setActiveAdmin(null)
     setAuthenticated(false)
     setUserName("")
+    setUserHandle("")
+    setUserEmail("")
     setUserPlan("FREE")
     setApiKey("")
     try {
       localStorage.removeItem(STORAGE_KEYS.LEGACY_GEMINI_KEY)
     } catch {}
-    if (view === "Admin") {
-      navigateView("Dashboard", true)
-    }
+    navigateView("Landing", true)
     if (!supabase) return
     try {
       const { error } = await supabase.auth.signOut()
@@ -8862,7 +8052,7 @@ function App() {
       }
     >
       <SportBackground sport={sport} theme={theme} />
-      {view !== "Admin" && (
+      {!SHELLLESS_VIEWS.has(view) && (
         <>
           <header className="topbar">
         <div className="topbar-left">
@@ -8898,11 +8088,10 @@ function App() {
         {/* Desktop + tablet nav */}
         <nav className="desktop-nav" aria-label="Main navigation">
           {[
-            { id: "Dashboard", label: lang === "ar" ? "لوحة التحكم" : "Dashboard" },
-            { id: "Explore", label: lang === "ar" ? "استكشاف" : "Explore" },
-            { id: "Wearable", label: lang === "ar" ? "أجهزة الاستشعار" : "Wearable" },
-            { id: "Profile", label: lang === "ar" ? "الملف الرياضي" : "Profile" },
-            { id: "Support", label: lang === "ar" ? "الدعم" : "Support" },
+            { id: "Dashboard", label: t.nav.dashboard },
+            { id: "Analyze", label: t.nav.analyze },
+            { id: "Profile", label: t.nav.profile },
+            { id: "Plans", label: t.nav.plans },
           ].map((item) => (
             <button
               key={item.id}
@@ -8913,7 +8102,7 @@ function App() {
               }
               onClick={() => {
                 const normalizedView =
-                  view === "FullDashboard" ? "Dashboard" : view === "Home" ? "Explore" : view
+                  view === "FullDashboard" ? "Dashboard" : view
                 const currentIndex = MOBILE_SWIPE_TABS.indexOf(normalizedView as any)
                 const targetIndex = MOBILE_SWIPE_TABS.indexOf(item.id as any)
                 const dir = targetIndex >= currentIndex ? "left" : "right"
@@ -8928,7 +8117,7 @@ function App() {
         <div className="header-actions">
           <div className="search-bar-anchor" style={{ position: "relative", display: "flex", alignItems: "center" }}>
             <SearchExpand
-              placeholder={lang === "ar" ? "بحث الأندية واللاعبين..." : "Search clubs & athletes..."}
+              placeholder={t.header.searchPlaceholder}
               isModalOpen={searchOpen}
               initialQuery={searchQuery}
               onSearch={(term) => {
@@ -8979,7 +8168,7 @@ function App() {
                 onOpenLiveStream={() => {
                   setSearchOpen(false)
                   setSearchQuery("")
-                  navigateView("Explore")
+                  navigateView("Analyze")
                   window.scrollTo({ top: 0, behavior: "smooth" })
                 }}
                 sports={sports}
@@ -8988,39 +8177,11 @@ function App() {
             )}
           </div>
 
-          <div className="scout-vault-anchor" style={{ position: "relative", display: "flex", alignItems: "center" }}>
-            <button
-              type="button"
-              className="outline-button desktop-only"
-              style={{
-                minHeight: 34,
-                padding: "0 12px",
-                gap: 6,
-                fontSize: 9,
-                borderColor: "var(--gold-line)",
-                color: "var(--gold-bright)",
-              }}
-              onClick={() => setVaultModalOpen((v) => !v)}
-              title={lang === "ar" ? "خزينة الكشاف لسجلات اللاعبين" : "Open Scout Vault player repository"}
-            >
-              <Icon name="shield" size={13} /> {lang === "ar" ? "خزينة الكشاف" : "SCOUT VAULT"}
-            </button>
-
-            {vaultModalOpen && (
-              <ScoutVaultModal
-                isOpen={vaultModalOpen}
-                onClose={() => setVaultModalOpen(false)}
-                onSelectReport={(_saved) => {
-                  setVaultModalOpen(false)
-                  navigateView("PerformanceReport")
-                }}
-              />
-            )}
-          </div>
-
           <button
             type="button"
             className="outline-button"
+            data-testid="lang-toggle-btn"
+            data-icon="globe"
             style={{
               minHeight: 34,
               padding: "0 10px",
@@ -9034,16 +8195,22 @@ function App() {
             onClick={() => toggleLanguage()}
             title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
           >
-            <Icon name="wifi" size={12} />
-            {lang === "ar" ? "EN" : "عربي"}
+            <Icon name="globe" size={12} />
+            {t.header.targetLangLabel}
           </button>
           <span className="role-badge desktop-only">
             <i />{" "}
             {!authReady
-              ? "CONNECTING"
+              ? lang === "ar"
+                ? "جارٍ الاتصال"
+                : "CONNECTING"
               : authenticated
-                ? `${role.toUpperCase()} SESSION`
-                : "PUBLIC VIEW"}
+                ? lang === "ar"
+                  ? `جلسة ${role === "Club" ? "النادي" : role === "Scout" ? "الكشاف" : "اللاعب"}`
+                  : `${role.toUpperCase()} SESSION`
+                : lang === "ar"
+                  ? "عرض عام"
+                  : "PUBLIC VIEW"}
           </span>
 
           {/* Notifications Button & Dropdown Tab */}
@@ -9056,8 +8223,8 @@ function App() {
                 setAccountMenuOpen(false)
                 setMenuOpen(false)
               }}
-              aria-label="Open notifications"
-              title="Notifications"
+              aria-label={lang === "ar" ? "فتح الإشعارات" : "Open notifications"}
+              title={t.notifications.title}
             >
               <Icon name="bell" size={17} />
               {unreadNotificationsCount > 0 && (
@@ -9082,13 +8249,13 @@ function App() {
                   <div className="notifications-header">
                     <div className="notifications-title-wrap">
                       <Icon name="bell" size={15} />
-                      <strong>NOTIFICATIONS</strong>
+                      <strong>{t.notifications.title.toUpperCase()}</strong>
                       {authenticated && (
                         <span
                           className="stamp-verified-label"
                           style={{ padding: "2px 6px", fontSize: 10 }}
                         >
-                          {unreadNotificationsCount} NEW · {filteredNotifications.length} SHOWN
+                          {unreadNotificationsCount} {t.notifications.newBadge} · {filteredNotifications.length} {t.notifications.shownBadge}
                         </span>
                       )}
                     </div>
@@ -9098,7 +8265,7 @@ function App() {
                         className="notifications-mark-read-btn"
                         onClick={markAllNotificationsAsRead}
                       >
-                        Mark all read ✓
+                        {t.notifications.markAllRead} ✓
                       </button>
                     )}
                   </div>
@@ -9113,7 +8280,7 @@ function App() {
                       }}
                     >
                       <strong style={{ fontSize: 14 }}>
-                        Sign in to view notifications
+                        {t.notifications.signInPrompt}
                       </strong>
                       <p
                         style={{
@@ -9123,17 +8290,19 @@ function App() {
                           lineHeight: 1.5,
                         }}
                       >
-                        Scouting inquiries, coach follows, and verified session alerts appear here after you sign in.
+                        {lang === "ar"
+                          ? "تظهر هنا استفسارات الكشافين ومتابعات المدربين وتنبيهات الجلسات بعد تسجيل الدخول."
+                          : "Scouting inquiries, coach follows, and verified session alerts appear here after you sign in."}
                       </p>
                       <button
                         type="button"
                         className="primary-button"
                         onClick={() => {
                           setNotificationsOpen(false)
-                          setAuthOpen(true)
+                          openAuth("signin")
                         }}
                       >
-                        Sign In / Join SCOT
+                        {lang === "ar" ? "تسجيل الدخول / الانضمام إلى SCOT" : "Sign In / Join SCOT"}
                       </button>
                     </div>
                   ) : (
@@ -9141,10 +8310,10 @@ function App() {
                   {/* Filter Tabs */}
                   <div className="notifications-tabs">
                     {[
-                      { id: "all", label: "All" },
-                      { id: "message", label: "Scout & Club" },
-                      { id: "follower", label: "Followers" },
-                      { id: "post", label: "Posts" },
+                      { id: "all", label: lang === "ar" ? "الكل" : "All" },
+                      { id: "message", label: lang === "ar" ? "كشافون وأندية" : "Scout & Club" },
+                      { id: "follower", label: lang === "ar" ? "المتابعون" : "Followers" },
+                      { id: "post", label: lang === "ar" ? "المنشورات" : "Posts" },
                     ].map((tab) => (
                       <button
                         key={tab.id}
@@ -9162,11 +8331,15 @@ function App() {
                   {/* Post notifications active toggle strip */}
                   <div className="post-notifications-toggle-strip">
                     <div className="post-toggle-text">
-                      <strong>Post Notifications</strong>
+                      <strong>{lang === "ar" ? "تنبيهات المنشورات" : "Post Notifications"}</strong>
                       <span>
                         {postNotificationsActive
-                          ? "Alerts enabled for club & coach posts"
-                          : "Post alerts currently paused"}
+                          ? lang === "ar"
+                            ? "التنبيهات مفعلة لمنشورات الأندية والمدربين"
+                            : "Alerts enabled for club & coach posts"
+                          : lang === "ar"
+                            ? "تنبيهات المنشورات متوقفة مؤقتاً"
+                            : "Post alerts currently paused"}
                       </span>
                     </div>
                     <button
@@ -9185,7 +8358,13 @@ function App() {
                         } catch {}
                       }}
                     >
-                      {postNotificationsActive ? "ENABLED" : "PAUSED"}
+                      {postNotificationsActive
+                        ? lang === "ar"
+                          ? "مفعّل"
+                          : "ENABLED"
+                        : lang === "ar"
+                          ? "متوقف"
+                          : "PAUSED"}
                     </button>
                   </div>
 
@@ -9239,7 +8418,7 @@ function App() {
                                     setReplyText("")
                                   }}
                                 >
-                                  Reply to Scout
+                                  {lang === "ar" ? "الرد على الكشاف" : "Reply to Scout"}
                                 </button>
                               )}
                               {n.type === "follower" && (
@@ -9252,8 +8431,12 @@ function App() {
                                   }}
                                 >
                                   {followingList.includes(n.senderName)
-                                    ? "Following ✓"
-                                    : "Follow Back"}
+                                    ? lang === "ar"
+                                      ? "متابَع ✓"
+                                      : "Following ✓"
+                                    : lang === "ar"
+                                      ? "رد المتابعة"
+                                      : "Follow Back"}
                                 </button>
                               )}
                               {n.type === "post" && (
@@ -9262,11 +8445,11 @@ function App() {
                                   className="notif-action-btn"
                                   onClick={(e) => {
                                     e.stopPropagation()
-                                    navigateView("Explore")
+                                    navigateView("Analyze")
                                     setNotificationsOpen(false)
                                   }}
                                 >
-                                  View Footage
+                                  {lang === "ar" ? "فتح مختبر التحليل" : "View Footage"}
                                 </button>
                               )}
                             </div>
@@ -9282,7 +8465,7 @@ function App() {
                           fontSize: 13,
                         }}
                       >
-                        No notifications in this category.
+                        {t.notifications.empty}
                       </div>
                     )}
                   </div>
@@ -9351,7 +8534,7 @@ function App() {
                               setAccountMenuOpen(false)
                             }}
                             className="account-plan-badge"
-                            title="View Subscription Plans & Limits"
+                            title={lang === "ar" ? "عرض خطط الاشتراك والحصص" : "View Subscription Plans & Limits"}
                             style={{
                               display: "inline-flex",
                               alignItems: "center",
@@ -9362,22 +8545,24 @@ function App() {
                               fontWeight: 800,
                               letterSpacing: "0.05em",
                               textTransform: "uppercase",
-                              background: "linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.22))",
-                              color: "#38bdf8",
-                              border: "1px solid rgba(56, 189, 248, 0.45)",
+                              background: "rgba(212, 167, 56, 0.14)",
+                              color: "var(--gold-bright)",
+                              border: "1px solid rgba(212, 167, 56, 0.35)",
                               cursor: "pointer",
                             }}
                           >
-                            <span style={{ color: "#f59e0b" }}>⚡</span>
                             <span>{userPlan}</span>
                             <span style={{ fontSize: "8px", opacity: 0.75 }}>›</span>
                           </button>
                         </div>
                         <span className="account-user-role">
-                          <i /> {role.toUpperCase()} SESSION
+                          <i />{" "}
+                          {lang === "ar"
+                            ? `جلسة ${role === "Club" ? "النادي" : role === "Scout" ? "الكشاف" : "اللاعب"}`
+                            : `${role.toUpperCase()} SESSION`}
                         </span>
                         <small className="account-user-email">
-                          {userEmail || "Local Performance Hub"}
+                          {userEmail || (lang === "ar" ? "مركز الأداء المحلي" : "Local Performance Hub")}
                         </small>
                       </div>
                     </div>
@@ -9391,7 +8576,18 @@ function App() {
                         }}
                       >
                         <Icon name="user" size={14} />
-                        <span>View Profile & Clips</span>
+                        <span>{t.accountMenu.openProfile}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="account-dropdown-item"
+                        onClick={() => {
+                          navigateView("Analyze")
+                          setAccountMenuOpen(false)
+                        }}
+                      >
+                        <Icon name="video" size={14} />
+                        <span>{t.accountMenu.analyzeFilm}</span>
                       </button>
                       <button
                         type="button"
@@ -9402,18 +8598,18 @@ function App() {
                         }}
                       >
                         <Icon name="bolt" size={14} />
-                        <span>Subscription Plans & Quotas</span>
+                        <span>{t.accountMenu.plansBilling}</span>
                       </button>
                       <button
                         type="button"
                         className="account-dropdown-item"
                         onClick={() => {
-                          navigateView("Wearable")
+                          navigateView("Support")
                           setAccountMenuOpen(false)
                         }}
                       >
-                        <Icon name="activity" size={14} />
-                        <span>Wearable Motion Sensor</span>
+                        <Icon name="shield" size={14} />
+                        <span>{t.nav.supportFull}</span>
                       </button>
                       <button
                         type="button"
@@ -9424,7 +8620,7 @@ function App() {
                         }}
                       >
                         <Icon name="settings" size={14} />
-                        <span>Account & Model Settings</span>
+                        <span>{lang === "ar" ? "إعدادات الحساب والنموذج" : "Account & Model Settings"}</span>
                       </button>
                       <div className="account-dropdown-separator" />
                       <button
@@ -9436,7 +8632,7 @@ function App() {
                         }}
                       >
                         <Icon name="close" size={13} />
-                        <span>Sign Out</span>
+                        <span>{t.accountMenu.signOut}</span>
                       </button>
                     </div>
                   </>
@@ -9445,23 +8641,36 @@ function App() {
                     <div className="guest-badge-wrap">
                       <Icon name="shield" size={20} />
                     </div>
-                    <strong>PERFORMANCE IDENTITY</strong>
+                    <strong>{lang === "ar" ? "الهوية الرياضية" : "PERFORMANCE IDENTITY"}</strong>
                     <p>
-                      Connect your athlete, scout, or club account to save
-                      computer-vision audits and rank on global leaderboards.
+                      {lang === "ar"
+                        ? "اربط حساب الرياضي أو الكشاف أو النادي لحفظ التحليلات البصرية والتصنيف."
+                        : "Connect your athlete, scout, or club account to save computer-vision audits and rank on global leaderboards."}
                     </p>
                     <button
                       type="button"
                       className="primary-button"
                       style={{ width: "100%", marginTop: 12 }}
                       onClick={() => {
-                        setAuthOpen(true)
+                        openAuth("signin")
                         setAccountMenuOpen(false)
                       }}
                     >
-                      SIGN IN / JOIN SCOT <Icon name="arrow" size={13} />
+                      {lang === "ar" ? "تسجيل الدخول / الانضمام إلى SCOT" : "SIGN IN / JOIN SCOT"}{" "}
+                      <Icon name="arrow" size={13} />
                     </button>
                     <div className="account-dropdown-separator" style={{ margin: "12px 0 8px" }} />
+                    <button
+                      type="button"
+                      className="account-dropdown-item"
+                      onClick={() => {
+                        navigateView("Support")
+                        setAccountMenuOpen(false)
+                      }}
+                    >
+                      <Icon name="shield" size={14} />
+                      <span>{t.nav.supportFull}</span>
+                    </button>
                     <button
                       type="button"
                       className="account-dropdown-item"
@@ -9471,7 +8680,7 @@ function App() {
                       }}
                     >
                       <Icon name="settings" size={14} />
-                      <span>System & Theme Settings</span>
+                      <span>{lang === "ar" ? "إعدادات النظام والمظهر" : "System & Theme Settings"}</span>
                     </button>
                   </div>
                 )}
@@ -9514,13 +8723,13 @@ function App() {
             <div className="mobile-tab-panel-header">
               <div className="mobile-tab-panel-title">
                 <Icon name="bolt" size={14} />
-                <span>MAIN TABS</span>
+                <span>{lang === "ar" ? "التبويبات الرئيسية" : "MAIN TABS"}</span>
               </div>
               <button
                 type="button"
                 className="mobile-tab-panel-close"
                 onClick={() => setMenuOpen(false)}
-                aria-label="Close navigation tabs"
+                aria-label={lang === "ar" ? "إغلاق قائمة التبويبات" : "Close navigation tabs"}
               >
                 <Icon name="close" size={14} />
               </button>
@@ -9530,39 +8739,39 @@ function App() {
               {[
                 {
                   id: "Dashboard",
-                  name: "Dashboard",
+                  name: t.nav.dashboard,
                   icon: "chart" as const,
-                  desc: "Analytics & sports benchmarks",
+                  desc: lang === "ar" ? "التحليلات ومعايير الرياضة" : "Analytics & sports benchmarks",
                 },
                 {
-                  id: "Explore",
-                  name: "Explore",
-                  icon: "trend" as const,
-                  desc: "Global feed & talent stream",
-                },
-                {
-                  id: "Wearable",
-                  name: "Wearable",
-                  icon: "activity" as const,
-                  desc: "ESP32 & MPU6050 live telemetry",
+                  id: "Analyze",
+                  name: t.nav.analyze,
+                  icon: "video" as const,
+                  desc: lang === "ar" ? "تحليل الفيديو والكاميرا المباشرة" : "AI film lab, live cam & wearable",
                 },
                 {
                   id: "Profile",
-                  name: "Profile",
+                  name: t.nav.profile,
                   icon: "user" as const,
-                  desc: "Your stats, bio & clips",
+                  desc: lang === "ar" ? "الإحصائيات والنبذة والمقاطع" : "Your stats, bio & clips",
+                },
+                {
+                  id: "Plans",
+                  name: t.nav.plans,
+                  icon: "bolt" as const,
+                  desc: lang === "ar" ? "الباقات والفوترة المحلية" : "Plans, quotas & local billing",
                 },
                 {
                   id: "Settings",
-                  name: "Settings",
+                  name: t.nav.settings,
                   icon: "settings" as const,
-                  desc: "Club credentials & themes",
+                  desc: lang === "ar" ? "بيانات الحساب والمظهر" : "Account credentials & themes",
                 },
                 {
                   id: "Support",
-                  name: "Support & Feedback",
+                  name: t.nav.supportFull,
                   icon: "shield" as const,
-                  desc: "Help, bug reports & feedback",
+                  desc: lang === "ar" ? "المساعدة والإبلاغ عن المشكلات" : "Help, bug reports & feedback",
                 },
               ].map((item) => (
                 <button
@@ -9593,25 +8802,13 @@ function App() {
             <div className="mobile-tab-actions">
               <button
                 type="button"
-                className="mobile-tab-action-btn search"
-                onClick={() => {
-                  setMenuOpen(false)
-                  setVaultModalOpen(true)
-                }}
-              >
-                <Icon name="shield" size={14} />
-                <span>{lang === "ar" ? "خزينة الكشاف (الملفات المحفوظة)" : "Scout Vault (Saved Dossiers)"}</span>
-              </button>
-
-              <button
-                type="button"
                 className="mobile-tab-action-btn"
                 onClick={() => {
                   toggleLanguage()
                 }}
               >
-                <Icon name="wifi" size={14} />
-                <span>{lang === "ar" ? "اللغة: العربية (التبديل إلى English)" : "Language: English (Switch to عربي)"}</span>
+                <Icon name="globe" size={14} />
+                <span>{lang === "ar" ? "اللغة: العربية (التبديل إلى EN)" : "Language: English (Switch to عربي)"}</span>
               </button>
 
               <button
@@ -9636,7 +8833,11 @@ function App() {
                   }}
                 >
                   <Icon name="close" size={14} />
-                  <span>Sign Out ({userName.toUpperCase()})</span>
+                  <span>
+                    {lang === "ar"
+                      ? `تسجيل الخروج (${(userName || "SCOT").toUpperCase()})`
+                      : `Sign Out (${(userName || "SCOT").toUpperCase()})`}
+                  </span>
                 </button>
               ) : (
                 <button
@@ -9644,11 +8845,11 @@ function App() {
                   className="mobile-tab-action-btn signin"
                   onClick={() => {
                     setMenuOpen(false)
-                    setAuthOpen(true)
+                    openAuth("signin")
                   }}
                 >
                   <Icon name="arrow" size={14} />
-                  <span>Sign In or Join</span>
+                  <span>{lang === "ar" ? "تسجيل الدخول أو الانضمام" : "Sign In or Join"}</span>
                 </button>
               )}
             </div>
@@ -9688,140 +8889,104 @@ function App() {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        {/* EXPLORE / POSTS FEED VIEW */}
-      {(view === "Explore" || view === "Home") && (
-        <ExploreView
+      {!authReady && !isSignedIn && !PUBLIC_VIEWS.has(view) && view !== "Admin" ? (
+        <div className="page-shell auth-restoring" data-testid="auth-restoring">
+          <span>
+            {lang === "ar"
+              ? "جارٍ استعادة جلستك..."
+              : "Restoring your session…"}
+          </span>
+        </div>
+      ) : null}
+
+      {view === "Landing" && (
+        <LandingPage
+          lang={lang}
+          onToggleLanguage={() => toggleLanguage()}
           sport={sport}
-          onSelectProfile={setViewingProfile}
-          currentUserName={userName}
-          currentUserRole={role}
-          followingList={followingList}
-          onToggleFollow={handleToggleFollow}
           sports={sports}
-          directoryProfiles={directoryProfiles}
-          authenticated={authenticated}
-          onRequireAuth={() => setAuthOpen(true)}
+          sportNotice={sportNotice}
+          onSelectSport={(nextSport) => {
+            setSport(nextSport)
+            setSportNotice("")
+          }}
+          onComingSoonSport={(comingSport) => {
+            setSportNotice(getComingSoonNotice(comingSport, lang))
+          }}
+          demoMode={demoMode}
+          listedAthletes={demoMode ? athletes.length : 0}
+          currentPlan={userPlan}
+          siteBanner={siteBanner}
+          onAnalyze={() =>
+            isSignedIn ? navigateView("Analyze") : openAuth("register")
+          }
+          onSignIn={() => openAuth("signin")}
+          onOpenPlans={() => navigateView("Plans")}
+          onOpenSupport={() => navigateView("Support")}
         />
       )}
 
-      {view === "Dashboard" && (
-        <section className="sport-strip" aria-label="Scot sports selector">
-          <button
-            type="button"
-            className={`sport-strip-trigger ${showSportsMenu ? "open" : ""}`}
-            onClick={() => setShowSportsMenu((prev) => !prev)}
-            aria-expanded={showSportsMenu}
-            title="Click to select sports for the dashboard"
-            data-testid="sport-strip-trigger"
-          >
-            <span className="sport-strip-title">Scot sports</span>
-            <span className="sport-active-pill">
-              <span className="sport-active-dot" />
-              <span style={{ marginRight: 4, display: "inline-flex", alignItems: "center" }}>
-                <SportSvgIcon sport={sport} size={13} />
-              </span>
-              {sport}
-            </span>
-            <span className={`sport-chevron ${showSportsMenu ? "open" : ""}`}>
-              <Icon name="chevron" size={13} />
-            </span>
-          </button>
+      {(view === "SignUp" || view === "SignIn") && (
+        <AuthPage
+          mode={view === "SignUp" ? "register" : "signin"}
+          lang={lang}
+          onToggleLanguage={() => toggleLanguage()}
+          onSwitchMode={(nextMode) => openAuth(nextMode)}
+          onBackToLanding={() => navigateView("Landing")}
+          onEmailAuth={handleEmailAuth}
+          onOAuth={handleOAuth}
+          onAuthenticated={completeAuth}
+          onAdminAuthenticated={(admin) => {
+            setActiveAdmin(admin)
+            navigateView("Admin")
+          }}
+        />
+      )}
 
-          {showSportsMenu && (
-            <div
-              className={`sport-strip-list ${hoveredSport ? "has-hover" : ""}`}
-              role="tablist"
-              onMouseLeave={() => setHoveredSport(null)}
-              data-testid="sport-strip-list"
-            >
-              {sports.map((item) => {
-                const isAvailable = isSportActive(item)
-                const isHovered = hoveredSport === item
-                const isBlurred = Boolean(hoveredSport && hoveredSport !== item)
-                const isActive = sport === item && isAvailable
-                const sportIcon = SPORT_ICONS[item] || "🏆"
-
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    className={`sport-strip-item ${isActive ? "active" : ""} ${!isAvailable ? "coming-soon" : ""} ${isHovered ? "hovered" : ""} ${isBlurred ? "blurred" : ""}`}
-                    onClick={() => {
-                      if (isAvailable) {
-                        setSport(item)
-                        setSportNotice("")
-                      } else {
-                        setSportNotice(
-                          `${item} is coming soon. Volleyball is currently active.`,
-                        )
-                      }
-                    }}
-                    onMouseEnter={() => setHoveredSport(item)}
-                    onFocus={() => setHoveredSport(item)}
-                    onBlur={() => setHoveredSport(null)}
-                    role="tab"
-                    aria-selected={isActive}
-                    aria-disabled={!isAvailable || undefined}
-                    aria-label={item}
-                    title={
-                      isAvailable
-                        ? `${item} — Active`
-                        : `${item} — Coming Soon`
-                    }
-                    data-testid={`sport-item-${item.toLowerCase().replace(/[^a-z0-9]/g, "-")}`}
-                  >
-                    <span className="sport-item-icon" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-                      <SportSvgIcon sport={item} size={15} />
-                      <span className="sr-only">{sportIcon}</span>
-                    </span>
-                    <span className="sport-item-name">{item}</span>
-                    {!isAvailable && (
-                      <span className="sport-coming-soon-badge">
-                        {getSportStatusLabel(item, lang)}
-                      </span>
-                    )}
-                    {isActive && <span className="sport-item-active-dot" />}
-                  </button>
-                )
-              })}
+      {view === "Dashboard" && (authReady || isSignedIn) && (
+        <div className="page-shell" id="dashboard">
+          {siteBanner.trim() && (
+            <div className="scot-site-banner" role="status">
+              <Icon name="shield" size={14} />
+              <span>{siteBanner}</span>
             </div>
           )}
           {sportNotice && (
-            <span className="sport-strip-notice" role="status">
+            <div className="sport-strip-notice" role="status">
               {sportNotice}
-            </span>
+            </div>
           )}
-        </section>
-      )}
 
-      {view === "Dashboard" && (
-        <div className="page-shell" id="dashboard">
-          <LandingHeroSection
-            sport={sport}
-            lang={lang}
-            demoMode={demoMode}
-            authenticated={authenticated}
-            userName={userName}
-            networkStatValue={String(demoMode ? athletes.length : 0)}
-            networkStatLabel={
-              demoMode
-                ? lang === "ar"
-                  ? "رياضي مدرج"
-                  : "LISTED ATHLETES"
-                : lang === "ar"
-                  ? "مواهب محلية تحت التتبع"
-                  : "LOCAL ATHLETES TRACKED"
-            }
-            networkStatBadge={lang === "ar" ? "مباشر" : "LIVE"}
-            onGetStarted={() =>
-              authenticated ? navigateView("Profile") : setAuthOpen(true)
-            }
-            onExploreRankings={() => {
-              navigateView("FullDashboard")
-              window.scrollTo({ top: 0, behavior: "smooth" })
-            }}
-            onSearchAthletes={() => setSearchOpen(true)}
-          />
+          <section className="dashboard-welcome" aria-label={lang === "ar" ? "ملخص الحساب" : "Account summary"}>
+            <div>
+              <span className="section-kicker">
+                {lang === "ar" ? "لوحة التحكم" : "WORKSPACE"}
+              </span>
+              <h1 className="dashboard-welcome-title">
+                {lang === "ar"
+                  ? `مرحباً بعودتك، ${userName || "رياضي SCOT"}`
+                  : `Welcome back, ${userName || "SCOT Athlete"}`}
+              </h1>
+            </div>
+            <div className="dashboard-welcome-actions">
+              <button
+                type="button"
+                className="outline-button"
+                onClick={() => navigateView("Plans")}
+              >
+                <Icon name="bolt" size={13} />
+                <span>{userPlan}</span>
+              </button>
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => navigateView("Analyze")}
+              >
+                <span>{lang === "ar" ? "حلّل فيديو" : "Analyze a video"}</span>
+                <Icon name="arrow" size={14} />
+              </button>
+            </div>
+          </section>
 
           <section className="control-deck">
             <div className="scope-switch">
@@ -9950,18 +9115,18 @@ function App() {
                   </h2>
                 </div>
                 <span className="updated">
-                  <i /> UPDATED 2M AGO
+                  <i /> {lang === "ar" ? "محدّث الآن" : "UPDATED 2M AGO"}
                 </span>
               </div>
               <div className="table-scroll">
                 <table>
                   <thead>
                     <tr>
-                      <th>RANK / PLAYER</th>
-                      <th>TOWN / CITY</th>
-                      <th>COUNTRY</th>
+                      <th>{lang === "ar" ? "الترتيب / اللاعب" : "RANK / PLAYER"}</th>
+                      <th>{lang === "ar" ? "المدينة" : "TOWN / CITY"}</th>
+                      <th>{lang === "ar" ? "الدولة" : "COUNTRY"}</th>
                       <th>{activeMetrics[0].label.toUpperCase()}</th>
-                      <th>SPORT RATING</th>
+                      <th>{lang === "ar" ? "التقييم الرياضي" : "SPORT RATING"}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -10004,13 +9169,17 @@ function App() {
                           </td>
                           <td>
                             <strong>{athlete.town}</strong>
-                            <small>LOCAL RANK #{athlete.rank}</small>
+                            <small>
+                              {lang === "ar"
+                                ? `الترتيب المحلي #${athlete.rank}`
+                                : `LOCAL RANK #${athlete.rank}`}
+                            </small>
                           </td>
                           <td>
                             <strong>
                               {athlete.flag} {athlete.country}
                             </strong>
-                            <small>VERIFIED</small>
+                            <small>{lang === "ar" ? "موثق" : "VERIFIED"}</small>
                           </td>
                           <td>
                             <strong className="metric">
@@ -10036,18 +9205,23 @@ function App() {
                     <div className="demo-empty-icon">
                       <Icon name="shield" size={24} />
                     </div>
-                    <strong>DEMO INFORMATION REMOVED</strong>
+                    <strong>
+                      {lang === "ar"
+                        ? "تم إخفاء البيانات التجريبية"
+                        : "DEMO INFORMATION REMOVED"}
+                    </strong>
                     <p>
-                      You are viewing Scot in clean mode with no mock athletes
-                      or demo benchmarks. Toggle Demo Info in the upper left or
-                      click below to restore sample records.
+                      {lang === "ar"
+                        ? "أنت تعرض SCOT في الوضع النظيف بدون رياضيين افتراضيين. يمكنك استعادة السجلات التجريبية أدناه."
+                        : "You are viewing Scot in clean mode with no mock athletes or demo benchmarks. Toggle Demo Info in the upper left or click below to restore sample records."}
                     </p>
                     <button
                       type="button"
                       className="primary-button"
                       onClick={() => toggleDemoMode(true)}
                     >
-                      RESTORE DEMO DATA <Icon name="arrow" size={15} />
+                      {lang === "ar" ? "استعادة البيانات التجريبية" : "RESTORE DEMO DATA"}{" "}
+                      <Icon name="arrow" size={15} />
                     </button>
                   </div>
                 ) : !visibleAthletes.length ? (
@@ -10108,7 +9282,7 @@ function App() {
         </div>
       )}
 
-      {view === "FullDashboard" && (
+      {view === "FullDashboard" && (authReady || isSignedIn) && (
         <FullDashboardPage
           sport={sport}
           setSport={setSport}
@@ -10124,8 +9298,8 @@ function App() {
           onOpenSettings={() => navigateView("Settings")}
         />
       )}
-      {view === "Profile" && (
-        <ProfileView
+      {view === "Analyze" && (authReady || isSignedIn) && (
+        <AnalyzeView
           sport={sport}
           role={role}
           name={userName}
@@ -10147,20 +9321,50 @@ function App() {
           userPlan={userPlan}
           onOpenPlans={() => navigateView("Plans")}
           authenticated={authenticated}
-          onRequireAuth={() => setAuthOpen(true)}
+          onRequireAuth={() => openAuth("signin")}
+          lang={lang}
+          theme={theme}
+          onOpenProfile={() => navigateView("Profile")}
+        />
+      )}
+      {view === "Profile" && (authReady || isSignedIn) && (
+        <InstagramProfilePage
+          lang={lang}
+          sport={sport}
+          role={role}
+          authenticated={authenticated}
+          userName={userName}
+          userHandle={userHandle}
+          userEmail={userEmail}
+          userPlan={userPlan}
+          country={country}
+          city={city}
+          mediaClips={mediaClips}
+          profileRecords={profileRecords}
+          followers={followersList}
+          following={followingList}
+          onRequireAuth={() => openAuth("signin")}
+          onOpenAnalyze={() => navigateView("Analyze")}
+          onOpenPlans={() => navigateView("Plans")}
+          onOpenSettings={() => navigateView("Settings")}
+          onOpenPerformanceReport={(rep) => {
+            setActiveReportForExport(rep ?? null)
+            navigateView("PerformanceReport")
+          }}
+          onUpdateUserName={setUserName}
         />
       )}
       {view === "Plans" && (
         <PlansPage
-          onBack={() => navigateView("Profile")}
+          onBack={() => navigateView(isSignedIn ? "Dashboard" : "Landing")}
           currentPlan={userPlan}
           onSelectPlan={handleUpdateUserPlan}
           lang={lang}
           authenticated={authenticated}
-          onRequireAuth={() => setAuthOpen(true)}
+          onRequireAuth={() => openAuth("signin")}
         />
       )}
-      {view === "MediaCenter" && (
+      {view === "MediaCenter" && (authReady || isSignedIn) && (
         <MediaCenterPage
           onBack={() => navigateView("Profile")}
           sport={sport}
@@ -10172,7 +9376,7 @@ function App() {
           onOpenReport={() => navigateView("PerformanceReport")}
         />
       )}
-      {view === "PerformanceReport" && (
+      {view === "PerformanceReport" && (authReady || isSignedIn) && (
         <Suspense
           fallback={
             <div className="page-shell" style={{ padding: "48px 24px", textAlign: "center" }}>
@@ -10192,7 +9396,7 @@ function App() {
           />
         </Suspense>
       )}
-      {view === "Wearable" && (
+      {view === "Wearable" && (authReady || isSignedIn) && (
         <Suspense
           fallback={
             <div className="page-shell" style={{ padding: "48px 24px", textAlign: "center" }}>
@@ -10203,7 +9407,7 @@ function App() {
           <WearablePage theme={theme} lang={lang} />
         </Suspense>
       )}
-      {view === "Settings" && (
+      {view === "Settings" && (authReady || isSignedIn) && (
         <SettingsView
           theme={theme}
           setTheme={setTheme}
@@ -10219,7 +9423,7 @@ function App() {
           onSaveName={setUserName}
           apiKey={apiKey}
           authenticated={authenticated}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={() => openAuth("signin")}
           onSaveApiKey={(key) => {
             setApiKey(key)
             if (supabaseUser) {
@@ -10284,6 +9488,7 @@ function App() {
           onSaveAllSettings={handleSaveAllSettings}
           onStartTutorial={handleStartTutorial}
           onResetOnboardingChoice={handleResetOnboardingChoice}
+          lang={lang}
         />
       )}
       {view === "Support" && (
@@ -10292,7 +9497,7 @@ function App() {
           userName={userName}
           userEmail={userEmail}
           isAdminLoggedIn={isAdminLoggedIn}
-          onBack={() => navigateView("Dashboard")}
+          onBack={() => navigateView(isSignedIn ? "Dashboard" : "Landing")}
         />
       )}
       {view === "NotFound" && (
@@ -10301,7 +9506,7 @@ function App() {
           attemptedPath={
             typeof window !== "undefined" ? window.location.pathname : "/"
           }
-          onGoHome={() => navigateView("Dashboard")}
+          onGoHome={() => navigateView(isSignedIn ? "Dashboard" : "Landing")}
           onOpenRankings={() => navigateView("FullDashboard")}
           onOpenSupport={() => navigateView("Support")}
         />
@@ -10325,6 +9530,9 @@ function App() {
             currentTheme={theme}
             onThemeChange={setTheme}
             adminAccount={activeAdmin}
+            lang={lang}
+            demoMode={demoMode}
+            onToggleDemoMode={toggleDemoMode}
             onAdminSignOut={() => {
               clearActiveAdminSession()
               setActiveAdmin(null)
@@ -10335,7 +9543,7 @@ function App() {
       )}
 
       {/* Mobile Sticky Bottom Navigation Bar — Liquid Glass & Synced Page Transitions */}
-      {view !== "Admin" && (
+      {!SHELLLESS_VIEWS.has(view) && (
         <nav
           className={`mobile-bottom-nav ${pointedBottomTab ? "has-pointed" : ""} ${isMouseUser ? "is-mouse-user" : ""} ${isPageChanging ? "is-page-changing" : ""}`}
           aria-label="Mobile navigation bar"
@@ -10362,12 +9570,12 @@ function App() {
                 Math.max(
                   0,
                   MOBILE_SWIPE_TABS.indexOf(
-                    (view === "FullDashboard" ? "Dashboard" : view === "Home" ? "Explore" : view) as any
+                    (view === "FullDashboard" ? "Dashboard" : view) as any
                   )
-                ) * 20 + 10
+                ) * 25 + 12.5
               }% ${
                 swipeOffset !== 0
-                  ? `- ${(swipeOffset / (typeof window !== "undefined" && window.innerWidth > 0 ? window.innerWidth : 390)) * 20}%`
+                  ? `- ${(swipeOffset / (typeof window !== "undefined" && window.innerWidth > 0 ? window.innerWidth : 390)) * 25}%`
                   : ""
               })`,
               transition: swipeOffset !== 0 ? "none" : undefined,
@@ -10376,11 +9584,10 @@ function App() {
           />
 
           {[
-            { id: "Dashboard", label: "Dashboard", icon: "chart" as const },
-            { id: "Explore", label: "Explore", icon: "trend" as const },
-            { id: "Wearable", label: "Wearable", icon: "activity" as const },
-            { id: "Profile", label: "Profile", icon: "user" as const },
-            { id: "Settings", label: "Settings", icon: "settings" as const },
+            { id: "Dashboard", label: t.nav.dashboard, icon: "chart" as const },
+            { id: "Analyze", label: t.nav.analyze, icon: "video" as const },
+            { id: "Profile", label: t.nav.profile, icon: "user" as const },
+            { id: "Settings", label: t.nav.settings, icon: "settings" as const },
           ].map((tab) => {
             const isActive =
               view === tab.id || (tab.id === "Dashboard" && view === "FullDashboard")
@@ -10410,7 +9617,7 @@ function App() {
                 }}
                 onClick={() => {
                   const normalizedView =
-                    view === "FullDashboard" ? "Dashboard" : view === "Home" ? "Explore" : view
+                    view === "FullDashboard" ? "Dashboard" : view
                   const currentIndex = MOBILE_SWIPE_TABS.indexOf(normalizedView as any)
                   const targetIndex = MOBILE_SWIPE_TABS.indexOf(tab.id as any)
                   const dir = targetIndex >= currentIndex ? "left" : "right"
@@ -10434,7 +9641,7 @@ function App() {
         </nav>
       )}
 
-      {view !== "Admin" && (
+      {view !== "Admin" && view !== "SignUp" && view !== "SignIn" && (
         <SiteFooter
           lang={lang}
           demoMode={demoMode}
@@ -10442,9 +9649,9 @@ function App() {
             navigateView(target)
             window.scrollTo({ top: 0, behavior: "smooth" })
           }}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={() => openAuth("signin")}
           onJumpHowItWorks={() => {
-            navigateView("Dashboard")
+            navigateView("Landing")
             setTimeout(
               () =>
                 document
@@ -10452,19 +9659,6 @@ function App() {
                   ?.scrollIntoView({ behavior: "smooth" }),
               50,
             )
-          }}
-        />
-      )}
-      {authOpen && (
-        <AuthModal
-          onClose={() => setAuthOpen(false)}
-          onEmailAuth={handleEmailAuth}
-          onOAuth={handleOAuth}
-          onAuthenticated={completeAuth}
-          onAdminAuthenticated={(admin) => {
-            setActiveAdmin(admin)
-            navigateView("Admin")
-            setAuthOpen(false)
           }}
         />
       )}

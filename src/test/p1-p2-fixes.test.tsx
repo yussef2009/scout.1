@@ -1,8 +1,82 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { render, screen, fireEvent, within, act } from "@testing-library/react"
+import { render, screen, fireEvent, within, act, waitFor } from "@testing-library/react"
 import React from "react"
 import fs from "node:fs"
 import path from "node:path"
+
+const { mockSupabase, createFakeSession } = vi.hoisted(() => {
+  const createFakeSession = () => ({
+    access_token: "fake-access-token",
+    refresh_token: "fake-refresh-token",
+    expires_in: 3600,
+    token_type: "bearer",
+    user: {
+      id: "test-user-1",
+      email: "athlete@scot.test",
+      aud: "authenticated",
+      role: "authenticated",
+      user_metadata: {
+        full_name: "Test Athlete",
+        username: "test_athlete",
+        role: "Player",
+        sport: "Volleyball",
+        country: "Egypt",
+        city: "Cairo",
+      },
+      app_metadata: {},
+      created_at: "2026-01-01T00:00:00Z",
+    },
+  })
+  let currentSession: ReturnType<typeof createFakeSession> | null = null
+  const client = {
+    auth: {
+      getSession: vi.fn(async () => ({ data: { session: currentSession }, error: null })),
+      onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } })),
+      signOut: vi.fn(async () => {
+        currentSession = null
+        return { error: null }
+      }),
+    },
+    from: vi.fn(() => {
+      const chain: any = {
+        select: vi.fn(() => chain),
+        eq: vi.fn(() => chain),
+        maybeSingle: vi.fn(async () => ({
+          data: currentSession
+            ? {
+                id: currentSession.user.id,
+                email: currentSession.user.email,
+                full_name: "Test Athlete",
+                role: "Player",
+                sport: "Volleyball",
+                country: "Egypt",
+                city: "Cairo",
+                preferences: {},
+                created_at: "2026-01-01T00:00:00Z",
+                updated_at: "2026-01-01T00:00:00Z",
+              }
+            : null,
+          error: null,
+        })),
+        upsert: vi.fn(() => ({
+          select: vi.fn(() => ({ single: vi.fn(async () => ({ data: null, error: null })) })),
+          then: (cb: any) => Promise.resolve({ error: null }).then(cb),
+        })),
+      }
+      return chain
+    }),
+    __setSession: (s: ReturnType<typeof createFakeSession> | null) => {
+      currentSession = s
+    },
+  }
+  return { mockSupabase: client, createFakeSession }
+})
+
+vi.mock("../supabase", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../supabase")>()
+  return { ...actual, supabase: mockSupabase }
+})
+
 import App from "../App"
 import { InteractiveTutorialTour } from "../components/InteractiveTutorial"
 import { BoundingBoxOverlay } from "../components/BoundingBoxOverlay"
@@ -15,16 +89,21 @@ describe("Group 2 P1 Major & P2 Polish Fixes", () => {
   beforeEach(() => {
     localStorage.clear()
     sessionStorage.clear()
+    mockSupabase.__setSession(null)
     window.history.replaceState(null, "", "/")
+    document.documentElement.dir = "ltr"
+    document.documentElement.lang = "en"
   })
 
   describe("Item 6: URL routing, popstate Back/Forward, deep links & branded 404", () => {
-    it("updates URL on navigation and restores views on popstate Back/Forward", () => {
+    it("updates URL on navigation and restores views on popstate Back/Forward", async () => {
+      mockSupabase.__setSession(createFakeSession())
+      window.history.replaceState(null, "", "/dashboard")
       render(<App />)
 
-      const nav = screen.getByRole("navigation", { name: "Main navigation" })
-      fireEvent.click(within(nav).getByRole("button", { name: "Explore" }))
-      expect(window.location.pathname).toBe("/explore")
+      const nav = await screen.findByRole("navigation", { name: "Main navigation" })
+      fireEvent.click(within(nav).getByRole("button", { name: "Analyze" }))
+      expect(window.location.pathname).toBe("/analyze")
 
       const footer = screen.getByRole("contentinfo", { name: "Site footer" })
       fireEvent.click(within(footer).getByRole("button", { name: "Plans" }))
@@ -33,19 +112,23 @@ describe("Group 2 P1 Major & P2 Polish Fixes", () => {
       fireEvent.click(within(footer).getByRole("button", { name: "Support & Feedback" }))
       expect(window.location.pathname).toBe("/support")
 
-      // Simulate browser Back to /explore
       act(() => {
-        window.history.replaceState(null, "", "/explore")
+        window.history.replaceState(null, "", "/analyze")
         window.dispatchEvent(new PopStateEvent("popstate"))
       })
-      expect(screen.getByText("EXPLORE ATHLETIC INTEL & SCOUT NETWORK")).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: /VIDEO ANALYSIS/i })).toBeInTheDocument()
     })
 
-    it("loads deep links directly and renders branded 404 on unknown paths", () => {
+    it("loads deep links directly and renders branded 404 on unknown paths and /explore", () => {
       window.history.replaceState(null, "", "/support")
       const { unmount } = render(<App />)
       expect(screen.getByLabelText("Support and feedback")).toBeInTheDocument()
       unmount()
+
+      window.history.replaceState(null, "", "/explore")
+      const { unmount: unmountExplore } = render(<App />)
+      expect(screen.getByLabelText("404 Page Not Found")).toBeInTheDocument()
+      unmountExplore()
 
       window.history.replaceState(null, "", "/unknown-page")
       render(<App />)
@@ -63,14 +146,12 @@ describe("Group 2 P1 Major & P2 Polish Fixes", () => {
     it("immediately produces readings when simulator is toggled ON and styles disabled Connect button", () => {
       const { container } = render(<WearablePage theme="Dark" lang="en" />)
 
-      // Clear endpoint so Wi-Fi Connect button enters disabled state
       const endpointInput = screen.getByPlaceholderText(/192\.168/i)
       fireEvent.change(endpointInput, { target: { value: "" } })
       const connectBtn = screen.getByRole("button", { name: /CONNECT DEVICE/i })
       expect(connectBtn).toBeDisabled()
       expect(connectBtn).toHaveClass("connect-btn-disabled")
 
-      // Toggle simulator ON and verify reading packet count > 0 immediately
       const simBtn = screen.getByRole("button", { name: /TEST SIMULATOR/i })
       fireEvent.click(simBtn)
 
@@ -100,10 +181,12 @@ describe("Group 2 P1 Major & P2 Polish Fixes", () => {
       expect(container.querySelectorAll("button button").length).toBe(0)
     })
 
-    it("allows typing directly in the header search input", () => {
+    it("allows typing directly in the header search input", async () => {
+      mockSupabase.__setSession(createFakeSession())
+      window.history.replaceState(null, "", "/dashboard")
       render(<App />)
 
-      const openSearchBtn = screen.getByRole("button", { name: "Search" })
+      const openSearchBtn = await screen.findByRole("button", { name: "Search" })
       fireEvent.click(openSearchBtn)
 
       const searchInput = document.querySelector(".search-input") as HTMLInputElement
@@ -128,24 +211,24 @@ describe("Group 2 P1 Major & P2 Polish Fixes", () => {
   })
 
   describe("Item 12: Trimmed Dashboard search, region filter & Clear Filters empty state", () => {
-    it("trims whitespace in search, filters by Volleyball city region, and clears filters from empty state", () => {
+    it("trims whitespace in search, filters by Volleyball city region, and clears filters from empty state", async () => {
+      mockSupabase.__setSession(createFakeSession())
+      window.history.replaceState(null, "", "/dashboard")
       render(<App />)
 
-      const searchInput = screen.getByPlaceholderText("Name or team...")
+      const searchInput = await screen.findByPlaceholderText("Name or team...")
       fireEvent.change(searchInput, { target: { value: "  Elena  " } })
 
       const table = document.querySelector("table") as HTMLElement
       expect(within(table).getByText("Elena Rostova")).toBeInTheDocument()
       expect(within(table).queryByText("Mateo Alvarez")).not.toBeInTheDocument()
 
-      // Clear search, test Milan region filter
       fireEvent.change(searchInput, { target: { value: "" } })
       const regionSelect = screen.getByLabelText(/REGION/i)
       fireEvent.change(regionSelect, { target: { value: "Milan" } })
       expect(within(table).getByText("Elena Rostova")).toBeInTheDocument()
       expect(within(table).queryByText("Mateo Alvarez")).not.toBeInTheDocument()
 
-      // Combine impossible search to trigger empty state + Clear Filters button
       fireEvent.change(searchInput, { target: { value: "zzznomatch" } })
       expect(screen.getByText("NO ATHLETES MATCH THIS SIGNAL.")).toBeInTheDocument()
 
@@ -155,25 +238,22 @@ describe("Group 2 P1 Major & P2 Polish Fixes", () => {
     })
   })
 
-  describe("Item 13: Inline validation and focus on AuthModal and SupportFeedbackPage", () => {
-    it("shows inline field errors and focuses first invalid input on AuthModal submit", () => {
+  describe("Item 13: Inline validation and focus on AuthPage and SupportFeedbackPage", () => {
+    it("shows inline field error and focuses email input on Sign-Up Step 1 submit", async () => {
       render(<App />)
 
-      const hero = screen.getByRole("region", { name: "SCOT overview" })
-      fireEvent.click(within(hero).getByRole("button", { name: /Get Started/i }))
-
-      const dialog = screen.getByRole("dialog")
-      const submitBtn = within(dialog).getByRole("button", {
-        name: /VERIFY EMAIL & CREATE PLAYER PROFILE/i,
+      fireEvent.click(screen.getByTestId("landing-analyze-btn"))
+      await waitFor(() => {
+        expect(window.location.pathname).toBe("/signup")
+        expect(screen.getByTestId("auth-page")).toBeInTheDocument()
       })
-      fireEvent.click(submitBtn)
 
-      expect(within(dialog).getByText(/Enter your name or organization name/i)).toBeInTheDocument()
-      expect(within(dialog).getByText(/Enter a valid email address/i)).toBeInTheDocument()
-      expect(within(dialog).getByText(/Enter your password\./i)).toBeInTheDocument()
+      fireEvent.click(screen.getByRole("button", { name: /Continue/i }))
 
-      const nameInput = within(dialog).getByPlaceholderText("Your full name")
-      expect(document.activeElement).toBe(nameInput)
+      const emailInput = screen.getByPlaceholderText("name@example.com")
+      expect(emailInput).toHaveAttribute("aria-invalid", "true")
+      expect(document.activeElement).toBe(emailInput)
+      expect(screen.getByRole("alert")).toHaveTextContent(/Enter a valid email address/i)
     })
 
     it("shows inline field errors and focuses first invalid input on SupportFeedbackPage", () => {
@@ -223,9 +303,12 @@ describe("Group 2 P1 Major & P2 Polish Fixes", () => {
       expect(screen.getByText("1,910")).toBeInTheDocument()
     })
 
-    it("uses singular '1 athlete' grammar when filtering Dashboard to 1 athlete", () => {
+    it("uses singular '1 athlete' grammar when filtering Dashboard to 1 athlete", async () => {
+      mockSupabase.__setSession(createFakeSession())
+      window.history.replaceState(null, "", "/dashboard")
       render(<App />)
-      const regionSelect = screen.getByLabelText(/REGION/i)
+
+      const regionSelect = await screen.findByLabelText(/REGION/i)
       fireEvent.change(regionSelect, { target: { value: "Milan" } })
 
       expect(screen.getByText(/Showing 1 of 4 ranked athlete$/i)).toBeInTheDocument()

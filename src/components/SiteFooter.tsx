@@ -10,9 +10,9 @@ export interface SiteFooterProps {
 
 const PLATFORM_LINKS = [
   { view: "Dashboard", labelEn: "Dashboard", labelAr: "لوحة التحكم" },
-  { view: "FullDashboard", labelEn: "Full Rankings", labelAr: "التصنيفات الكاملة" },
-  { view: "Explore", labelEn: "Explore", labelAr: "استكشف" },
-  { view: "Wearable", labelEn: "Wearable", labelAr: "الأجهزة القابلة للارتداء" },
+  { view: "FullDashboard", labelEn: "Rankings", labelAr: "التصنيفات" },
+  { view: "Analyze", labelEn: "Analyze", labelAr: "التحليل" },
+  { view: "Profile", labelEn: "Profile", labelAr: "الملف الشخصي" },
   { view: "Plans", labelEn: "Plans", labelAr: "الخطط" },
 ] as const
 
@@ -26,7 +26,11 @@ export function SiteFooter({
   const isArabic = lang === "ar"
 
   return (
-    <footer className="scot-footer" aria-label="Site footer">
+    <footer
+      className="scot-footer"
+      aria-label={isArabic ? "تذييل الموقع" : "Site footer"}
+      dir={isArabic ? "rtl" : "ltr"}
+    >
       <div className="scot-footer-grid">
         <div className="scot-footer-brand">
           <Logo onClick={() => onNavigate("Dashboard")} />
@@ -36,7 +40,9 @@ export function SiteFooter({
               : "Browser-native biomechanical intelligence for athletes, coaches, clubs, and scouts."}
           </p>
           <p className="scot-footer-owner">
-            Operated by Yussef Essam · scottech.tech
+            {isArabic
+              ? "بإدارة يوسف عصام · scottech.tech"
+              : "Operated by Yussef Essam · scottech.tech"}
           </p>
         </div>
 
@@ -72,7 +78,11 @@ export function SiteFooter({
       </div>
 
       <div className="scot-footer-bottom">
-        <small>© 2026 SCOT · scottech.tech</small>
+        <small>
+          {isArabic
+            ? "© 2026 منصة SCOT · scottech.tech"
+            : "© 2026 SCOT · scottech.tech"}
+        </small>
         {demoMode && (
           <span className="scot-sample-badge">
             {isArabic

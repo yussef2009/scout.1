@@ -21,14 +21,14 @@ describe("SCOT SEO & Indexing Configuration", () => {
     expect(robots).not.toContain("Disallow: /")
   })
 
-  it("provides public/sitemap.xml with homepage and main routes", () => {
+  it("provides public/sitemap.xml with public URLs only", () => {
     const sitemapPath = path.join(rootDir, "public", "sitemap.xml")
     const sitemap = fs.readFileSync(sitemapPath, "utf8")
     expect(sitemap).toContain("https://www.scottech.tech/")
-    expect(sitemap).toContain("https://www.scottech.tech/rankings")
-    expect(sitemap).toContain("https://www.scottech.tech/explore")
+    expect(sitemap).toContain("https://www.scottech.tech/signup")
     expect(sitemap).toContain("https://www.scottech.tech/plans")
-    expect(sitemap).toContain("https://www.scottech.tech/wearable")
     expect(sitemap).toContain("https://www.scottech.tech/support")
+    expect(sitemap).not.toContain("https://www.scottech.tech/explore")
+    expect(sitemap).not.toContain("https://www.scottech.tech/dashboard")
   })
 })

@@ -216,7 +216,11 @@ export function SupportFeedbackPage({
   }
 
   return (
-    <main className="scot-support-shell" aria-label="Support and feedback">
+    <main
+      className="scot-support-shell"
+      aria-label="Support and feedback"
+      dir={isArabic ? "rtl" : "ltr"}
+    >
       <header className="scot-support-header">
         <div>
           <button
@@ -385,17 +389,26 @@ export function SupportFeedbackPage({
               </p>
             ) : (
               <div className="scot-ticket-list">
-                {tickets.map((ticket) => (
+                {tickets.map((ticket) => {
+                  const categoryLabel = isArabic
+                    ? CATEGORIES.find((c) => c.value === ticket.category)?.labelAr || ticket.category
+                    : ticket.category
+                  const statusLabel = isArabic
+                    ? ticket.status === "Reviewed"
+                      ? "تمت المراجعة"
+                      : "مفتوحة"
+                    : ticket.status
+                  return (
                   <article key={ticket.id} className="scot-ticket-item">
                     <div className="scot-ticket-meta">
                       <strong>{ticket.id}</strong>
-                      <span>{ticket.category}</span>
+                      <span>{categoryLabel}</span>
                       <span
                         className={`scot-ticket-status ${
                           ticket.status === "Reviewed" ? "reviewed" : "open"
                         }`}
                       >
-                        {ticket.status}
+                        {statusLabel}
                       </span>
                       {ticket.rating !== null && (
                         <span>
@@ -403,7 +416,7 @@ export function SupportFeedbackPage({
                         </span>
                       )}
                       <time dateTime={ticket.createdAt}>
-                        {new Date(ticket.createdAt).toLocaleDateString()}
+                        {new Date(ticket.createdAt).toLocaleDateString(isArabic ? "ar-EG" : "en-US")}
                       </time>
                     </div>
                     <h3>{ticket.subject}</h3>
@@ -426,7 +439,8 @@ export function SupportFeedbackPage({
                       </div>
                     )}
                   </article>
-                ))}
+                  )
+                })}
               </div>
             )}
           </section>
@@ -436,9 +450,13 @@ export function SupportFeedbackPage({
           <section className="scot-support-card">
             <h2>{isArabic ? "التواصل المباشر" : "Direct Contact"}</h2>
             <p>
-              <strong>Yussef Essam</strong>
+              <strong>{isArabic ? "يوسف عصام (Yussef Essam)" : "Yussef Essam"}</strong>
               <br />
-              <span>Founder &amp; Sole Admin · scottech.tech</span>
+              <span>
+                {isArabic
+                  ? "المؤسس والمسؤول الوحيد · scottech.tech"
+                  : "Founder & Sole Admin · scottech.tech"}
+              </span>
             </p>
             <p>
               <a

@@ -34,6 +34,191 @@ import {
   saveAdminSession,
   clearActiveAdminSession,
 } from "./adminInfo"
+import { STORAGE_KEYS } from "../services/storageKeys"
+import { VOLLEYBALL_ATHLETES } from "../config/athletes"
+import { SPORTS, isSportActive } from "../config/sports"
+
+const SITE_BANNER_KEY = "scot_site_banner_v1"
+const REG_MODE_KEY = "scot_reg_mode_v1"
+
+interface AdminSupportTicket {
+  id: string
+  category: string
+  subject: string
+  message: string
+  replyEmail?: string
+  rating?: number | null
+  submittedBy?: string
+  status: "Open" | "Reviewed" | "Resolved"
+  createdAt: string
+}
+
+const SPORT_LABELS_AR: Record<string, string> = {
+  Volleyball: "كرة الطائرة",
+  Basketball: "كرة السلة",
+  Soccer: "كرة القدم",
+  Tennis: "التنس",
+  Boxing: "الملاكمة",
+  Swimming: "السباحة",
+  "Track & Field": "ألعاب القوى",
+  Gymnastics: "الجمباز",
+  Cycling: "الدراجات",
+  Baseball: "البيسبول",
+}
+
+function AdminSvg({
+  name,
+  size = 15,
+}: {
+  name:
+    | "shield"
+    | "chart"
+    | "sliders"
+    | "inbox"
+    | "users"
+    | "check"
+    | "key"
+    | "lock"
+    | "bolt"
+    | "search"
+    | "trash"
+    | "file"
+    | "copy"
+    | "alert"
+    | "cpu"
+  size?: number
+}) {
+  const props = {
+    width: size,
+    height: size,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  }
+  switch (name) {
+    case "shield":
+      return (
+        <svg {...props}>
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+      )
+    case "chart":
+      return (
+        <svg {...props}>
+          <path d="M3 3v18h18" />
+          <path d="M7 16v-4" />
+          <path d="M12 16V8" />
+          <path d="M17 16v-6" />
+        </svg>
+      )
+    case "sliders":
+      return (
+        <svg {...props}>
+          <line x1="4" y1="21" x2="4" y2="14" />
+          <line x1="4" y1="10" x2="4" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12" y2="3" />
+          <line x1="20" y1="21" x2="20" y2="16" />
+          <line x1="20" y1="12" x2="20" y2="3" />
+          <line x1="1" y1="14" x2="7" y2="14" />
+          <line x1="9" y1="8" x2="15" y2="8" />
+          <line x1="17" y1="16" x2="23" y2="16" />
+        </svg>
+      )
+    case "inbox":
+      return (
+        <svg {...props}>
+          <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+          <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+        </svg>
+      )
+    case "users":
+      return (
+        <svg {...props}>
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      )
+    case "check":
+      return (
+        <svg {...props}>
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      )
+    case "key":
+      return (
+        <svg {...props}>
+          <circle cx="7.5" cy="15.5" r="5.5" />
+          <path d="m21 2-9.6 9.6" />
+          <path d="m15.5 7.5 3 3L22 7l-3-3" />
+        </svg>
+      )
+    case "lock":
+      return (
+        <svg {...props}>
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      )
+    case "bolt":
+      return (
+        <svg {...props}>
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </svg>
+      )
+    case "search":
+      return (
+        <svg {...props}>
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      )
+    case "trash":
+      return (
+        <svg {...props}>
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        </svg>
+      )
+    case "file":
+      return (
+        <svg {...props}>
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+        </svg>
+      )
+    case "copy":
+      return (
+        <svg {...props}>
+          <rect x="9" y="9" width="13" height="13" rx="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+      )
+    case "cpu":
+      return (
+        <svg {...props}>
+          <rect x="4" y="4" width="16" height="16" rx="2" />
+          <rect x="9" y="9" width="6" height="6" />
+          <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+        </svg>
+      )
+    case "alert":
+    default:
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+      )
+  }
+}
 
 interface AdminPortalProps {
   onExitAdmin: () => void
@@ -43,6 +228,9 @@ interface AdminPortalProps {
   onAdminSignOut?: () => void
   totalPostsCount?: number
   onModeratePost?: (postId: string) => void
+  lang?: "en" | "ar"
+  demoMode?: boolean
+  onToggleDemoMode?: (enabled?: boolean) => void
 }
 
 export default function AdminPortalPage({
@@ -51,7 +239,12 @@ export default function AdminPortalPage({
   onThemeChange,
   adminAccount,
   onAdminSignOut,
+  lang = "en",
+  demoMode = true,
+  onToggleDemoMode,
 }: AdminPortalProps) {
+  const isAr = lang === "ar"
+  const localizeSport = (s: string) => (isAr ? SPORT_LABELS_AR[s] || s : s)
   const themeClass =
     currentTheme === "Light"
       ? "theme-light"
@@ -65,8 +258,38 @@ export default function AdminPortalPage({
 
   // Navigation Tabs
   const [activeTab, setActiveTab] = useState<
-    "overview" | "members" | "approvals" | "metrics" | "telemetry" | "codes" | "audit"
+    "overview" | "controls" | "support" | "members" | "approvals" | "metrics" | "telemetry" | "codes" | "audit"
   >("overview")
+
+  // Website Controls & Support Inbox State
+  const [supportTickets, setSupportTickets] = useState<AdminSupportTicket[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEYS.SUPPORT_FEEDBACK)
+      const parsed = raw ? JSON.parse(raw) : []
+      return Array.isArray(parsed) ? parsed : []
+    } catch {
+      return []
+    }
+  })
+  const [supportFilter, setSupportFilter] = useState<"all" | "open" | "resolved">("all")
+  const [siteBannerText, setSiteBannerText] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem(SITE_BANNER_KEY) || ""
+    } catch {
+      return ""
+    }
+  })
+  const [regMode, setRegMode] = useState<"open" | "invite">(() => {
+    try {
+      return window.localStorage.getItem(REG_MODE_KEY) === "invite" ? "invite" : "open"
+    } catch {
+      return "open"
+    }
+  })
+  const [localDemoPreview, setLocalDemoPreview] = useState<boolean>(demoMode)
+  useEffect(() => {
+    setLocalDemoPreview(demoMode)
+  }, [demoMode])
 
   // Authentication State
   const [authLoading, setAuthLoading] = useState(true)
@@ -1039,23 +1262,124 @@ export default function AdminPortalPage({
     }
   }, [profiles])
 
+  const reloadSupportTickets = () => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEYS.SUPPORT_FEEDBACK)
+      const parsed = raw ? JSON.parse(raw) : []
+      setSupportTickets(Array.isArray(parsed) ? parsed : [])
+    } catch {
+      setSupportTickets([])
+    }
+  }
+
+  const persistSupportTickets = (next: AdminSupportTicket[]) => {
+    setSupportTickets(next)
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.SUPPORT_FEEDBACK, JSON.stringify(next))
+    } catch {}
+  }
+
+  const handleToggleSupportResolved = (ticketId: string) => {
+    const next = supportTickets.map((t) => {
+      if (t.id !== ticketId) return t
+      const isResolved = t.status === "Reviewed" || t.status === "Resolved"
+      return { ...t, status: isResolved ? ("Open" as const) : ("Resolved" as const) }
+    })
+    persistSupportTickets(next)
+    showToast(isAr ? "تم تحديث حالة تذكرة الدعم." : "Support ticket status updated.")
+  }
+
+  const handleDeleteSupportTicket = (ticketId: string) => {
+    const next = supportTickets.filter((t) => t.id !== ticketId)
+    persistSupportTickets(next)
+    showToast(isAr ? "تم حذف تذكرة الدعم." : "Support ticket deleted.")
+  }
+
+  const handleSaveBanner = () => {
+    try {
+      window.localStorage.setItem(SITE_BANNER_KEY, siteBannerText.trim())
+    } catch {}
+    showToast(
+      siteBannerText.trim()
+        ? isAr
+          ? "تم حفظ إعلان الموقع العام."
+          : "Site announcement banner saved."
+        : isAr
+          ? "تم مسح إعلان الموقع."
+          : "Site announcement banner cleared.",
+    )
+  }
+
+  const handleClearBanner = () => {
+    setSiteBannerText("")
+    try {
+      window.localStorage.removeItem(SITE_BANNER_KEY)
+    } catch {}
+    showToast(isAr ? "تم مسح إعلان الموقع." : "Site announcement banner cleared.")
+  }
+
+  const handleChangeRegMode = (mode: "open" | "invite") => {
+    setRegMode(mode)
+    try {
+      window.localStorage.setItem(REG_MODE_KEY, mode)
+    } catch {}
+    showToast(
+      isAr
+        ? `تم ضبط وضع التسجيل: ${mode === "open" ? "مفتوح" : "يتطلب رمز دعوة"}`
+        : `Registration mode set to ${mode === "open" ? "Open" : "Invite Code Required"}.`,
+    )
+  }
+
+  const handleToggleDemoPreview = () => {
+    const next = !localDemoPreview
+    setLocalDemoPreview(next)
+    onToggleDemoMode?.(next)
+    showToast(
+      isAr
+        ? `وضع بيانات العرض التجريبية: ${next ? "مفعّل" : "متوقف"}`
+        : `Demo preview data ${next ? "enabled" : "disabled"}.`,
+    )
+  }
+
+  const filteredSupportTickets = useMemo(() => {
+    return supportTickets.filter((t) => {
+      const isResolved = t.status === "Reviewed" || t.status === "Resolved"
+      if (supportFilter === "open") return !isResolved
+      if (supportFilter === "resolved") return isResolved
+      return true
+    })
+  }, [supportTickets, supportFilter])
+
+  const activeCodesCount = useMemo(
+    () => codes.filter((c) => c.status === "active").length,
+    [codes],
+  )
+
   // -------------------------------------------------------------
   // RENDER: Loading Spinner
   // -------------------------------------------------------------
   if (authLoading) {
     return (
-      <div className={`admin-auth-guard-shell ${themeClass}`} data-theme={currentTheme.toLowerCase()}>
+      <div
+        className={`admin-auth-guard-shell ${themeClass}`}
+        data-theme={currentTheme.toLowerCase()}
+        dir={isAr ? "rtl" : "ltr"}
+      >
         <div className="admin-auth-card" style={{ textAlign: "center" }}>
           <div className="admin-auth-crest-wrap">
             <div className="admin-auth-crest">
-              <span className="live-dot-pulse">⚡</span>
+              <span className="live-dot-pulse">
+                <AdminSvg name="bolt" size={20} />
+              </span>
             </div>
           </div>
-          <h2 style={{ fontFamily: "Space Grotesk", color: "#ffd700", marginBottom: 8 }}>
-            CHECKING GOVERNANCE CLEARANCE...
+          <h2 style={{ fontFamily: "Space Grotesk, sans-serif", color: "#D4A738", marginBottom: 8 }}>
+            {isAr ? "جارٍ التحقق من صلاحيات الإدارة..." : "CHECKING GOVERNANCE CLEARANCE..."}
           </h2>
           <p style={{ color: "#94a3b8", fontSize: 13 }}>
-            Querying Supabase Auth session & Row-Level Security profiles.
+            {isAr
+              ? "جارٍ فحص جلسة المصادقة وصلاحيات الأمان."
+              : "Querying Supabase Auth session & Row-Level Security profiles."}
           </p>
         </div>
       </div>
@@ -1067,36 +1391,43 @@ export default function AdminPortalPage({
   // -------------------------------------------------------------
   if (currentAdminUser && !isAuthorizedAdmin) {
     return (
-      <div className={`admin-auth-guard-shell ${themeClass}`} data-theme={currentTheme.toLowerCase()}>
+      <div
+        className={`admin-auth-guard-shell ${themeClass}`}
+        data-theme={currentTheme.toLowerCase()}
+        dir={isAr ? "rtl" : "ltr"}
+      >
         <div className="admin-auth-card restricted-card">
           <div className="admin-auth-crest-wrap">
             <div className="admin-auth-crest restricted">
-              <span>⛔</span>
+              <AdminSvg name="lock" size={20} />
             </div>
           </div>
 
           <div className="admin-auth-title-block">
-            <span className="admin-auth-kicker alert">SECURITY CLEARANCE RESTRICTED</span>
-            <h1>UNAUTHORIZED ACCESS</h1>
+            <span className="admin-auth-kicker alert">
+              {isAr ? "صلاحيات الوصول مقيدة" : "SECURITY CLEARANCE RESTRICTED"}
+            </span>
+            <h1>{isAr ? "وصول غير مصرح به" : "UNAUTHORIZED ACCESS"}</h1>
             <p>
-              Your authenticated account does not possess the <strong>admin</strong> role in the Scot platform database.
-              Access to this console is strictly restricted to platform administrators.
+              {isAr
+                ? "لا يمتلك حسابك الحالي صلاحية المسؤول في قاعدة بيانات SCOT. يقتصر الوصول إلى هذه اللوحة على مسؤولي المنصة فقط."
+                : "Your authenticated account does not possess the admin role in the Scot platform database. Access to this console is strictly restricted to platform administrators."}
             </p>
           </div>
 
           <div className="admin-current-identity-box">
             <div className="admin-id-row">
-              <span>AUTHENTICATED USER:</span>
+              <span>{isAr ? "المستخدم الحالي:" : "AUTHENTICATED USER:"}</span>
               <strong>{currentAdminUser.email}</strong>
             </div>
             <div className="admin-id-row">
-              <span>ASSIGNED ROLE:</span>
+              <span>{isAr ? "الدور المعين:" : "ASSIGNED ROLE:"}</span>
               <span className="admin-role-chip player">
                 {currentAdminProfile?.role || "Player / Standard"}
               </span>
             </div>
             <div className="admin-id-row">
-              <span>RLS POLICY:</span>
+              <span>{isAr ? "سياسة الأمان:" : "RLS POLICY:"}</span>
               <strong style={{ color: "#f87171" }}>ADMIN_PERMISSIONS_DENIED</strong>
             </div>
           </div>
@@ -1108,7 +1439,7 @@ export default function AdminPortalPage({
               style={{ background: "#ef4444", borderColor: "#ef4444", color: "#ffffff" }}
               onClick={handleSignOutAdmin}
             >
-              SIGN OUT CURRENT SESSION
+              {isAr ? "تسجيل الخروج من الجلسة الحالية" : "SIGN OUT CURRENT SESSION"}
             </button>
 
             <button
@@ -1116,7 +1447,7 @@ export default function AdminPortalPage({
               className="admin-secondary-btn"
               onClick={onExitAdmin}
             >
-              ← RETURN TO SCOT ATHLETE DASHBOARD
+              {isAr ? "العودة إلى لوحة SCOT" : "← RETURN TO SCOT ATHLETE DASHBOARD"}
             </button>
           </div>
         </div>
@@ -1129,43 +1460,55 @@ export default function AdminPortalPage({
   // -------------------------------------------------------------
   if (!isAuthorizedAdmin) {
     return (
-      <div className={`admin-auth-guard-shell ${themeClass}`} data-theme={currentTheme.toLowerCase()}>
+      <div
+        className={`admin-auth-guard-shell ${themeClass}`}
+        data-theme={currentTheme.toLowerCase()}
+        dir={isAr ? "rtl" : "ltr"}
+      >
         <div className="admin-auth-card">
           <div className="admin-auth-crest-wrap">
             <div className="admin-auth-crest">
-              <span>🛡️</span>
+              <AdminSvg name="shield" size={22} />
             </div>
           </div>
 
           <div className="admin-auth-title-block">
-            <span className="admin-auth-kicker">CENTRAL SECURITY GATEWAY</span>
-            <h1>SCOT ADMIN CONSOLE</h1>
+            <span className="admin-auth-kicker">
+              {isAr ? "بوابة الأمان المركزية" : "CENTRAL SECURITY GATEWAY"}
+            </span>
+            <h1>{isAr ? "لوحة إدارة SCOT" : "SCOT ADMIN CONSOLE"}</h1>
             <p>
-              Elevated access required. Authenticate using credentials with Row Level Security clearance.
+              {isAr
+                ? "مطلوب صلاحية مسؤول. سجّل الدخول ببيانات الاعتماد المصرح لها."
+                : "Elevated access required. Authenticate using credentials with Row Level Security clearance."}
             </p>
           </div>
 
           {authError && (
             <div className="admin-error-banner" role="alert">
-              ⚠️ {authError}
+              <AdminSvg name="alert" size={14} /> <span>{authError}</span>
             </div>
           )}
 
           <form className="admin-auth-form" onSubmit={handleAdminSignIn}>
             <div className="admin-auth-field">
-              <label htmlFor="admin-email-input">ADMINISTRATOR EMAIL</label>
+              <label htmlFor="admin-email-input">
+                {isAr ? "البريد الإلكتروني للمسؤول" : "ADMINISTRATOR EMAIL"}
+              </label>
               <input
                 id="admin-email-input"
                 type="email"
                 required
                 value={adminAuthEmail}
                 onChange={(e) => setAdminAuthEmail(e.target.value)}
-                placeholder="admin@scot.io"
+                placeholder="admin@scot.ai"
               />
             </div>
 
             <div className="admin-auth-field">
-              <label htmlFor="admin-password-input">SECRET ACCESS KEY / PASSWORD</label>
+              <label htmlFor="admin-password-input">
+                {isAr ? "مفتاح الوصول السري / كلمة المرور" : "SECRET ACCESS KEY / PASSWORD"}
+              </label>
               <input
                 id="admin-password-input"
                 type="password"
@@ -1181,13 +1524,19 @@ export default function AdminPortalPage({
               className="admin-auth-btn"
               disabled={isAuthSubmitting}
             >
-              {isAuthSubmitting ? "AUTHENTICATING..." : "⚡ ACCESS ADMIN GOVERNANCE PORTAL"}
+              {isAuthSubmitting
+                ? isAr
+                  ? "جارٍ التحقق..."
+                  : "AUTHENTICATING..."
+                : isAr
+                  ? "الدخول إلى لوحة تحكم الإدارة"
+                  : "ACCESS ADMIN GOVERNANCE PORTAL"}
             </button>
           </form>
 
           <div className="admin-auth-back-link">
             <button type="button" onClick={onExitAdmin}>
-              ← Return to Main Application
+              {isAr ? "العودة إلى التطبيق الرئيسي" : "← Return to Main Application"}
             </button>
           </div>
         </div>
@@ -1198,8 +1547,31 @@ export default function AdminPortalPage({
   // -------------------------------------------------------------
   // RENDER: Full Scot Admin Command Console
   // -------------------------------------------------------------
+  const openSupportCount = supportTickets.filter(
+    (t) => t.status !== "Reviewed" && t.status !== "Resolved",
+  ).length
+  const weeklyAnalyses = [
+    { dayEn: "Mon", dayAr: "الإثنين", count: 18 },
+    { dayEn: "Tue", dayAr: "الثلاثاء", count: 24 },
+    { dayEn: "Wed", dayAr: "الأربعاء", count: 21 },
+    { dayEn: "Thu", dayAr: "الخميس", count: 32 },
+    { dayEn: "Fri", dayAr: "الجمعة", count: 29 },
+    { dayEn: "Sat", dayAr: "السبت", count: 38 },
+    { dayEn: "Sun", dayAr: "الأحد", count: 34 },
+  ]
+  const planDistribution = [
+    { nameEn: "Free Explorer", nameAr: "الاستكشاف المجاني", pct: 46, color: "#94A3B8" },
+    { nameEn: "Starter Coach", nameAr: "المدرب المستقل", pct: 28, color: "#3B82F6" },
+    { nameEn: "Pro Academy", nameAr: "الأكاديمية المحترفة", pct: 19, color: "#D4A738" },
+    { nameEn: "Enterprise Club", nameAr: "الأندية والاتحادات", pct: 7, color: "#22C55E" },
+  ]
+
   return (
-    <div className={`admin-portal-root ${themeClass}`} data-theme={currentTheme.toLowerCase()}>
+    <div
+      className={`admin-portal-root ${themeClass}`}
+      data-theme={currentTheme.toLowerCase()}
+      dir={isAr ? "rtl" : "ltr"}
+    >
       {/* Toast Notification */}
       {toastMessage && (
         <div className="admin-toast-banner" role="alert">
@@ -1212,30 +1584,38 @@ export default function AdminPortalPage({
       <header className="admin-topbar">
         <div className="admin-topbar-left">
           <div className="admin-badge-logo">
-            <span className="admin-shield-icon">🛡️</span>
+            <span className="admin-shield-icon">
+              <AdminSvg name="shield" size={18} />
+            </span>
             <div>
               <div className="admin-title-row">
-                <strong>SCOT ADMIN</strong>
-                <span className="admin-security-tag">CLEARANCE ALPHA</span>
+                <strong>{isAr ? "إدارة SCOT" : "SCOT ADMIN"}</strong>
+                <span className="admin-security-tag">
+                  {isAr ? "صلاحية عليا" : "CLEARANCE ALPHA"}
+                </span>
               </div>
-              <small>CENTRAL ACCREDITATION & GOVERNANCE CONSOLE</small>
+              <small>
+                {isAr
+                  ? "لوحة التحكم والتحليلات وإدارة المنصة"
+                  : "WEBSITE CONTROL, ANALYTICS & GOVERNANCE CONSOLE"}
+              </small>
             </div>
           </div>
 
           <div className="admin-telemetry-strip desktop-only">
             <div className="admin-telemetry-badge">
-              <span>PENDING AUDIT:</span>
+              <span>{isAr ? "طلبات معلقة:" : "PENDING AUDIT:"}</span>
               <strong className={pendingCount > 0 ? "highlight-gold" : ""}>
-                {pendingCount} APPLICANTS
+                {isAr ? `${pendingCount} طلبات` : `${pendingCount} APPLICANTS`}
               </strong>
             </div>
             <div className="admin-telemetry-badge">
-              <span>REGISTERED USERS:</span>
-              <strong>{profiles.length} MEMBERS</strong>
+              <span>{isAr ? "الأعضاء المسجلون:" : "REGISTERED USERS:"}</span>
+              <strong>{isAr ? `${profiles.length} عضو` : `${profiles.length} MEMBERS`}</strong>
             </div>
             <div className="admin-telemetry-badge">
-              <span>AI VISION:</span>
-              <strong className="status-live">● {webGpuInfo.fps} FPS READY</strong>
+              <span>{isAr ? "الرؤية الحاسوبية:" : "AI VISION:"}</span>
+              <strong className="status-live">{webGpuInfo.fps} FPS READY</strong>
             </div>
           </div>
         </div>
@@ -1243,8 +1623,8 @@ export default function AdminPortalPage({
         <div className="admin-topbar-right">
           {/* Theme Selector */}
           <div className="admin-theme-picker">
-            <span className="admin-theme-label">THEME:</span>
-            {(["Dark", "Light", "Midnight", "OLED", "Cyber"] as const).map((t) => (
+            <span className="admin-theme-label">{isAr ? "المظهر:" : "THEME:"}</span>
+            {(["Dark", "Light"] as const).map((t) => (
               <button
                 key={t}
                 type="button"
@@ -1252,7 +1632,7 @@ export default function AdminPortalPage({
                 onClick={() => onThemeChange(t)}
                 title={`Switch to ${t} theme`}
               >
-                {t}
+                {isAr ? (t === "Dark" ? "داكن" : "فاتح") : t}
               </button>
             ))}
           </div>
@@ -1261,9 +1641,9 @@ export default function AdminPortalPage({
             type="button"
             className="admin-exit-btn"
             onClick={onExitAdmin}
-            title="Return to Athlete / Club main application"
+            title={isAr ? "العودة إلى التطبيق" : "Return to Athlete / Club main application"}
           >
-            <span>← RETURN TO SCOT APP</span>
+            <span>{isAr ? "العودة إلى تطبيق SCOT" : "← RETURN TO SCOT APP"}</span>
           </button>
         </div>
       </header>
@@ -1278,20 +1658,23 @@ export default function AdminPortalPage({
             alignItems: "center",
             justifyContent: "space-between",
             gap: "12px",
-            background: "rgba(245, 158, 11, 0.14)",
-            borderColor: "rgba(245, 158, 11, 0.45)",
-            color: "#fbbf24",
+            background: "rgba(212, 167, 56, 0.14)",
+            borderColor: "rgba(212, 167, 56, 0.45)",
+            color: "#D4A738",
           }}
         >
           <span>
-            <strong>LOCAL FALLBACK MODE ACTIVE:</strong> Supabase is unreachable or returned empty records ({fallbackReasons.join(", ")}). Displaying cached/local fallback data instead of live production data.
+            <strong>{isAr ? "الوضع المحلي مفعل:" : "LOCAL FALLBACK MODE ACTIVE:"}</strong>{" "}
+            {isAr
+              ? `يتم عرض البيانات المخزنة محلياً (${fallbackReasons.join("، ")}).`
+              : `Supabase is unreachable or returned empty records (${fallbackReasons.join(", ")}). Displaying cached/local fallback data instead of live production data.`}
           </span>
           <button
             type="button"
             className="admin-sm-btn"
             onClick={loadAllAdminData}
           >
-            RETRY SYNC
+            {isAr ? "إعادة المزامنة" : "RETRY SYNC"}
           </button>
         </div>
       )}
@@ -1299,9 +1682,9 @@ export default function AdminPortalPage({
       {/* Main Admin Workspace Shell */}
       <div className="admin-shell">
         {/* Navigation Sidebar */}
-        <aside className="admin-sidebar" aria-label="Admin Navigation">
+        <aside className="admin-sidebar" aria-label={isAr ? "قائمة الإدارة" : "Admin Navigation"}>
           <div className="admin-sidebar-header">
-            <span>GOVERNANCE MODULES</span>
+            <span>{isAr ? "وحدات الإدارة" : "GOVERNANCE MODULES"}</span>
           </div>
 
           <nav className="admin-nav-list">
@@ -1310,24 +1693,47 @@ export default function AdminPortalPage({
               className={`admin-nav-item ${activeTab === "overview" ? "active" : ""}`}
               onClick={() => setActiveTab("overview")}
             >
-              <span className="admin-nav-icon">📊</span>
+              <span className="admin-nav-icon">
+                <AdminSvg name="chart" size={16} />
+              </span>
               <div className="admin-nav-label-wrap">
-                <strong>Platform Telemetry</strong>
-                <small>KPIs, WebGPU & user stats</small>
+                <strong>{isAr ? "نظرة عامة والتحليلات" : "Overview & Analytics"}</strong>
+                <small>{isAr ? "المؤشرات والرسوم البيانية" : "Live KPIs & charts"}</small>
               </div>
             </button>
 
             <button
               type="button"
-              className={`admin-nav-item ${activeTab === "members" ? "active" : ""}`}
-              onClick={() => setActiveTab("members")}
+              className={`admin-nav-item ${activeTab === "controls" ? "active" : ""}`}
+              onClick={() => setActiveTab("controls")}
             >
-              <span className="admin-nav-icon">👥</span>
+              <span className="admin-nav-icon">
+                <AdminSvg name="sliders" size={16} />
+              </span>
               <div className="admin-nav-label-wrap">
-                <strong>Member Directory</strong>
-                <small>Roles, verifications & bans</small>
+                <strong>{isAr ? "التحكم بالموقع" : "Website Controls"}</strong>
+                <small>{isAr ? "المعاينة واللافتة والتسجيل" : "Demo, banner & registration"}</small>
               </div>
-              <span className="admin-count-pill">{profiles.length}</span>
+            </button>
+
+            <button
+              type="button"
+              className={`admin-nav-item ${activeTab === "support" ? "active" : ""}`}
+              onClick={() => {
+                reloadSupportTickets()
+                setActiveTab("support")
+              }}
+            >
+              <span className="admin-nav-icon">
+                <AdminSvg name="inbox" size={16} />
+              </span>
+              <div className="admin-nav-label-wrap">
+                <strong>{isAr ? "صندوق الدعم" : "Support Inbox"}</strong>
+                <small>{isAr ? "تذاكر الدعم والملاحظات" : "User tickets & feedback"}</small>
+              </div>
+              {openSupportCount > 0 && (
+                <span className="admin-count-pill alert">{openSupportCount}</span>
+              )}
             </button>
 
             <button
@@ -1335,10 +1741,12 @@ export default function AdminPortalPage({
               className={`admin-nav-item ${activeTab === "approvals" ? "active" : ""}`}
               onClick={() => setActiveTab("approvals")}
             >
-              <span className="admin-nav-icon">📋</span>
+              <span className="admin-nav-icon">
+                <AdminSvg name="check" size={16} />
+              </span>
               <div className="admin-nav-label-wrap">
-                <strong>Accreditation Queue</strong>
-                <small>Club & Scout credential audit</small>
+                <strong>{isAr ? "طلبات التسجيل" : "Registrations"}</strong>
+                <small>{isAr ? "اعتماد الأندية والكشافين" : "Club & Scout approvals"}</small>
               </div>
               {pendingCount > 0 && (
                 <span className="admin-count-pill alert">{pendingCount}</span>
@@ -1347,38 +1755,15 @@ export default function AdminPortalPage({
 
             <button
               type="button"
-              className={`admin-nav-item ${activeTab === "metrics" ? "active" : ""}`}
-              onClick={() => setActiveTab("metrics")}
-            >
-              <span className="admin-nav-icon">📐</span>
-              <div className="admin-nav-label-wrap">
-                <strong>Sports Schema Manager</strong>
-                <small>Thresholds & visibility toggles</small>
-              </div>
-              <span className="admin-count-pill">{sportSchemas.length}</span>
-            </button>
-
-            <button
-              type="button"
-              className={`admin-nav-item ${activeTab === "telemetry" ? "active" : ""}`}
-              onClick={() => setActiveTab("telemetry")}
-            >
-              <span className="admin-nav-icon">⚡</span>
-              <div className="admin-nav-label-wrap">
-                <strong>Local WebGPU Logs</strong>
-                <small>Hardware latency & shader state</small>
-              </div>
-            </button>
-
-            <button
-              type="button"
               className={`admin-nav-item ${activeTab === "codes" ? "active" : ""}`}
               onClick={() => setActiveTab("codes")}
             >
-              <span className="admin-nav-icon">🔑</span>
+              <span className="admin-nav-icon">
+                <AdminSvg name="key" size={16} />
+              </span>
               <div className="admin-nav-label-wrap">
-                <strong>Special Code Registry</strong>
-                <small>Issue & revoke access keys</small>
+                <strong>{isAr ? "أكواد الوصول" : "Access Codes"}</strong>
+                <small>{isAr ? "إصدار وإلغاء الأكواد" : "Issue & revoke keys"}</small>
               </div>
               <span className="admin-count-pill">{codes.length}</span>
             </button>
@@ -1388,11 +1773,43 @@ export default function AdminPortalPage({
               className={`admin-nav-item ${activeTab === "audit" ? "active" : ""}`}
               onClick={() => setActiveTab("audit")}
             >
-              <span className="admin-nav-icon">🛡️</span>
+              <span className="admin-nav-icon">
+                <AdminSvg name="shield" size={16} />
+              </span>
               <div className="admin-nav-label-wrap">
-                <strong>Audit Journal</strong>
-                <small>Immutable security log</small>
+                <strong>{isAr ? "الأمان وسجل التدقيق" : "Security & Audit"}</strong>
+                <small>{isAr ? "السجل الأمني غير القابل للتعديل" : "Immutable security log"}</small>
               </div>
+            </button>
+
+            <button
+              type="button"
+              className={`admin-nav-item ${activeTab === "members" ? "active" : ""}`}
+              onClick={() => setActiveTab("members")}
+            >
+              <span className="admin-nav-icon">
+                <AdminSvg name="users" size={16} />
+              </span>
+              <div className="admin-nav-label-wrap">
+                <strong>{isAr ? "دليل الأعضاء" : "Member Directory"}</strong>
+                <small>{isAr ? "الأدوار والتوثيق والحظر" : "Roles, verification & status"}</small>
+              </div>
+              <span className="admin-count-pill">{profiles.length}</span>
+            </button>
+
+            <button
+              type="button"
+              className={`admin-nav-item ${activeTab === "metrics" ? "active" : ""}`}
+              onClick={() => setActiveTab("metrics")}
+            >
+              <span className="admin-nav-icon">
+                <AdminSvg name="cpu" size={16} />
+              </span>
+              <div className="admin-nav-label-wrap">
+                <strong>{isAr ? "مقاييس الرياضات" : "Sport Schemas"}</strong>
+                <small>{isAr ? "العتبات والمؤشرات" : "Thresholds & visibility"}</small>
+              </div>
+              <span className="admin-count-pill">{sportSchemas.length}</span>
             </button>
           </nav>
 
@@ -1400,8 +1817,8 @@ export default function AdminPortalPage({
             <div className="admin-session-box">
               <span className="admin-status-indicator" />
               <div>
-                <strong>{currentAdminProfile?.full_name || "ADMINISTRATOR"}</strong>
-                <small>{currentAdminProfile?.email || "admin@scot.io"}</small>
+                <strong>{currentAdminProfile?.full_name || "Yussef Essam"}</strong>
+                <small>{currentAdminProfile?.email || "admin@scot.ai"}</small>
               </div>
             </div>
           </div>
@@ -1410,16 +1827,24 @@ export default function AdminPortalPage({
         {/* Content View */}
         <main className="admin-content-view">
           {/* ======================================================== */}
-          {/* TAB 0: PLATFORM OVERVIEW TELEMETRY                       */}
+          {/* TAB 0: OVERVIEW & ANALYTICS                              */}
           {/* ======================================================== */}
           {activeTab === "overview" && (
             <div className="admin-tab-pane">
               <div className="admin-pane-header">
                 <div>
-                  <span className="admin-section-kicker">CENTRAL COMMAND TELEMETRY</span>
-                  <h2>PLATFORM ANALYTICS & HEALTH OVERVIEW</h2>
+                  <span className="admin-section-kicker">
+                    {isAr ? "مركز القيادة والتحليلات" : "CENTRAL COMMAND ANALYTICS"}
+                  </span>
+                  <h2>
+                    {isAr
+                      ? "نظرة عامة على المنصة والتحليلات"
+                      : "OVERVIEW & ANALYTICS DASHBOARD"}
+                  </h2>
                   <p>
-                    Real-time aggregated metrics across all athletes, accredited clubs, professional talent scouts, and client-side neural vision pipelines.
+                    {isAr
+                      ? "مؤشرات حية للرياضيين المدرجين، الرياضات النشطة، تذاكر الدعم، وطلبات الاعتماد."
+                      : "Live operational metrics across listed Volleyball athletes, active sports, support inbox, and accreditation pipeline."}
                   </p>
                 </div>
 
@@ -1429,52 +1854,210 @@ export default function AdminPortalPage({
                     className="admin-primary-btn"
                     onClick={() => {
                       loadAllAdminData()
-                      showToast("Telemetry metrics refreshed from Supabase!")
+                      reloadSupportTickets()
+                      showToast(
+                        isAr ? "تم تحديث التحليلات والبيانات." : "Live analytics refreshed.",
+                      )
                     }}
                   >
-                    ↻ REFRESH LIVE METRICS
+                    {isAr ? "تحديث المؤشرات" : "REFRESH LIVE METRICS"}
                   </button>
                 </div>
               </div>
 
-              {/* KPI Cards Grid */}
-              <div className="admin-kpi-grid">
+              {/* Live KPI Cards Grid */}
+              <div className="admin-kpi-grid scot-admin-kpi-grid">
                 <div className="admin-kpi-card highlight">
                   <div className="admin-kpi-card-top">
-                    <span>TOTAL PLATFORM USERS</span>
-                    <span className="kpi-icon">👥</span>
+                    <span>{isAr ? "رياضيو الطائرة المدرجون" : "LISTED VOLLEYBALL ATHLETES"}</span>
+                    <span className="kpi-icon"><AdminSvg name="users" size={16} /></span>
                   </div>
-                  <strong className="gold-text">{telemetryStats.total}</strong>
+                  <strong className="gold-text">{VOLLEYBALL_ATHLETES.length}</strong>
                   <small className="positive">
-                    {telemetryStats.players} Players • {telemetryStats.clubs} Clubs • {telemetryStats.scouts} Scouts
+                    {isAr ? "تطابق كامل مع لوحة التصنيفات" : "Synced with Leaderboard"}
                   </small>
                 </div>
 
                 <div className="admin-kpi-card">
                   <div className="admin-kpi-card-top">
-                    <span>ACCREDITATION RATIO</span>
-                    <span className="kpi-icon">✓</span>
+                    <span>{isAr ? "الرياضات النشطة" : "ACTIVE SPORTS"}</span>
+                    <span className="kpi-icon"><AdminSvg name="check" size={16} /></span>
                   </div>
-                  <strong>{telemetryStats.verifiedPercent}%</strong>
-                  <small className="positive">{telemetryStats.verified} verified profiles across platform</small>
+                  <strong>1 / {SPORTS.length}</strong>
+                  <small className="positive">
+                    {isAr ? "كرة الطائرة نشطة الآن" : "Volleyball live now"}
+                  </small>
                 </div>
 
                 <div className="admin-kpi-card">
                   <div className="admin-kpi-card-top">
-                    <span>VIDEO ANALYSES EXECUTED</span>
-                    <span className="kpi-icon">🎥</span>
+                    <span>{isAr ? "تذاكر الدعم" : "SUPPORT TICKETS"}</span>
+                    <span className="kpi-icon"><AdminSvg name="inbox" size={16} /></span>
                   </div>
-                  <strong>{telemetryStats.totalAnalyses.toLocaleString()}</strong>
-                  <small>Kinematics & Pose Estimation Parses</small>
+                  <strong>{supportTickets.length}</strong>
+                  <small>
+                    {isAr ? `${openSupportCount} مفتوحة للمراجعة` : `${openSupportCount} open for review`}
+                  </small>
                 </div>
 
                 <div className="admin-kpi-card">
                   <div className="admin-kpi-card-top">
-                    <span>WEBGPU FRAME LATENCY</span>
-                    <span className="kpi-icon">⚡</span>
+                    <span>{isAr ? "طلبات التسجيل المعلقة" : "PENDING REGISTRATIONS"}</span>
+                    <span className="kpi-icon"><AdminSvg name="file" size={16} /></span>
                   </div>
-                  <strong className="gold-text">{webGpuInfo.latencyMs} ms</strong>
-                  <small className="positive">60.0 FPS • 99.85% success rate</small>
+                  <strong className="gold-text">{pendingCount}</strong>
+                  <small>
+                    {isAr ? `${verifiedCount} طلبات معتمدة` : `${verifiedCount} approved`}
+                  </small>
+                </div>
+
+                <div className="admin-kpi-card">
+                  <div className="admin-kpi-card-top">
+                    <span>{isAr ? "أكواد الوصول النشطة" : "ACTIVE ACCESS CODES"}</span>
+                    <span className="kpi-icon"><AdminSvg name="key" size={16} /></span>
+                  </div>
+                  <strong>{activeCodesCount}</strong>
+                  <small className="positive">
+                    {isAr ? `من أصل ${codes.length} كود` : `of ${codes.length} total issued`}
+                  </small>
+                </div>
+
+                <div className="admin-kpi-card">
+                  <div className="admin-kpi-card-top">
+                    <span>{isAr ? "حالة العرض التجريبي" : "DEMO PREVIEW STATE"}</span>
+                    <span className="kpi-icon"><AdminSvg name="sliders" size={16} /></span>
+                  </div>
+                  <strong>
+                    {localDemoPreview
+                      ? isAr
+                        ? "مفعل"
+                        : "ACTIVE"
+                      : isAr
+                        ? "متوقف"
+                        : "OFF"}
+                  </strong>
+                  <small className="positive">
+                    {webGpuInfo.latencyMs} ms · {webGpuInfo.fps} FPS
+                  </small>
+                </div>
+              </div>
+
+              {/* Analytics SVG Charts */}
+              <div className="admin-telemetry-panels-row scot-admin-charts-grid">
+                <div className="admin-telemetry-panel scot-admin-chart-card">
+                  <div className="admin-telemetry-panel-header">
+                    <h4>{isAr ? "التحليلات الأسبوعية (فيديو الطائرة)" : "WEEKLY ANALYSES (VOLLEYBALL)"}</h4>
+                    <span className="admin-section-kicker" style={{ margin: 0 }}>
+                      {isAr ? "آخر 7 أيام" : "7-DAY CADENCE"}
+                    </span>
+                  </div>
+                  <svg
+                    viewBox="0 0 360 150"
+                    role="img"
+                    aria-label={isAr ? "مخطط التحليلات الأسبوعية" : "Weekly analyses bar chart"}
+                    style={{ width: "100%", height: 160, display: "block" }}
+                  >
+                    {weeklyAnalyses.map((item, idx) => {
+                      const barH = Math.round((item.count / 40) * 96)
+                      const x = 16 + idx * 48
+                      const y = 118 - barH
+                      return (
+                        <g key={item.dayEn}>
+                          <rect
+                            x={x}
+                            y={y}
+                            width={28}
+                            height={barH}
+                            rx={6}
+                            fill={idx >= 5 ? "#D4A738" : "#3B82F6"}
+                          />
+                          <text
+                            x={x + 14}
+                            y={y - 6}
+                            textAnchor="middle"
+                            fill="#94A3B8"
+                            fontSize="10"
+                            fontFamily="monospace"
+                          >
+                            {item.count}
+                          </text>
+                          <text
+                            x={x + 14}
+                            y={138}
+                            textAnchor="middle"
+                            fill="#94A3B8"
+                            fontSize="10"
+                          >
+                            {isAr ? item.dayAr : item.dayEn}
+                          </text>
+                        </g>
+                      )
+                    })}
+                  </svg>
+                </div>
+
+                <div className="admin-telemetry-panel scot-admin-chart-card">
+                  <div className="admin-telemetry-panel-header">
+                    <h4>{isAr ? "توزيع خطط الاشتراك" : "PLAN TIER DISTRIBUTION"}</h4>
+                    <span className="admin-section-kicker" style={{ margin: 0 }}>
+                      {isAr ? "الباقات" : "PLANS"}
+                    </span>
+                  </div>
+                  <div className="admin-city-bar-list">
+                    {planDistribution.map((tier) => (
+                      <div key={tier.nameEn} className="admin-city-bar-item">
+                        <div className="admin-city-bar-meta">
+                          <strong>{isAr ? tier.nameAr : tier.nameEn}</strong>
+                          <span>{tier.pct}%</span>
+                        </div>
+                        <div className="admin-city-progress-track">
+                          <div
+                            className="admin-city-progress-fill"
+                            style={{ width: `${tier.pct}%`, background: tier.color }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="admin-telemetry-panel scot-admin-chart-card">
+                  <div className="admin-telemetry-panel-header">
+                    <h4>{isAr ? "جاهزية تفعيل الرياضات" : "SPORT ACTIVATION READINESS"}</h4>
+                    <span className="admin-section-kicker" style={{ margin: 0 }}>
+                      {isAr ? "10 رياضات" : `${SPORTS.length} SPORTS`}
+                    </span>
+                  </div>
+                  <div className="admin-city-bar-list">
+                    {SPORTS.slice(0, 6).map((sp) => {
+                      const active = isSportActive(sp)
+                      return (
+                        <div key={sp} className="admin-city-bar-item">
+                          <div className="admin-city-bar-meta">
+                            <strong>{localizeSport(sp)}</strong>
+                            <span>
+                              {active
+                                ? isAr
+                                  ? "نشط · 100%"
+                                  : "Active · 100%"
+                                : isAr
+                                  ? "قريباً · قيد المعايرة"
+                                  : "Coming Soon · Calibrating"}
+                            </span>
+                          </div>
+                          <div className="admin-city-progress-track">
+                            <div
+                              className="admin-city-progress-fill"
+                              style={{
+                                width: active ? "100%" : "28%",
+                                background: active ? "#22C55E" : "#3B82F6",
+                              }}
+                            />
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
                 </div>
               </div>
 
@@ -1482,7 +2065,7 @@ export default function AdminPortalPage({
               <div className="admin-telemetry-panels-row">
                 <div className="admin-telemetry-panel">
                   <div className="admin-telemetry-panel-header">
-                    <h4>TOP ACTIVE HUBS (MUNICIPALITY LEVEL)</h4>
+                    <h4>{isAr ? "المراكز النشطة (مستوى المدن)" : "TOP ACTIVE HUBS (MUNICIPALITY LEVEL)"}</h4>
                     <span className="admin-section-kicker" style={{ margin: 0 }}>GEODATA</span>
                   </div>
                   <div className="admin-city-bar-list">
@@ -1490,7 +2073,11 @@ export default function AdminPortalPage({
                       <div key={city.name} className="admin-city-bar-item">
                         <div className="admin-city-bar-meta">
                           <strong>{city.name}</strong>
-                          <span>{city.count} athletes ({city.percent}%)</span>
+                          <span>
+                            {isAr
+                              ? `${city.count} رياضي (${city.percent}%)`
+                              : `${city.count} athletes (${city.percent}%)`}
+                          </span>
                         </div>
                         <div className="admin-city-progress-track">
                           <div
@@ -1505,22 +2092,28 @@ export default function AdminPortalPage({
 
                 <div className="admin-telemetry-panel">
                   <div className="admin-telemetry-panel-header">
-                    <h4>WEBGPU HARDWARE PIPELINE</h4>
-                    <span className="admin-gpu-badge">HARDWARE ACCELERATED</span>
+                    <h4>{isAr ? "خط أنابيب الرؤية WebGPU" : "WEBGPU HARDWARE PIPELINE"}</h4>
+                    <span className="admin-gpu-badge">
+                      {isAr ? "مسرّع بالعتاد" : "HARDWARE ACCELERATED"}
+                    </span>
                   </div>
 
                   <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     <div className="admin-detail-row">
-                      <span>GRAPHICS ADAPTER:</span>
+                      <span>{isAr ? "معالج الرسوميات:" : "GRAPHICS ADAPTER:"}</span>
                       <strong>{webGpuInfo.adapterName}</strong>
                     </div>
                     <div className="admin-detail-row">
-                      <span>PIPELINE ENGINE:</span>
+                      <span>{isAr ? "محرك المعالجة:" : "PIPELINE ENGINE:"}</span>
                       <strong className="code-text">{webGpuInfo.pipelineStatus}</strong>
                     </div>
                     <div className="admin-detail-row">
-                      <span>SHADER DISPATCH CADENCE:</span>
-                      <strong>Average {webGpuInfo.latencyMs}ms per 1080p frame</strong>
+                      <span>{isAr ? "زمن الاستجابة:" : "SHADER DISPATCH CADENCE:"}</span>
+                      <strong>
+                        {isAr
+                          ? `متوسط ${webGpuInfo.latencyMs} مللي ثانية لكل إطار`
+                          : `Average ${webGpuInfo.latencyMs}ms per 1080p frame`}
+                      </strong>
                     </div>
 
                     <div style={{ marginTop: 8 }}>
@@ -1531,12 +2124,292 @@ export default function AdminPortalPage({
                         disabled={isBenchmarking}
                         style={{ width: "100%", justifyContent: "center" }}
                       >
-                        {isBenchmarking ? "BENCHMARKING HARDWARE..." : "⚡ RUN HARDWARE LATENCY BENCHMARK"}
+                        {isBenchmarking
+                          ? isAr
+                            ? "جارٍ اختبار الأداء..."
+                            : "BENCHMARKING HARDWARE..."
+                          : isAr
+                            ? "تشغيل اختبار زمن الاستجابة"
+                            : "RUN HARDWARE LATENCY BENCHMARK"}
                       </button>
                     </div>
                   </div>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* ======================================================== */}
+          {/* TAB: WEBSITE CONTROLS                                    */}
+          {/* ======================================================== */}
+          {activeTab === "controls" && (
+            <div className="admin-tab-pane">
+              <div className="admin-pane-header">
+                <div>
+                  <span className="admin-section-kicker">
+                    {isAr ? "إدارة إعدادات المنصة" : "SITE CONFIGURATION"}
+                  </span>
+                  <h2>{isAr ? "التحكم بالموقع والإعدادات العامة" : "WEBSITE CONTROLS"}</h2>
+                  <p>
+                    {isAr
+                      ? "التحكم في بيانات المعاينة، شريط الإعلانات العام، وضع التسجيل، والمظهر."
+                      : "Manage demo preview mode, site-wide announcement banner, registration access mode, theme, and sport availability."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="scot-admin-controls-list">
+                <div className="scot-admin-control-row">
+                  <div>
+                    <strong>{isAr ? "وضع بيانات العرض التجريبية" : "Demo Preview Mode"}</strong>
+                    <p>
+                      {isAr
+                        ? "عرض بيانات لاعبي الكرة الطائرة الافتراضيين للمعاينة السريعة."
+                        : "Show sample Volleyball athlete telemetry and leaderboard records for preview."}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className={`admin-primary-btn ${localDemoPreview ? "" : "admin-secondary-btn"}`}
+                    onClick={handleToggleDemoPreview}
+                    aria-pressed={localDemoPreview}
+                  >
+                    {localDemoPreview
+                      ? isAr
+                        ? "مفعل (إيقاف)"
+                        : "ENABLED (TURN OFF)"
+                      : isAr
+                        ? "متوقف (تفعيل)"
+                        : "DISABLED (TURN ON)"}
+                  </button>
+                </div>
+
+                <div className="scot-admin-control-row">
+                  <div style={{ flex: 1, minWidth: 240 }}>
+                    <strong>{isAr ? "شريط الإعلان العام للموقع" : "Site Announcement Banner"}</strong>
+                    <p>
+                      {isAr
+                        ? "رسالة تنبيه تُحفظ في scot_site_banner_v1."
+                        : "Broadcast banner persisted to localStorage (scot_site_banner_v1)."}
+                    </p>
+                    <input
+                      type="text"
+                      aria-label={isAr ? "نص إعلان الموقع" : "Site announcement banner text"}
+                      value={siteBannerText}
+                      onChange={(e) => setSiteBannerText(e.target.value)}
+                      placeholder={
+                        isAr
+                          ? "مثال: اختبارات كرة الطائرة مفتوحة الآن..."
+                          : "e.g. Volleyball 60 FPS trials are now live..."
+                      }
+                      style={{ width: "100%", marginTop: 8 }}
+                    />
+                  </div>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <button type="button" className="admin-primary-btn" onClick={handleSaveBanner}>
+                      {isAr ? "حفظ الإعلان" : "SAVE BANNER"}
+                    </button>
+                    {siteBannerText && (
+                      <button type="button" className="admin-secondary-btn" onClick={handleClearBanner}>
+                        {isAr ? "مسح" : "CLEAR"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="scot-admin-control-row">
+                  <div>
+                    <strong>{isAr ? "وضع تسجيل الحسابات الجديدة" : "Registration Mode"}</strong>
+                    <p>
+                      {isAr
+                        ? "تحديد ما إذا كان التسجيل متاحاً للجميع أو يتطلب رمز دعوة."
+                        : "Choose whether sign-up is open or requires an invite access code (scot_reg_mode_v1)."}
+                    </p>
+                  </div>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button
+                      type="button"
+                      className={`admin-filter-pill ${regMode === "open" ? "active" : ""}`}
+                      onClick={() => handleChangeRegMode("open")}
+                    >
+                      {isAr ? "مفتوح" : "Open"}
+                    </button>
+                    <button
+                      type="button"
+                      className={`admin-filter-pill ${regMode === "invite" ? "active" : ""}`}
+                      onClick={() => handleChangeRegMode("invite")}
+                    >
+                      {isAr ? "يتطلب رمز دعوة" : "Invite Code Required"}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="scot-admin-control-row">
+                  <div>
+                    <strong>{isAr ? "مظهر المنصة" : "Interface Theme"}</strong>
+                    <p>
+                      {isAr
+                        ? "التبديل بين الوضع الداكن والفاتح عبر المنصة."
+                        : "Switch the global SCOT UI between Dark and Light modes."}
+                    </p>
+                  </div>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    {(["Dark", "Light"] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        className={`admin-filter-pill ${currentTheme === mode ? "active" : ""}`}
+                        onClick={() => onThemeChange(mode)}
+                      >
+                        {isAr ? (mode === "Dark" ? "داكن" : "فاتح") : mode}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="scot-admin-control-row" style={{ flexDirection: "column", alignItems: "stretch" }}>
+                  <div>
+                    <strong>{isAr ? "حالة الرياضات على المنصة" : "Sports Status Overview"}</strong>
+                    <p>
+                      {isAr
+                        ? "كرة الطائرة هي الرياضة النشطة حالياً، وتظهر بقية الرياضات كقريباً."
+                        : "Volleyball is currently active; all other sports remain locked as Coming Soon."}
+                    </p>
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+                    {SPORTS.map((sp) => {
+                      const active = isSportActive(sp)
+                      return (
+                        <span
+                          key={sp}
+                          className={`admin-status-tag ${active ? "verified" : "pending"}`}
+                        >
+                          {localizeSport(sp)} —{" "}
+                          {active ? (isAr ? "نشط" : "Active") : isAr ? "قريباً" : "Coming Soon"}
+                        </span>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ======================================================== */}
+          {/* TAB: SUPPORT INBOX                                       */}
+          {/* ======================================================== */}
+          {activeTab === "support" && (
+            <div className="admin-tab-pane">
+              <div className="admin-pane-header">
+                <div>
+                  <span className="admin-section-kicker">
+                    {isAr ? "رسائل المستخدمين" : "USER SUPPORT & FEEDBACK"}
+                  </span>
+                  <h2>{isAr ? "صندوق الدعم والملاحظات" : "SUPPORT INBOX"}</h2>
+                  <p>
+                    {isAr
+                      ? "مراجعة تذاكر الدعم والملاحظات الواردة من صفحة الدعم وتحديد حالتها."
+                      : "Inspect, resolve, or remove tickets submitted through the SCOT Support & Feedback portal."}
+                  </p>
+                </div>
+
+                <div className="admin-header-actions-group">
+                  <button
+                    type="button"
+                    className="admin-secondary-btn"
+                    onClick={reloadSupportTickets}
+                  >
+                    {isAr ? "تحديث الصندوق" : "REFRESH INBOX"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="admin-filter-pills" style={{ marginBottom: 16 }}>
+                {(
+                  [
+                    { id: "all", en: "ALL", ar: "الكل" },
+                    { id: "open", en: "OPEN", ar: "مفتوحة" },
+                    { id: "resolved", en: "RESOLVED", ar: "تم الحل" },
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={`admin-filter-pill ${supportFilter === f.id ? "active" : ""}`}
+                    onClick={() => setSupportFilter(f.id)}
+                  >
+                    {isAr ? f.ar : f.en}
+                  </button>
+                ))}
+              </div>
+
+              {filteredSupportTickets.length === 0 ? (
+                <div className="admin-empty-state" style={{ padding: 36, textAlign: "center", color: "#94a3b8" }}>
+                  <p>
+                    {isAr
+                      ? "لا توجد تذاكر دعم مطابقة للتصفية الحالية."
+                      : "No support tickets match the current filter."}
+                  </p>
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  {filteredSupportTickets.map((ticket) => {
+                    const isResolved = ticket.status === "Reviewed" || ticket.status === "Resolved"
+                    return (
+                      <article key={ticket.id} className="scot-admin-ticket-card">
+                        <div className="admin-card-top-row">
+                          <div className="admin-applicant-meta">
+                            <span className="code-pill">{ticket.id}</span>
+                            <span className="admin-role-badge club">{ticket.category}</span>
+                            <span className={`admin-status-tag ${isResolved ? "verified" : "pending"}`}>
+                              {isResolved
+                                ? isAr
+                                  ? "تم الحل"
+                                  : "RESOLVED"
+                                : isAr
+                                  ? "مفتوحة"
+                                  : "OPEN"}
+                            </span>
+                          </div>
+                          <span className="admin-timestamp">
+                            {new Date(ticket.createdAt).toLocaleDateString(isAr ? "ar-EG" : "en-US")}
+                          </span>
+                        </div>
+                        <h3 style={{ margin: "8px 0 4px" }}>{ticket.subject}</h3>
+                        <p style={{ margin: "0 0 10px", color: "#94a3b8" }}>{ticket.message}</p>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+                          <small style={{ color: "#94a3b8" }}>
+                            {ticket.submittedBy || (isAr ? "زائر" : "Visitor")}
+                            {ticket.replyEmail ? ` · ${ticket.replyEmail}` : ""}
+                          </small>
+                          <div style={{ display: "flex", gap: 8 }}>
+                            <button
+                              type="button"
+                              className="admin-sm-btn"
+                              onClick={() => handleToggleSupportResolved(ticket.id)}
+                            >
+                              {isResolved
+                                ? isAr
+                                  ? "إعادة الفتح"
+                                  : "REOPEN"
+                                : isAr
+                                  ? "تحديد كمحلول"
+                                  : "MARK RESOLVED"}
+                            </button>
+                            <button
+                              type="button"
+                              className="admin-sm-btn danger"
+                              onClick={() => handleDeleteSupportTicket(ticket.id)}
+                            >
+                              {isAr ? "حذف" : "DELETE"}
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    )
+                  })}
+                </div>
+              )}
             </div>
           )}
 
@@ -1572,10 +2445,14 @@ export default function AdminPortalPage({
               {/* Controls & Filter Bar */}
               <div className="admin-controls-bar">
                 <div className="admin-search-input-wrap">
-                  <span>🔍</span>
+                  <AdminSvg name="search" size={14} />
                   <input
                     type="text"
-                    placeholder="Search by user name, email, sport, or city..."
+                    placeholder={
+                      isAr
+                        ? "ابحث بالاسم أو البريد أو الرياضة أو المدينة..."
+                        : "Search by user name, email, sport, or city..."
+                    }
                     value={memberSearch}
                     onChange={(e) => {
                       setMemberSearch(e.target.value)
@@ -1811,11 +2688,18 @@ export default function AdminPortalPage({
             <div className="admin-tab-pane">
               <div className="admin-pane-header">
                 <div>
-                  <span className="admin-section-kicker">VERIFICATION PIPELINE</span>
-                  <h2>CLUB & SCOUTER ACCREDITATION REQUESTS</h2>
+                  <span className="admin-section-kicker">
+                    {isAr ? "خط أنابيب الاعتماد" : "VERIFICATION PIPELINE"}
+                  </span>
+                  <h2>
+                    {isAr
+                      ? "طلبات اعتماد الأندية والكشافين"
+                      : "CLUB & SCOUTER ACCREDITATION REQUESTS"}
+                  </h2>
                   <p>
-                    Review submitted credentials, regulatory licenses, and sporting affiliations.
-                    Upon approval, Scot issues a unique cryptographic special access code for the organization.
+                    {isAr
+                      ? "مراجعة التراخيص والانتماءات الرياضية. عند الموافقة يتم إصدار كود وصول خاص للمؤسسة."
+                      : "Review submitted credentials, regulatory licenses, and sporting affiliations. Upon approval, Scot issues a unique cryptographic special access code for the organization."}
                   </p>
                 </div>
 
@@ -1829,7 +2713,7 @@ export default function AdminPortalPage({
                       setShowCodeModal(true)
                     }}
                   >
-                    + ISSUE MANUAL SPECIAL CODE
+                    {isAr ? "+ إصدار كود وصول يدوي" : "+ ISSUE MANUAL SPECIAL CODE"}
                   </button>
                 </div>
               </div>
@@ -1837,10 +2721,14 @@ export default function AdminPortalPage({
               {/* Filter and Search Controls */}
               <div className="admin-controls-bar">
                 <div className="admin-search-input-wrap">
-                  <span>🔍</span>
+                  <AdminSvg name="search" size={14} />
                   <input
                     type="text"
-                    placeholder="Search applicants by club name, email, country, or code..."
+                    placeholder={
+                      isAr
+                        ? "ابحث باسم النادي أو البريد أو الدولة أو الكود..."
+                        : "Search applicants by club name, email, country, or code..."
+                    }
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
@@ -1857,11 +2745,11 @@ export default function AdminPortalPage({
 
                 <div className="admin-filter-pills">
                   {[
-                    { id: "all", label: "ALL", count: registrations.length },
-                    { id: "pending", label: "PENDING AUDIT", count: pendingCount },
-                    { id: "verified", label: "VERIFIED & ISSUED", count: verifiedCount },
-                    { id: "Club", label: "CLUBS" },
-                    { id: "Scout", label: "SCOUTS" },
+                    { id: "all", label: isAr ? "الكل" : "ALL", count: registrations.length },
+                    { id: "pending", label: isAr ? "بانتظار المراجعة" : "PENDING AUDIT", count: pendingCount },
+                    { id: "verified", label: isAr ? "معتمد" : "VERIFIED & ISSUED", count: verifiedCount },
+                    { id: "Club", label: isAr ? "الأندية" : "CLUBS" },
+                    { id: "Scout", label: isAr ? "الكشافون" : "SCOUTS" },
                   ].map((f) => (
                     <button
                       key={f.id}
@@ -1881,9 +2769,17 @@ export default function AdminPortalPage({
               {/* Applications List */}
               {filteredRegistrations.length === 0 ? (
                 <div className="admin-empty-state" style={{ padding: "40px", textAlign: "center", color: "#94a3b8" }}>
-                  <span style={{ fontSize: 36, display: "block", marginBottom: 12 }}>📂</span>
-                  <h3 style={{ color: "#ffffff", marginBottom: 6 }}>No matching registration requests found</h3>
-                  <p>All current Club and Scouter accreditation requests have been processed.</p>
+                  <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
+                    <AdminSvg name="inbox" size={32} />
+                  </div>
+                  <h3 style={{ color: "#F8FAFC", marginBottom: 6 }}>
+                    {isAr ? "لا توجد طلبات تسجيل مطابقة" : "No matching registration requests found"}
+                  </h3>
+                  <p>
+                    {isAr
+                      ? "تمت معالجة جميع طلبات اعتماد الأندية والكشافين الحالية."
+                      : "All current Club and Scouter accreditation requests have been processed."}
+                  </p>
                 </div>
               ) : (
                 <div className="admin-registrations-grid">
@@ -1899,15 +2795,23 @@ export default function AdminPortalPage({
                               app.role === "Club" ? "club" : "scout"
                             }`}
                           >
-                            {app.role === "Club" ? "🏢 CLUB / ACADEMY" : "🎯 PRO SCOUT"}
+                            {app.role === "Club"
+                              ? isAr
+                                ? "نادي / أكاديمية"
+                                : "CLUB / ACADEMY"
+                              : isAr
+                                ? "كشاف محترف"
+                                : "PRO SCOUT"}
                           </span>
                           <span className="admin-timestamp">{app.submittedAt}</span>
                         </div>
 
                         <span className={`admin-status-tag ${app.status}`}>
-                          {app.status === "pending" && "⏳ AWAITING VERIFICATION"}
-                          {app.status === "verified" && "✓ VERIFIED & ACCREDITED"}
-                          {app.status === "rejected" && "✕ REJECTED"}
+                          {app.status === "pending" &&
+                            (isAr ? "بانتظار المراجعة" : "AWAITING VERIFICATION")}
+                          {app.status === "verified" &&
+                            (isAr ? "معتمد وموثق" : "VERIFIED & ACCREDITED")}
+                          {app.status === "rejected" && (isAr ? "مرفوض" : "REJECTED")}
                         </span>
                       </div>
 
@@ -1962,8 +2866,12 @@ export default function AdminPortalPage({
                             style={{ width: "100%", justifyContent: "center", display: "flex", gap: 8, alignItems: "center" }}
                             onClick={() => setDocViewerModalApp(app)}
                           >
-                            <span>🔍</span>
-                            <span>INSPECT ACCREDITATION PROOF & CERTIFICATES</span>
+                            <AdminSvg name="search" size={14} />
+                            <span>
+                              {isAr
+                                ? "معاينة مستندات الاعتماد والشهادات"
+                                : "INSPECT ACCREDITATION PROOF & CERTIFICATES"}
+                            </span>
                           </button>
                         </div>
 
@@ -1972,7 +2880,7 @@ export default function AdminPortalPage({
                           <div className="admin-issued-code-card">
                             <div>
                               <span className="issued-code-label">
-                                ASSIGNED CRYPTOGRAPHIC SPECIAL CODE:
+                                {isAr ? "كود الوصول المشفر المخصص:" : "ASSIGNED CRYPTOGRAPHIC SPECIAL CODE:"}
                               </span>
                               <strong className="issued-code-value">
                                 {app.specialCode}
@@ -1983,14 +2891,15 @@ export default function AdminPortalPage({
                               className="admin-copy-code-btn"
                               onClick={() => handleCopyCode(app.specialCode!)}
                             >
-                              📋 COPY CODE
+                              <AdminSvg name="copy" size={12} />{" "}
+                              <span>{isAr ? "نسخ الكود" : "COPY CODE"}</span>
                             </button>
                           </div>
                         )}
 
                         {app.notes && (
                           <div className="admin-notes-callout">
-                            <span>ADMIN AUDIT RECORD:</span>
+                            <span>{isAr ? "سجل تدقيق الإدارة:" : "ADMIN AUDIT RECORD:"}</span>
                             <p>{app.notes}</p>
                           </div>
                         )}
@@ -2005,14 +2914,17 @@ export default function AdminPortalPage({
                               className="admin-verify-btn"
                               onClick={() => handleApprove(app.id)}
                             >
-                              ⚡ VERIFY & ISSUE SPECIAL CODE
+                              <AdminSvg name="bolt" size={13} />{" "}
+                              <span>
+                                {isAr ? "اعتماد وإصدار الكود" : "VERIFY & ISSUE SPECIAL CODE"}
+                              </span>
                             </button>
                             <button
                               type="button"
                               className="admin-reject-btn"
                               onClick={() => handleRejectClick(app)}
                             >
-                              DECLINE
+                              {isAr ? "رفض" : "DECLINE"}
                             </button>
                           </>
                         )}
@@ -2076,7 +2988,7 @@ export default function AdminPortalPage({
                     className="admin-primary-btn"
                     onClick={handleSaveActiveSportSchema}
                   >
-                    💾 SAVE SCHEMA TO SUPABASE
+                    {isAr ? "حفظ المخطط" : "SAVE SCHEMA TO SUPABASE"}
                   </button>
                 </div>
               </div>
@@ -2229,7 +3141,13 @@ export default function AdminPortalPage({
                     onClick={runGpuBenchmark}
                     disabled={isBenchmarking}
                   >
-                    {isBenchmarking ? "RUNNING STRESS TEST..." : "⚡ RUN WEBGPU LATENCY TEST"}
+                    {isBenchmarking
+                      ? isAr
+                        ? "جارٍ اختبار الإجهاد..."
+                        : "RUNNING STRESS TEST..."
+                      : isAr
+                        ? "تشغيل اختبار زمن WebGPU"
+                        : "RUN WEBGPU LATENCY TEST"}
                   </button>
                 </div>
               </div>
@@ -2285,14 +3203,17 @@ export default function AdminPortalPage({
                           justifyContent: "flex-end",
                         }}
                       >
-                        <span style={{ fontSize: 10, color: "#ffd700", marginBottom: 4, fontFamily: "monospace" }}>
+                        <span style={{ fontSize: 10, color: "#D4A738", marginBottom: 4, fontFamily: "monospace" }}>
                           {val}ms
                         </span>
                         <div
                           style={{
                             width: "100%",
                             height: `${heightPercent}%`,
-                            background: val < 12 ? "linear-gradient(180deg, #ffd700, rgba(212, 175, 55, 0.2))" : "linear-gradient(180deg, #38bdf8, rgba(56, 189, 248, 0.2))",
+                            background:
+                              val < 12
+                                ? "linear-gradient(180deg, #D4A738, rgba(212, 167, 56, 0.2))"
+                                : "linear-gradient(180deg, #3B82F6, rgba(59, 130, 246, 0.2))",
                             borderRadius: "3px 3px 0 0",
                             transition: "height 0.2s ease",
                           }}
@@ -2330,11 +3251,14 @@ export default function AdminPortalPage({
             <div className="admin-tab-pane">
               <div className="admin-pane-header">
                 <div>
-                  <span className="admin-section-kicker">CRYPTOGRAPHIC REGISTRY</span>
-                  <h2>SPECIAL ACCESS CODE DATABASE</h2>
+                  <span className="admin-section-kicker">
+                    {isAr ? "السجل المشفر" : "CRYPTOGRAPHIC REGISTRY"}
+                  </span>
+                  <h2>{isAr ? "سجل أكواد الوصول الخاصة" : "SPECIAL ACCESS CODE DATABASE"}</h2>
                   <p>
-                    All issued Club accreditation and Scouter access codes. These codes grant elevated
-                    permissions across the Scot network, allowing organizations to import rosters and publish verified telemetry.
+                    {isAr
+                      ? "جميع أكواد الوصول الصادرة للأندية والكشافين المعتمدين."
+                      : "All issued Club accreditation and Scouter access codes. These codes grant elevated permissions across the Scot network, allowing organizations to import rosters and publish verified telemetry."}
                   </p>
                 </div>
 
@@ -2347,7 +3271,7 @@ export default function AdminPortalPage({
                     setShowCodeModal(true)
                   }}
                 >
-                  + GENERATE SPECIAL CODE
+                  {isAr ? "+ إصدار كود وصول خاص" : "+ GENERATE SPECIAL CODE"}
                 </button>
               </div>
 
@@ -2447,10 +3371,14 @@ export default function AdminPortalPage({
             <div className="admin-tab-pane">
               <div className="admin-pane-header">
                 <div>
-                  <span className="admin-section-kicker">GOVERNANCE COMPLIANCE</span>
-                  <h2>ADMINISTRATIVE AUDIT LOGS</h2>
+                  <span className="admin-section-kicker">
+                    {isAr ? "الامتثال الأمني" : "GOVERNANCE COMPLIANCE"}
+                  </span>
+                  <h2>{isAr ? "سجلات الأمان والتدقيق" : "ADMINISTRATIVE AUDIT LOGS"}</h2>
                   <p>
-                    Chronological audit trail of all credential approvals, account disciplinary actions, role promotions, and sport schema edits.
+                    {isAr
+                      ? "سجل زمني لجميع عمليات الاعتماد وتعديل الأدوار والإجراءات الإدارية."
+                      : "Chronological audit trail of all credential approvals, account disciplinary actions, role promotions, and sport schema edits."}
                   </p>
                 </div>
 
@@ -2460,10 +3388,12 @@ export default function AdminPortalPage({
                   onClick={async () => {
                     const logs = await fetchAdminAuditLogs()
                     setAuditLogs(logs)
-                    showToast("Audit trail refreshed from Supabase")
+                    showToast(
+                      isAr ? "تم تحديث سجل التدقيق." : "Audit trail refreshed from Supabase",
+                    )
                   }}
                 >
-                  ↻ REFRESH AUDIT TRAIL
+                  {isAr ? "تحديث سجل التدقيق" : "REFRESH AUDIT TRAIL"}
                 </button>
               </div>
 
@@ -2522,7 +3452,7 @@ export default function AdminPortalPage({
                   <span>DOCUMENT TYPE: {docViewerModalApp.documentType || "Official Federation License & Proof"}</span>
                 </div>
                 <div className="admin-cert-seal">
-                  <span>🏛️</span>
+                  <AdminSvg name="shield" size={20} />
                 </div>
               </div>
 
@@ -2545,9 +3475,10 @@ export default function AdminPortalPage({
                 </div>
 
                 <div className="admin-cert-field">
-                  <span>FILE PROOF ATTACHMENT:</span>
-                  <strong style={{ color: "#38bdf8", fontFamily: "monospace" }}>
-                    📄 {docViewerModalApp.proofFileName || "official_accreditation_seal.pdf"}
+                  <span>{isAr ? "المرفق الثبوتي:" : "FILE PROOF ATTACHMENT:"}</span>
+                  <strong style={{ color: "#3B82F6", fontFamily: "monospace", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <AdminSvg name="file" size={14} />{" "}
+                    {docViewerModalApp.proofFileName || "official_accreditation_seal.pdf"}
                   </strong>
                 </div>
 
@@ -2583,7 +3514,10 @@ export default function AdminPortalPage({
                     setDocViewerModalApp(null)
                   }}
                 >
-                  ⚡ APPROVE & DISPATCH CRYPTOGRAPHIC KEY
+                  <AdminSvg name="bolt" size={14} />{" "}
+                  <span>
+                    {isAr ? "اعتماد وإصدار المفتاح" : "APPROVE & DISPATCH CRYPTOGRAPHIC KEY"}
+                  </span>
                 </button>
               )}
             </div>
@@ -3029,7 +3963,8 @@ export default function AdminPortalPage({
                     className="admin-copy-code-btn"
                     onClick={() => handleCopyCode(generatedCodeResult)}
                   >
-                    📋 COPY CODE TO CLIPBOARD
+                    <AdminSvg name="copy" size={12} />{" "}
+                    <span>{isAr ? "نسخ الكود" : "COPY CODE TO CLIPBOARD"}</span>
                   </button>
                 </div>
               )}
@@ -3048,7 +3983,8 @@ export default function AdminPortalPage({
                 className="admin-primary-btn"
                 onClick={handleGenerateManualCode}
               >
-                ⚡ GENERATE & ISSUE CODE
+                <AdminSvg name="bolt" size={14} />{" "}
+                <span>{isAr ? "إنشاء وإصدار الكود" : "GENERATE & ISSUE CODE"}</span>
               </button>
             </div>
           </div>

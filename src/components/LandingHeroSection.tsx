@@ -1,17 +1,16 @@
+import type { CSSProperties } from "react"
 import { Icon } from "../App"
+import { getSportName } from "../config/i18n"
 
 export interface LandingHeroSectionProps {
   sport: string
   lang: "en" | "ar"
   demoMode: boolean
-  authenticated: boolean
-  userName: string
   networkStatValue: string
   networkStatLabel: string
   networkStatBadge: string
-  onGetStarted: () => void
-  onExploreRankings: () => void
-  onSearchAthletes: () => void
+  onAnalyze: () => void
+  onSignIn: () => void
 }
 
 const AUDIENCE_PILLS = [
@@ -55,23 +54,25 @@ export function LandingHeroSection({
   sport,
   lang,
   demoMode,
-  authenticated,
-  userName,
   networkStatValue,
   networkStatLabel,
   networkStatBadge,
-  onGetStarted,
-  onExploreRankings,
-  onSearchAthletes,
+  onAnalyze,
+  onSignIn,
 }: LandingHeroSectionProps) {
   const isArabic = lang === "ar"
+  const localizedSport = getSportName(sport, lang)
 
   return (
     <>
-      <section className="hero-heading scot-hero-banner" aria-label="SCOT overview">
+      <section
+        className="hero-heading scot-hero-banner"
+        aria-label="SCOT overview"
+        data-scroll-reveal="hero"
+      >
         <div>
           <p className="eyebrow">
-            <span /> {sport.toUpperCase()} ·{" "}
+            <span /> {isArabic ? localizedSport : localizedSport.toUpperCase()} ·{" "}
             {isArabic ? "ذكاء الأداء الرياضي" : "ATHLETIC PERFORMANCE INTELLIGENCE"}
           </p>
           <div className="scot-sport-scope-row">
@@ -112,40 +113,18 @@ export function LandingHeroSection({
             <button
               type="button"
               className="primary-button"
-              onClick={onGetStarted}
-              title={
-                authenticated && userName
-                  ? isArabic
-                    ? `ملف ${userName}`
-                    : `${userName} profile`
-                  : undefined
-              }
+              onClick={onAnalyze}
+              data-testid="hero-analyze-btn"
             >
-              <span>
-                {authenticated
-                  ? isArabic
-                    ? "افتح ملفي"
-                    : "Open My Profile"
-                  : isArabic
-                    ? "ابدأ الآن"
-                    : "Get Started"}
-              </span>
+              <span>{isArabic ? "حلّل أداءك" : "Analyze your game"}</span>
               <Icon name="arrow" size={14} />
             </button>
             <button
               type="button"
               className="outline-button"
-              onClick={onExploreRankings}
+              onClick={onSignIn}
             >
-              {isArabic ? "استكشف التصنيفات" : "Explore Rankings"}
-            </button>
-            <button
-              type="button"
-              className="scot-ghost-button"
-              onClick={onSearchAthletes}
-            >
-              <Icon name="search" size={14} />
-              <span>{isArabic ? "ابحث عن الرياضيين" : "Search Athletes"}</span>
+              {isArabic ? "تسجيل الدخول" : "Sign in"}
             </button>
           </div>
         </div>
@@ -167,9 +146,9 @@ export function LandingHeroSection({
       <section
         id="how-scot-works"
         className="scot-how-it-works"
-        aria-label="How SCOT works"
+        aria-label={isArabic ? "كيف يعمل سكوت" : "How SCOT works"}
       >
-        <div className="scot-how-header">
+        <div className="scot-how-header" data-scroll-reveal="fade-up">
           <span className="section-kicker">
             {isArabic
               ? "كيف يعمل التوثيق والتصنيف"
@@ -182,8 +161,13 @@ export function LandingHeroSection({
           </h2>
         </div>
         <div className="scot-step-grid">
-          {HOW_IT_WORKS_STEPS.map((step) => (
-            <article key={step.num} className="scot-step-card">
+          {HOW_IT_WORKS_STEPS.map((step, idx) => (
+            <article
+              key={step.num}
+              className="scot-step-card"
+              data-scroll-reveal="fade-up"
+              style={{ "--reveal-delay": `${idx * 90}ms` } as CSSProperties}
+            >
               <span className="scot-step-num">{step.num}</span>
               <h3>{isArabic ? step.titleAr : step.titleEn}</h3>
               <p>{isArabic ? step.descAr : step.descEn}</p>

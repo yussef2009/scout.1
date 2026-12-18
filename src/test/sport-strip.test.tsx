@@ -1,9 +1,88 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, beforeEach, vi } from "vitest"
 import { render, screen, fireEvent, act, within } from "@testing-library/react"
 import React from "react"
+
+const { mockSupabase, createFakeSession } = vi.hoisted(() => {
+  const createFakeSession = () => ({
+    access_token: "fake-access-token",
+    refresh_token: "fake-refresh-token",
+    expires_in: 3600,
+    token_type: "bearer",
+    user: {
+      id: "test-user-1",
+      email: "athlete@scot.test",
+      aud: "authenticated",
+      role: "authenticated",
+      user_metadata: {
+        full_name: "Test Athlete",
+        username: "test_athlete",
+        role: "Player",
+        sport: "Volleyball",
+        country: "Egypt",
+        city: "Cairo",
+      },
+      app_metadata: {},
+      created_at: "2026-01-01T00:00:00Z",
+    },
+  })
+  let currentSession: ReturnType<typeof createFakeSession> | null = null
+  const client = {
+    auth: {
+      getSession: vi.fn(async () => ({ data: { session: currentSession }, error: null })),
+      onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } })),
+      signOut: vi.fn(async () => {
+        currentSession = null
+        return { error: null }
+      }),
+    },
+    from: vi.fn(() => {
+      const chain: any = {
+        select: vi.fn(() => chain),
+        eq: vi.fn(() => chain),
+        maybeSingle: vi.fn(async () => ({
+          data: currentSession
+            ? {
+                id: currentSession.user.id,
+                email: currentSession.user.email,
+                full_name: "Test Athlete",
+                role: "Player",
+                sport: "Volleyball",
+                country: "Egypt",
+                city: "Cairo",
+                preferences: {},
+                created_at: "2026-01-01T00:00:00Z",
+                updated_at: "2026-01-01T00:00:00Z",
+              }
+            : null,
+          error: null,
+        })),
+        upsert: vi.fn(() => ({
+          select: vi.fn(() => ({ single: vi.fn(async () => ({ data: null, error: null })) })),
+          then: (cb: any) => Promise.resolve({ error: null }).then(cb),
+        })),
+      }
+      return chain
+    }),
+    __setSession: (s: ReturnType<typeof createFakeSession> | null) => {
+      currentSession = s
+    },
+  }
+  return { mockSupabase: client, createFakeSession }
+})
+
+vi.mock("../supabase", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../supabase")>()
+  return { ...actual, supabase: mockSupabase }
+})
+
 import App, { sports, SPORT_ICONS } from "../App"
 
 describe("Scot Sports Strip & Interactive Icon Selector", () => {
+  beforeEach(() => {
+    mockSupabase.__setSession(null)
+    window.history.replaceState(null, "", "/")
+  })
+
   it("defines unique icons for all supported sports", () => {
     sports.forEach((s) => {
       expect(SPORT_ICONS[s]).toBeDefined()
@@ -19,7 +98,6 @@ describe("Scot Sports Strip & Interactive Icon Selector", () => {
     expect(trigger).toHaveTextContent(/Scot sports/i)
     expect(trigger).toHaveTextContent(/Volleyball/i)
 
-    // Menu initially closed
     expect(screen.queryByTestId("sport-strip-list")).not.toBeInTheDocument()
 
     await act(async () => {
@@ -27,7 +105,6 @@ describe("Scot Sports Strip & Interactive Icon Selector", () => {
     })
     expect(screen.getByTestId("sport-strip-list")).toBeInTheDocument()
 
-    // Volleyball is active and enabled; all other sports are marked Coming Soon & aria-disabled="true"
     sports.forEach((s) => {
       const sportKey = s.toLowerCase().replace(/[^a-z0-9]/g, "-")
       const itemBtn = screen.getByTestId(`sport-item-${sportKey}`)
@@ -99,7 +176,6 @@ describe("Scot Sports Strip & Interactive Icon Selector", () => {
       fireEvent.click(tennisBtn)
     })
 
-    // Volleyball remains active in the trigger pill and Coming Soon notice is shown
     expect(trigger).toHaveTextContent(/Volleyball/i)
     const volleyballBtn = screen.getByTestId("sport-item-volleyball")
     expect(volleyballBtn).toHaveClass("active")
@@ -111,21 +187,19 @@ describe("Scot Sports Strip & Interactive Icon Selector", () => {
   })
 
   it("shows Volleyball Active in LandingHeroSection and Coming Soon tags in FullDashboard", async () => {
-    render(<App />)
+    const { unmount } = render(<App />)
 
     const hero = screen.getByRole("region", { name: "SCOT overview" })
     expect(within(hero).getByText("Volleyball Active")).toBeInTheDocument()
     expect(within(hero).getByText("Other sports coming soon")).toBeInTheDocument()
+    unmount()
 
-    // Navigate to FullDashboard via Explore Rankings CTA
-    const exploreRankingsBtn = within(hero).getByRole("button", {
-      name: /Explore Rankings/i,
-    })
-    await act(async () => {
-      fireEvent.click(exploreRankingsBtn)
-    })
+    // Check FullDashboard while signed in at /rankings
+    mockSupabase.__setSession(createFakeSession())
+    window.history.replaceState(null, "", "/rankings")
+    render(<App />)
 
-    const sportBar = screen.getByRole("tablist", { name: /Scot sport categories/i })
+    const sportBar = await screen.findByRole("tablist", { name: /Scot sport categories/i })
     const volleyballTab = within(sportBar).getByRole("tab", { name: /Volleyball/i })
     expect(volleyballTab).toHaveClass("active")
     expect(volleyballTab).not.toHaveClass("coming-soon")
@@ -136,7 +210,6 @@ describe("Scot Sports Strip & Interactive Icon Selector", () => {
     expect(basketballTab).toHaveAttribute("aria-disabled", "true")
     expect(basketballTab).toHaveTextContent(/Coming Soon/i)
 
-    // Clicking a Coming Soon sport in FullDashboard keeps Volleyball active and shows toast
     await act(async () => {
       fireEvent.click(basketballTab)
     })
