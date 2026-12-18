@@ -18,6 +18,8 @@ export interface ReelsStreamModalProps {
   onSelectProfile?: (profileOrName: any) => void
   currentUserName?: string
   currentUserRole?: string
+  authenticated?: boolean
+  onRequireAuth?: () => void
 }
 
 export function ReelsStreamModal({
