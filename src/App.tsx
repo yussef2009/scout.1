@@ -45,6 +45,13 @@ import PlansPage from "./plans/PlansPage"
 import HomeHero from "./components/HomeHero"
 import LandingHeader from "./components/landing/LandingHeader"
 import SupportModal from "./components/SupportModal"
+import AuthModal, {
+  type AuthMode,
+  type AuthPayload,
+  type AuthProfileDraft,
+  type AuthProvider,
+} from "./components/AuthModal"
+import type { LandingPricingPlan } from "./components/landing/landingData"
 import SearchExpand from "./components/SearchExpand"
 import Search3DPopover from "./components/Search3DPopover"
 import ExploreStreamTabs, {
@@ -557,7 +564,7 @@ export function Logo({ onClick }: { onClick?: () => void }) {
         />
       </span>
       <span className="logo-text">
-        <span className="logo-wordmark">
+        <span className="logo-wordmark" dir="ltr">
           SC<span>O</span>T
         </span>
       </span>
@@ -565,21 +572,6 @@ export function Logo({ onClick }: { onClick?: () => void }) {
   )
 }
 
-type AuthMode = "Register" | "Sign in"
-type AuthPayload = {
-  mode: AuthMode
-  role: string
-  sport: string
-  name: string
-  email: string
-  password: string
-  country: string
-  city: string
-  specialCode?: string
-  isAccredited?: boolean
-}
-type AuthProfileDraft = Omit<AuthPayload, "password" | "email">
-type AuthProvider = "google" | "facebook"
 
 function toPanelRole(role: string) {
   if (role.startsWith("Club")) return "Club"
@@ -626,940 +618,6 @@ function preferenceString(value: unknown, fallback: string): string {
 export const VALID_CLUB_CODES = getAllClubCodes()
 export const VALID_SCOUT_CODES = getAllScoutCodes()
 
-function AuthModal({
-  initialMode = "Register",
-  onClose,
-  onEmailAuth,
-  onOAuth,
-  onAuthenticated,
-  onAdminAuthenticated,
-}: {
-  initialMode?: AuthMode
-  onClose: () => void
-  onEmailAuth: (payload: AuthPayload) => Promise<boolean>
-  onOAuth: (provider: AuthProvider, profile: AuthProfileDraft) => Promise<void>
-  onAuthenticated: (mode: AuthMode) => void
-  onAdminAuthenticated?: (admin: AdminAccount) => void
-}) {
-  const [role, setRole] = useState("Player")
-  const [mode, setMode] = useState<AuthMode>(initialMode)
-  const [step, setStep] = useState<"form" | "verify-email" | "submitted-to-admin">("form")
-  const [submittedApp, setSubmittedApp] = useState<AdminRegistration | null>(null)
-  const [adminCodeInput, setAdminCodeInput] = useState("")
-  const [name, setName] = useState("")
-  const [sport, setSelectedSport] = useState("Basketball")
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [country, setCountry] = useState("Egypt")
-  const [city, setCity] = useState("")
-  const [specialCode, setSpecialCode] = useState("")
-  const [emailCode, setEmailCode] = useState("")
-  const [generatedOtp, setGeneratedOtp] = useState("")
-  const [timeLeft, setTimeLeft] = useState(180) // 3 minutes = 180 seconds
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState("")
-  const [notice, setNotice] = useState("")
-
-  const isSpecialCodeVerified = useMemo(() => {
-    const clean = specialCode.trim().toUpperCase()
-    if (!clean) return false
-    if (role === "Club / Academy") return isValidClubCode(clean)
-    if (role === "Scout / Agent") return isValidScoutCode(clean)
-    return false
-  }, [specialCode, role])
-
-
-  // Close AuthModal on Escape key
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose()
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [onClose])
-
-  // 3-minute Countdown Timer
-  useEffect(() => {
-    if (step !== "verify-email" || timeLeft <= 0) return
-    const interval = window.setInterval(() => {
-      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0))
-    }, 1000)
-    return () => window.clearInterval(interval)
-  }, [step, timeLeft])
-
-  const formatTimer = (secs: number) => {
-    const m = Math.floor(secs / 60)
-    const s = secs % 60
-    return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`
-  }
-
-  const profileDraft = (): AuthProfileDraft => ({
-    mode,
-    role,
-    sport,
-    name:
-      name.trim() ||
-      (role.startsWith("Club")
-        ? "Alexandria Falcons"
-        : role.startsWith("Scout")
-          ? "Independent Scout"
-          : "Omar Khalil"),
-    country,
-    city: city.trim(),
-    specialCode: isSpecialCodeVerified
-      ? specialCode.trim().toUpperCase()
-      : undefined,
-    isAccredited: isSpecialCodeVerified,
-  })
-
-  const submitEmail = async () => {
-    setError("")
-    setNotice("")
-    if (!email.trim() || !password) {
-      setError("Enter your email address and password.")
-      return
-    }
-    if (mode === "Register" && password.length < 8) {
-      setError("Choose a password with at least 8 characters.")
-      return
-    }
-    if (mode === "Register" && !name.trim()) {
-      setError("Enter your name or organization name to create your profile.")
-      return
-    }
-
-    if (mode === "Register") {
-      // Launch 3-minute email verification step
-      const code = Math.floor(100000 + Math.random() * 900000).toString()
-      setGeneratedOtp(code)
-      setTimeLeft(180)
-      setEmailCode("")
-      setStep("verify-email")
-      setNotice(
-        `A 6-digit confirmation code was sent to ${email}. You have 3 minutes to verify.`,
-      )
-      return
-    }
-
-    // Direct sign in
-    setBusy(true)
-    try {
-      // Check if credentials match administrator info file
-      const matchedAdmin = verifyAdminCredentials(email, password)
-      if (matchedAdmin) {
-        saveAdminSession(matchedAdmin)
-        if (onAdminAuthenticated) {
-          onAdminAuthenticated(matchedAdmin)
-        }
-        onClose()
-        return
-      }
-
-      const requiresConfirmation = await onEmailAuth({
-        ...profileDraft(),
-        email: email.trim(),
-        password,
-      })
-      if (requiresConfirmation) {
-        setNotice("Check your email to confirm your address, then sign in.")
-      } else {
-        if (isConfiguredAdminEmail(email)) {
-          const matched = ADMIN_ACCOUNTS.find(
-            (a) => a.email.toLowerCase() === email.trim().toLowerCase()
-          ) || {
-            id: `admin-${Date.now()}`,
-            email: email.trim(),
-            password: "",
-            name: "Yussef Essam",
-            role: "admin",
-          }
-          saveAdminSession(matched)
-          if (onAdminAuthenticated) {
-            onAdminAuthenticated(matched)
-          }
-          onClose()
-          return
-        }
-        onAuthenticated(mode)
-      }
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Supabase authentication failed.",
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleResendOtp = () => {
-    const code = Math.floor(100000 + Math.random() * 900000).toString()
-    setGeneratedOtp(code)
-    setTimeLeft(180)
-    setEmailCode("")
-    setError("")
-    setNotice(
-      `New 6-digit confirmation code dispatched to ${email}. Timer reset to 3 minutes.`,
-    )
-    setTimeout(() => setNotice(""), 4000)
-  }
-
-  const handleConfirmVerification = async () => {
-    setError("")
-    if (timeLeft <= 0) {
-      setError(
-        "This code expired after 3 minutes. Click 'RESEND CODE' to generate a fresh verification code.",
-      )
-      return
-    }
-    if (emailCode.trim() !== generatedOtp) {
-      setError("Incorrect 6-digit code. Please check and try again.")
-      return
-    }
-
-    setBusy(true)
-    try {
-      // If registering as Club or Scout without an already-verified special code, dispatch registration to admin
-      if (mode === "Register" && (role === "Club / Academy" || role === "Scout / Agent") && !isSpecialCodeVerified) {
-        const regRole = role === "Club / Academy" ? "Club" : "Scout"
-        const app = submitClubOrScoutRegistration({
-          role: regRole,
-          name: name.trim() || (regRole === "Club" ? "Alexandria Falcons" : "Independent Scout"),
-          email: email.trim(),
-          country,
-          city: city.trim(),
-          sport,
-          organizationType: role === "Club / Academy" ? "Youth Academy / Sporting Club" : "Licensed Evaluator Agency",
-          benchmark: "High-cadence transition evaluation, 60 FPS keyframe verification",
-        })
-        setSubmittedApp(app)
-        setStep("submitted-to-admin")
-        setBusy(false)
-        return
-      }
-
-      if (isSpecialCodeVerified) {
-        localStorage.setItem(
-          "scot_accredited_code",
-          specialCode.trim().toUpperCase(),
-        )
-        localStorage.setItem("scot_is_accredited", "true")
-      }
-      await onEmailAuth({
-        ...profileDraft(),
-        email: email.trim(),
-        password,
-        specialCode: isSpecialCodeVerified
-          ? specialCode.trim().toUpperCase()
-          : undefined,
-        isAccredited: isSpecialCodeVerified,
-      })
-      onAuthenticated(mode)
-    } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "Profile registration failed.",
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleEnterIssuedCode = async (codeToVerify: string) => {
-    setError("")
-    const clean = codeToVerify.trim().toUpperCase()
-    const isOk = (role === "Club / Academy" && isValidClubCode(clean)) ||
-                 (role === "Scout / Agent" && isValidScoutCode(clean))
-    if (!isOk) {
-      setError("Special code not recognized. Ensure Admin has approved your application and issued a code.")
-      return
-    }
-    setSpecialCode(clean)
-    setBusy(true)
-    try {
-      localStorage.setItem("scot_accredited_code", clean)
-      localStorage.setItem("scot_is_accredited", "true")
-      await onEmailAuth({
-        ...profileDraft(),
-        email: email.trim(),
-        password,
-        specialCode: clean,
-        isAccredited: true,
-      })
-      onAuthenticated(mode)
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Profile registration failed.")
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const signInWithProvider = async (provider: AuthProvider) => {
-    setError("")
-    setNotice("")
-    setBusy(true)
-    try {
-      await onOAuth(provider, profileDraft())
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : `Could not start ${provider} sign-in.`,
-      )
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
-      <section
-        className="auth-modal onboarding-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="auth-title"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <button
-          className="icon-button close-button"
-          onClick={onClose}
-          aria-label="Close sign in dialog"
-        >
-          <Icon name="close" />
-        </button>
-        <div className="modal-brand">
-          <Logo />
-        </div>
-        <div className="auth-heading">
-          <div>
-            <p className="eyebrow">BUILD YOUR PERFORMANCE IDENTITY</p>
-            <h2 id="auth-title">
-              {step === "submitted-to-admin"
-                ? "ADMIN VERIFICATION."
-                : step === "verify-email"
-                  ? "CONFIRM EMAIL."
-                  : mode === "Register"
-                    ? "JOIN THE NETWORK."
-                    : "WELCOME BACK."}
-            </h2>
-            <p className="modal-copy">
-              One account. Local analysis. Global opportunity.
-            </p>
-          </div>
-          {step === "form" && (
-            <div className="mode-switch">
-              {(["Register", "Sign in"] as const).map((item) => (
-                <button
-                  key={item}
-                  className={mode === item ? "active" : ""}
-                  onClick={() => setMode(item)}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {step === "submitted-to-admin" ? (
-          <div className="verification-code-card">
-            <div style={{ textAlign: "center", padding: "10px 0" }}>
-              <div style={{ fontSize: 36, marginBottom: 8 }}>🛡️</div>
-              <span className="section-kicker" style={{ color: "var(--gold-bright)" }}>
-                APPLICATION DISPATCHED TO ADMIN
-              </span>
-              <h3 style={{ margin: "4px 0 10px", fontSize: 18, color: "var(--white)" }}>
-                REGISTRATION PENDING ADMIN AUDIT
-              </h3>
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", background: "rgba(234, 179, 8, 0.15)", border: "1px solid rgba(234, 179, 8, 0.4)", borderRadius: 4, color: "#facc15", fontSize: 11, fontWeight: 700 }}>
-                ⏳ STATUS: PENDING VERIFICATION
-              </div>
-            </div>
-
-            <div className="special-code-box" style={{ margin: 0, padding: 14 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                <span style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700 }}>APPLICATION TRACKING ID:</span>
-                <strong style={{ fontFamily: "monospace", color: "var(--gold-bright)", fontSize: 13 }}>
-                  {submittedApp?.id || "REG-2026-CLUB-881"}
-                </strong>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700 }}>REGISTERED ENTITY:</span>
-                <strong style={{ color: "var(--white)", fontSize: 12 }}>{submittedApp?.name || name}</strong>
-              </div>
-            </div>
-
-            <p style={{ fontSize: 12, color: "var(--muted)", margin: 0, lineHeight: 1.5 }}>
-              Your {role} accreditation request has been dispatched to the Scot Admin Command Console.
-              Once an administrator audits your federation credentials, an official Special Code will be generated and issued for your account.
-            </p>
-
-            <div style={{ background: "rgba(255, 255, 255, 0.03)", padding: 14, borderRadius: 6, border: "1px solid var(--line)" }}>
-              <label className="field-label" style={{ margin: "0 0 8px 0" }}>
-                ENTER SPECIAL CODE (ONCE ISSUED BY ADMIN):
-                <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
-                  <input
-                    type="text"
-                    value={adminCodeInput}
-                    onChange={(e) => setAdminCodeInput(e.target.value.toUpperCase())}
-                    placeholder="e.g. SCOT-CLUB-VIP"
-                    style={{ textTransform: "uppercase", flex: 1 }}
-                  />
-                  <button
-                    type="button"
-                    className="primary-button"
-                    style={{ whiteSpace: "nowrap", padding: "0 14px", minHeight: 38 }}
-                    disabled={!adminCodeInput.trim() || busy}
-                    onClick={() => handleEnterIssuedCode(adminCodeInput)}
-                  >
-                    ACTIVATE NOW
-                  </button>
-                </div>
-              </label>
-            </div>
-
-            {error && (
-              <p className="analysis-error" role="alert">
-                {error}
-              </p>
-            )}
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
-              <button
-                type="button"
-                className="text-button"
-                onClick={onClose}
-              >
-                CLOSE FOR NOW & WAIT FOR VERIFICATION
-              </button>
-            </div>
-          </div>
-        ) : step === "verify-email" ? (
-          <div className="verification-code-card">
-            <div className="verification-timer-banner">
-              <div>
-                <span
-                  style={{
-                    fontSize: 9,
-                    color: "var(--muted)",
-                    letterSpacing: "0.1em",
-                    display: "block",
-                  }}
-                >
-                  EXPIRES IN (MAX 3 MIN)
-                </span>
-                <span
-                  className={`verification-timer-clock ${
-                    timeLeft <= 30 && timeLeft > 0
-                      ? "warning"
-                      : timeLeft === 0
-                        ? "expired"
-                        : ""
-                  }`}
-                >
-                  <Icon name="bolt" size={16} /> {formatTimer(timeLeft)}
-                </span>
-              </div>
-              <button
-                type="button"
-                className="code-hint-pill"
-                onClick={() => setEmailCode(generatedOtp)}
-                title="Click to automatically fill the code"
-              >
-                ⚡ FILL OTP: {generatedOtp}
-              </button>
-              <div
-                className={`timer-progress-track ${
-                  timeLeft === 0 ? "expired" : ""
-                }`}
-                style={{ width: `${(timeLeft / 180) * 100}%` }}
-              />
-            </div>
-
-            <p style={{ fontSize: 12, color: "#cbd5e1", margin: 0 }}>
-              Enter the 6-digit verification code sent to{" "}
-              <strong>{email}</strong> within 3 minutes to confirm your
-              identity.
-            </p>
-
-            <input
-              type="text"
-              className="otp-input-field"
-              maxLength={6}
-              value={emailCode}
-              onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, ""))}
-              placeholder="• • • • • •"
-              disabled={timeLeft === 0}
-              autoFocus
-            />
-
-            {isSpecialCodeVerified && (
-              <div className="special-code-box verified" style={{ margin: 0 }}>
-                <span className="accredited-badge">
-                  <Icon name="shield" size={12} /> SPECIAL CODE LINKED:{" "}
-                  {specialCode.toUpperCase()} (
-                  {role === "Club / Academy"
-                    ? "OFFICIALLY ACCREDITED CLUB"
-                    : "LICENSED PRO SCOUTER"}
-                  )
-                </span>
-              </div>
-            )}
-
-            {timeLeft === 0 && (
-              <p className="analysis-error" role="alert">
-                ⚠️ This verification code has expired after 3 minutes. Request a
-                new code below.
-              </p>
-            )}
-
-            {error && (
-              <p className="analysis-error" role="alert">
-                {error}
-              </p>
-            )}
-            {notice && (
-              <p className="model-list-status" role="status">
-                {notice}
-              </p>
-            )}
-
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 10,
-                marginTop: 8,
-              }}
-            >
-              <button
-                type="button"
-                className="primary-button auth-submit"
-                disabled={busy || timeLeft === 0 || emailCode.length < 6}
-                onClick={handleConfirmVerification}
-              >
-                {busy ? "VERIFYING…" : "CONFIRM CODE & ENTER WORKSPACE"}{" "}
-                <Icon name="arrow" size={15} />
-              </button>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={handleResendOtp}
-                >
-                  ↻ RESEND CODE (RESET 3 MIN)
-                </button>
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => {
-                    setStep("form")
-                    setError("")
-                  }}
-                >
-                  ← EDIT REGISTRATION DETAILS
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="social-row">
-              <button
-                type="button"
-                disabled={busy || !isSupabaseConfigured}
-                onClick={() => signInWithProvider("google")}
-              >
-                <Icon name="google" /> Continue with Google
-              </button>
-              <button
-                type="button"
-                disabled={busy || !isSupabaseConfigured}
-                onClick={() => signInWithProvider("facebook")}
-              >
-                <Icon name="facebook" /> Continue with Facebook
-              </button>
-            </div>
-            {!isSupabaseConfigured && (
-              <p className="analysis-error" role="alert">
-                Supabase is not configured. Add VITE_SUPABASE_URL and
-                VITE_SUPABASE_ANON_KEY to your local environment.
-              </p>
-            )}
-            <div className="divider">
-              <span>
-                {mode === "Register"
-                  ? "OR REGISTER WITH EMAIL"
-                  : "OR SIGN IN WITH EMAIL"}
-              </span>
-            </div>
-            {mode === "Register" ? (
-              <>
-                <span className="form-section-label">
-                  01 · SELECT YOUR ROLE
-                </span>
-                <div className="role-cards">
-                  {[
-                    ["Player", "Build your performance profile"],
-                    ["Club / Academy", "Manage talent and benchmarks"],
-                    ["Scout / Agent", "Discover verified athletes"],
-                  ].map(([name, copy]) => (
-                    <button
-                      key={name}
-                      className={role === name ? "active" : ""}
-                      onClick={() => setRole(name)}
-                    >
-                      <span className="radio-dot">
-                        <i />
-                      </span>
-                      <strong>{name}</strong>
-                      <small>{copy}</small>
-                    </button>
-                  ))}
-                </div>
-                <span className="form-section-label">
-                  02 · {role.toUpperCase()} DETAILS
-                </span>
-              </>
-            ) : (
-              <label className="field-label">
-                WORKSPACE ROLE
-                <select
-                  value={role}
-                  onChange={(event) => setRole(event.target.value)}
-                >
-                  <option>Player</option>
-                  <option>Club / Academy</option>
-                  <option>Scout / Agent</option>
-                </select>
-              </label>
-            )}
-            <div className="registration-grid">
-              {mode === "Register" && (
-                <label className="field-label">
-                  {role === "Club / Academy"
-                    ? "CLUB / ACADEMY NAME"
-                    : "FULL NAME"}
-                  <input
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    placeholder={
-                      role === "Club / Academy"
-                        ? "Alexandria Falcons"
-                        : "Your full name"
-                    }
-                  />
-                </label>
-              )}
-              {mode === "Register" && role === "Scout / Agent" && (
-                <label className="field-label">
-                  AFFILIATION
-                  <select>
-                    <option>Club Scout</option>
-                    <option>Independent Agent</option>
-                    <option>University Recruiter</option>
-                  </select>
-                </label>
-              )}
-              <label className="field-label">
-                EMAIL ADDRESS
-                <input
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="name@example.com"
-                />
-              </label>
-              <label className="field-label">
-                PASSWORD
-                <input
-                  type="password"
-                  autoComplete={
-                    mode === "Register" ? "new-password" : "current-password"
-                  }
-                  required
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="8+ characters"
-                />
-              </label>
-              {mode === "Register" && role === "Player" && (
-                <>
-                  <label className="field-label">
-                    COUNTRY
-                    <select
-                      value={country}
-                      onChange={(event) => setCountry(event.target.value)}
-                    >
-                      <option>Egypt</option>
-                      <option>Spain</option>
-                      <option>United Kingdom</option>
-                      <option>United States</option>
-                    </select>
-                  </label>
-                  <label className="field-label">
-                    CITY / TOWN
-                    <input
-                      value={city}
-                      onChange={(event) => setCity(event.target.value)}
-                      placeholder="Alexandria"
-                    />
-                  </label>
-                  <label className="field-label">
-                    PRIMARY SPORT
-                    <select
-                      value={sport}
-                      onChange={(event) => setSelectedSport(event.target.value)}
-                    >
-                      {sports.map((item) => (
-                        <option key={item}>{item}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="field-label">
-                    DATE OF BIRTH
-                    <input type="date" />
-                  </label>
-                  <label className="field-label">
-                    HEIGHT / WEIGHT
-                    <div className="split-fields">
-                      <input type="number" placeholder="Height cm" />
-                      <input type="number" placeholder="Weight kg" />
-                    </div>
-                  </label>
-                  <label className="field-label">
-                    WINGSPAN
-                    <input type="number" placeholder="Wingspan cm" />
-                  </label>
-                  <label className="field-label">
-                    DOMINANT SIDE
-                    <select>
-                      <option>Right hand / foot</option>
-                      <option>Left hand / foot</option>
-                      <option>Ambidextrous</option>
-                    </select>
-                  </label>
-                  <label className="field-label">
-                    PERFORMANCE TARGET
-                    <input placeholder="e.g. 80 cm vertical" />
-                  </label>
-                </>
-              )}
-              {mode === "Register" && role === "Club / Academy" && (
-                <>
-                  <label className="field-label">
-                    COUNTRY / REGION
-                    <select
-                      value={country}
-                      onChange={(event) => setCountry(event.target.value)}
-                    >
-                      <option>Egypt</option>
-                      <option>Spain</option>
-                      <option>United Kingdom</option>
-                      <option>United States</option>
-                    </select>
-                  </label>
-                  <label className="field-label">
-                    CITY / TOWN
-                    <input
-                      value={city}
-                      onChange={(event) => setCity(event.target.value)}
-                      placeholder="Alexandria"
-                    />
-                  </label>
-                  <label className="field-label">
-                    COMPETITION LEVEL
-                    <select>
-                      <option>Youth Academy U-18</option>
-                      <option>Regional League</option>
-                      <option>Professional</option>
-                    </select>
-                  </label>
-                  <label className="field-label">
-                    SPORTS MANAGED
-                    <input placeholder="Basketball, Volleyball..." />
-                  </label>
-                  <label className="field-label wide-field">
-                    INITIAL ROSTER IMPORT
-                    <span className="mini-drop">DROP CSV ROSTER OR BROWSE</span>
-                  </label>
-                  <label className="field-label wide-field">
-                    PERFORMANCE BENCHMARK
-                    <input placeholder="e.g. Minimum 65 cm vertical jump" />
-                  </label>
-                  <div
-                    className={`special-code-box wide-field ${
-                      isSpecialCodeVerified ? "verified" : ""
-                    }`}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                      }}
-                    >
-                      <label className="field-label" style={{ margin: 0 }}>
-                        SPECIAL CLUB ACCREDITATION CODE (OPTIONAL)
-                      </label>
-                      {isSpecialCodeVerified && (
-                        <span className="accredited-badge">
-                          <Icon name="shield" size={11} /> VERIFIED CLUB
-                        </span>
-                      )}
-                    </div>
-                    <input
-                      value={specialCode}
-                      onChange={(e) => setSpecialCode(e.target.value)}
-                      placeholder="e.g. SCOT-CLUB-VIP or FIFA-ACAD-2026"
-                      style={{ textTransform: "uppercase" }}
-                    />
-                    <div
-                      style={{
-                        display: "flex",
-                        gap: 6,
-                        alignItems: "center",
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <small style={{ color: "var(--muted)", fontSize: 10 }}>
-                        OFFICIAL CLUB CODES:
-                      </small>
-                      {VALID_CLUB_CODES.map((c) => (
-                        <button
-                          key={c}
-                          type="button"
-                          className="code-suggestion-chip"
-                          onClick={() => setSpecialCode(c)}
-                        >
-                          {c}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-              {mode === "Register" && role === "Scout / Agent" && (
-                <>
-                  <label className="field-label">
-                    LICENSE / ID NUMBER
-                    <input placeholder="Professional ID" />
-                  </label>
-                  <label className="field-label">
-                    TARGET REGIONS
-                    <input placeholder="Egypt, Spain, UK" />
-                  </label>
-                  <label className="field-label">
-                    SPORTS FOCUS
-                    <input placeholder="Basketball, Track..." />
-                  </label>
-                  <label className="field-label">
-                    AGE GROUP
-                    <select>
-                      <option>U-18</option>
-                      <option>18–23</option>
-                      <option>Open</option>
-                    </select>
-                  </label>
-                  <label className="field-label wide-field">
-                    RATING ALERTS
-                    <input placeholder="Alert me when rating exceeds 90 in Alexandria" />
-                  </label>
-                  <div
-                    className={`special-code-box wide-field ${
-                      isSpecialCodeVerified ? "verified" : ""
-                    }`}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                      }}
-                    >
-                      <label className="field-label" style={{ margin: 0 }}>
-                        SPECIAL SCOUT ACCREDITATION CODE (OPTIONAL)
-                      </label>
-                      {isSpecialCodeVerified && (
-                        <span className="accredited-badge">
-                          <Icon name="shield" size={11} /> LICENSED PRO SCOUT
-                        </span>
-                      )}
-                    </div>
-                    <input
-                      value={specialCode}
-                      onChange={(e) => setSpecialCode(e.target.value)}
-                      placeholder="e.g. SCOT-PRO-SCOUT or UEFA-SCT-88"
-                      style={{ textTransform: "uppercase" }}
-                    />
-                    <div
-                      style={{
-                        display: "flex",
-                        gap: 6,
-                        alignItems: "center",
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <small style={{ color: "var(--muted)", fontSize: 10 }}>
-                        OFFICIAL SCOUT CODES:
-                      </small>
-                      {VALID_SCOUT_CODES.map((c) => (
-                        <button
-                          key={c}
-                          type="button"
-                          className="code-suggestion-chip"
-                          onClick={() => setSpecialCode(c)}
-                        >
-                          {c}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-            {error && (
-              <p className="analysis-error" role="alert">
-                {error}
-              </p>
-            )}
-            {notice && (
-              <p className="model-list-status" role="status">
-                {notice}
-              </p>
-            )}
-            <button
-              className="primary-button auth-submit"
-              disabled={busy || !isSupabaseConfigured}
-              onClick={submitEmail}
-            >
-              {busy
-                ? "CONNECTING…"
-                : mode === "Register"
-                  ? `VERIFY EMAIL & CREATE ${role.toUpperCase()} PROFILE`
-                  : "SIGN IN TO SCOT"}{" "}
-              <Icon name="arrow" />
-            </button>
-          </>
-        )}
-
-        <p className="legal">
-          <Icon name="shield" size={14} /> Your data is encrypted and never
-          sold.
-        </p>
-      </section>
-    </div>
-  )
-}
 
 export function ScoreRing({ score }: { score: number }) {
   return (
@@ -9148,7 +8206,7 @@ const genericMetrics = [
 function App({
   initialAuthenticated = false,
 }: { initialAuthenticated?: boolean } = {}) {
-  const [sport, setSport] = useState("Basketball")
+  const [sport, setSport] = useState("Volleyball")
   const [showSportsMenu, setShowSportsMenu] = useState(false)
   const [hoveredSport, setHoveredSport] = useState<string | null>(null)
   const [scope, setScope] = useState("Town / City Level")
@@ -9169,6 +8227,8 @@ function App({
   const [plansReturnView, setPlansReturnView] = useState<string>("Home")
   const [authInitialMode, setAuthInitialMode] = useState<AuthMode>("Sign in")
   const [pendingAnalyzeAfterAuth, setPendingAnalyzeAfterAuth] = useState(false)
+  const [pendingPlan, setPendingPlan] = useState<LandingPricingPlan["id"] | null>(null)
+  const [pendingBillingCycle, setPendingBillingCycle] = useState<"monthly" | "annual">("monthly")
   const [supportOpen, setSupportOpen] = useState(false)
 
   const openPlans = (returnTo?: string) => {
@@ -9181,10 +8241,18 @@ function App({
 
   const openAuthDialog = (
     mode: AuthMode = "Sign in",
-    options?: { forAnalyze?: boolean },
+    options?: {
+      forAnalyze?: boolean
+      plan?: LandingPricingPlan["id"] | null
+      billingCycle?: "monthly" | "annual"
+    },
   ) => {
     setAuthInitialMode(mode)
     setPendingAnalyzeAfterAuth(Boolean(options?.forAnalyze))
+    setPendingPlan(options?.plan ?? null)
+    if (options?.billingCycle) {
+      setPendingBillingCycle(options.billingCycle)
+    }
     setAuthOpen(true)
     setMenuOpen(false)
     setAccountMenuOpen(false)
@@ -9205,7 +8273,30 @@ function App({
       window.scrollTo({ top: 0, behavior: "smooth" })
       return
     }
-    openAuthDialog("Sign in", { forAnalyze: true })
+    openAuthDialog("Register", {
+      forAnalyze: true,
+      plan: "FREE",
+      billingCycle: "monthly",
+    })
+  }
+
+  const handleSelectLandingPlan = (
+    planId: LandingPricingPlan["id"],
+    billingCycle: "monthly" | "annual",
+  ) => {
+    setSport("Volleyball")
+    setMenuOpen(false)
+    setAccountMenuOpen(false)
+    if (authenticated) {
+      handleUpdateUserPlan(planId)
+      openPlans("Home")
+      return
+    }
+    openAuthDialog("Register", {
+      forAnalyze: true,
+      plan: planId,
+      billingCycle,
+    })
   }
   const [pointedBottomTab, setPointedBottomTab] = useState<string | null>(null)
   const [isMouseUser, setIsMouseUser] = useState(false)
@@ -9646,7 +8737,7 @@ function App({
       {
         id: "rec-initial-01",
         date: "Oct 18, 2026",
-        sport: "Basketball",
+        sport: "Volleyball",
         playerName: "Omar Khalil",
         overallScore: 94,
         overallGrade: "A+",
@@ -9830,7 +8921,7 @@ function App({
                 user.email?.split("@")[0] ||
                 "SCOT athlete",
               role: pending.role || metadataRole || "Player",
-              sport: pending.sport || metadataSport || "Basketball",
+              sport: pending.sport || metadataSport || "Volleyball",
               country: pending.country || "Egypt",
               city: pending.city || "",
               preferences: {},
@@ -9845,7 +8936,7 @@ function App({
         const preferences = preferenceRecord(profile.preferences)
         setUserName(profile.full_name)
         setRole(profileRole(profile.role))
-        setSport(profile.sport || "Basketball")
+        setSport(profile.sport || "Volleyball")
         setCountry(profile.country || "Egypt")
         setCity(profile.city || "")
         setTheme(preferenceString(preferences.theme, "Dark"))
@@ -10068,9 +9159,18 @@ function App({
     }
   }
 
-  const completeAuth = (mode: AuthMode) => {
+  const completeAuth = (
+    mode: AuthMode,
+    chosenPlan?: LandingPricingPlan["id"] | null,
+  ) => {
     setAuthenticated(true)
     setAuthOpen(false)
+    if (chosenPlan) {
+      handleUpdateUserPlan(chosenPlan)
+    } else if (pendingPlan) {
+      handleUpdateUserPlan(pendingPlan)
+    }
+    setPendingPlan(null)
     if (pendingAnalyzeAfterAuth) {
       setPendingAnalyzeAfterAuth(false)
       setSport("Volleyball")
@@ -10228,7 +9328,7 @@ function App({
             id="home-landing"
             data-testid="home-landing-page"
           >
-            <HomeHero lang={lang} onAnalyzeFree={handleAnalyzeFree} />
+            <HomeHero lang={lang} onAnalyzeFree={handleAnalyzeFree} onSelectPlan={handleSelectLandingPlan} />
           </div>
           <footer
             className="scot-landing-footer"
@@ -10245,14 +9345,19 @@ function App({
                 ? "تحليل فيديوهات الكرة الطائرة بالذكاء الاصطناعي · للاعبين والمدربين والكشافين"
                 : "VOLLEYBALL VIDEO INTELLIGENCE · BUILT FOR PLAYERS, COACHES & SCOUTS"}
             </span>
-            <small>© 2026 SCOT</small>
+            <small dir="ltr">© 2026 SCOT</small>
           </footer>
           {authOpen && (
             <AuthModal
               initialMode={authInitialMode}
+              lang={lang}
+              sports={sports}
+              selectedPlan={pendingPlan}
+              selectedBillingCycle={pendingBillingCycle}
               onClose={() => {
                 setAuthOpen(false)
                 setPendingAnalyzeAfterAuth(false)
+                setPendingPlan(null)
               }}
               onEmailAuth={handleEmailAuth}
               onOAuth={handleOAuth}
@@ -11105,6 +10210,7 @@ function App({
             <HomeHero
               lang={lang}
               onAnalyzeFree={handleAnalyzeFree}
+              onSelectPlan={handleSelectLandingPlan}
               onOpenDashboard={() => {
                 setView("Dashboard")
                 window.scrollTo({ top: 0, behavior: "smooth" })
@@ -11603,6 +10709,8 @@ function App({
           }}
           currentTheme={theme}
           onThemeChange={setTheme}
+          lang={lang}
+          onToggleLang={toggleLanguage}
           adminAccount={activeAdmin}
           onAdminSignOut={() => {
             clearActiveAdminSession()
@@ -11725,15 +10833,20 @@ function App({
             }}
           />
           <span>SERVERLESS ATHLETIC INTELLIGENCE · BUILT FOR THE NEXT PLAY</span>
-          <small>© 2026 SCOT</small>
+          <small dir="ltr">© 2026 SCOT</small>
         </footer>
       )}
       {authOpen && (
         <AuthModal
           initialMode={authInitialMode}
+          lang={lang}
+          sports={sports}
+          selectedPlan={pendingPlan}
+          selectedBillingCycle={pendingBillingCycle}
           onClose={() => {
             setAuthOpen(false)
             setPendingAnalyzeAfterAuth(false)
+            setPendingPlan(null)
           }}
           onEmailAuth={handleEmailAuth}
           onOAuth={handleOAuth}
