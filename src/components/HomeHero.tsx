@@ -1,9 +1,19 @@
-import type { CSSProperties } from "react"
+import { useState, type CSSProperties } from "react"
 import {
   usePrefersReducedMotion,
+  useScrollProgress,
   useScrollReveal,
   useSubtleParallax,
 } from "../hooks/useScrollMotion"
+import { LandingIcon } from "./landing/LandingIcons"
+import {
+  FEATURE_CARDS,
+  HERO_PROOF_PILLS,
+  HOW_IT_WORKS_STEPS,
+  LANDING_PRICING_PLANS,
+  ROLE_CARDS,
+} from "./landing/landingData"
+import { VolleyballHeroShowcase } from "./landing/VolleyballHeroShowcase"
 
 export interface HomeHeroProps {
   lang: "en" | "ar"
@@ -11,114 +21,6 @@ export interface HomeHeroProps {
   onOpenDashboard?: () => void
   onOpenPricing?: () => void
 }
-
-const STEPS = [
-  {
-    index: "01",
-    titleEn: "Upload volleyball clip",
-    titleAr: "ارفع فيديو الكرة الطائرة",
-    bodyEn: "MP4, MOV, or WebM from a phone, tripod, or match camera.",
-    bodyAr: "ملفات MP4 أو MOV أو WebM من الهاتف أو كاميرا الملعب.",
-  },
-  {
-    index: "02",
-    titleEn: "AI tracks players & jumps",
-    titleAr: "الذكاء الاصطناعي يتتبع اللاعبين",
-    bodyEn: "Measures approach jump, hang time, ground contact, and court zones.",
-    bodyAr: "يحسب ارتفاع القفز وزمن الطيران ووقت التلامس ومناطق الملعب.",
-  },
-  {
-    index: "03",
-    titleEn: "Review your report",
-    titleAr: "راجع التقرير الكشفي",
-    bodyEn: "Get an actionable volleyball scouting breakdown ready to share.",
-    bodyAr: "احصل على تحليل واضح ومخصص للكرة الطائرة جاهز للمشاركة.",
-  },
-] as const
-
-const TELEMETRY_HIGHLIGHTS = [
-  {
-    labelEn: "Approach Jump",
-    labelAr: "ارتفاع القفز الهجومي",
-    valueEn: "81.2",
-    valueAr: "81.2",
-    unitEn: "cm",
-    unitAr: "سم",
-    badgeEn: "+4.1% vs baseline",
-    badgeAr: "+4.1% عن المعدل",
-    detailEn: "Frame-accurate takeoff-to-peak elevation across spike and block reps.",
-    detailAr: "قياس دقيق لأقصى ارتفاع من لحظة الارتقاء في الضرب الساحق والصد.",
-  },
-  {
-    labelEn: "Hang Time",
-    labelAr: "زمن الطيران",
-    valueEn: "0.86",
-    valueAr: "0.86",
-    unitEn: "s",
-    unitAr: "ث",
-    badgeEn: "Peak apex window",
-    badgeAr: "نافذة الذروة",
-    detailEn: "Airborne suspension timing paired with contact-height timing cues.",
-    detailAr: "حساب مدة البقاء في الهواء ومزامنتها مع لحظة لمس الكرة.",
-  },
-  {
-    labelEn: "Ground Contact",
-    labelAr: "زمن التلامس الأرضي",
-    valueEn: "192",
-    valueAr: "192",
-    unitEn: "ms",
-    unitAr: "م.ث",
-    badgeEn: "Optimal elasticity",
-    badgeAr: "مرونة مثالية",
-    detailEn: "Transition speed from plant step to explosive vertical impulse.",
-    detailAr: "سرعة التحول من خطوة الارتكاز إلى الدفع العمودي الانفجاري.",
-  },
-  {
-    labelEn: "Court Zones",
-    labelAr: "مناطق الملعب",
-    valueEn: "6 Zones",
-    valueAr: "6 مناطق",
-    unitEn: "mapped",
-    unitAr: "مغطاة",
-    badgeEn: "Full rotation sync",
-    badgeAr: "تتبع الدوران الكامل",
-    detailEn: "Attack lanes, setter tempo, and landing distribution heatmaps.",
-    detailAr: "خرائط حرارية لمسارات الهجوم وإيقاع الإعداد ونقاط الهبوط.",
-  },
-] as const
-
-const ROLE_CARDS = [
-  {
-    kickerEn: "ATHLETES",
-    kickerAr: "اللاعبون",
-    titleEn: "Players",
-    titleAr: "اللاعبون",
-    bodyEn:
-      "Track vertical progression across sessions, verify landing mechanics, and export shareable highlight cards.",
-    bodyAr:
-      "تابع تطور قفزك عبر الجلسات، وتحقق من سلامة الهبوط، وصدّر تقارير قابلة للمشاركة.",
-  },
-  {
-    kickerEn: "STAFF & ACADEMIES",
-    kickerAr: "المدربون والأكاديميات",
-    titleEn: "Coaches & Clubs",
-    titleAr: "المدربون والأندية",
-    bodyEn:
-      "Compare jump load, attack tempo, and rotation spacing across your full squad from a single match clip.",
-    bodyAr:
-      "قارن حمل القفز وإيقاع الهجوم وتمركز التشكيلة كاملة من مقطع مباراة واحد.",
-  },
-  {
-    kickerEn: "TALENT DISCOVERY",
-    kickerAr: "اكتشاف المواهب",
-    titleEn: "Scouts & Agents",
-    titleAr: "الكشافون والوكلاء",
-    bodyEn:
-      "Standardize player evaluation with verified biomechanical benchmarks before scheduling live tryouts.",
-    bodyAr:
-      "وحّد تقييم اللاعبين بمؤشرات بيوميكانيكية موثقة قبل دعوة المواهب للاختبارات.",
-  },
-] as const
 
 export function HomeHero({
   lang,
@@ -128,18 +30,30 @@ export function HomeHero({
 }: HomeHeroProps) {
   const isAr = lang === "ar"
   const reducedMotion = usePrefersReducedMotion()
+  const scrollProgress = useScrollProgress()
+
+  const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">("monthly")
+  const [currency, setCurrency] = useState<"USD" | "EGP">("USD")
 
   const heroReveal = useScrollReveal<HTMLElement>({ initialVisible: true })
   const metricsReveal = useScrollReveal<HTMLElement>({
-    threshold: 0.14,
+    threshold: 0.12,
+    rootMargin: "0px 0px -40px 0px",
+  })
+  const howReveal = useScrollReveal<HTMLElement>({
+    threshold: 0.12,
     rootMargin: "0px 0px -40px 0px",
   })
   const rolesReveal = useScrollReveal<HTMLElement>({
-    threshold: 0.14,
+    threshold: 0.12,
+    rootMargin: "0px 0px -40px 0px",
+  })
+  const pricingReveal = useScrollReveal<HTMLElement>({
+    threshold: 0.12,
     rootMargin: "0px 0px -40px 0px",
   })
   const ctaReveal = useScrollReveal<HTMLElement>({
-    threshold: 0.16,
+    threshold: 0.14,
     rootMargin: "0px 0px -32px 0px",
   })
 
@@ -151,7 +65,7 @@ export function HomeHero({
     speed: -0.04,
     maxOffset: 12,
   })
-  const stepsParallax = useSubtleParallax<HTMLDivElement>({
+  const showcaseParallax = useSubtleParallax<HTMLDivElement>({
     speed: 0.04,
     maxOffset: 10,
   })
@@ -160,13 +74,36 @@ export function HomeHero({
     maxOffset: 18,
   })
 
+  const scrollToPricing = () => {
+    if (onOpenPricing) {
+      onOpenPricing()
+      return
+    }
+    const target = document.getElementById("pricing")
+    if (target && typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      })
+    }
+  }
+
   return (
     <div
       className="scot-landing"
       dir={isAr ? "rtl" : "ltr"}
       data-reduced-motion={reducedMotion ? "true" : "false"}
     >
+      <div
+        className="scot-scroll-progress"
+        data-testid="landing-scroll-progress"
+        aria-hidden="true"
+        style={{ transform: `scaleX(${scrollProgress})` }}
+      />
+
+      {/* 1. HERO SECTION */}
       <section
+        id="hero"
         ref={heroReveal.ref}
         className={`scot-hero scot-reveal${heroReveal.isVisible ? " is-visible" : ""}`}
         aria-labelledby="scot-hero-title"
@@ -190,7 +127,7 @@ export function HomeHero({
         <div className="scot-hero-primary">
           <p className="scot-hero-eyebrow">
             <span aria-hidden="true" />
-            {isAr ? "تحليل فيديو الكرة الطائرة" : "VOLLEYBALL VIDEO ANALYSIS"}
+            {isAr ? "ذكاء تحليل فيديو الكرة الطائرة" : "VOLLEYBALL VIDEO INTELLIGENCE"}
           </p>
 
           <h1 id="scot-hero-title" className="scot-hero-title">
@@ -205,8 +142,8 @@ export function HomeHero({
 
           <p className="scot-hero-lead">
             {isAr
-              ? "ارفع أي فيديو مباراة أو تدريب للكرة الطائرة (MP4 أو MOV أو WebM) لقياس ارتفاع القفز وزمن الطيران وإيقاع الهجوم وتمركز اللاعبين — بدون مستشعرات أو إعداد معقد."
-              : "Drop any volleyball match or practice video (MP4, MOV, or WebM) to measure approach jump, hang time, attack tempo, and court positioning — no sensors or manual setup required."}
+              ? "حوّل أي مقطع مباراة أو تدريب (MP4 أو MOV أو WebM) إلى مؤشرات احترافية لارتفاع القفز وزمن الطيران والتلامس الأرضي ومناطق الملعب الست — بدون مستشعرات أو إعداد معقد."
+              : "Turn any volleyball match or practice video (MP4, MOV, or WebM) into pro-grade approach jump, hang time, ground contact, and 6-zone court intelligence — without sensors or manual tagging."}
           </p>
 
           <div className="scot-hero-cta-row">
@@ -218,20 +155,7 @@ export function HomeHero({
                 onClick={onAnalyzeFree}
               >
                 <span>{isAr ? "حلّل مجاناً" : "Analyze free"}</span>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12h14" />
-                  <path d="m14 7 5 5-5 5" />
-                </svg>
+                <LandingIcon name="arrow" size={16} />
               </button>
 
               {onOpenDashboard && (
@@ -245,30 +169,15 @@ export function HomeHero({
                 </button>
               )}
 
-              {onOpenPricing && (
-                <button
-                  type="button"
-                  className="text-button scot-hero-pricing-cta"
-                  data-testid="hero-pricing-cta"
-                  onClick={onOpenPricing}
-                >
-                  <span>{isAr ? "عرض الأسعار" : "View pricing"}</span>
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 12h14" />
-                    <path d="m14 7 5 5-5 5" />
-                  </svg>
-                </button>
-              )}
+              <button
+                type="button"
+                className="text-button scot-hero-pricing-cta"
+                data-testid="hero-pricing-cta"
+                onClick={scrollToPricing}
+              >
+                <span>{isAr ? "عرض الأسعار" : "View pricing"}</span>
+                <LandingIcon name="arrow" size={14} />
+              </button>
             </div>
 
             <p className="scot-hero-note">
@@ -277,37 +186,32 @@ export function HomeHero({
                 : "Sign in to start · Free plan includes 3 match uploads · MP4, MOV & WebM"}
             </p>
           </div>
+
+          <ul
+            className="scot-hero-proof-list"
+            aria-label={isAr ? "مزايا المنصة الأساسية" : "Platform highlights"}
+          >
+            {HERO_PROOF_PILLS.map((pill) => (
+              <li key={pill.id} className="scot-hero-proof-pill">
+                <LandingIcon name={pill.icon} size={14} />
+                <span>{isAr ? pill.labelAr : pill.labelEn}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div
-          ref={stepsParallax.ref}
+          ref={showcaseParallax.ref}
           className="scot-hero-steps-parallax scot-parallax-layer"
           data-testid="hero-parallax-steps"
         >
-          <ol
-            className="scot-hero-steps"
-            aria-label={
-              isAr
-                ? "كيف يعمل تحليل فيديو الكرة الطائرة"
-                : "How volleyball video upload works"
-            }
-          >
-            {STEPS.map((step) => (
-              <li key={step.index} className="scot-hero-step">
-                <span className="scot-hero-step-index">{step.index}</span>
-                <strong className="scot-hero-step-title">
-                  {isAr ? step.titleAr : step.titleEn}
-                </strong>
-                <p className="scot-hero-step-body">
-                  {isAr ? step.bodyAr : step.bodyEn}
-                </p>
-              </li>
-            ))}
-          </ol>
+          <VolleyballHeroShowcase lang={lang} />
         </div>
       </section>
 
+      {/* 2. FEATURES SECTION */}
       <section
+        id="features"
         ref={metricsReveal.ref}
         className={`scot-landing-section scot-reveal${metricsReveal.isVisible ? " is-visible" : ""}`}
         aria-labelledby="scot-landing-metrics-title"
@@ -318,22 +222,36 @@ export function HomeHero({
         <div className="scot-landing-section-header scot-reveal-item">
           <p className="scot-hero-eyebrow">
             <span aria-hidden="true" />
-            {isAr ? "القياس الحيوي للكرة الطائرة" : "VOLLEYBALL TELEMETRY"}
+            {isAr ? "المميزات والقياس الحيوي" : "FEATURES & VOLLEYBALL TELEMETRY"}
           </p>
           <h2 id="scot-landing-metrics-title" className="scot-landing-heading">
             {isAr
               ? "مؤشرات الأداء المستخرجة من كل لقطة"
-              : "Every jump and court cue, quantified"}
+              : "Every jump, tempo, and court zone quantified"}
           </h2>
+          <p className="scot-landing-subheading">
+            {isAr
+              ? "رؤية حاسوبية متخصصة للكرة الطائرة تلتقط الارتقاء والهبوط وحركة الفريق بدقة الإطار."
+              : "Purpose-built volleyball computer vision engineered for frame-accurate biomechanical and tactical analysis."}
+          </p>
         </div>
 
-        <div className="scot-landing-metrics-grid">
-          {TELEMETRY_HIGHLIGHTS.map((item, idx) => (
+        <div className="scot-landing-features-grid">
+          {FEATURE_CARDS.map((item, idx) => (
             <article
-              key={item.labelEn}
+              key={item.id}
               className="scot-landing-metric-card scot-reveal-item"
-              style={{ "--reveal-delay": `${idx * 75}ms` } as CSSProperties}
+              style={{ "--reveal-delay": `${idx * 65}ms` } as CSSProperties}
             >
+              <div className="scot-landing-feature-top">
+                <span className="scot-landing-feature-icon">
+                  <LandingIcon name={item.icon} size={18} />
+                </span>
+                <span className="scot-landing-metric-badge">
+                  {isAr ? item.badgeAr : item.badgeEn}
+                </span>
+              </div>
+
               <span className="scot-landing-metric-label">
                 {isAr ? item.labelAr : item.labelEn}
               </span>
@@ -341,9 +259,6 @@ export function HomeHero({
                 {isAr ? item.valueAr : item.valueEn}{" "}
                 <small>{isAr ? item.unitAr : item.unitEn}</small>
               </strong>
-              <span className="scot-landing-metric-badge">
-                {isAr ? item.badgeAr : item.badgeEn}
-              </span>
               <p className="scot-landing-metric-detail">
                 {isAr ? item.detailAr : item.detailEn}
               </p>
@@ -352,7 +267,65 @@ export function HomeHero({
         </div>
       </section>
 
+      {/* 3. HOW IT WORKS SECTION */}
       <section
+        id="how-it-works"
+        ref={howReveal.ref}
+        className={`scot-landing-section scot-reveal${howReveal.isVisible ? " is-visible" : ""}`}
+        aria-labelledby="scot-landing-how-title"
+        data-testid="hero-reveal-how-it-works"
+        data-scroll-reveal="how-it-works"
+        data-scroll-visible={howReveal.isVisible ? "true" : "false"}
+      >
+        <div className="scot-landing-section-header scot-reveal-item">
+          <p className="scot-hero-eyebrow">
+            <span aria-hidden="true" />
+            {isAr ? "كيف يعمل SCOT" : "HOW IT WORKS"}
+          </p>
+          <h2 id="scot-landing-how-title" className="scot-landing-heading">
+            {isAr
+              ? "من مقطع الفيديو إلى التقرير الكشفي في ثلاث خطوات"
+              : "From raw match video to verified scouting report in three steps"}
+          </h2>
+        </div>
+
+        <ol
+          className="scot-how-grid"
+          aria-label={
+            isAr
+              ? "خطوات عمل تحليل فيديو الكرة الطائرة"
+              : "How volleyball video analysis works"
+          }
+        >
+          {HOW_IT_WORKS_STEPS.map((step, idx) => (
+            <li
+              key={step.index}
+              className="scot-how-step scot-reveal-item"
+              style={{ "--reveal-delay": `${idx * 85}ms` } as CSSProperties}
+            >
+              <div className="scot-how-step-head">
+                <span className="scot-hero-step-index">{step.index}</span>
+                <span className="scot-how-step-icon">
+                  <LandingIcon name={step.icon} size={17} />
+                </span>
+              </div>
+              <h3 className="scot-how-step-title">
+                {isAr ? step.titleAr : step.titleEn}
+              </h3>
+              <p className="scot-how-step-body">
+                {isAr ? step.bodyAr : step.bodyEn}
+              </p>
+              <span className="scot-how-step-meta">
+                {isAr ? step.metaAr : step.metaEn}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* 4. ROLES SECTION */}
+      <section
+        id="roles"
         ref={rolesReveal.ref}
         className={`scot-landing-section scot-landing-roles scot-reveal${rolesReveal.isVisible ? " is-visible" : ""}`}
         aria-labelledby="scot-landing-roles-title"
@@ -375,32 +348,220 @@ export function HomeHero({
           <h2 id="scot-landing-roles-title" className="scot-landing-heading">
             {isAr
               ? "مساحة عمل موحدة للاعبين والأندية والكشافين"
-              : "One scouting engine from practice court to draft board"}
+              : "One scouting engine from practice court to pro roster"}
           </h2>
         </div>
 
         <div className="scot-landing-roles-grid">
           {ROLE_CARDS.map((card, idx) => (
             <article
-              key={card.titleEn}
+              key={card.id}
               className="scot-landing-role-card scot-reveal-item"
               style={{ "--reveal-delay": `${idx * 85}ms` } as CSSProperties}
             >
-              <span className="scot-landing-role-kicker">
-                {isAr ? card.kickerAr : card.kickerEn}
-              </span>
+              <div className="scot-role-card-head">
+                <span className="scot-landing-role-kicker">
+                  {isAr ? card.kickerAr : card.kickerEn}
+                </span>
+                <span className="scot-role-icon-wrap">
+                  <LandingIcon name={card.icon} size={18} />
+                </span>
+              </div>
+
               <h3 className="scot-landing-role-title">
                 {isAr ? card.titleAr : card.titleEn}
               </h3>
               <p className="scot-landing-role-body">
                 {isAr ? card.bodyAr : card.bodyEn}
               </p>
+
+              <ul className="scot-role-highlights">
+                {(isAr ? card.highlightsAr : card.highlightsEn).map((bullet) => (
+                  <li key={bullet}>
+                    <LandingIcon name="check" size={14} />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
             </article>
           ))}
         </div>
       </section>
 
+      {/* 5. PRICING SECTION */}
       <section
+        id="pricing"
+        ref={pricingReveal.ref}
+        className={`scot-landing-section scot-landing-pricing scot-reveal${pricingReveal.isVisible ? " is-visible" : ""}`}
+        aria-labelledby="scot-landing-pricing-title"
+        data-testid="hero-reveal-pricing"
+        data-scroll-reveal="pricing"
+        data-scroll-visible={pricingReveal.isVisible ? "true" : "false"}
+      >
+        <div className="scot-pricing-header-row scot-reveal-item">
+          <div className="scot-landing-section-header" style={{ marginBottom: 0 }}>
+            <p className="scot-hero-eyebrow">
+              <span aria-hidden="true" />
+              {isAr ? "الباقات والأسعار" : "PLANS & PRICING"}
+            </p>
+            <h2 id="scot-landing-pricing-title" className="scot-landing-heading">
+              {isAr
+                ? "ابدأ مجاناً وتوسّع مع فريقك أو ناديك"
+                : "Start free, then scale with your squad or academy"}
+            </h2>
+          </div>
+
+          <div className="scot-pricing-controls">
+            <div
+              className="scot-segmented-toggle"
+              role="group"
+              aria-label={isAr ? "دورة الفوترة" : "Billing cycle"}
+            >
+              <button
+                type="button"
+                className={billingCycle === "monthly" ? "active" : ""}
+                aria-pressed={billingCycle === "monthly"}
+                data-testid="pricing-cycle-monthly"
+                onClick={() => setBillingCycle("monthly")}
+              >
+                {isAr ? "شهري" : "Monthly"}
+              </button>
+              <button
+                type="button"
+                className={billingCycle === "annual" ? "active" : ""}
+                aria-pressed={billingCycle === "annual"}
+                data-testid="pricing-cycle-annual"
+                onClick={() => setBillingCycle("annual")}
+              >
+                <span>{isAr ? "سنوي" : "Annual"}</span>
+                <span className="scot-save-pill">
+                  {isAr ? "وفّر 17%" : "Save 17%"}
+                </span>
+              </button>
+            </div>
+
+            <div
+              className="scot-segmented-toggle"
+              role="group"
+              aria-label={isAr ? "العملة" : "Currency"}
+            >
+              <button
+                type="button"
+                className={currency === "USD" ? "active" : ""}
+                aria-pressed={currency === "USD"}
+                data-testid="pricing-currency-usd"
+                onClick={() => setCurrency("USD")}
+              >
+                USD ($)
+              </button>
+              <button
+                type="button"
+                className={currency === "EGP" ? "active" : ""}
+                aria-pressed={currency === "EGP"}
+                data-testid="pricing-currency-egp"
+                onClick={() => setCurrency("EGP")}
+              >
+                EGP (ج.م)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="scot-pricing-grid">
+          {LANDING_PRICING_PLANS.map((plan, idx) => {
+            const amount =
+              currency === "USD"
+                ? plan.priceUsd[billingCycle]
+                : plan.priceEgp[billingCycle]
+            const periodLabel =
+              amount === 0
+                ? isAr
+                  ? "مجاناً"
+                  : "forever"
+                : billingCycle === "monthly"
+                  ? isAr
+                    ? "/ شهر"
+                    : "/ mo"
+                  : isAr
+                    ? "/ سنة"
+                    : "/ yr"
+
+            return (
+              <article
+                key={plan.id}
+                className={`scot-pricing-card scot-reveal-item${plan.popular ? " is-popular" : ""}`}
+                style={{ "--reveal-delay": `${idx * 70}ms` } as CSSProperties}
+                data-testid={`landing-plan-${plan.id.toLowerCase().replace(/\s+/g, "-")}`}
+              >
+                <div className="scot-pricing-card-top">
+                  <span className="scot-pricing-badge">
+                    {isAr ? plan.badgeAr : plan.badgeEn}
+                  </span>
+                  <h3 className="scot-pricing-title">
+                    {isAr ? plan.titleAr : plan.titleEn}
+                  </h3>
+                  <p className="scot-pricing-tagline">
+                    {isAr ? plan.taglineAr : plan.taglineEn}
+                  </p>
+                </div>
+
+                <div className="scot-pricing-amount-row">
+                  <strong className="scot-pricing-amount">
+                    {currency === "USD"
+                      ? `$${amount.toLocaleString("en-US")}`
+                      : `${amount.toLocaleString("en-US")} EGP`}
+                  </strong>
+                  <span className="scot-pricing-period">{periodLabel}</span>
+                </div>
+
+                <ul className="scot-pricing-limits">
+                  {(isAr ? plan.limitsAr : plan.limitsEn).map((limit) => (
+                    <li key={limit}>
+                      <LandingIcon name="check" size={14} />
+                      <span>{limit}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <button
+                  type="button"
+                  className={
+                    plan.popular
+                      ? "primary-button scot-pricing-cta"
+                      : "outline-button scot-pricing-cta-secondary"
+                  }
+                  data-testid={`pricing-cta-${plan.id.toLowerCase().replace(/\s+/g, "-")}`}
+                  onClick={onAnalyzeFree}
+                >
+                  <span>{isAr ? plan.ctaAr : plan.ctaEn}</span>
+                  <LandingIcon name="arrow" size={14} />
+                </button>
+              </article>
+            )
+          })}
+        </div>
+
+        {onOpenPricing && (
+          <div className="scot-pricing-manage-row">
+            <button
+              type="button"
+              className="text-button scot-hero-pricing-cta"
+              onClick={onOpenPricing}
+            >
+              <span>
+                {isAr
+                  ? "فتح صفحة إدارة الاشتراك والفوترة"
+                  : "Open full subscription & billing portal"}
+              </span>
+              <LandingIcon name="arrow" size={14} />
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* 6. CLOSING CTA SECTION */}
+      <section
+        id="cta"
         ref={ctaReveal.ref}
         className={`scot-landing-section scot-landing-cta scot-reveal${ctaReveal.isVisible ? " is-visible" : ""}`}
         aria-labelledby="scot-landing-cta-title"
@@ -421,7 +582,7 @@ export function HomeHero({
           <p className="scot-hero-lead">
             {isAr
               ? "ابدأ بالباقة المجانية لثلاثة مقاطع فيديو، أو استعرض باقات الأندية والكشافين."
-              : "Start with 3 complimentary video uploads, or explore club and scout workspace tiers."}
+              : "Start with 3 complimentary video uploads, or compare coach and academy workspace plans."}
           </p>
         </div>
 
@@ -436,32 +597,17 @@ export function HomeHero({
             onClick={onAnalyzeFree}
           >
             <span>{isAr ? "ابدأ التحليل المجاني" : "Start free analysis"}</span>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14" />
-              <path d="m14 7 5 5-5 5" />
-            </svg>
+            <LandingIcon name="arrow" size={16} />
           </button>
 
-          {onOpenPricing && (
-            <button
-              type="button"
-              className="outline-button scot-hero-secondary-cta"
-              data-testid="hero-bottom-pricing-cta"
-              onClick={onOpenPricing}
-            >
-              <span>{isAr ? "قارن الباقات" : "Compare plans"}</span>
-            </button>
-          )}
+          <button
+            type="button"
+            className="outline-button scot-hero-secondary-cta"
+            data-testid="hero-bottom-pricing-cta"
+            onClick={scrollToPricing}
+          >
+            <span>{isAr ? "قارن الباقات" : "Compare plans"}</span>
+          </button>
         </div>
       </section>
     </div>
