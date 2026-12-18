@@ -43,6 +43,7 @@ import {
 import AdminPortalPage from "./admin/AdminPortalPage"
 import PlansPage from "./plans/PlansPage"
 import HomeHero from "./components/HomeHero"
+import SupportModal from "./components/SupportModal"
 import SearchExpand from "./components/SearchExpand"
 import Search3DPopover from "./components/Search3DPopover"
 import ExploreStreamTabs, {
@@ -117,7 +118,7 @@ export interface NotificationItem {
   badge?: string
 }
 
-export type IconName = "bolt" | "search" | "chevron" | "location" | "trend" | "play" | "close" | "google" | "facebook" | "arrow" | "shield" | "menu" | "video" | "camera" | "home" | "chart" | "user" | "settings" | "activity" | "cpu" | "wifi" | "bell" | "refresh"
+export type IconName = "bolt" | "search" | "chevron" | "location" | "trend" | "play" | "close" | "google" | "facebook" | "arrow" | "shield" | "menu" | "video" | "camera" | "home" | "chart" | "user" | "settings" | "activity" | "cpu" | "wifi" | "bell" | "refresh" | "help"
 
 export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, React.ReactNode> = {
@@ -245,6 +246,13 @@ export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
       <>
         <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
         <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      </>
+    ),
+    help: (
+      <>
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M9.2 9.2a3 3 0 0 1 5.6 1c0 2-2.8 2.4-2.8 4" />
+        <line x1="12" y1="17.5" x2="12.01" y2="17.5" />
       </>
     ),
   }
@@ -618,12 +626,14 @@ export const VALID_CLUB_CODES = getAllClubCodes()
 export const VALID_SCOUT_CODES = getAllScoutCodes()
 
 function AuthModal({
+  initialMode = "Register",
   onClose,
   onEmailAuth,
   onOAuth,
   onAuthenticated,
   onAdminAuthenticated,
 }: {
+  initialMode?: AuthMode
   onClose: () => void
   onEmailAuth: (payload: AuthPayload) => Promise<boolean>
   onOAuth: (provider: AuthProvider, profile: AuthProfileDraft) => Promise<void>
@@ -631,7 +641,7 @@ function AuthModal({
   onAdminAuthenticated?: (admin: AdminAccount) => void
 }) {
   const [role, setRole] = useState("Player")
-  const [mode, setMode] = useState<AuthMode>("Register")
+  const [mode, setMode] = useState<AuthMode>(initialMode)
   const [step, setStep] = useState<"form" | "verify-email" | "submitted-to-admin">("form")
   const [submittedApp, setSubmittedApp] = useState<AdminRegistration | null>(null)
   const [adminCodeInput, setAdminCodeInput] = useState("")
@@ -657,6 +667,17 @@ function AuthModal({
     return false
   }, [specialCode, role])
 
+
+  // Close AuthModal on Escape key
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose()
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [onClose])
 
   // 3-minute Countdown Timer
   useEffect(() => {
@@ -9140,9 +9161,11 @@ function App() {
   const [authReady, setAuthReady] = useState(false)
   const [authError, setAuthError] = useState("")
   const [apiKey, setApiKey] = useState("")
-  const [view, setView] = useState("Dashboard")
-  const [plansReturnView, setPlansReturnView] = useState<string>("Dashboard")
-  const [showLiveBenchmarks, setShowLiveBenchmarks] = useState(false)
+  const [view, setView] = useState("Home")
+  const [plansReturnView, setPlansReturnView] = useState<string>("Home")
+  const [authInitialMode, setAuthInitialMode] = useState<AuthMode>("Sign in")
+  const [pendingAnalyzeAfterAuth, setPendingAnalyzeAfterAuth] = useState(false)
+  const [supportOpen, setSupportOpen] = useState(false)
 
   const openPlans = (returnTo?: string) => {
     setPlansReturnView(returnTo ?? (view === "Plans" ? plansReturnView : view))
@@ -9152,12 +9175,33 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
-  const handleAnalyzeFree = () => {
-    setSport("Volleyball")
-    setView("Profile")
+  const openAuthDialog = (
+    mode: AuthMode = "Sign in",
+    options?: { forAnalyze?: boolean },
+  ) => {
+    setAuthInitialMode(mode)
+    setPendingAnalyzeAfterAuth(Boolean(options?.forAnalyze))
+    setAuthOpen(true)
     setMenuOpen(false)
     setAccountMenuOpen(false)
-    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+
+  const openSupport = () => {
+    setSupportOpen(true)
+    setAccountMenuOpen(false)
+    setMenuOpen(false)
+  }
+
+  const handleAnalyzeFree = () => {
+    setSport("Volleyball")
+    setMenuOpen(false)
+    setAccountMenuOpen(false)
+    if (authenticated) {
+      setView("Profile")
+      window.scrollTo({ top: 0, behavior: "smooth" })
+      return
+    }
+    openAuthDialog("Sign in", { forAnalyze: true })
   }
   const [pointedBottomTab, setPointedBottomTab] = useState<string | null>(null)
   const [isMouseUser, setIsMouseUser] = useState(false)
@@ -9169,7 +9213,7 @@ function App() {
   const touchStartYRef = useRef<number | null>(null)
   const touchStartTimeRef = useRef<number>(0)
 
-  const MOBILE_SWIPE_TABS = ["Dashboard", "Explore", "Wearable", "Profile", "Settings"] as const
+  const MOBILE_SWIPE_TABS = ["Home", "Dashboard", "Explore", "Wearable", "Profile", "Settings"] as const
 
   const changeTabWithTransition = (newTab: string, direction: "left" | "right") => {
     setPageSlideDirection(direction)
@@ -9250,7 +9294,7 @@ function App() {
     }
 
     const normalizedView =
-      view === "FullDashboard" ? "Dashboard" : view === "Home" ? "Explore" : view
+      view === "FullDashboard" ? "Dashboard" : view
     const currentIndex = MOBILE_SWIPE_TABS.indexOf(normalizedView as any)
     if (currentIndex === -1) {
       setSwipeOffset(0)
@@ -9385,7 +9429,7 @@ function App() {
   // Security guard: Ensure unauthenticated users cannot access the Admin view
   useEffect(() => {
     if (view === "Admin" && !isAdminLoggedIn) {
-      setView("Dashboard")
+      setView("Home")
     }
   }, [view, isAdminLoggedIn])
 
@@ -10017,7 +10061,13 @@ function App() {
 
   const completeAuth = (mode: AuthMode) => {
     setAuthOpen(false)
-    setView(mode === "Register" ? "Profile" : "Dashboard")
+    if (pendingAnalyzeAfterAuth) {
+      setPendingAnalyzeAfterAuth(false)
+      setSport("Volleyball")
+      setView("Profile")
+    } else {
+      setView(mode === "Register" ? "Profile" : "Dashboard")
+    }
     try {
       const choice = localStorage.getItem("scot_onboarding_choice")
       if (!choice) {
@@ -10034,7 +10084,7 @@ function App() {
       localStorage.removeItem("scoutai_gemini_key")
     } catch {}
     if (view === "Admin") {
-      setView("Dashboard")
+      setView("Home")
     }
     if (!supabase) return
     const { error } = await supabase.auth.signOut()
@@ -10146,8 +10196,9 @@ function App() {
         <div className="topbar-left">
           <Logo
             onClick={() => {
-              setView("Dashboard")
+              setView("Home")
               setMenuOpen(false)
+              setAccountMenuOpen(false)
               window.scrollTo({ top: 0, behavior: "smooth" })
             }}
           />
@@ -10173,6 +10224,7 @@ function App() {
         {/* Desktop + tablet nav */}
         <nav className="desktop-nav" aria-label="Main navigation">
           {[
+            { id: "Home", label: lang === "ar" ? "الرئيسية" : "Home" },
             { id: "Dashboard", label: lang === "ar" ? "لوحة التحكم" : "Dashboard" },
             { id: "Explore", label: lang === "ar" ? "استكشاف" : "Explore" },
             { id: "Wearable", label: lang === "ar" ? "أجهزة الاستشعار" : "Wearable" },
@@ -10192,7 +10244,7 @@ function App() {
                     return
                   }
                   const normalizedView =
-                    view === "FullDashboard" ? "Dashboard" : view === "Home" ? "Explore" : view
+                    view === "FullDashboard" ? "Dashboard" : view
                   const currentIndex = MOBILE_SWIPE_TABS.indexOf(normalizedView as any)
                   const targetIndex = MOBILE_SWIPE_TABS.indexOf(item.id as any)
                   const dir = targetIndex >= currentIndex ? "left" : "right"
@@ -10539,6 +10591,8 @@ function App() {
                 setMenuOpen(false)
               }}
               aria-label="Account options"
+              aria-haspopup="menu"
+              aria-expanded={accountMenuOpen}
               title={
                 authenticated ? `${userName} · ${role}` : "Sign In or Join SCOT"
               }
@@ -10615,6 +10669,7 @@ function App() {
                     <div className="account-dropdown-items">
                       <button
                         type="button"
+                        role="menuitem"
                         className="account-dropdown-item"
                         onClick={() => {
                           setView("Profile")
@@ -10626,6 +10681,7 @@ function App() {
                       </button>
                       <button
                         type="button"
+                        role="menuitem"
                         className="account-dropdown-item"
                         onClick={() => openPlans()}
                       >
@@ -10634,6 +10690,7 @@ function App() {
                       </button>
                       <button
                         type="button"
+                        role="menuitem"
                         className="account-dropdown-item"
                         onClick={() => {
                           setView("Wearable")
@@ -10645,6 +10702,7 @@ function App() {
                       </button>
                       <button
                         type="button"
+                        role="menuitem"
                         className="account-dropdown-item"
                         onClick={() => {
                           setView("Settings")
@@ -10654,9 +10712,20 @@ function App() {
                         <Icon name="settings" size={14} />
                         <span>Account & Model Settings</span>
                       </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="account-dropdown-item"
+                        data-testid="account-menu-support"
+                        onClick={openSupport}
+                      >
+                        <Icon name="help" size={14} />
+                        <span>{lang === "ar" ? "الدعم والمساعدة" : "Support"}</span>
+                      </button>
                       <div className="account-dropdown-separator" />
                       <button
                         type="button"
+                        role="menuitem"
                         className="account-dropdown-item danger"
                         onClick={() => {
                           void handleSignOut()
@@ -10682,16 +10751,14 @@ function App() {
                       type="button"
                       className="primary-button"
                       style={{ width: "100%", marginTop: 12 }}
-                      onClick={() => {
-                        setAuthOpen(true)
-                        setAccountMenuOpen(false)
-                      }}
+                      onClick={() => openAuthDialog("Sign in")}
                     >
                       SIGN IN / JOIN SCOT <Icon name="arrow" size={13} />
                     </button>
                     <div className="account-dropdown-separator" style={{ margin: "12px 0 8px" }} />
                     <button
                       type="button"
+                      role="menuitem"
                       className="account-dropdown-item"
                       onClick={() => openPlans()}
                     >
@@ -10700,6 +10767,7 @@ function App() {
                     </button>
                     <button
                       type="button"
+                      role="menuitem"
                       className="account-dropdown-item"
                       onClick={() => {
                         setView("Settings")
@@ -10708,6 +10776,16 @@ function App() {
                     >
                       <Icon name="settings" size={14} />
                       <span>System & Theme Settings</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="account-dropdown-item"
+                      data-testid="account-menu-support"
+                      onClick={openSupport}
+                    >
+                      <Icon name="help" size={14} />
+                      <span>{lang === "ar" ? "الدعم والمساعدة" : "Support"}</span>
                     </button>
                   </div>
                 )}
@@ -10765,8 +10843,14 @@ function App() {
             <div className="mobile-tab-links">
               {[
                 {
+                  id: "Home",
+                  name: lang === "ar" ? "الرئيسية" : "Home",
+                  icon: "home" as const,
+                  desc: lang === "ar" ? "الصفحة الرئيسية وتحليل الفيديو" : "Landing page & instant AI analysis",
+                },
+                {
                   id: "Dashboard",
-                  name: "Dashboard",
+                  name: lang === "ar" ? "لوحة التحكم" : "Dashboard",
                   icon: "chart" as const,
                   desc: "Analytics & sports benchmarks",
                 },
@@ -10882,10 +10966,7 @@ function App() {
                 <button
                   type="button"
                   className="mobile-tab-action-btn signin"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    setAuthOpen(true)
-                  }}
+                  onClick={() => openAuthDialog("Sign in")}
                 >
                   <Icon name="arrow" size={14} />
                   <span>Sign In or Join</span>
@@ -10928,8 +11009,27 @@ function App() {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
+        {/* HOME HERO LANDING PAGE */}
+        {view === "Home" && (
+          <div
+            className="page-shell scot-home-shell"
+            id="home-landing"
+            data-testid="home-landing-page"
+          >
+            <HomeHero
+              lang={lang}
+              onAnalyzeFree={handleAnalyzeFree}
+              onOpenDashboard={() => {
+                setView("Dashboard")
+                window.scrollTo({ top: 0, behavior: "smooth" })
+              }}
+              onOpenPricing={() => openPlans("Home")}
+            />
+          </div>
+        )}
+
         {/* EXPLORE / POSTS FEED VIEW */}
-      {(view === "Explore" || view === "Home") && (
+      {view === "Explore" && (
         <FeedView
           sport={sport}
           onSelectProfile={setViewingProfile}
@@ -11003,54 +11103,7 @@ function App() {
       )}
 
       {view === "Dashboard" && (
-        <div className="page-shell scot-home-shell" id="dashboard">
-          <HomeHero lang={lang} onAnalyzeFree={handleAnalyzeFree} />
-
-          <div className="scot-home-disclosure" dir={lang === "ar" ? "rtl" : "ltr"}>
-            <div className="scot-home-disclosure-copy">
-              <span className="scot-home-disclosure-dot" aria-hidden="true" />
-              <strong>
-                {lang === "ar"
-                  ? "شبكة الكشافة والتصنيفات المباشرة"
-                  : "Live Scout Network & Benchmarks"}
-              </strong>
-              <span>
-                {lang === "ar"
-                  ? `${sport} · ${demoMode ? "12,842 رياضي موثق" : "الوضع النظيف"}`
-                  : `${sport} · ${demoMode ? "12,842 verified athletes" : "Clean workspace"}`}
-              </span>
-            </div>
-            <div className="scot-home-disclosure-actions">
-              <button
-                type="button"
-                className="outline-button scot-home-secondary-btn"
-                data-testid="toggle-live-benchmarks"
-                aria-expanded={showLiveBenchmarks}
-                aria-controls="scot-live-benchmarks"
-                onClick={() => setShowLiveBenchmarks((prev) => !prev)}
-              >
-                {showLiveBenchmarks
-                  ? lang === "ar"
-                    ? "إخفاء لوحة التصنيف"
-                    : "Hide live rankings"
-                  : lang === "ar"
-                    ? "عرض لوحة التصنيف المباشرة"
-                    : "Explore live rankings"}
-              </button>
-              <button
-                type="button"
-                className="text-button scot-home-pricing-btn"
-                data-testid="home-pricing-link"
-                onClick={() => openPlans("Dashboard")}
-              >
-                {lang === "ar" ? "الباقات والأسعار" : "View pricing"}{" "}
-                <Icon name="arrow" size={14} />
-              </button>
-            </div>
-          </div>
-
-          {showLiveBenchmarks && (
-            <div id="scot-live-benchmarks" className="scot-home-benchmarks">
+        <div className="page-shell" id="dashboard">
           <section className="control-deck">
             <div className="scope-switch">
               <span>COMPETITION SCOPE</span>
@@ -11291,8 +11344,6 @@ function App() {
               onOpenPlans={() => openPlans("Dashboard")}
             />
           </div>
-            </div>
-          )}
         </div>
       )}
 
@@ -11338,7 +11389,7 @@ function App() {
       {view === "Plans" && (
         <PlansPage
           onBack={() => {
-            setView(plansReturnView === "Plans" ? "Dashboard" : plansReturnView)
+            setView(plansReturnView === "Plans" ? "Home" : plansReturnView)
             window.scrollTo({ top: 0, behavior: "smooth" })
           }}
           backLabel={
@@ -11346,9 +11397,13 @@ function App() {
               ? lang === "ar"
                 ? "→ العودة للملف الشخصي"
                 : "← Back to Profile"
-              : lang === "ar"
-                ? "→ العودة للرئيسية"
-                : "← Back to Home"
+              : plansReturnView === "Dashboard"
+                ? lang === "ar"
+                  ? "→ العودة للوحة التحكم"
+                  : "← Back to Dashboard"
+                : lang === "ar"
+                  ? "→ العودة للرئيسية"
+                  : "← Back to Home"
           }
           currentPlan={userPlan}
           onSelectPlan={handleUpdateUserPlan}
@@ -11396,7 +11451,7 @@ function App() {
           onSaveName={setUserName}
           apiKey={apiKey}
           authenticated={authenticated}
-          onOpenAuth={() => setAuthOpen(true)}
+          onOpenAuth={() => openAuthDialog("Sign in")}
           onSaveApiKey={(key) => {
             setApiKey(key)
             if (supabaseUser) {
@@ -11458,7 +11513,7 @@ function App() {
           onExitAdmin={() => {
             clearActiveAdminSession()
             setActiveAdmin(null)
-            setView("Dashboard")
+            setView("Home")
           }}
           currentTheme={theme}
           onThemeChange={setTheme}
@@ -11466,13 +11521,26 @@ function App() {
           onAdminSignOut={() => {
             clearActiveAdminSession()
             setActiveAdmin(null)
-            setView("Dashboard")
+            setView("Home")
           }}
         />
       )}
 
       {/* Mobile Sticky Bottom Navigation Bar — Liquid Glass & Synced Page Transitions */}
-      {view !== "Admin" && (
+      {view !== "Admin" && (() => {
+        const MOBILE_BOTTOM_TABS = [
+          { id: "Home", label: "Home", icon: "home" as const },
+          { id: "Dashboard", label: "Dashboard", icon: "chart" as const },
+          { id: "Explore", label: "Explore", icon: "trend" as const },
+          { id: "Wearable", label: "Wearable", icon: "activity" as const },
+          { id: "Profile", label: "Profile", icon: "user" as const },
+        ] as const
+        const normalizedSwipeView =
+          view === "FullDashboard" ? "Dashboard" : view
+        const swipeIndex = MOBILE_BOTTOM_TABS.findIndex(
+          (tab) => tab.id === normalizedSwipeView,
+        )
+        return (
         <nav
           className={`mobile-bottom-nav ${pointedBottomTab ? "has-pointed" : ""} ${isMouseUser ? "is-mouse-user" : ""} ${isPageChanging ? "is-page-changing" : ""}`}
           aria-label="Mobile navigation bar"
@@ -11492,36 +11560,23 @@ function App() {
           <span className="mobile-bottom-nav-glass-sheen" aria-hidden="true" />
 
           {/* Continuous horizontal gliding gold indicator */}
-          {(() => {
-            const normalizedSwipeView =
-              view === "FullDashboard" ? "Dashboard" : view === "Home" ? "Explore" : view
-            const swipeIndex = MOBILE_SWIPE_TABS.indexOf(normalizedSwipeView as any)
-            return (
-              <span
-                className="mobile-bottom-nav-sliding-indicator"
-                style={{
-                  opacity: swipeIndex === -1 ? 0 : undefined,
-                  left: `calc(${
-                    Math.max(0, swipeIndex) * 20 + 10
-                  }% ${
-                    swipeOffset !== 0
-                      ? `- ${(swipeOffset / (typeof window !== "undefined" && window.innerWidth > 0 ? window.innerWidth : 390)) * 20}%`
-                      : ""
-                  })`,
-                  transition: swipeOffset !== 0 ? "none" : undefined,
-                }}
-                aria-hidden="true"
-              />
-            )
-          })()}
+          <span
+            className="mobile-bottom-nav-sliding-indicator"
+            style={{
+              opacity: swipeIndex === -1 ? 0 : undefined,
+              left: `calc(${
+                Math.max(0, swipeIndex) * 20 + 10
+              }% ${
+                swipeOffset !== 0
+                  ? `- ${(swipeOffset / (typeof window !== "undefined" && window.innerWidth > 0 ? window.innerWidth : 390)) * 20}%`
+                  : ""
+              })`,
+              transition: swipeOffset !== 0 ? "none" : undefined,
+            }}
+            aria-hidden="true"
+          />
 
-          {[
-            { id: "Dashboard", label: "Dashboard", icon: "chart" as const },
-            { id: "Explore", label: "Explore", icon: "trend" as const },
-            { id: "Wearable", label: "Wearable", icon: "activity" as const },
-            { id: "Profile", label: "Profile", icon: "user" as const },
-            { id: "Settings", label: "Settings", icon: "settings" as const },
-          ].map((tab) => {
+          {MOBILE_BOTTOM_TABS.map((tab) => {
             const isActive =
               view === tab.id || (tab.id === "Dashboard" && view === "FullDashboard")
             const isPointed = pointedBottomTab === tab.id
@@ -11549,9 +11604,7 @@ function App() {
                   setPointedBottomTab((prev) => (prev === tab.id ? null : prev))
                 }}
                 onClick={() => {
-                  const normalizedView =
-                    view === "FullDashboard" ? "Dashboard" : view === "Home" ? "Explore" : view
-                  const currentIndex = MOBILE_SWIPE_TABS.indexOf(normalizedView as any)
+                  const currentIndex = MOBILE_SWIPE_TABS.indexOf(normalizedSwipeView as any)
                   const targetIndex = MOBILE_SWIPE_TABS.indexOf(tab.id as any)
                   const dir = targetIndex >= currentIndex ? "left" : "right"
                   changeTabWithTransition(tab.id, dir)
@@ -11572,28 +11625,57 @@ function App() {
             )
           })}
         </nav>
-      )}
+        )
+      })()}
 
       {view !== "Admin" && (
         <footer>
-          <Logo />
+          <Logo
+            onClick={() => {
+              setView("Home")
+              setMenuOpen(false)
+              setAccountMenuOpen(false)
+              window.scrollTo({ top: 0, behavior: "smooth" })
+            }}
+          />
           <span>SERVERLESS ATHLETIC INTELLIGENCE · BUILT FOR THE NEXT PLAY</span>
           <small>© 2026 SCOT</small>
         </footer>
       )}
       {authOpen && (
         <AuthModal
-          onClose={() => setAuthOpen(false)}
+          initialMode={authInitialMode}
+          onClose={() => {
+            setAuthOpen(false)
+            setPendingAnalyzeAfterAuth(false)
+          }}
           onEmailAuth={handleEmailAuth}
           onOAuth={handleOAuth}
           onAuthenticated={completeAuth}
           onAdminAuthenticated={(admin) => {
             setActiveAdmin(admin)
+            setPendingAnalyzeAfterAuth(false)
             setView("Admin")
             setAuthOpen(false)
           }}
         />
       )}
+      <SupportModal
+        isOpen={supportOpen}
+        onClose={() => setSupportOpen(false)}
+        lang={lang}
+        userEmail={userEmail}
+        userRole={role}
+        onStartTutorial={() =>
+          handleStartTutorial(
+            role.toLowerCase().includes("club")
+              ? "Club"
+              : role.toLowerCase().includes("scout")
+                ? "Scout"
+                : "Player",
+          )
+        }
+      />
       {viewingProfile && (
         <PublicProfileModal
           profile={viewingProfile}
