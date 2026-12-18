@@ -127,22 +127,24 @@ export function HomeHero({
         <div className="scot-hero-primary">
           <p className="scot-hero-eyebrow">
             <span aria-hidden="true" />
-            {isAr ? "ذكاء تحليل فيديو الكرة الطائرة" : "VOLLEYBALL VIDEO INTELLIGENCE"}
+            {isAr
+              ? "تحليل فيديوهات الكرة الطائرة بالذكاء الاصطناعي"
+              : "VOLLEYBALL VIDEO INTELLIGENCE"}
           </p>
 
           <h1 id="scot-hero-title" className="scot-hero-title">
-            {isAr ? "ارفع فيديو كرة طائرة." : "Upload a volleyball clip."}
+            {isAr ? "ارفع فيديو ماتش الطائرة." : "Upload a volleyball clip."}
             <br />
             <em>
               {isAr
-                ? "احصل على تحليل فوري بالذكاء الاصطناعي."
+                ? "وخد تحليل ذكي فوري."
                 : "Get instant AI analysis."}
             </em>
           </h1>
 
           <p className="scot-hero-lead">
             {isAr
-              ? "حوّل أي مقطع مباراة أو تدريب (MP4 أو MOV أو WebM) إلى مؤشرات احترافية لارتفاع القفز وزمن الطيران والتلامس الأرضي ومناطق الملعب الست — بدون مستشعرات أو إعداد معقد."
+              ? "حوّل أي فيديو ماتش أو تمرين (MP4 أو MOV أو WebM) لأرقام احترافية لارتفاع القفز، مدة الثبات في الهواء، وقت لمس الأرض، وخريطة الـ 6 مناطق — من غير سنسورات ولا تعقيد."
               : "Turn any volleyball match or practice video (MP4, MOV, or WebM) into pro-grade approach jump, hang time, ground contact, and 6-zone court intelligence — without sensors or manual tagging."}
           </p>
 
@@ -175,21 +177,21 @@ export function HomeHero({
                 data-testid="hero-pricing-cta"
                 onClick={scrollToPricing}
               >
-                <span>{isAr ? "عرض الأسعار" : "View pricing"}</span>
+                <span>{isAr ? "شوف الأسعار" : "View pricing"}</span>
                 <LandingIcon name="arrow" size={14} />
               </button>
             </div>
 
             <p className="scot-hero-note">
               {isAr
-                ? "سجّل الدخول للبدء · الباقة المجانية تشمل 3 مقاطع · MP4 و MOV و WebM"
+                ? "سجّل دخول عشان تبدأ · الباقة المجانية فيها 3 فيديوهات · MP4 و MOV و WebM"
                 : "Sign in to start · Free plan includes 3 match uploads · MP4, MOV & WebM"}
             </p>
           </div>
 
           <ul
             className="scot-hero-proof-list"
-            aria-label={isAr ? "مزايا المنصة الأساسية" : "Platform highlights"}
+            aria-label={isAr ? "أهم مميزات المنصة" : "Platform highlights"}
           >
             {HERO_PROOF_PILLS.map((pill) => (
               <li key={pill.id} className="scot-hero-proof-pill">
@@ -222,16 +224,16 @@ export function HomeHero({
         <div className="scot-landing-section-header scot-reveal-item">
           <p className="scot-hero-eyebrow">
             <span aria-hidden="true" />
-            {isAr ? "المميزات والقياس الحيوي" : "FEATURES & VOLLEYBALL TELEMETRY"}
+            {isAr ? "المميزات وأرقام الأداء" : "FEATURES & VOLLEYBALL TELEMETRY"}
           </p>
           <h2 id="scot-landing-metrics-title" className="scot-landing-heading">
             {isAr
-              ? "مؤشرات الأداء المستخرجة من كل لقطة"
+              ? "كل قفزة وتوقيت ومنطقة في الملعب بالأرقام"
               : "Every jump, tempo, and court zone quantified"}
           </h2>
           <p className="scot-landing-subheading">
             {isAr
-              ? "رؤية حاسوبية متخصصة للكرة الطائرة تلتقط الارتقاء والهبوط وحركة الفريق بدقة الإطار."
+              ? "رؤية ذكية مصممة مخصوص للكرة الطائرة بتلقط الارتقاء والهبوط وحركة الفريق بدقة فريم بفريم."
               : "Purpose-built volleyball computer vision engineered for frame-accurate biomechanical and tactical analysis."}
           </p>
         </div>
@@ -247,7 +249,7 @@ export function HomeHero({
                 <span className="scot-landing-feature-icon">
                   <LandingIcon name={item.icon} size={18} />
                 </span>
-                <span className="scot-landing-metric-badge">
+                <span className="scot-landing-metric-badge" dir={isAr ? "auto" : "ltr"}>
                   {isAr ? item.badgeAr : item.badgeEn}
                 </span>
               </div>
@@ -280,11 +282,11 @@ export function HomeHero({
         <div className="scot-landing-section-header scot-reveal-item">
           <p className="scot-hero-eyebrow">
             <span aria-hidden="true" />
-            {isAr ? "كيف يعمل SCOT" : "HOW IT WORKS"}
+            {isAr ? "إزاي SCOT بيشتغل" : "HOW IT WORKS"}
           </p>
           <h2 id="scot-landing-how-title" className="scot-landing-heading">
             {isAr
-              ? "من مقطع الفيديو إلى التقرير الكشفي في ثلاث خطوات"
+              ? "من فيديو الماتش لتقرير كشفي جاهز في 3 خطوات"
               : "From raw match video to verified scouting report in three steps"}
           </h2>
         </div>
@@ -293,7 +295,7 @@ export function HomeHero({
           className="scot-how-grid"
           aria-label={
             isAr
-              ? "خطوات عمل تحليل فيديو الكرة الطائرة"
+              ? "خطوات تحليل فيديو الكرة الطائرة"
               : "How volleyball video analysis works"
           }
         >
@@ -343,11 +345,11 @@ export function HomeHero({
         <div className="scot-landing-section-header scot-reveal-item">
           <p className="scot-hero-eyebrow">
             <span aria-hidden="true" />
-            {isAr ? "مصمم لكل الأدوار" : "BUILT FOR EVERY ROLE"}
+            {isAr ? "مصمم لكل دور في الملعب" : "BUILT FOR EVERY ROLE"}
           </p>
           <h2 id="scot-landing-roles-title" className="scot-landing-heading">
             {isAr
-              ? "مساحة عمل موحدة للاعبين والأندية والكشافين"
+              ? "منصة واحدة من التمرين لحد دوري المحترفين"
               : "One scouting engine from practice court to pro roster"}
           </h2>
         </div>
@@ -399,14 +401,14 @@ export function HomeHero({
         data-scroll-visible={pricingReveal.isVisible ? "true" : "false"}
       >
         <div className="scot-pricing-header-row scot-reveal-item">
-          <div className="scot-landing-section-header" style={{ marginBottom: 0 }}>
+          <div className="scot-landing-section-header">
             <p className="scot-hero-eyebrow">
               <span aria-hidden="true" />
               {isAr ? "الباقات والأسعار" : "PLANS & PRICING"}
             </p>
             <h2 id="scot-landing-pricing-title" className="scot-landing-heading">
               {isAr
-                ? "ابدأ مجاناً وتوسّع مع فريقك أو ناديك"
+                ? "ابدأ مجاناً وكبّر باقتك مع فريقك أو أكاديميتك"
                 : "Start free, then scale with your squad or academy"}
             </h2>
           </div>
@@ -415,7 +417,7 @@ export function HomeHero({
             <div
               className="scot-segmented-toggle"
               role="group"
-              aria-label={isAr ? "دورة الفوترة" : "Billing cycle"}
+              aria-label={isAr ? "نظام الدفع" : "Billing cycle"}
             >
               <button
                 type="button"
@@ -461,7 +463,7 @@ export function HomeHero({
                 data-testid="pricing-currency-egp"
                 onClick={() => setCurrency("EGP")}
               >
-                EGP (ج.م)
+                {isAr ? "ج.م (EGP)" : "EGP (ج.م)"}
               </button>
             </div>
           </div>
@@ -476,7 +478,7 @@ export function HomeHero({
             const periodLabel =
               amount === 0
                 ? isAr
-                  ? "مجاناً"
+                  ? "مجاني"
                   : "forever"
                 : billingCycle === "monthly"
                   ? isAr
@@ -506,10 +508,12 @@ export function HomeHero({
                 </div>
 
                 <div className="scot-pricing-amount-row">
-                  <strong className="scot-pricing-amount">
+                  <strong className="scot-pricing-amount" dir="ltr">
                     {currency === "USD"
                       ? `$${amount.toLocaleString("en-US")}`
-                      : `${amount.toLocaleString("en-US")} EGP`}
+                      : isAr
+                        ? `${amount.toLocaleString("en-US")} ج.م`
+                        : `${amount.toLocaleString("en-US")} EGP`}
                   </strong>
                   <span className="scot-pricing-period">{periodLabel}</span>
                 </div>
@@ -550,7 +554,7 @@ export function HomeHero({
             >
               <span>
                 {isAr
-                  ? "فتح صفحة إدارة الاشتراك والفوترة"
+                  ? "افتح صفحة إدارة الاشتراك والفواتير"
                   : "Open full subscription & billing portal"}
               </span>
               <LandingIcon name="arrow" size={14} />
@@ -572,16 +576,16 @@ export function HomeHero({
         <div className="scot-landing-cta-copy scot-reveal-item">
           <p className="scot-hero-eyebrow">
             <span aria-hidden="true" />
-            {isAr ? "ابدأ الآن" : "READY IN SECONDS"}
+            {isAr ? "جاهز في ثواني" : "READY IN SECONDS"}
           </p>
           <h2 id="scot-landing-cta-title" className="scot-landing-heading">
             {isAr
-              ? "حوّل مقطع المباراة القادم إلى تقرير كشفي متكامل"
+              ? "حوّل فيديو الماتش الجاي لتقرير كشفي متكامل"
               : "Turn your next match clip into a verified scouting breakdown"}
           </h2>
           <p className="scot-hero-lead">
             {isAr
-              ? "ابدأ بالباقة المجانية لثلاثة مقاطع فيديو، أو استعرض باقات الأندية والكشافين."
+              ? "ابدأ مجاناً بـ 3 فيديوهات، أو قارن باقات المدربين والأكاديميات."
               : "Start with 3 complimentary video uploads, or compare coach and academy workspace plans."}
           </p>
         </div>

@@ -19,34 +19,34 @@ interface FaqItem {
 const FAQ_ITEMS: FaqItem[] = [
   {
     qEn: "Which video formats and angles work best for volleyball analysis?",
-    qAr: "ما هي صيغ الفيديو وزوايا التصوير الأنسب لتحليل الكرة الطائرة؟",
+    qAr: "إيه أفضل صيغ فيديو وزوايا تصوير لتحليل الكرة الطائرة؟",
     aEn: "Upload MP4, MOV, or WebM clips recorded at 30–60 FPS from a sideline or baseline tripod. Keep the full approach run and net clearance visible. Free accounts include 3 match uploads.",
-    aAr: "ارفع مقاطع MP4 أو MOV أو WebM بسرعة 30–60 إطاراً في الثانية من زاوية جانبية أو خلفية ثابتة بحيث يظهر الاقتراب والارتقاء بوضوح. تشمل الباقة المجانية 3 مقاطع.",
+    aAr: "ارفع فيديوهات MP4 أو MOV أو WebM بسرعة 30–60 فريم في الثانية من زاوية جانبية أو خلفية ثابتة بحيث يظهر الاقتراب والارتقاء فوق الشبكة بوضوح. الباقة المجانية بتشمل 3 فيديوهات.",
   },
   {
     qEn: "How does SCOT measure approach jump, hang time, and ground contact?",
-    qAr: "كيف يقيس SCOT ارتفاع القفز وزمن الطيران ووقت التلامس؟",
+    qAr: "إزاي SCOT بيقيس ارتفاع القفز ومدة الطيران ووقت لمس الأرض؟",
     aEn: "Our computer vision pipeline extracts key takeoff, apex, and landing frames locally in your browser before running biomechanical scoring across court zones.",
-    aAr: "يستخرج محرك الرؤية الحاسوبية إطارات الإقلاع والذروة والهبوط محلياً في المتصفح ثم يحسب المؤشرات الحيوية وتوزيع مناطق الملعب بدقة.",
+    aAr: "محرك التحليل البصري بيستخرج فريمات الارتقاء والذروة والهبوط محلياً في المتصفح وبعدها بيحسب المؤشرات الحيوية وتوزيع مناطق الملعب بدقة.",
   },
   {
     qEn: "How do I pair an ESP32 / MPU6050 wearable motion sensor?",
-    qAr: "كيف أربط مستشعر الحركة القابل للارتداء ESP32 / MPU6050؟",
+    qAr: "إزاي أربط سنسور الحركة ESP32 / MPU6050؟",
     aEn: "Open the Wearable tab and choose USB Web Serial (Chrome or Edge on desktop) or Wi-Fi telemetry mode to stream live acceleration and jump impulse data.",
-    aAr: "افتح تبويب أجهزة الاستشعار واختر الربط عبر USB Web Serial في متصفح Chrome أو Edge، أو وضع Wi-Fi لبث بيانات التسارع والقفز مباشرة.",
+    aAr: "افتح تبويب أجهزة الاستشعار واختار الربط عبر USB Web Serial في Chrome أو Edge، أو وضع Wi-Fi لبث بيانات التسارع والقفز مباشرة.",
   },
   {
     qEn: "How do Club and Scout verification codes work?",
-    qAr: "كيف تعمل أكواد اعتماد الأندية والكشافين؟",
+    qAr: "إزاي بتشتغل أكواد اعتماد الأندية والكشافين؟",
     aEn: "Clubs and licensed scouts submit an accreditation request during registration. Once approved by an administrator, your Special Code unlocks verified scouting badges.",
-    aAr: "تقدم الأندية والكشافون طلب اعتماد أثناء التسجيل، وعند مراجعته من الإدارة يتم إصدار كود خاص لتفعيل شارة الاعتماد الموثقة.",
+    aAr: "الأندية والكشافين المعتمدين بيبعتوا طلب اعتماد وقت التسجيل، ولما الإدارة توافق عليه بيوصلك كود خاص بيفعّل شارة الاعتماد الموثقة.",
   },
 ]
 
 const TOPICS = [
   { value: "video", en: "Video Analysis & Uploads", ar: "تحليل الفيديو والرفع" },
   { value: "billing", en: "Account, Sign-in & Plans", ar: "الحساب والباقات" },
-  { value: "wearable", en: "Wearable Sensor (ESP32)", ar: "مستشعرات الحركة (ESP32)" },
+  { value: "wearable", en: "Wearable Sensor (ESP32)", ar: "سنسور الحركة (ESP32)" },
   { value: "verification", en: "Club / Scout Verification", ar: "اعتماد الأندية والكشافين" },
 ] as const
 
@@ -85,7 +85,7 @@ export function SupportModal({
     if (!trimmed) {
       setError(
         isAr
-          ? "يرجى كتابة وصف مختصر للمشكلة أو الاستفسار."
+          ? "من فضلك اكتب وصف بسيط لسؤالك أو مشكلتك."
           : "Please enter a brief description of your question or issue.",
       )
       return
@@ -137,11 +137,11 @@ export function SupportModal({
             {isAr ? "مركز دعم SCOT" : "SCOT SUPPORT CENTER"}
           </p>
           <h2 id="support-modal-title">
-            {isAr ? "كيف يمكننا مساعدتك؟" : "HOW CAN WE HELP?"}
+            {isAr ? "إزاي نقدر نساعدك؟" : "HOW CAN WE HELP?"}
           </h2>
           <p className="support-modal-subtitle">
             {isAr
-              ? "اطّلع على الأسئلة الشائعة، شغّل الجولة الإرشادية، أو أرسل رسالة مباشرة لفريق الدعم."
+              ? "شوف إجابات سريعة لأشهر الأسئلة، أو ابعتلنا رسالة وهنرد عليك على طول."
               : "Browse quick answers, launch the guided product tour, or send a direct message to our support team."}
           </p>
         </header>
@@ -150,11 +150,11 @@ export function SupportModal({
           <div className="support-tutorial-card">
             <div className="support-tutorial-copy">
               <strong>
-                {isAr ? "الجولة التفاعلية السريعة" : "Interactive Guided Tour"}
+                {isAr ? "جولة سريعة في المنصة" : "Interactive Guided Tour"}
               </strong>
               <span>
                 {isAr
-                  ? `استعرض أدوات ${userRole || "اللاعب"} خطوة بخطوة.`
+                  ? `اتعرف على أدوات ${userRole || "اللاعب"} وتحليل الفيديو خطوة بخطوة.`
                   : `Walk through ${userRole || "Player"} tools and video analysis step by step.`}
               </span>
             </div>
@@ -166,7 +166,7 @@ export function SupportModal({
                 onStartTutorial()
               }}
             >
-              <span>{isAr ? "بدء الجولة" : "Start tour"}</span>
+              <span>{isAr ? "ابدأ الجولة" : "Start tour"}</span>
               <svg
                 width="14"
                 height="14"
@@ -176,6 +176,7 @@ export function SupportModal({
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                className="scot-icon scot-icon-arrow"
                 aria-hidden="true"
               >
                 <path d="M5 12h14" />
@@ -232,7 +233,7 @@ export function SupportModal({
 
         <div className="support-section">
           <h3 className="support-section-heading">
-            {isAr ? "تواصل مع الدعم الفني" : "CONTACT SUPPORT"}
+            {isAr ? "ابعتلنا رسالة" : "CONTACT SUPPORT"}
           </h3>
 
           {ticketRef ? (
@@ -256,12 +257,12 @@ export function SupportModal({
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
                 <span>
-                  {isAr ? "تم إرسال طلب الدعم بنجاح" : "Support request received"}
+                  {isAr ? "رسالتك وصلت للدعم بنجاح" : "Support request received"}
                 </span>
               </div>
               <p>
                 {isAr
-                  ? `رقم المتابعة المرجعي: ${ticketRef}. سيرد عليك فريق SCOT على ${userEmail || "بريدك الإلكتروني"}.`
+                  ? `رقم المتابعة: ${ticketRef}. فريق SCOT هيرد عليك على ${userEmail || "إيميلك المسجل"}.`
                   : `Reference ID: ${ticketRef}. Our team will follow up via ${userEmail || "your account email"}.`}
               </p>
               <button
@@ -269,13 +270,13 @@ export function SupportModal({
                 className="outline-button support-another-btn"
                 onClick={() => setTicketRef(null)}
               >
-                {isAr ? "إرسال رسالة أخرى" : "Send another message"}
+                {isAr ? "ابعت رسالة تانية" : "Send another message"}
               </button>
             </div>
           ) : (
             <form className="support-form" onSubmit={handleSubmit} noValidate>
               <label className="field-label">
-                {isAr ? "موضوع الطلب" : "TOPIC"}
+                {isAr ? "الموضوع" : "TOPIC"}
                 <select
                   value={topic}
                   onChange={(event) => setTopic(event.target.value)}
@@ -289,7 +290,7 @@ export function SupportModal({
               </label>
 
               <label className="field-label">
-                {isAr ? "تفاصيل الرسالة" : "MESSAGE"}
+                {isAr ? "رسالتك" : "MESSAGE"}
                 <textarea
                   rows={3}
                   value={message}
@@ -299,7 +300,7 @@ export function SupportModal({
                   }}
                   placeholder={
                     isAr
-                      ? "اشرح ما تواجهه وسنساعدك في أسرع وقت..."
+                      ? "اكتب مشكلتك أو سؤالك وهنساعدك في أسرع وقت..."
                       : "Describe what you need help with..."
                   }
                 />
@@ -316,7 +317,7 @@ export function SupportModal({
                 className="primary-button support-submit-btn"
                 data-testid="support-submit-btn"
               >
-                <span>{isAr ? "إرسال إلى الدعم" : "Send support request"}</span>
+                <span>{isAr ? "ابعت للدعم" : "Send support request"}</span>
                 <svg
                   width="15"
                   height="15"
@@ -326,6 +327,7 @@ export function SupportModal({
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  className="scot-icon scot-icon-arrow"
                   aria-hidden="true"
                 >
                   <path d="M5 12h14" />
