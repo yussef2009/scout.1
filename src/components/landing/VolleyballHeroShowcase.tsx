@@ -14,14 +14,14 @@ export function VolleyballHeroShowcase({ lang }: VolleyballHeroShowcaseProps) {
       <div className="scot-showcase-hud">
         <span className="scot-showcase-hud-title">
           <span className="scot-showcase-live-dot" aria-hidden="true" />
-          {isAr ? "معاينة تحليل المباراة" : "MATCH ANALYSIS PREVIEW"}
+          {isAr ? "معاينة تحليل الماتش" : "MATCH ANALYSIS PREVIEW"}
         </span>
         <span className="scot-showcase-hud-badge">
-          {isAr ? "تتبع الطائرة · 60 إطار/ث" : "VOLLEYBALL CV · 60 FPS"}
+          {isAr ? "تحليل طائرة · 60 فريم/ث" : "VOLLEYBALL CV · 60 FPS"}
         </span>
       </div>
 
-      <div className="scot-showcase-court-wrap">
+      <div className="scot-showcase-court-wrap" dir="ltr">
         <svg
           className="scot-showcase-court-svg"
           viewBox="0 0 420 246"
@@ -110,9 +110,9 @@ export function VolleyballHeroShowcase({ lang }: VolleyballHeroShowcaseProps) {
 
           {/* Net tag */}
           <rect
-            x="176"
+            x="164"
             y="112"
-            width="68"
+            width="92"
             height="22"
             rx="11"
             fill="rgba(10, 10, 14, 0.88)"
@@ -124,7 +124,7 @@ export function VolleyballHeroShowcase({ lang }: VolleyballHeroShowcaseProps) {
             textAnchor="middle"
             className="scot-court-net-label"
           >
-            NET · 2.43m
+            {isAr ? "الشبكة · 2.43م" : "NET · 2.43m"}
           </text>
 
           {/* Approach jump trajectory curve from Z4 toward apex */}
@@ -150,6 +150,7 @@ export function VolleyballHeroShowcase({ lang }: VolleyballHeroShowcaseProps) {
           {/* Player tracking reticle at attack apex */}
           <g transform="translate(128, 84)">
             <circle
+              className="scot-apex-pulse-ring"
               r="18"
               fill="rgba(212, 175, 55, 0.14)"
               stroke="#ffd700"
@@ -160,21 +161,21 @@ export function VolleyballHeroShowcase({ lang }: VolleyballHeroShowcaseProps) {
           </g>
 
           {/* Apex telemetry callout pill */}
-          <g transform="translate(154, 42)">
+          <g transform="translate(152, 42)">
             <rect
               x="0"
               y="0"
-              width="136"
+              width="148"
               height="34"
               rx="9"
               fill="rgba(12, 13, 18, 0.92)"
               stroke="rgba(212, 175, 55, 0.55)"
             />
-            <text x="12" y="14" className="scot-court-callout-kicker">
-              Z4 APEX · #09
+            <text x="74" y="14" textAnchor="middle" className="scot-court-callout-kicker">
+              {isAr ? "ذروة Z4 · لاعب #09" : "Z4 APEX · #09"}
             </text>
-            <text x="12" y="27" className="scot-court-callout-val">
-              81.2 cm · 0.86 s
+            <text x="74" y="27" textAnchor="middle" className="scot-court-callout-val">
+              {isAr ? "81.2 سم · 0.86 ث" : "81.2 cm · 0.86 s"}
             </text>
           </g>
 
@@ -193,19 +194,19 @@ export function VolleyballHeroShowcase({ lang }: VolleyballHeroShowcaseProps) {
       <div className="scot-showcase-metrics">
         <div className="scot-showcase-metric">
           <span>{isAr ? "ارتفاع القفز" : "Approach Jump"}</span>
-          <strong>
+          <strong dir="ltr">
             81.2 <small>{isAr ? "سم" : "cm"}</small>
           </strong>
         </div>
         <div className="scot-showcase-metric">
-          <span>{isAr ? "زمن الطيران" : "Hang Time"}</span>
-          <strong>
+          <span>{isAr ? "مدة الطيران" : "Hang Time"}</span>
+          <strong dir="ltr">
             0.86 <small>{isAr ? "ث" : "s"}</small>
           </strong>
         </div>
         <div className="scot-showcase-metric">
-          <span>{isAr ? "التلامس الأرضي" : "Ground Contact"}</span>
-          <strong>
+          <span>{isAr ? "لمس الأرض" : "Ground Contact"}</span>
+          <strong dir="ltr">
             192 <small>{isAr ? "م.ث" : "ms"}</small>
           </strong>
         </div>

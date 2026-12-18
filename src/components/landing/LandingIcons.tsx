@@ -195,6 +195,10 @@ const ICON_PATHS: Record<LandingIconName, ReactNode> = {
 }
 
 export function LandingIcon({ name, size = 18, className }: LandingIconProps) {
+  const mergedClassName = ["scot-icon", `scot-icon-${name}`, className]
+    .filter(Boolean)
+    .join(" ")
+
   return (
     <svg
       width={size}
@@ -205,7 +209,8 @@ export function LandingIcon({ name, size = 18, className }: LandingIconProps) {
       strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={className}
+      className={mergedClassName}
+      data-icon={name}
       aria-hidden="true"
     >
       {ICON_PATHS[name]}

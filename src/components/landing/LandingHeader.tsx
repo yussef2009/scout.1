@@ -77,8 +77,8 @@ export function LandingHeader({
               setMobileMenuOpen(false)
               onLogoClick()
             }}
-            aria-label="SCOT – Go to Home"
-            title="Go to Home"
+            aria-label={isAr ? "SCOT – الرجوع للرئيسية" : "SCOT – Go to Home"}
+            title={isAr ? "الرجوع للرئيسية" : "Go to Home"}
           >
             <span className="logo-mark" aria-hidden="true">
               <img
@@ -97,7 +97,7 @@ export function LandingHeader({
 
         <nav
           className="desktop-nav scot-landing-nav"
-          aria-label="Product navigation"
+          aria-label={isAr ? "التنقل في المنصة" : "Product navigation"}
         >
           {LANDING_NAV_ITEMS.map((item) => (
             <button
@@ -143,7 +143,7 @@ export function LandingHeader({
                 setAccountMenuOpen((prev) => !prev)
                 setMobileMenuOpen(false)
               }}
-              aria-label="Account options"
+              aria-label={isAr ? "خيارات الحساب" : "Account options"}
               aria-haspopup="menu"
               aria-expanded={accountMenuOpen}
               title={isAr ? "خيارات الحساب والدعم" : "Sign In or Support"}
@@ -161,17 +161,21 @@ export function LandingHeader({
                   className="mobile-account-backdrop"
                   onClick={() => setAccountMenuOpen(false)}
                 />
-                <div className="account-dropdown-panel" role="menu">
+                <div
+                  className="account-dropdown-panel"
+                  role="menu"
+                  data-testid="landing-account-dropdown"
+                >
                   <div className="account-dropdown-guest">
                     <div className="guest-badge-wrap">
                       <LandingIcon name="shield" size={20} />
                     </div>
                     <strong>
-                      {isAr ? "حساب الأداء الرياضي" : "SCOT WORKSPACE ACCESS"}
+                      {isAr ? "حسابك في SCOT" : "SCOT WORKSPACE ACCESS"}
                     </strong>
                     <p>
                       {isAr
-                        ? "سجّل الدخول لتحليل مقاطع الكرة الطائرة، وحفظ التقارير، وإدارة حسابك."
+                        ? "سجّل دخول عشان تحلّل فيديوهات الكرة الطائرة، تحفظ تقاريرك، وتتابع أرقامك."
                         : "Sign in to analyze volleyball clips, save scouting dossiers, and access your workspace."}
                     </p>
                     <button
@@ -184,7 +188,7 @@ export function LandingHeader({
                         onSignIn()
                       }}
                     >
-                      <span>{isAr ? "تسجيل الدخول / انضم" : "SIGN IN / JOIN SCOT"}</span>
+                      <span>{isAr ? "سجّل دخول / اعمل حساب" : "SIGN IN / JOIN SCOT"}</span>
                       <LandingIcon name="arrow" size={13} />
                     </button>
 
@@ -216,8 +220,8 @@ export function LandingHeader({
                       <span>
                         {isAr
                           ? theme === "Light"
-                            ? "المظهر: فاتح (تبديل للداكن)"
-                            : "المظهر: داكن (تبديل للفاتح)"
+                            ? "المظهر: فاتح (حوّل للداكن)"
+                            : "المظهر: داكن (حوّل للفاتح)"
                           : theme === "Light"
                             ? "Theme: Light (Switch to Dark)"
                             : "Theme: Dark (Switch to Light)"}
@@ -247,9 +251,13 @@ export function LandingHeader({
             type="button"
             className={`mobile-tab-btn ${mobileMenuOpen ? "active" : ""}`}
             aria-label={
-              mobileMenuOpen
-                ? "Close navigation menu"
-                : "Open navigation menu"
+              isAr
+                ? mobileMenuOpen
+                  ? "اقفل القائمة"
+                  : "افتح القائمة"
+                : mobileMenuOpen
+                  ? "Close navigation menu"
+                  : "Open navigation menu"
             }
             aria-expanded={mobileMenuOpen}
             onClick={() => {
@@ -274,7 +282,8 @@ export function LandingHeader({
           <div
             className="mobile-tab-panel scot-landing-mobile-panel"
             role="dialog"
-            aria-label="Product navigation menu"
+            aria-label={isAr ? "قائمة التنقل" : "Product navigation menu"}
+            data-testid="landing-mobile-menu-panel"
             dir={isAr ? "rtl" : "ltr"}
           >
             <div className="mobile-tab-panel-header">
@@ -286,7 +295,7 @@ export function LandingHeader({
                 type="button"
                 className="mobile-tab-panel-close"
                 onClick={() => setMobileMenuOpen(false)}
-                aria-label="Close navigation menu"
+                aria-label={isAr ? "اقفل القائمة" : "Close navigation menu"}
               >
                 <LandingIcon name="close" size={14} />
               </button>
@@ -323,7 +332,7 @@ export function LandingHeader({
                 <LandingIcon name="globe" size={14} />
                 <span>
                   {lang === "ar"
-                    ? "اللغة: العربية (التبديل إلى English)"
+                    ? "اللغة: عربي (حوّل للإنجليزي)"
                     : "Language: English (Switch to عربي)"}
                 </span>
               </button>
@@ -337,7 +346,7 @@ export function LandingHeader({
                 }}
               >
                 <LandingIcon name="arrow" size={14} />
-                <span>{isAr ? "تسجيل الدخول / حلّل مجاناً" : "Sign in / Analyze free"}</span>
+                <span>{isAr ? "سجّل دخول / حلّل مجاناً" : "Sign in / Analyze free"}</span>
               </button>
             </div>
           </div>
