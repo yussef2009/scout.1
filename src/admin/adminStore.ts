@@ -1,5 +1,5 @@
-import { supabase, type VerificationRequestRow, recordAdminAuditLog, isAuthorizedAdminOperation } from "../supabase"
-import { STORAGE_KEYS } from "../services/storageKeys"
+// Admin store for Club & Scout registrations, special codes, and audit logs
+import { supabase, type VerificationRequestRow, recordAdminAuditLog } from "../supabase"
 
 export interface AdminRegistration {
   id: string
@@ -22,7 +22,6 @@ export interface AdminRegistration {
   documentType?: string
   documentUrl?: string
   proofFileName?: string
-  updatedAt?: string
 }
 
 export interface SpecialCodeEntry {
@@ -34,8 +33,8 @@ export interface SpecialCodeEntry {
   registrationId?: string
 }
 
-const STORAGE_KEY_REGISTRATIONS = STORAGE_KEYS.ADMIN_REGISTRATIONS
-const STORAGE_KEY_CODES = STORAGE_KEYS.ADMIN_CODES
+const STORAGE_KEY_REGISTRATIONS = "scot_admin_registrations"
+const STORAGE_KEY_CODES = "scot_admin_special_codes"
 
 // Initial preloaded data so the admin portal is immediately functional and demonstrative
 export const INITIAL_REGISTRATIONS: AdminRegistration[] = [
@@ -148,7 +147,7 @@ export async function syncRegistrationsFromSupabase(): Promise<AdminRegistration
         email: p.email || "No email",
         country: p.country || "Egypt",
         city: p.city || "Alexandria",
-        sport: p.sport || "Basketball",
+        sport: p.sport || "Volleyball",
         licenseNumber: row.license_number || p.license_number || undefined,
         phone: row.phone || p.phone || undefined,
         benchmark: row.notes || undefined,
@@ -159,68 +158,13 @@ export async function syncRegistrationsFromSupabase(): Promise<AdminRegistration
         documentType: row.document_type || "Accreditation Badge & License",
         documentUrl: row.document_url || undefined,
         proofFileName: row.proof_file_name || undefined,
-        updatedAt: row.updated_at || row.created_at || undefined,
       }
     })
 
-    // Multi-tab Offline Sync Conflict Resolution:
-    // Prevent stale remote "pending" records from silently overwriting local decisions ("verified" or "rejected")
-    const merged: AdminRegistration[] = []
-    const processedLocalIds = new Set<string>()
-    const processedLocalEmails = new Set<string>()
-
-    for (const remote of converted) {
-      const localMatch = localList.find(
-        (local) => local.id === remote.id || (Boolean(local.email) && local.email === remote.email)
-      )
-
-      if (!localMatch) {
-        merged.push(remote)
-      } else {
-        processedLocalIds.add(localMatch.id)
-        if (localMatch.email) processedLocalEmails.add(localMatch.email)
-
-        const isLocalDecided = localMatch.status === "verified" || localMatch.status === "rejected"
-        const isRemotePending = remote.status === "pending"
-
-        if (isLocalDecided && isRemotePending) {
-          // Local decision takes precedence over stale pending remote row
-          merged.push({
-            ...remote,
-            status: localMatch.status,
-            specialCode: localMatch.specialCode || remote.specialCode,
-            verifiedAt: localMatch.verifiedAt || remote.verifiedAt,
-            notes: localMatch.notes || remote.notes,
-            updatedAt: localMatch.updatedAt || new Date().toISOString(),
-          })
-        } else {
-          // Compare timestamps if available
-          const remoteTime = remote.updatedAt ? new Date(remote.updatedAt).getTime() : 0
-          const localTime = localMatch.updatedAt ? new Date(localMatch.updatedAt).getTime() : 0
-
-          if (localTime > remoteTime && isLocalDecided) {
-            merged.push({
-              ...remote,
-              status: localMatch.status,
-              specialCode: localMatch.specialCode || remote.specialCode,
-              verifiedAt: localMatch.verifiedAt || remote.verifiedAt,
-              notes: localMatch.notes || remote.notes,
-              updatedAt: localMatch.updatedAt,
-            })
-          } else {
-            merged.push({
-              ...remote,
-              specialCode: remote.specialCode || localMatch.specialCode,
-              notes: remote.notes || localMatch.notes,
-            })
-          }
-        }
-      }
-    }
-
-    // Append any local registrations that don't exist remotely at all
+    // Merge supabase items with local fallback items (prevent duplicate by id or email)
+    const merged = [...converted]
     for (const local of localList) {
-      if (!processedLocalIds.has(local.id) && (!local.email || !processedLocalEmails.has(local.email))) {
+      if (!merged.some(m => m.id === local.id || (m.email && m.email === local.email))) {
         merged.push(local)
       }
     }
@@ -233,80 +177,46 @@ export async function syncRegistrationsFromSupabase(): Promise<AdminRegistration
   }
 }
 
-export async function submitClubOrScoutRegistrationAsync(
-  app: Omit<AdminRegistration, "id" | "submittedAt" | "status">
-): Promise<{ success: boolean; data: AdminRegistration; error?: string }> {
+export function submitClubOrScoutRegistration(app: Omit<AdminRegistration, "id" | "submittedAt" | "status">): AdminRegistration {
   const all = getAdminRegistrations()
   const randomNum = Math.floor(100 + Math.random() * 900)
   const id = `REG-2026-${app.role.toUpperCase()}-${randomNum}`
-  const nowIso = new Date().toISOString()
   const newReg: AdminRegistration = {
     ...app,
     id,
     submittedAt: "Just now",
     status: "pending",
-    updatedAt: nowIso,
   }
   const updated = [newReg, ...all]
-  saveAdminRegistrations(updated)
+  saveAdminRegistrations(updated);
 
-  let remoteError: string | undefined
-
-  try {
-    let profileId = app.profileId
-    if (!profileId && app.email) {
-      const { data } = await supabase.from("profiles").select("id").eq("email", app.email).maybeSingle()
-      if (data?.id) profileId = data.id
-    }
-
-    if (profileId) {
-      const { error } = await supabase.from("verification_requests").insert({
-        profile_id: profileId,
-        role: app.role,
-        organization_name: app.name,
-        license_number: app.licenseNumber,
-        phone: app.phone,
-        document_type: app.documentType || "Accreditation Badge & License",
-        proof_file_name: app.proofFileName || "credential_proof.pdf",
-        notes: app.benchmark,
-        status: "pending",
-      })
-      if (error) {
-        remoteError = error.message
+  // Asynchronously push to Supabase verification_requests
+  (async () => {
+    try {
+      // Find matching profile if available
+      let profileId = app.profileId
+      if (!profileId && app.email) {
+        const { data } = await supabase.from("profiles").select("id").eq("email", app.email).maybeSingle()
+        if (data?.id) profileId = data.id
       }
+
+      if (profileId) {
+        await supabase.from("verification_requests").insert({
+          profile_id: profileId,
+          role: app.role,
+          organization_name: app.name,
+          license_number: app.licenseNumber,
+          phone: app.phone,
+          document_type: app.documentType || "Accreditation Badge & License",
+          proof_file_name: app.proofFileName || "credential_proof.pdf",
+          notes: app.benchmark,
+          status: "pending",
+        })
+      }
+    } catch (e) {
+      console.warn("Async Supabase request dispatch ignored:", e)
     }
-  } catch (err: any) {
-    remoteError = err?.message || "Failed to push verification request to database"
-  }
-
-  return {
-    success: true,
-    data: newReg,
-    ...(remoteError ? { error: remoteError } : {}),
-  }
-}
-
-export function submitClubOrScoutRegistration(
-  app: Omit<AdminRegistration, "id" | "submittedAt" | "status">
-): AdminRegistration {
-  const all = getAdminRegistrations()
-  const randomNum = Math.floor(100 + Math.random() * 900)
-  const id = `REG-2026-${app.role.toUpperCase()}-${randomNum}`
-  const nowIso = new Date().toISOString()
-  const newReg: AdminRegistration = {
-    ...app,
-    id,
-    submittedAt: "Just now",
-    status: "pending",
-    updatedAt: nowIso,
-  }
-  const updated = [newReg, ...all]
-  saveAdminRegistrations(updated)
-
-  // Asynchronously push to Supabase with proper rejection handling
-  submitClubOrScoutRegistrationAsync(app).catch((e) => {
-    console.warn("Async Supabase request dispatch ignored:", e)
-  })
+  })()
 
   return newReg
 }
@@ -318,112 +228,16 @@ export function generateSpecialCode(role: "Club" | "Scout", entityName?: string)
   return `${prefix}-${randNum}-${letters}`
 }
 
-export async function verifyAndApproveRegistrationAsync(
-  id: string,
-  notes?: string,
-  adminEmail?: string
-): Promise<{ success: boolean; code?: string; reg?: AdminRegistration; error?: string }> {
-  const all = getAdminRegistrations()
-  const target = all.find((r) => r.id === id)
-  if (!target) {
-    return { success: false, error: "Registration not found." }
-  }
-
-  const issuedCode = target.specialCode || generateSpecialCode(target.role, target.name)
-  const nowIso = new Date().toISOString()
-  const updated: AdminRegistration[] = all.map((r) => {
-    if (r.id !== id) return r
-    return {
-      ...r,
-      status: "verified",
-      specialCode: issuedCode,
-      verifiedAt: "Just now",
-      updatedAt: nowIso,
-      notes: notes || "Verified and issued cryptographic access credentials by Scot Administration.",
-    }
-  })
-  saveAdminRegistrations(updated)
-
-  // Store in special code registry
-  addSpecialCode({
-    code: issuedCode,
-    role: target.role,
-    issuedTo: target.name,
-    issuedAt: "Just now",
-    status: "active",
-    registrationId: id,
-  })
-
-  let remoteError: string | undefined
-
-  try {
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
-    if (isUuid) {
-      const { error: vError } = await supabase
-        .from("verification_requests")
-        .update({
-          status: "approved",
-          admin_feedback: notes || "Approved by Scot Admin",
-          reviewed_at: nowIso,
-        })
-        .eq("id", id)
-      if (vError) remoteError = vError.message
-    }
-
-    let targetProfileId = target.profileId
-    if (!targetProfileId && target.email) {
-      const { data } = await supabase.from("profiles").select("id").eq("email", target.email).maybeSingle()
-      if (data?.id) targetProfileId = data.id
-    }
-
-    if (targetProfileId) {
-      const { error: pError } = await supabase
-        .from("profiles")
-        .update({
-          is_verified: true,
-          status: "active",
-          role: target.role === "Club" ? "Club" : "Scout",
-        })
-        .eq("id", targetProfileId)
-      if (pError) remoteError = remoteError ? `${remoteError}; ${pError.message}` : pError.message
-    }
-
-    await recordAdminAuditLog({
-      action: "APPROVE_ACCREDITATION",
-      target_type: "verification_request",
-      target_id: id,
-      admin_email: adminEmail || "admin@scot.io",
-      details: {
-        organization: target.name,
-        role: target.role,
-        issuedCode,
-        notes,
-      },
-    })
-  } catch (e: any) {
-    remoteError = e?.message || "Failed to synchronize approval to database"
-  }
-
-  const updatedTarget = updated.find((r) => r.id === id)
-  return {
-    success: true,
-    code: issuedCode,
-    reg: updatedTarget,
-    ...(remoteError ? { error: remoteError } : {}),
-  }
-}
-
 export function verifyAndApproveRegistration(
   id: string,
   notes?: string,
   adminEmail?: string
-): { success: boolean; code?: string; reg?: AdminRegistration; error?: string } {
+): { success: boolean; code?: string; reg?: AdminRegistration } {
   const all = getAdminRegistrations()
   const target = all.find((r) => r.id === id)
-  if (!target) return { success: false, error: "Registration not found." }
+  if (!target) return { success: false }
 
   const issuedCode = target.specialCode || generateSpecialCode(target.role, target.name)
-  const nowIso = new Date().toISOString()
   const updated: AdminRegistration[] = all.map((r) => {
     if (r.id !== id) return r
     return {
@@ -431,7 +245,6 @@ export function verifyAndApproveRegistration(
       status: "verified",
       specialCode: issuedCode,
       verifiedAt: "Just now",
-      updatedAt: nowIso,
       notes: notes || "Verified and issued cryptographic access credentials by Scot Administration.",
     }
   })
@@ -445,99 +258,105 @@ export function verifyAndApproveRegistration(
     issuedAt: "Just now",
     status: "active",
     registrationId: id,
-  })
+  });
 
-  // Synchronize in background with explicit rejection guard
-  verifyAndApproveRegistrationAsync(id, notes, adminEmail).catch((e) => {
-    console.warn("Async Supabase approval sync exception:", e)
-  })
+  // Sync to Supabase in background
+  (async () => {
+    try {
+      // If id is UUID, update verification_requests
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+      if (isUuid) {
+        await supabase
+          .from("verification_requests")
+          .update({
+            status: "approved",
+            admin_feedback: notes || "Approved by Scot Admin",
+            reviewed_at: new Date().toISOString(),
+          })
+          .eq("id", id)
+      }
+
+      // If target has profileId or we find profile by email, mark is_verified = true
+      let targetProfileId = target.profileId
+      if (!targetProfileId && target.email) {
+        const { data } = await supabase.from("profiles").select("id").eq("email", target.email).maybeSingle()
+        if (data?.id) targetProfileId = data.id
+      }
+
+      if (targetProfileId) {
+        await supabase
+          .from("profiles")
+          .update({
+            is_verified: true,
+            status: "active",
+            role: target.role === "Club" ? "Club" : "Scout",
+          })
+          .eq("id", targetProfileId)
+      }
+
+      await recordAdminAuditLog({
+        action: "APPROVE_ACCREDITATION",
+        target_type: "verification_request",
+        target_id: id,
+        admin_email: adminEmail || "admin@scot.io",
+        details: {
+          organization: target.name,
+          role: target.role,
+          issuedCode,
+          notes,
+        },
+      })
+    } catch (e) {
+      console.warn("Async Supabase approval sync exception:", e)
+    }
+  })()
 
   return { success: true, code: issuedCode, reg: updated.find((r) => r.id === id) }
-}
-
-export async function rejectRegistrationAsync(
-  id: string,
-  reason?: string,
-  adminEmail?: string
-): Promise<{ success: boolean; data?: AdminRegistration; error?: string }> {
-  const all = getAdminRegistrations()
-  const target = all.find((r) => r.id === id)
-  if (!target) {
-    return { success: false, error: "Registration not found." }
-  }
-
-  const nowIso = new Date().toISOString()
-  const updated = all.map((r) => {
-    if (r.id !== id) return r
-    return {
-      ...r,
-      status: "rejected" as const,
-      updatedAt: nowIso,
-      notes: reason || "Credentials could not be verified with sporting regulatory body.",
-    }
-  })
-  saveAdminRegistrations(updated)
-
-  let remoteError: string | undefined
-
-  try {
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
-    if (isUuid) {
-      const { error } = await supabase
-        .from("verification_requests")
-        .update({
-          status: "rejected",
-          admin_feedback: reason || "Credentials could not be verified",
-          reviewed_at: nowIso,
-        })
-        .eq("id", id)
-      if (error) remoteError = error.message
-    }
-
-    await recordAdminAuditLog({
-      action: "REJECT_ACCREDITATION",
-      target_type: "verification_request",
-      target_id: id,
-      admin_email: adminEmail || "admin@scot.io",
-      details: {
-        organization: target?.name,
-        role: target?.role,
-        reason,
-      },
-    })
-  } catch (e: any) {
-    remoteError = e?.message || "Failed to synchronize rejection to database"
-  }
-
-  const updatedTarget = updated.find((r) => r.id === id)
-  return {
-    success: true,
-    data: updatedTarget,
-    ...(remoteError ? { error: remoteError } : {}),
-  }
 }
 
 export function rejectRegistration(id: string, reason?: string, adminEmail?: string): boolean {
   const all = getAdminRegistrations()
   const target = all.find((r) => r.id === id)
-  if (!target) return false
-
-  const nowIso = new Date().toISOString()
   const updated = all.map((r) => {
     if (r.id !== id) return r
     return {
       ...r,
       status: "rejected" as const,
-      updatedAt: nowIso,
       notes: reason || "Credentials could not be verified with sporting regulatory body.",
     }
   })
-  saveAdminRegistrations(updated)
+  saveAdminRegistrations(updated);
 
-  // Synchronize in background with explicit rejection guard
-  rejectRegistrationAsync(id, reason, adminEmail).catch((e) => {
-    console.warn("Async Supabase rejection sync exception:", e)
-  })
+  // Sync to Supabase in background
+  (async () => {
+    try {
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+      if (isUuid) {
+        await supabase
+          .from("verification_requests")
+          .update({
+            status: "rejected",
+            admin_feedback: reason || "Credentials could not be verified",
+            reviewed_at: new Date().toISOString(),
+          })
+          .eq("id", id)
+      }
+
+      await recordAdminAuditLog({
+        action: "REJECT_ACCREDITATION",
+        target_type: "verification_request",
+        target_id: id,
+        admin_email: adminEmail || "admin@scot.io",
+        details: {
+          organization: target?.name,
+          role: target?.role,
+          reason,
+        },
+      })
+    } catch (e) {
+      console.warn("Async Supabase rejection sync exception:", e)
+    }
+  })()
 
   return true
 }
