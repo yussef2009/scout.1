@@ -43,6 +43,7 @@ import {
 import AdminPortalPage from "./admin/AdminPortalPage"
 import PlansPage from "./plans/PlansPage"
 import HomeHero from "./components/HomeHero"
+import LandingHeader from "./components/landing/LandingHeader"
 import SupportModal from "./components/SupportModal"
 import SearchExpand from "./components/SearchExpand"
 import Search3DPopover from "./components/Search3DPopover"
@@ -9144,7 +9145,9 @@ const genericMetrics = [
   { label: "Consistency", value: "89", unit: "/100", delta: "+2.3%" },
 ]
 
-function App() {
+function App({
+  initialAuthenticated = false,
+}: { initialAuthenticated?: boolean } = {}) {
   const [sport, setSport] = useState("Basketball")
   const [showSportsMenu, setShowSportsMenu] = useState(false)
   const [hoveredSport, setHoveredSport] = useState<string | null>(null)
@@ -9153,7 +9156,8 @@ function App() {
   const [query, setQuery] = useState("")
   const [role, setRole] = useState("Player")
   const [authOpen, setAuthOpen] = useState(false)
-  const [authenticated, setAuthenticated] = useState(false)
+  const initialAuthenticatedRef = useRef(initialAuthenticated)
+  const [authenticated, setAuthenticated] = useState(initialAuthenticated)
   const [userName, setUserName] = useState("Omar Khalil")
   const [userEmail, setUserEmail] = useState("")
   const [supabaseUser, setSupabaseUser] = useState<SupabaseUser | null>(null)
@@ -9773,13 +9777,18 @@ function App() {
       setAuthReady(true)
       setAuthError("")
       setSupabaseUser(user)
-      setAuthenticated(Boolean(user))
-      setProfileLoaded(false)
       if (!user) {
+        if (initialAuthenticatedRef.current) {
+          setUserEmail("")
+          return
+        }
+        setAuthenticated(false)
         setUserEmail("")
         setApiKey("")
         return
       }
+      setAuthenticated(true)
+      setProfileLoaded(false)
       setUserEmail(user.email ?? "")
 
       try {
@@ -10060,6 +10069,7 @@ function App() {
   }
 
   const completeAuth = (mode: AuthMode) => {
+    setAuthenticated(true)
     setAuthOpen(false)
     if (pendingAnalyzeAfterAuth) {
       setPendingAnalyzeAfterAuth(false)
@@ -10077,15 +10087,15 @@ function App() {
   }
 
   const handleSignOut = async () => {
+    initialAuthenticatedRef.current = false
     clearActiveAdminSession()
     setActiveAdmin(null)
+    setAuthenticated(false)
     setApiKey("")
+    setView("Home")
     try {
       localStorage.removeItem("scoutai_gemini_key")
     } catch {}
-    if (view === "Admin") {
-      setView("Home")
-    }
     if (!supabase) return
     const { error } = await supabase.auth.signOut()
     if (error) setAuthError(`Could not sign out: ${error.message}`)
@@ -10177,6 +10187,8 @@ function App() {
     }
   }, [view])
 
+  const isPublicLanding = !authenticated && !isAdminLoggedIn
+
   return (
     <main
       className={themeClass}
@@ -10190,9 +10202,83 @@ function App() {
       }
     >
       <SportBackground sport={sport} theme={theme} />
-      {view !== "Admin" && (
+      {isPublicLanding ? (
         <>
-          <header className="topbar">
+          <LandingHeader
+            lang={lang}
+            onToggleLang={toggleLanguage}
+            theme={theme}
+            onToggleTheme={() =>
+              setTheme((prev) => (prev === "Light" ? "Dark" : "Light"))
+            }
+            onSignIn={() => openAuthDialog("Sign in")}
+            onOpenSupport={openSupport}
+            onLogoClick={() => {
+              setView("Home")
+              window.scrollTo({ top: 0, behavior: "smooth" })
+            }}
+          />
+          {authError && (
+            <div className="analysis-error" role="alert">
+              {authError}
+            </div>
+          )}
+          <div
+            className="page-shell scot-home-shell"
+            id="home-landing"
+            data-testid="home-landing-page"
+          >
+            <HomeHero lang={lang} onAnalyzeFree={handleAnalyzeFree} />
+          </div>
+          <footer
+            className="scot-landing-footer"
+            dir={lang === "ar" ? "rtl" : "ltr"}
+          >
+            <Logo
+              onClick={() => {
+                setView("Home")
+                window.scrollTo({ top: 0, behavior: "smooth" })
+              }}
+            />
+            <span>
+              {lang === "ar"
+                ? "ذكاء تحليل فيديو الكرة الطائرة · مصمم للاعبين والمدربين والكشافين"
+                : "VOLLEYBALL VIDEO INTELLIGENCE · BUILT FOR PLAYERS, COACHES & SCOUTS"}
+            </span>
+            <small>© 2026 SCOT</small>
+          </footer>
+          {authOpen && (
+            <AuthModal
+              initialMode={authInitialMode}
+              onClose={() => {
+                setAuthOpen(false)
+                setPendingAnalyzeAfterAuth(false)
+              }}
+              onEmailAuth={handleEmailAuth}
+              onOAuth={handleOAuth}
+              onAuthenticated={completeAuth}
+              onAdminAuthenticated={(admin) => {
+                setActiveAdmin(admin)
+                setPendingAnalyzeAfterAuth(false)
+                setView("Admin")
+                setAuthOpen(false)
+              }}
+            />
+          )}
+          <SupportModal
+            isOpen={supportOpen}
+            onClose={() => setSupportOpen(false)}
+            lang={lang}
+            userEmail={userEmail}
+            userRole={role}
+          />
+          <SpeedInsights />
+        </>
+      ) : (
+        <>
+          {view !== "Admin" && (
+            <>
+              <header className="topbar">
         <div className="topbar-left">
           <Logo
             onClick={() => {
@@ -11820,6 +11906,8 @@ function App() {
         </div>
       )}
       <SpeedInsights />
+        </>
+      )}
     </main>
   )
 }
