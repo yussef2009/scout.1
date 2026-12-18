@@ -117,10 +117,11 @@ export interface NotificationItem {
   badge?: string
 }
 
-export type IconName = "bolt" | "search" | "chevron" | "location" | "trend" | "play" | "close" | "google" | "facebook" | "arrow" | "shield" | "menu" | "video" | "camera" | "home" | "chart" | "user" | "settings" | "activity" | "cpu" | "wifi" | "bell"
+export type IconName = "bolt" | "search" | "chevron" | "location" | "trend" | "play" | "close" | "google" | "facebook" | "arrow" | "shield" | "menu" | "video" | "camera" | "home" | "chart" | "user" | "settings" | "activity" | "cpu" | "wifi" | "bell" | "refresh"
 
 export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, React.ReactNode> = {
+    refresh: <path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5" />,
     bolt: (
       <path
         d="M13 2 4.8 13h6.4L10 22l8.2-11h-6.4L13 2Z"
