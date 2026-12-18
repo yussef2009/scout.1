@@ -12,12 +12,17 @@ import {
   HOW_IT_WORKS_STEPS,
   LANDING_PRICING_PLANS,
   ROLE_CARDS,
+  type LandingPricingPlan,
 } from "./landing/landingData"
 import { VolleyballHeroShowcase } from "./landing/VolleyballHeroShowcase"
 
 export interface HomeHeroProps {
   lang: "en" | "ar"
   onAnalyzeFree: () => void
+  onSelectPlan?: (
+    planId: LandingPricingPlan["id"],
+    billingCycle: "monthly" | "annual",
+  ) => void
   onOpenDashboard?: () => void
   onOpenPricing?: () => void
 }
@@ -25,6 +30,7 @@ export interface HomeHeroProps {
 export function HomeHero({
   lang,
   onAnalyzeFree,
+  onSelectPlan,
   onOpenDashboard,
   onOpenPricing,
 }: HomeHeroProps) {
@@ -79,6 +85,9 @@ export function HomeHero({
       onOpenPricing()
       return
     }
+    try {
+      window.history.replaceState(null, "", "#pricing")
+    } catch {}
     const target = document.getElementById("pricing")
     if (target && typeof target.scrollIntoView === "function") {
       target.scrollIntoView({
@@ -249,7 +258,7 @@ export function HomeHero({
                 <span className="scot-landing-feature-icon">
                   <LandingIcon name={item.icon} size={18} />
                 </span>
-                <span className="scot-landing-metric-badge" dir={isAr ? "auto" : "ltr"}>
+                <span className="scot-landing-metric-badge" dir={isAr ? "rtl" : "ltr"}>
                   {isAr ? item.badgeAr : item.badgeEn}
                 </span>
               </div>
@@ -257,8 +266,10 @@ export function HomeHero({
               <span className="scot-landing-metric-label">
                 {isAr ? item.labelAr : item.labelEn}
               </span>
-              <strong className="scot-landing-metric-value">
-                {isAr ? item.valueAr : item.valueEn}{" "}
+              <strong className="scot-landing-metric-value" dir={isAr ? "rtl" : "ltr"}>
+                <bdi dir={isAr ? "auto" : "ltr"}>
+                  {isAr ? item.valueAr : item.valueEn}
+                </bdi>{" "}
                 <small>{isAr ? item.unitAr : item.unitEn}</small>
               </strong>
               <p className="scot-landing-metric-detail">
@@ -508,7 +519,10 @@ export function HomeHero({
                 </div>
 
                 <div className="scot-pricing-amount-row">
-                  <strong className="scot-pricing-amount" dir="ltr">
+                  <strong
+                    className="scot-pricing-amount"
+                    dir={currency === "USD" ? "ltr" : isAr ? "rtl" : "ltr"}
+                  >
                     {currency === "USD"
                       ? `$${amount.toLocaleString("en-US")}`
                       : isAr
@@ -535,7 +549,11 @@ export function HomeHero({
                       : "outline-button scot-pricing-cta-secondary"
                   }
                   data-testid={`pricing-cta-${plan.id.toLowerCase().replace(/\s+/g, "-")}`}
-                  onClick={onAnalyzeFree}
+                  onClick={() =>
+                    onSelectPlan
+                      ? onSelectPlan(plan.id, billingCycle)
+                      : onAnalyzeFree()
+                  }
                 >
                   <span>{isAr ? plan.ctaAr : plan.ctaEn}</span>
                   <LandingIcon name="arrow" size={14} />
