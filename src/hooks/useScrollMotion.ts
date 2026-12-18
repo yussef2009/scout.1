@@ -179,3 +179,66 @@ export function useSubtleParallax<T extends HTMLElement = HTMLElement>(
 
   return { ref, reducedMotion }
 }
+
+/**
+ * Tracks normalized vertical document scroll progress in `[0, 1]` throttled with `requestAnimationFrame`,
+ * returning `0` and detaching listeners when `prefers-reduced-motion: reduce` or `disabled` is active.
+ */
+export function useScrollProgress(disabled = false): number {
+  const reducedMotion = usePrefersReducedMotion()
+  const [progress, setProgress] = useState(0)
+
+  useEffect(() => {
+    if (reducedMotion || disabled || typeof window === "undefined" || typeof document === "undefined") {
+      setProgress(0)
+      return
+    }
+
+    const computeProgress = () => {
+      const docEl = document.documentElement
+      const scrollTop = window.scrollY ?? docEl.scrollTop ?? 0
+      const scrollHeight = docEl.scrollHeight ?? 0
+      const clientHeight = window.innerHeight || docEl.clientHeight || 0
+      const maxScroll = Math.max(0, scrollHeight - clientHeight)
+      if (maxScroll <= 0) {
+        setProgress(0)
+        return
+      }
+      const next = Math.max(0, Math.min(1, scrollTop / maxScroll))
+      setProgress(Math.round(next * 1000) / 1000)
+    }
+
+    computeProgress()
+
+    let rafId: number | null = null
+    const scheduleUpdate = () => {
+      if (rafId !== null) return
+      if (typeof window.requestAnimationFrame === "function") {
+        let syncExecuted = false
+        const id = window.requestAnimationFrame(() => {
+          syncExecuted = true
+          rafId = null
+          computeProgress()
+        })
+        if (!syncExecuted) {
+          rafId = id
+        }
+      } else {
+        computeProgress()
+      }
+    }
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true })
+    window.addEventListener("resize", scheduleUpdate, { passive: true })
+
+    return () => {
+      if (rafId !== null && typeof window.cancelAnimationFrame === "function") {
+        window.cancelAnimationFrame(rafId)
+      }
+      window.removeEventListener("scroll", scheduleUpdate)
+      window.removeEventListener("resize", scheduleUpdate)
+    }
+  }, [reducedMotion, disabled])
+
+  return reducedMotion || disabled ? 0 : progress
+}
