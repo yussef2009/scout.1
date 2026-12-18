@@ -30,12 +30,6 @@ const FAQ_ITEMS: FaqItem[] = [
     aAr: "محرك التحليل البصري بيستخرج فريمات الارتقاء والذروة والهبوط محلياً في المتصفح وبعدها بيحسب المؤشرات الحيوية وتوزيع مناطق الملعب بدقة.",
   },
   {
-    qEn: "How do I pair an ESP32 / MPU6050 wearable motion sensor?",
-    qAr: "إزاي أربط سنسور الحركة ESP32 / MPU6050؟",
-    aEn: "Open the Wearable tab and choose USB Web Serial (Chrome or Edge on desktop) or Wi-Fi telemetry mode to stream live acceleration and jump impulse data.",
-    aAr: "افتح تبويب أجهزة الاستشعار واختار الربط عبر USB Web Serial في Chrome أو Edge، أو وضع Wi-Fi لبث بيانات التسارع والقفز مباشرة.",
-  },
-  {
     qEn: "How do Club and Scout verification codes work?",
     qAr: "إزاي بتشتغل أكواد اعتماد الأندية والكشافين؟",
     aEn: "Clubs and licensed scouts submit an accreditation request during registration. Once approved by an administrator, your Special Code unlocks verified scouting badges.",
@@ -46,7 +40,7 @@ const FAQ_ITEMS: FaqItem[] = [
 const TOPICS = [
   { value: "video", en: "Video Analysis & Uploads", ar: "تحليل الفيديو والرفع" },
   { value: "billing", en: "Account, Sign-in & Plans", ar: "الحساب والباقات" },
-  { value: "wearable", en: "Wearable Sensor (ESP32)", ar: "سنسور الحركة (ESP32)" },
+  { value: "technical", en: "Technical Issue & Support", ar: "مشكلة تقنية أو استفسار عام" },
   { value: "verification", en: "Club / Scout Verification", ar: "اعتماد الأندية والكشافين" },
 ] as const
 
@@ -60,10 +54,18 @@ export function SupportModal({
 }: SupportModalProps) {
   const isAr = lang === "ar"
   const [openFaq, setOpenFaq] = useState<number | null>(0)
+  const [contactEmail, setContactEmail] = useState(userEmail || "")
   const [topic, setTopic] = useState<string>("video")
   const [message, setMessage] = useState("")
   const [error, setError] = useState("")
   const [ticketRef, setTicketRef] = useState<string | null>(null)
+  const [submittedEmail, setSubmittedEmail] = useState("")
+
+  useEffect(() => {
+    if (isOpen && userEmail) {
+      setContactEmail((prev) => prev || userEmail)
+    }
+  }, [isOpen, userEmail])
 
   useEffect(() => {
     if (!isOpen) return
@@ -81,6 +83,15 @@ export function SupportModal({
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     setError("")
+    const cleanEmail = contactEmail.trim()
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError(
+        isAr
+          ? "من فضلك اكتب بريد إلكتروني صحيح عشان نقدر نرد عليك."
+          : "Please enter a valid email address so our team can reply.",
+      )
+      return
+    }
     const trimmed = message.trim()
     if (!trimmed) {
       setError(
@@ -91,6 +102,7 @@ export function SupportModal({
       return
     }
     const randomCode = Math.floor(1000 + Math.random() * 9000)
+    setSubmittedEmail(cleanEmail)
     setTicketRef(`SCOT-SUP-${randomCode}`)
     setMessage("")
   }
@@ -261,9 +273,18 @@ export function SupportModal({
                 </span>
               </div>
               <p>
-                {isAr
-                  ? `رقم المتابعة: ${ticketRef}. فريق SCOT هيرد عليك على ${userEmail || "إيميلك المسجل"}.`
-                  : `Reference ID: ${ticketRef}. Our team will follow up via ${userEmail || "your account email"}.`}
+                {isAr ? (
+                  <>
+                    رقم المتابعة: <bdi dir="ltr">{ticketRef}</bdi>. فريق{" "}
+                    <bdi dir="ltr">SCOT</bdi> هيرد عليك على{" "}
+                    <bdi dir="ltr">{submittedEmail}</bdi>.
+                  </>
+                ) : (
+                  <>
+                    Reference ID: <bdi dir="ltr">{ticketRef}</bdi>. Our team
+                    will follow up via <bdi dir="ltr">{submittedEmail}</bdi>.
+                  </>
+                )}
               </p>
               <button
                 type="button"
@@ -275,6 +296,23 @@ export function SupportModal({
             </div>
           ) : (
             <form className="support-form" onSubmit={handleSubmit} noValidate>
+              <label className="field-label">
+                {isAr ? "البريد الإلكتروني" : "EMAIL ADDRESS"}
+                <input
+                  type="email"
+                  dir="ltr"
+                  autoComplete="email"
+                  required
+                  value={contactEmail}
+                  onChange={(event) => {
+                    setContactEmail(event.target.value)
+                    if (error) setError("")
+                  }}
+                  placeholder="name@example.com"
+                  data-testid="support-email-input"
+                />
+              </label>
+
               <label className="field-label">
                 {isAr ? "الموضوع" : "TOPIC"}
                 <select
