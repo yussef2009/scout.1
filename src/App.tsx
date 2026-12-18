@@ -10242,7 +10242,7 @@ function App({
             />
             <span>
               {lang === "ar"
-                ? "ذكاء تحليل فيديو الكرة الطائرة · مصمم للاعبين والمدربين والكشافين"
+                ? "تحليل فيديوهات الكرة الطائرة بالذكاء الاصطناعي · للاعبين والمدربين والكشافين"
                 : "VOLLEYBALL VIDEO INTELLIGENCE · BUILT FOR PLAYERS, COACHES & SCOUTS"}
             </span>
             <small>© 2026 SCOT</small>

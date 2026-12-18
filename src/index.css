@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 @import 'tailwindcss';
 
 :root {
@@ -19058,6 +19058,278 @@ html[dir="rtl"] .mobile-tab-link-icon {
   color: #475569;
 }
 
+/* ==========================================================================
+   SCOT LANDING: ARABIC TYPOGRAPHY, RTL, MOBILE 360/390 & MOTION POLISH
+   ========================================================================== */
+.scot-home-shell,
+.scot-landing {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.scot-hero > *,
+.scot-landing-section > *,
+.scot-showcase-card,
+.scot-landing-metric-card,
+.scot-how-step,
+.scot-landing-role-card,
+.scot-pricing-card {
+  min-width: 0;
+}
+
+.scot-pricing-header-row .scot-landing-section-header {
+  margin-bottom: 0;
+}
+
+.scot-showcase-metric strong,
+.scot-landing-metric-value,
+.scot-pricing-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Arabic (Cairo) Typography & Letter-Spacing Normalization */
+.scot-landing[dir="rtl"],
+.scot-landing-header[dir="rtl"],
+.scot-landing-mobile-panel[dir="rtl"],
+.scot-landing-footer[dir="rtl"],
+.support-modal[dir="rtl"] {
+  font-family: 'Cairo', 'Inter', sans-serif;
+}
+
+.scot-landing[dir="rtl"] .scot-hero-eyebrow,
+.scot-landing[dir="rtl"] .scot-hero-title,
+.scot-landing[dir="rtl"] .scot-landing-heading,
+.scot-landing[dir="rtl"] .scot-landing-metric-label,
+.scot-landing[dir="rtl"] .scot-how-step-title,
+.scot-landing[dir="rtl"] .scot-how-step-meta,
+.scot-landing[dir="rtl"] .scot-landing-role-kicker,
+.scot-landing[dir="rtl"] .scot-landing-role-title,
+.scot-landing[dir="rtl"] .scot-pricing-title,
+.scot-landing[dir="rtl"] .scot-pricing-badge,
+.scot-landing[dir="rtl"] .scot-landing-metric-badge,
+.scot-landing[dir="rtl"] .scot-showcase-hud-title,
+.scot-landing[dir="rtl"] .scot-showcase-hud-badge,
+.scot-landing[dir="rtl"] .scot-segmented-toggle button,
+.scot-landing[dir="rtl"] .scot-pricing-cta,
+.scot-landing[dir="rtl"] .scot-pricing-cta-secondary,
+.scot-landing[dir="rtl"] .scot-hero-cta,
+.scot-landing[dir="rtl"] .scot-hero-secondary-cta,
+.scot-landing[dir="rtl"] .scot-hero-pricing-cta,
+.scot-landing-header[dir="rtl"] .scot-landing-nav button,
+.scot-landing-header[dir="rtl"] .scot-landing-lang-btn,
+.scot-landing-header[dir="rtl"] .scot-landing-signin-btn,
+.scot-landing-header[dir="rtl"] .account-dropdown-guest strong,
+.scot-landing-mobile-panel[dir="rtl"] .mobile-tab-panel-title,
+.scot-landing-mobile-panel[dir="rtl"] .mobile-tab-link-name,
+.scot-landing-mobile-panel[dir="rtl"] .mobile-tab-action-btn,
+.scot-landing-footer[dir="rtl"] > span,
+.support-modal[dir="rtl"] .eyebrow,
+.support-modal[dir="rtl"] h2,
+.support-modal[dir="rtl"] .support-section-heading,
+.support-modal[dir="rtl"] .support-faq-trigger,
+.support-modal[dir="rtl"] .field-label {
+  font-family: 'Cairo', 'Inter', sans-serif;
+  letter-spacing: 0 !important;
+  text-transform: none;
+}
+
+.scot-hero[dir="rtl"] .scot-hero-title {
+  line-height: 1.24;
+}
+
+.scot-landing[dir="rtl"] .scot-landing-heading {
+  line-height: 1.32;
+}
+
+.scot-landing[dir="rtl"] .scot-hero-lead,
+.scot-landing[dir="rtl"] .scot-landing-subheading {
+  line-height: 1.75;
+}
+
+/* Systematic RTL Directional Mirroring & Positioning */
+[dir="rtl"] .scot-icon-arrow {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .scot-hero-cta:hover .scot-icon-arrow,
+[dir="rtl"] .scot-hero-pricing-cta:hover .scot-icon-arrow,
+[dir="rtl"] .scot-pricing-cta:hover .scot-icon-arrow,
+[dir="rtl"] .scot-pricing-cta-secondary:hover .scot-icon-arrow {
+  transform: scaleX(-1) translateX(3px);
+}
+
+.scot-landing-header[dir="rtl"] .account-dropdown-panel {
+  left: 0;
+  right: auto;
+}
+
+.scot-landing-header .account-dropdown-item {
+  min-height: 44px;
+  text-align: start;
+  font-size: 13px;
+}
+
+.scot-landing-header[dir="rtl"] .account-dropdown-item:hover {
+  transform: translateX(-2px);
+}
+
+.scot-landing-mobile-panel[dir="rtl"] {
+  left: 16px;
+  right: auto;
+}
+
+.scot-landing-mobile-panel[dir="rtl"] .mobile-tab-link {
+  text-align: start;
+}
+
+.scot-landing-mobile-panel[dir="rtl"] .mobile-tab-link-icon {
+  margin: 0;
+}
+
+.scot-landing-mobile-panel[dir="rtl"] .mobile-tab-link:hover {
+  transform: translateX(-2px);
+}
+
+.scot-landing-footer .logo {
+  transform-origin: center;
+}
+
+.scot-landing-footer > small {
+  margin-left: 0;
+  margin-inline-start: auto;
+}
+
+/* Landing Touch Targets (>= 44px) & Control Spacing */
+.scot-landing-header .logo-btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.scot-landing-lang-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.scot-landing-header .header-account-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 10px 4px 4px;
+}
+
+.scot-landing-header .mobile-tab-btn {
+  min-height: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+}
+
+.scot-landing-mobile-panel .mobile-tab-panel-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.scot-landing-mobile-panel .mobile-tab-link {
+  min-height: 48px;
+  padding: 10px 12px;
+  text-align: start;
+}
+
+.scot-landing-mobile-panel .mobile-tab-action-btn {
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.scot-segmented-toggle {
+  gap: 6px;
+}
+
+.scot-segmented-toggle button {
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+.scot-pricing-cta,
+.scot-pricing-cta-secondary {
+  min-height: 46px;
+}
+
+.support-modal .support-close-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.support-modal-header {
+  padding-right: 0;
+  padding-inline-end: 52px;
+}
+
+.support-modal[dir="rtl"] .support-modal-header {
+  padding-left: 0;
+  padding-right: 0;
+  padding-inline-end: 52px;
+}
+
+/* Subtle GPU-Composited Micro-Motion & Tactile States */
+@keyframes scotApexPulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes scotLiveBreath {
+  0%, 100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.scot-apex-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scotApexPulse 2.6s ease-in-out infinite;
+}
+
+.scot-showcase-live-dot {
+  animation: scotLiveBreath 2.4s ease-in-out infinite;
+}
+
+.scot-pricing-cta,
+.scot-pricing-cta-secondary,
+.scot-segmented-toggle button,
+.scot-landing-mobile-panel .mobile-tab-link,
+.scot-landing-mobile-panel .mobile-tab-action-btn,
+.scot-icon-arrow {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 180ms ease,
+              border-color 180ms ease,
+              color 180ms ease,
+              filter 180ms ease;
+}
+
+.scot-pricing-cta:active,
+.scot-pricing-cta-secondary:active,
+.scot-segmented-toggle button:active,
+.scot-landing-mobile-panel .mobile-tab-link:active,
+.scot-landing-mobile-panel .mobile-tab-action-btn:active {
+  transform: scale(0.985);
+}
+
 @media (max-width: 1080px) {
   .scot-pricing-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -19078,22 +19350,153 @@ html[dir="rtl"] .mobile-tab-link-icon {
 }
 
 @media (max-width: 640px) {
+  .scot-home-shell {
+    width: calc(100% - 24px);
+    padding-top: 16px;
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+  .scot-landing-header {
+    min-height: 64px;
+    height: auto;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .scot-landing-header .header-actions {
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .scot-landing-header .account-dropdown-panel,
+  .scot-landing-header[dir="rtl"] .account-dropdown-panel {
+    position: fixed;
+    top: 68px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 84px);
+    overflow-y: auto;
+    z-index: 100000;
+  }
+  .scot-landing-mobile-panel,
+  .scot-landing-mobile-panel[dir="rtl"] {
+    top: 68px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 84px);
+  }
   .scot-hero,
   .scot-landing-section {
-    padding: 22px 18px;
+    padding: 20px 16px;
     border-radius: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
   }
-  .scot-landing-features-grid,
-  .scot-pricing-grid {
-    grid-template-columns: 1fr;
+  .scot-hero-primary {
+    gap: 16px;
+    min-width: 0;
   }
-  .scot-showcase-metrics {
-    grid-template-columns: 1fr;
+  .scot-hero-title {
+    font-size: clamp(26px, 7.2vw, 38px);
+  }
+  .scot-hero-cta-row {
+    align-items: stretch;
+  }
+  .scot-hero-action-group {
+    gap: 10px;
   }
   .scot-hero-cta,
   .scot-hero-secondary-cta,
+  .scot-hero-pricing-cta {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+  }
+  .scot-hero-proof-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .scot-hero-proof-pill {
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    line-height: 1.35;
+    min-width: 0;
+  }
+  .scot-showcase-card {
+    padding: 14px;
+    gap: 12px;
+  }
+  .scot-showcase-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .scot-showcase-metric {
+    padding: 10px 8px;
+    text-align: center;
+    min-width: 0;
+  }
+  .scot-showcase-metric span {
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+  .scot-showcase-metric strong {
+    font-size: 15.5px;
+  }
+  .scot-landing-features-grid,
+  .scot-pricing-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scot-pricing-header-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .scot-pricing-controls {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 10px;
+  }
+  .scot-segmented-toggle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .scot-segmented-toggle button {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    text-align: center;
+    padding: 8px 10px;
+  }
+  .scot-pricing-card,
+  .scot-landing-metric-card,
+  .scot-how-step,
+  .scot-landing-role-card {
+    padding: 18px 16px;
+  }
+  .scot-pricing-cta,
+  .scot-pricing-cta-secondary {
+    min-height: 48px;
+  }
   .scot-landing-cta-actions {
     width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .scot-landing-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: start;
+    gap: 12px;
+    padding: 22px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+  .scot-landing-footer > small {
+    margin-inline-start: 0;
   }
   .support-modal {
     padding: 22px 18px;
@@ -19105,6 +19508,38 @@ html[dir="rtl"] .mobile-tab-link-icon {
   .scot-home-disclosure-actions {
     width: 100%;
     justify-content: space-between;
+  }
+}
+
+@media (max-width: 400px) {
+  .scot-landing-header .logo {
+    gap: 8px;
+  }
+  .scot-landing-header .logo-mark {
+    width: 32px;
+    height: 32px;
+  }
+  .scot-landing-header .logo-wordmark {
+    font-size: 18px;
+  }
+  .scot-landing-header .scot-landing-lang-btn {
+    padding: 0 10px;
+  }
+  .scot-landing-header .header-account-btn {
+    padding: 4px 8px 4px 4px;
+  }
+  .scot-landing-header .mobile-tab-btn {
+    width: 44px;
+    padding: 0;
+  }
+  .scot-landing-header .mobile-tab-btn-text {
+    display: none;
+  }
+  .scot-showcase-metric {
+    padding: 8px 6px;
+  }
+  .scot-showcase-metric strong {
+    font-size: 14.5px;
   }
 }
 
@@ -19122,7 +19557,9 @@ html[dir="rtl"] .mobile-tab-link-icon {
   .support-faq-panel,
   .support-ticket-success,
   .account-dropdown-panel,
-  .auth-modal {
+  .auth-modal,
+  .scot-apex-pulse-ring,
+  .scot-showcase-live-dot {
     animation: none !important;
   }
   .scot-reveal,
@@ -19137,10 +19574,8 @@ html[dir="rtl"] .mobile-tab-link-icon {
     will-change: auto !important;
   }
   .scot-hero-cta,
-  .scot-hero-cta svg,
   .scot-hero-secondary-cta,
   .scot-hero-pricing-cta,
-  .scot-hero-pricing-cta svg,
   .scot-hero-step,
   .scot-landing-metric-card,
   .scot-how-step,
@@ -19152,5 +19587,16 @@ html[dir="rtl"] .mobile-tab-link-icon {
   .support-faq-chevron {
     transition: none !important;
     transform: none !important;
+  }
+  .scot-hero-cta svg,
+  .scot-hero-pricing-cta svg,
+  .scot-segmented-toggle button,
+  .scot-landing-mobile-panel .mobile-tab-link,
+  .scot-landing-mobile-panel .mobile-tab-action-btn,
+  .scot-icon-arrow {
+    transition: none !important;
+  }
+  [dir="rtl"] .scot-icon-arrow {
+    transform: scaleX(-1) !important;
   }
 }
