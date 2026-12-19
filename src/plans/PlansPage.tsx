@@ -225,7 +225,13 @@ export function PlansPage({
               }}
             >
               <span>
-                {isAr ? "→" : "←"} {t.plans.backToProfile}
+                {authenticated
+                  ? isAr
+                    ? "→ العودة للوحة التحكم"
+                    : "← Back to Dashboard"
+                  : isAr
+                    ? "→ العودة للرئيسية"
+                    : "← Back to Home"}
               </span>
             </button>
             <p className="eyebrow">

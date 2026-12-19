@@ -99,7 +99,7 @@ describe("React Layout & Workflow Component Suite", () => {
       const onBack = vi.fn()
       render(<PlansPage onBack={onBack} lang="en" />)
 
-      const backBtn = screen.getByRole("button", { name: /Back to Profile/i })
+      const backBtn = screen.getByRole("button", { name: /Back to Home/i })
       fireEvent.click(backBtn)
       expect(onBack).toHaveBeenCalledTimes(1)
     })

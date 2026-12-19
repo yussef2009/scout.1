@@ -148,7 +148,7 @@ export async function syncRegistrationsFromSupabase(): Promise<AdminRegistration
         email: p.email || "No email",
         country: p.country || "Egypt",
         city: p.city || "Alexandria",
-        sport: p.sport || "Basketball",
+        sport: p.sport || "Volleyball",
         licenseNumber: row.license_number || p.license_number || undefined,
         phone: row.phone || p.phone || undefined,
         benchmark: row.notes || undefined,
