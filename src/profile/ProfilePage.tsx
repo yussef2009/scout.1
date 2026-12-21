@@ -5,6 +5,7 @@ import type { DetectedPlayer, VideoAnalysisReport } from "../video-analysis"
 import type { SavedScoutReport } from "../components/ScoutVaultModal"
 import { STORAGE_KEYS } from "../services/storageKeys"
 import { VOLLEYBALL_ATHLETES } from "../config/athletes"
+import { SCOT_LOGO_CREST } from "../logo-data"
 import ProfileIcon from "./ProfileIcons"
 import ProfileVideoStudio from "./ProfileVideoStudio"
 import {
@@ -544,20 +545,27 @@ export function ProfilePage({
 
   return (
     <div className="scot-prof-shell" dir={isAr ? "rtl" : "ltr"}>
-      {/* Left Navigation Sidebar */}
+      {/* Left Navigation Sidebar (Mockup 3965acd6) */}
       <aside
         className="scot-prof-sidebar"
         aria-label={isAr ? "تنقّل الملف الشخصي" : "Profile workspace navigation"}
       >
-        <div className="scot-prof-sidebar-brand">
-          <span className="scot-prof-sidebar-brand-icon">
-            <ProfileIcon name="crown" size={18} />
+        <button
+          type="button"
+          className="scot-prof-brand-btn"
+          onClick={() => onNavigate?.("Home")}
+          aria-label={isAr ? "SCOT – الرئيسية" : "SCOT – Home"}
+        >
+          <span className="logo-mark" aria-hidden="true">
+            <img src={SCOT_LOGO_CREST} alt="SCOT Crest" className="logo-crest-img" />
           </span>
-          <div className="scot-prof-sidebar-brand-text">
-            <strong>{sport}</strong>
-            <span>{role}</span>
-          </div>
-        </div>
+          <span className="scot-prof-brand-stack" dir="ltr">
+            <strong>
+              SC<span>O</span>T
+            </strong>
+            <small>{isAr ? "ذكاء الأداء الرياضي" : "SPORTS INTELLIGENCE"}</small>
+          </span>
+        </button>
 
         <nav className="scot-prof-sidebar-nav" aria-label={isAr ? "القائمة الرئيسية" : "Workspace menu"}>
           <button
@@ -598,10 +606,18 @@ export function ProfilePage({
           <button
             type="button"
             className="scot-prof-nav-item"
+            onClick={() => (onOpenMediaCenter ? onOpenMediaCenter() : onNavigate?.("MediaCenter"))}
+          >
+            <ProfileIcon name="calendar" size={17} />
+            <span>{copy.sidebar.calendar}</span>
+          </button>
+          <button
+            type="button"
+            className="scot-prof-nav-item"
             onClick={() => onNavigate?.("Explore")}
           >
-            <ProfileIcon name="globe" size={17} />
-            <span>{copy.sidebar.explore}</span>
+            <ProfileIcon name="messageSquare" size={17} />
+            <span>{copy.sidebar.messages}</span>
           </button>
 
           <span className="scot-prof-sidebar-divider">{copy.generalHeading}</span>
@@ -664,13 +680,21 @@ export function ProfilePage({
               <strong>{name}</strong>
               <span>{role}</span>
             </div>
+            <button
+              type="button"
+              className="scot-prof-icon-btn"
+              aria-label={isAr ? "إعدادات الحساب" : "Account settings"}
+              onClick={onOpenSettings}
+            >
+              <ProfileIcon name="moreHorizontal" size={16} />
+            </button>
           </div>
         </div>
       </aside>
 
       {/* Main Content Stage */}
       <div className="scot-prof-main">
-        {/* Breadcrumb */}
+        {/* Top Breadcrumb + Search + Bell + EN/Arabic Toggle + Avatar (Mockup 3965acd6) */}
         <div className="scot-prof-breadcrumb">
           <div className="scot-prof-crumb-trail">
             <button
@@ -682,14 +706,80 @@ export function ProfilePage({
             </button>
             <ProfileIcon name="chevronRight" size={13} className="scot-prof-flip-rtl" />
             <span className="scot-prof-crumb-current">{copy.breadcrumbProfile}</span>
-          </div>
-          <div className="scot-prof-crumb-actions">
             {demoMode && (
-              <span className="scot-prof-sample-pill">
+              <span className="scot-prof-sample-pill" style={{ marginInlineStart: 8 }}>
                 <ProfileIcon name="sparkle" size={12} />
                 <span>{copy.hero.sampleBadge}</span>
               </span>
             )}
+          </div>
+
+          <div className="scot-prof-top-controls">
+            <form
+              className="scot-prof-top-search"
+              onSubmit={(e) => {
+                e.preventDefault()
+                setActiveTab("reports")
+              }}
+            >
+              <ProfileIcon name="search" size={14} />
+              <input
+                type="search"
+                value={reportSearch}
+                onChange={(e) => setReportSearch(e.target.value)}
+                placeholder={copy.sidebar.topSearchPlaceholder}
+                aria-label={copy.sidebar.topSearchPlaceholder}
+              />
+            </form>
+
+            <button
+              type="button"
+              className="scot-prof-icon-btn"
+              aria-label={isAr ? "الإشعارات" : "Notifications"}
+              onClick={() => (onOpenSupport ? onOpenSupport() : setActiveTab("reports"))}
+            >
+              <ProfileIcon name="bell" size={16} />
+            </button>
+
+            {onToggleLang && (
+              <div className="scot-prof-lang-pill" role="group" aria-label={isAr ? "اختيار اللغة" : "Language switch"}>
+                <button
+                  type="button"
+                  className={!isAr ? "is-active" : ""}
+                  aria-pressed={!isAr}
+                  onClick={() => {
+                    if (isAr) onToggleLang()
+                  }}
+                >
+                  <ProfileIcon name="globe" size={12} />
+                  <span>EN</span>
+                </button>
+                <button
+                  type="button"
+                  className={isAr ? "is-active" : ""}
+                  aria-pressed={isAr}
+                  onClick={() => {
+                    if (!isAr) onToggleLang()
+                  }}
+                >
+                  <span>عربي</span>
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="scot-prof-top-avatar"
+              aria-label={isAr ? "بيانات الحساب" : "Profile account"}
+              onClick={() => setActiveTab("personal")}
+            >
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={name} />
+              ) : (
+                <span>{getInitials(name)}</span>
+              )}
+            </button>
+
             {authenticated ? (
               <button
                 type="button"

@@ -4953,3 +4953,1969 @@ footer.scot-footer .logo {
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   V3 MOCKUP FIDELITY POLISH — OBSIDIAN + CHAMPAGNE GOLD
+   Overrides global ALL-CAPS heading leak & matches all 5 mockup layouts
+   (ce4deb35, ef312b6c, b941b3ed, 9f4be794, 3965acd6)
+   ========================================================================== */
+
+:root {
+  --scot-obsidian: #08090C;
+  --scot-card: #0E1015;
+  --scot-card-2: #12141B;
+  --scot-champagne: #F2D785;
+  --scot-metal-gold: #DFB84B;
+  --scot-deep-gold: #B98D24;
+  --scot-gold-hairline: rgba(223, 184, 75, 0.28);
+  --scot-subtle-line: rgba(255, 255, 255, 0.08);
+}
+
+/* Fix global ALL-CAPS heading leak inside all 5 rebuilt pages */
+.scot-landing-v2 h1,
+.scot-landing-v2 h2,
+.scot-landing-v2 h3,
+.scot-az-shell h1,
+.scot-az-shell h2,
+.scot-az-shell h3,
+.scot-plans-v2 h1,
+.scot-plans-v2 h2,
+.scot-plans-v2 h3,
+.scot-athlete-v2-shell h1,
+.scot-athlete-v2-shell h2,
+.scot-athlete-v2-shell h3,
+.scot-prof-shell h1,
+.scot-prof-shell h2,
+.scot-prof-shell h3 {
+  text-transform: none !important;
+}
+
+/* Clean obsidian stage (suppress retro 64px grid overlay behind V3 pages) */
+.scot-home-shell {
+  width: 100% !important;
+  max-width: 1420px !important;
+  padding: 18px clamp(16px, 3vw, 48px) 64px !important;
+}
+
+.scot-gold-text {
+  font-style: normal;
+  background: linear-gradient(135deg, #F8E5A3 0%, #DFB84B 58%, #B98D24 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.scot-btn-gold-pill {
+  min-height: 48px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #F3DC8D 0%, #DFB84B 56%, #B98D24 100%);
+  color: #0B0C10;
+  font-family: 'Inter', 'Cairo', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 10px 26px -10px rgba(223, 184, 75, 0.52);
+  transition: filter 160ms ease, transform 150ms ease;
+}
+
+.scot-btn-gold-pill:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+/* ── 1. LANDING HEADER & HERO (ce4deb35) ─────────────────────────────────── */
+.scot-landing-header-v2 {
+  background: rgba(8, 9, 12, 0.92) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  box-shadow: none !important;
+}
+
+.scot-landing-nav-center {
+  gap: 32px !important;
+  align-items: center;
+}
+
+.scot-landing-nav-center a,
+.scot-landing-nav-center .scot-landing-nav-btn {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #E4E4E7;
+  text-decoration: none;
+}
+
+.scot-landing-nav-center a:hover,
+.scot-landing-nav-center a.active,
+.scot-landing-nav-center .scot-landing-nav-btn:hover {
+  color: var(--scot-champagne);
+}
+
+.scot-landing-lang-compact {
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: #D4D4D8;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.scot-landing-lang-compact:hover {
+  border-color: var(--scot-gold-hairline);
+  color: var(--scot-champagne);
+}
+
+.scot-hero-open {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.24fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+  padding: clamp(26px, 4vw, 52px) 0 clamp(32px, 4vw, 56px);
+  border: 0;
+  background: transparent;
+}
+
+.scot-hero-v2-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.scot-hero-v2-title {
+  margin: 0;
+  font-family: 'Space Grotesk', 'Cairo', sans-serif;
+  font-size: clamp(40px, 5vw, 66px) !important;
+  font-weight: 700 !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.035em;
+  color: #FFFFFF;
+}
+
+.scot-hero-lead {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #A8A8B3;
+}
+
+.scot-demo-duration {
+  color: #9CA3AF;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.scot-trust-strip-v2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 28px;
+  padding: 20px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  margin: 8px 0 32px;
+}
+
+.scot-pillar-icon-plain {
+  color: var(--scot-metal-gold);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.scot-filmstrip-node {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
+}
+
+.scot-filmstrip-node.is-active {
+  background: var(--scot-champagne);
+  box-shadow: 0 0 8px rgba(242, 215, 133, 0.65);
+}
+
+.scot-showcase-v2-stage {
+  border-color: rgba(223, 184, 75, 0.42);
+}
+
+.scot-showcase-v2-chips {
+  right: -24px;
+  width: 204px;
+}
+
+.scot-showcase-chip {
+  background: rgba(14, 16, 21, 0.9);
+  border-color: rgba(223, 184, 75, 0.34);
+}
+
+/* ── 2. DASHBOARD / ANALYZE (ef312b6c) ───────────────────────────────────── */
+.scot-az-shell {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-height: calc(100vh - 72px);
+  width: 100%;
+  background:
+    radial-gradient(60% 35% at 62% 0%, rgba(223, 184, 75, 0.08), transparent 62%),
+    #08090C;
+  color: #F4F4F5;
+}
+
+.scot-az-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 12px;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.07);
+  background: #0B0D11;
+}
+
+.scot-az-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 6px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.scot-az-brand .logo-mark {
+  width: 34px;
+  height: 34px;
+}
+
+.scot-az-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.scot-az-brand-text strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #FFFFFF;
+}
+
+.scot-az-brand-text strong span {
+  color: var(--scot-metal-gold);
+}
+
+.scot-az-brand-text small {
+  font-size: 6px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #9CA3AF;
+  margin-top: 3px;
+}
+
+.scot-az-team-wrap {
+  position: relative;
+}
+
+.scot-az-team-btn {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(223, 184, 75, 0.28);
+  background: #12151C;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: start;
+  cursor: pointer;
+  color: #FFFFFF;
+}
+
+.scot-az-team-shield {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(223, 184, 75, 0.14);
+  color: var(--scot-champagne);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.scot-az-team-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.scot-az-team-meta strong {
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scot-az-team-meta small {
+  font-size: 10px;
+  color: #9CA3AF;
+}
+
+.scot-az-team-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline: 0;
+  z-index: 50;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(223, 184, 75, 0.28);
+  background: #12141B;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.scot-az-team-option {
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #D4D4D8;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.scot-az-team-option:hover,
+.scot-az-team-option.is-selected {
+  background: rgba(223, 184, 75, 0.14);
+  color: var(--scot-champagne);
+}
+
+.scot-az-team-option.is-soon small {
+  font-size: 10px;
+  color: #71717A;
+}
+
+.scot-az-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.scot-az-nav-item {
+  position: relative;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #A1A1AA;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.scot-az-nav-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: #FFFFFF;
+}
+
+.scot-az-nav-item.is-active {
+  background: linear-gradient(90deg, rgba(223, 184, 75, 0.24), rgba(223, 184, 75, 0.06));
+  border-color: rgba(223, 184, 75, 0.36);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.scot-az-nav-item.is-active::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--scot-metal-gold);
+}
+
+.scot-az-nav-item.is-active svg {
+  color: var(--scot-champagne);
+}
+
+.scot-az-nav-dot {
+  margin-inline-start: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--scot-metal-gold);
+}
+
+.scot-az-sidebar-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scot-az-model-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(223, 184, 75, 0.3);
+  background: linear-gradient(155deg, #16140F, #0E1015);
+  color: #FFFFFF;
+  text-align: start;
+  cursor: pointer;
+}
+
+.scot-az-model-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scot-az-model-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(223, 184, 75, 0.14);
+  color: var(--scot-champagne);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.scot-az-model-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.scot-az-model-copy strong {
+  font-size: 12px;
+}
+
+.scot-az-model-copy small {
+  font-family: monospace;
+  font-size: 9.5px;
+  color: #A1A1AA;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scot-az-model-sub {
+  font-size: 10.5px;
+  color: #9CA3AF;
+}
+
+.scot-az-model-link {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--scot-champagne);
+}
+
+.scot-az-user-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 6px 2px;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: #FFFFFF;
+  cursor: pointer;
+  text-align: start;
+}
+
+.scot-az-user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--scot-metal-gold);
+  background: #1C1912;
+  color: var(--scot-champagne);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.scot-az-user-avatar img,
+.scot-az-top-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scot-az-user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.scot-az-user-meta strong {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scot-az-user-meta small {
+  font-size: 10px;
+  color: #9CA3AF;
+}
+
+.scot-az-user-more {
+  color: #71717A;
+  font-size: 12px;
+}
+
+/* Main area */
+.scot-az-main {
+  min-width: 0;
+  padding: 16px clamp(14px, 2vw, 24px) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scot-az-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scot-az-breadcrumb {
+  display: block;
+  font-size: 11px;
+  color: #9CA3AF;
+  margin-bottom: 2px;
+}
+
+.scot-az-breadcrumb .gold {
+  color: var(--scot-champagne);
+  font-weight: 600;
+}
+
+.scot-az-header-left h1 {
+  margin: 0;
+  font-family: 'Space Grotesk', 'Cairo', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #FFFFFF;
+}
+
+.scot-az-header-left p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #9CA3AF;
+}
+
+.scot-az-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.scot-az-search {
+  min-height: 36px;
+  min-width: 210px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0F1117;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #9CA3AF;
+}
+
+.scot-az-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #FFFFFF;
+  font-size: 12px;
+}
+
+.scot-az-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0F1117;
+  color: #E4E4E7;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.scot-az-outline-btn {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #101218;
+  color: #F4F4F5;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.scot-az-gold-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #F3DC8D, #DFB84B 60%, #B98D24);
+  color: #0B0C10;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.scot-az-top-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--scot-metal-gold);
+  background: #1C1912;
+  color: var(--scot-champagne);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.scot-az-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(223, 184, 75, 0.4);
+  background: rgba(223, 184, 75, 0.12);
+  color: var(--scot-champagne);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.scot-az-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.82fr) minmax(305px, 0.98fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.scot-az-left,
+.scot-az-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Compact Horizontal Dashed Dropzone */
+.scot-az-dropzone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  border: 1px dashed rgba(223, 184, 75, 0.42);
+  background: rgba(16, 18, 24, 0.9);
+}
+
+.scot-az-dz-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.scot-az-dz-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(223, 184, 75, 0.3);
+  background: rgba(223, 184, 75, 0.08);
+  color: var(--scot-champagne);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.scot-az-dz-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.scot-az-dz-copy strong {
+  font-size: 12.5px;
+  color: #FFFFFF;
+}
+
+.scot-az-dz-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--scot-champagne);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.scot-az-dz-copy small {
+  font-size: 10.5px;
+  color: #9CA3AF;
+}
+
+.scot-az-dz-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.scot-az-file-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0B0D12;
+}
+
+.scot-az-file-thumb {
+  width: 30px;
+  height: 24px;
+  border-radius: 5px;
+  background: rgba(223, 184, 75, 0.14);
+  color: var(--scot-champagne);
+  display: inline-grid;
+  place-items: center;
+}
+
+.scot-az-file-info strong {
+  display: block;
+  font-size: 11px;
+  color: #FFFFFF;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scot-az-file-info small {
+  font-size: 10px;
+  color: #9CA3AF;
+}
+
+.scot-az-file-info .ok {
+  color: #4ADE80;
+}
+
+.scot-az-mini-btn {
+  min-height: 26px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #E4E4E7;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scot-az-upload-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(223, 184, 75, 0.48);
+  background: rgba(223, 184, 75, 0.08);
+  color: var(--scot-champagne);
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* Big Court Stage */
+.scot-az-stage-card {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(223, 184, 75, 0.3);
+  background: #0B0D12;
+}
+
+.scot-az-stage-media {
+  position: relative;
+  background: #080A10;
+}
+
+.scot-az-stage-svg,
+.scot-az-video-el {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 410px;
+}
+
+.scot-az-stage-hud-top,
+.scot-az-stage-hud-bottom {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.scot-az-stage-hud-top {
+  top: 10px;
+}
+
+.scot-az-stage-hud-bottom {
+  bottom: 10px;
+}
+
+.scot-az-stage-hud-top > *,
+.scot-az-stage-hud-bottom > * {
+  pointer-events: auto;
+}
+
+.scot-az-hud-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scot-az-hud-meta,
+.scot-az-hud-pill,
+.scot-az-hud-ai-badge {
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: rgba(8, 9, 12, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #E4E4E7;
+  font-size: 10px;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+}
+
+.scot-az-hud-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-color: rgba(223, 184, 75, 0.42);
+  color: var(--scot-champagne);
+}
+
+.scot-az-hud-expand {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(8, 9, 12, 0.82);
+  color: #FFFFFF;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.scot-az-timeline-bar {
+  padding: 10px 12px 9px;
+  background: #0D0F15;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.scot-az-tl-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.scot-az-play-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(223, 184, 75, 0.55);
+  background: rgba(223, 184, 75, 0.16);
+  color: var(--scot-champagne);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.scot-az-timecode {
+  font-family: monospace;
+  font-size: 10.5px;
+  color: #D4D4D8;
+  white-space: nowrap;
+}
+
+.scot-az-scrubber-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.scot-az-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scot-az-ticks i {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 10px;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.scot-az-ticks i.hot {
+  background: #F59E0B;
+  height: 14px;
+}
+
+.scot-az-range {
+  width: 100%;
+  accent-color: var(--scot-metal-gold);
+  cursor: pointer;
+  height: 4px;
+}
+
+.scot-az-tl-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scot-az-speed-tag {
+  font-size: 10.5px;
+  color: #9CA3AF;
+  padding: 0 4px;
+}
+
+.scot-az-pill-toggle {
+  min-height: 25px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #9CA3AF;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scot-az-pill-toggle.is-on {
+  border-color: var(--scot-metal-gold);
+  background: rgba(223, 184, 75, 0.18);
+  color: var(--scot-champagne);
+}
+
+.scot-az-phases {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.scot-az-phases button {
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: #71717A;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scot-az-phases button.is-active {
+  color: var(--scot-champagne);
+}
+
+/* 3 Dense Bottom Charts */
+.scot-az-charts-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.scot-az-chart-card,
+.scot-az-panel {
+  padding: 13px 14px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0F1117;
+}
+
+.scot-az-chart-head,
+.scot-az-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.scot-az-chart-head h3,
+.scot-az-panel-head h2 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.scot-az-chart-head span,
+.scot-az-panel-head span {
+  font-size: 10px;
+  color: #9CA3AF;
+}
+
+.scot-az-link-inline {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--scot-champagne);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.scot-az-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 9.5px;
+  color: #9CA3AF;
+}
+
+.scot-az-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.scot-az-chart-legend i.gold-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--scot-metal-gold);
+}
+
+.scot-az-chart-legend i.line-dot {
+  width: 10px;
+  height: 2px;
+  background: var(--scot-champagne);
+}
+
+/* Right column ratings & zones & KPI strip */
+.scot-az-ratings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.scot-az-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #0B0D12;
+}
+
+.scot-az-rating-row img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(223, 184, 75, 0.42);
+  flex-shrink: 0;
+}
+
+.scot-az-rating-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.scot-az-rating-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.scot-az-rating-top strong {
+  font-size: 12px;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scot-az-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--scot-champagne);
+}
+
+.scot-az-score small {
+  font-size: 9.5px;
+  color: #4ADE80;
+}
+
+.scot-az-rating-meta {
+  font-size: 10px;
+  color: #9CA3AF;
+}
+
+.scot-az-mini-bars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  font-size: 8.5px;
+  color: #9CA3AF;
+}
+
+.scot-az-mini-bars span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.scot-az-mini-bars i,
+.scot-az-zone-row i {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  display: block;
+}
+
+.scot-az-mini-bars em,
+.scot-az-zone-row em {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #B98D24, #F2D785);
+  border-radius: 999px;
+}
+
+.scot-az-compare-btn {
+  width: 100%;
+  min-height: 36px;
+  border-radius: 9px;
+  border: 1px solid rgba(223, 184, 75, 0.36);
+  background: rgba(223, 184, 75, 0.06);
+  color: var(--scot-champagne);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.scot-az-zones-grid {
+  display: grid;
+  grid-template-columns: 122px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.scot-az-zone-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.scot-az-zone-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: #D4D4D8;
+}
+
+.scot-az-zone-row strong {
+  text-align: end;
+  color: var(--scot-champagne);
+  font-size: 10px;
+}
+
+.scot-az-zone-note {
+  margin: 4px 0 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: #9CA3AF;
+}
+
+.scot-az-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(223, 184, 75, 0.22);
+  background: #0F1117;
+}
+
+.scot-az-kpi-strip > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.scot-az-kpi-strip span {
+  font-size: 9.5px;
+  color: #9CA3AF;
+}
+
+.scot-az-kpi-strip strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  color: #FFFFFF;
+}
+
+.scot-az-kpi-strip small {
+  font-size: 9.5px;
+  color: #4ADE80;
+  font-weight: 700;
+}
+
+/* ── 3. PLANS PAGE (b941b3ed) ────────────────────────────────────────────── */
+.scot-plans-v2 {
+  position: relative;
+  overflow: hidden;
+}
+
+.scot-plans-bg-arc {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(980px, 100%);
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(223, 184, 75, 0.14), transparent 68%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.scot-plans-v2 > *:not(.scot-plans-bg-arc) {
+  position: relative;
+  z-index: 1;
+}
+
+.scot-plans-cycle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0F1117;
+}
+
+.scot-plans-cycle-pill button {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #A1A1AA;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scot-plans-cycle-pill button.active {
+  background: linear-gradient(135deg, #F3DC8D, #DFB84B);
+  color: #0B0C10;
+}
+
+.scot-plans-save-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 184, 75, 0.48);
+  background: rgba(223, 184, 75, 0.1);
+  color: var(--scot-champagne);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.scot-plan-card-v2 {
+  min-height: 510px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: #0F1116;
+}
+
+.scot-plan-card-v2.is-featured {
+  transform: translateY(-10px);
+  border: 1.5px solid #E2BC52;
+  background: linear-gradient(180deg, rgba(223, 184, 75, 0.16) 0%, #12141B 34%, #0B0D11 100%);
+  box-shadow: 0 26px 64px -22px rgba(223, 184, 75, 0.34);
+}
+
+.scot-plan-btn-outline {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.03);
+  color: #F4F4F5;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.scot-plan-btn-outline:hover {
+  border-color: var(--scot-metal-gold);
+  color: var(--scot-champagne);
+}
+
+.scot-plan-btn-gold {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+.scot-plan-btn-gold-auto {
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+.scot-plans-trust-dot {
+  color: rgba(223, 184, 75, 0.45);
+}
+
+.scot-plans-compare-table .is-featured-col {
+  background: rgba(223, 184, 75, 0.09);
+  border-inline: 1px solid rgba(223, 184, 75, 0.3);
+  color: var(--scot-champagne);
+}
+
+.scot-plans-compare-table .is-featured-head {
+  border-top: 2px solid var(--scot-metal-gold);
+  background: rgba(223, 184, 75, 0.16);
+}
+
+.scot-compare-col-head.is-gold {
+  color: var(--scot-champagne);
+}
+
+.scot-plans-cta-banner {
+  position: relative;
+  overflow: hidden;
+  min-height: 158px;
+  padding: 28px 34px;
+}
+
+.scot-plans-cta-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.scot-plans-cta-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* ── 4. ATHLETE & RANKINGS (9f4be794) ────────────────────────────────────── */
+.scot-athlete-season-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0F1117;
+  color: #D4D4D8;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.scot-athlete-hero-card {
+  grid-template-columns: 185px minmax(0, 1fr) 210px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(223, 184, 75, 0.28);
+  background:
+    radial-gradient(50% 90% at 24% 35%, rgba(223, 184, 75, 0.2), transparent 65%),
+    linear-gradient(145deg, #15171F, #0B0D12);
+}
+
+.scot-athlete-stage-left {
+  position: relative;
+  height: 100%;
+  min-height: 230px;
+  overflow: hidden;
+}
+
+.scot-athlete-stage-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(11, 13, 18, 0.12) 0%, rgba(11, 13, 18, 0.96) 100%);
+  pointer-events: none;
+}
+
+[dir="rtl"] .scot-athlete-stage-vignette {
+  background: linear-gradient(270deg, rgba(11, 13, 18, 0.12) 0%, rgba(11, 13, 18, 0.96) 100%);
+}
+
+.scot-athlete-watermark {
+  position: absolute;
+  bottom: 6px;
+  left: 12px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(242, 215, 133, 0.22);
+  pointer-events: none;
+}
+
+.scot-athlete-hero-info {
+  padding: 18px 8px;
+}
+
+.scot-athlete-club-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.scot-club-shield-sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(223, 184, 75, 0.35);
+  background: rgba(223, 184, 75, 0.1);
+  color: var(--scot-champagne);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.scot-club-shield-sm + div {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+}
+
+.scot-club-shield-sm + div strong {
+  color: var(--scot-champagne);
+}
+
+.scot-club-shield-sm + div span {
+  color: #9CA3AF;
+  font-size: 11px;
+}
+
+.scot-athlete-hero-rating {
+  padding: 16px 18px;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.scot-arc-gauge {
+  position: relative;
+  width: 126px;
+  height: 126px;
+}
+
+.scot-arc-gauge-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.scot-arc-gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.scot-arc-gauge-center strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  color: #FFFFFF;
+}
+
+.scot-arc-gauge-center span {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #9CA3AF;
+  margin-top: 3px;
+}
+
+.scot-arc-gauge-center small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--scot-champagne);
+  margin-top: 2px;
+}
+
+.scot-athlete-hero-btns-row {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr;
+  gap: 6px;
+  width: 100%;
+}
+
+.scot-ath-btn-sm {
+  min-height: 34px !important;
+  padding: 0 10px !important;
+  font-size: 11px !important;
+  border-radius: 8px !important;
+}
+
+.scot-stat-tile-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.scot-stat-tile-label svg {
+  color: var(--scot-metal-gold);
+}
+
+.scot-stat-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
+}
+
+.scot-stat-bar-row span {
+  font-size: 10px;
+  color: #9CA3AF;
+  font-variant-numeric: tabular-nums;
+}
+
+.scot-athlete-charts-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr);
+  gap: 14px;
+}
+
+.scot-lb-col-head {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 54px 60px;
+  gap: 8px;
+  padding: 0 10px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #71717A;
+}
+
+.scot-lb-row-v2 {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 54px 60px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #0C0E13;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.scot-lb-row-v2:hover {
+  border-color: rgba(223, 184, 75, 0.36);
+}
+
+.scot-lb-row-v2.is-selected {
+  border-color: #DFB84B;
+  background: linear-gradient(90deg, rgba(223, 184, 75, 0.16), rgba(12, 14, 19, 0.96));
+}
+
+.scot-lb-athlete-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.scot-lb-mini-bar {
+  display: block;
+  width: 36px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.scot-lb-mini-bar em {
+  display: block;
+  height: 100%;
+  background: var(--scot-metal-gold);
+}
+
+.scot-lb-form-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.scot-form-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.scot-form-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.scot-form-dots i.filled {
+  background: var(--scot-metal-gold);
+}
+
+.scot-lb-compare-strip {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(223, 184, 75, 0.34);
+  background: #0C0E13;
+  color: #F4F4F5;
+  font-size: 11.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.scot-lb-compare-label {
+  color: #9CA3AF;
+  font-size: 10.5px;
+}
+
+.scot-lb-compare-avatars {
+  display: inline-flex;
+}
+
+.scot-lb-compare-avatars i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--scot-metal-gold);
+  background: #1B1912;
+  color: var(--scot-champagne);
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  margin-inline-end: -5px;
+}
+
+.scot-lb-compare-strip strong {
+  flex: 1;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-inline-start: 6px;
+}
+
+.scot-athlete-micro-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 11px;
+  color: #71717A;
+}
+
+/* ── 5. PROFILE PAGE BRAND & TOP CONTROLS (3965acd6) ─────────────────────── */
+.scot-prof-brand-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 10px;
+  border: 0;
+  background: transparent;
+  color: #FFFFFF;
+  text-align: start;
+  cursor: pointer;
+}
+
+.scot-prof-brand-btn .logo-mark {
+  width: 36px;
+  height: 36px;
+}
+
+.scot-prof-brand-stack {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.scot-prof-brand-stack strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.scot-prof-brand-stack strong span {
+  color: var(--scot-metal-gold);
+}
+
+.scot-prof-brand-stack small {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--scot-metal-gold);
+  margin-top: 3px;
+}
+
+.scot-prof-top-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.scot-prof-top-search {
+  min-height: 36px;
+  min-width: 210px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0F1117;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #9CA3AF;
+}
+
+.scot-prof-top-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #FFFFFF;
+  font-size: 12px;
+}
+
+.scot-prof-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 184, 75, 0.34);
+  background: #0E1015;
+}
+
+.scot-prof-lang-pill button {
+  min-height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #D4D4D8;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.scot-prof-lang-pill button.is-active {
+  background: linear-gradient(135deg, #F3DC8D, #DFB84B);
+  color: #0B0C10;
+  font-weight: 700;
+}
+
+.scot-prof-top-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--scot-metal-gold);
+  background: #1C1912;
+  color: var(--scot-champagne);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.scot-prof-top-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── V3 Responsive Rules ─────────────────────────────────────────────────── */
+@media (max-width: 1200px) {
+  .scot-az-shell {
+    grid-template-columns: 1fr;
+  }
+  .scot-az-sidebar {
+    display: none;
+  }
+}
+
+@media (max-width: 1080px) {
+  .scot-hero-open,
+  .scot-az-grid,
+  .scot-athlete-charts-split {
+    grid-template-columns: 1fr;
+  }
+  .scot-plan-card-v2.is-featured {
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .scot-az-charts-3 {
+    grid-template-columns: 1fr;
+  }
+  .scot-athlete-hero-card {
+    grid-template-columns: 1fr;
+  }
+  .scot-athlete-stage-left {
+    max-height: 220px;
+  }
+  .scot-athlete-stage-vignette {
+    background: linear-gradient(180deg, transparent 40%, #0B0D12 100%) !important;
+  }
+  .scot-athlete-hero-info {
+    padding: 0 18px 10px;
+  }
+  .scot-athlete-hero-rating {
+    border-inline-start: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}
+
+@media (max-width: 640px) {
+  .scot-az-search,
+  .scot-prof-top-search {
+    min-width: 100%;
+  }
+  .scot-az-zones-grid,
+  .scot-az-kpi-strip {
+    grid-template-columns: 1fr;
+  }
+  .scot-lb-col-head,
+  .scot-lb-row-v2 {
+    grid-template-columns: 22px minmax(0, 1fr) 48px;
+  }
+  .scot-lb-form-col,
+  .scot-lb-col-head span:last-child {
+    display: none;
+  }
+}

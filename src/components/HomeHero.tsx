@@ -35,7 +35,6 @@ export function HomeHero({
   lang,
   onAnalyzeFree,
   onSelectPlan,
-  onOpenDashboard,
   onOpenPricing,
 }: HomeHeroProps) {
   const isAr = lang === "ar"
@@ -112,11 +111,11 @@ export function HomeHero({
         style={{ transform: `scaleX(${scrollProgress})` }}
       />
 
-      {/* 1. HERO SECTION (Mockup ce4deb35) */}
+      {/* 1. OPEN FULL-BLEED HERO SECTION (Mockup ce4deb35) */}
       <section
         id="hero"
         ref={heroReveal.ref}
-        className={`scot-hero scot-hero-v2 scot-reveal${heroReveal.isVisible ? " is-visible" : ""}`}
+        className={`scot-hero-open scot-reveal${heroReveal.isVisible ? " is-visible" : ""}`}
         aria-labelledby="scot-hero-title"
         dir={isAr ? "rtl" : "ltr"}
         data-scroll-reveal="hero"
@@ -139,14 +138,14 @@ export function HomeHero({
             </span>
           </p>
 
-          <h1 id="scot-hero-title" className="scot-hero-title scot-hero-v2-title">
+          <h1 id="scot-hero-title" className="scot-hero-v2-title">
             {isAr ? (
               <>
                 شوف كل لاعب.
                 <br />
                 افهم
                 <br />
-                <em>كل نقطة في الماتش.</em>
+                <em className="scot-gold-text">كل نقطة.</em>
               </>
             ) : (
               <>
@@ -154,7 +153,7 @@ export function HomeHero({
                 <br />
                 Understand
                 <br />
-                <em>every rally.</em>
+                <em className="scot-gold-text">every rally.</em>
               </>
             )}
           </h1>
@@ -168,7 +167,7 @@ export function HomeHero({
           <div className="scot-hero-v2-cta-row">
             <button
               type="button"
-              className="primary-button scot-hero-cta scot-hero-v2-primary-btn"
+              className="scot-btn-gold-pill scot-hero-cta"
               data-testid="hero-analyze-cta"
               onClick={onAnalyzeFree}
             >
@@ -189,40 +188,25 @@ export function HomeHero({
               <span>
                 {demoPlaying
                   ? isAr
-                    ? "إيقاف المعاينة"
-                    : "Pause preview"
+                    ? "إيقاف العرض"
+                    : "Pause demo"
                   : isAr
                     ? "شاهد العرض"
                     : "Watch demo"}
               </span>
+              <span className="scot-demo-duration" dir="ltr">2:14</span>
             </button>
-
-            {onOpenDashboard && (
-              <button
-                type="button"
-                className="text-button scot-hero-pricing-cta"
-                data-testid="hero-dashboard-cta"
-                onClick={onOpenDashboard}
-              >
-                <span>{isAr ? "افتح لوحة التحكم" : "Open Dashboard"}</span>
-                <LandingIcon name="arrow" size={14} />
-              </button>
-            )}
           </div>
 
           <div className="scot-hero-v2-reassurance">
             <span>
               <LandingIcon name="check" size={13} />
-              {isAr
-                ? "الباقة المجانية تشمل 3 فيديوهات"
-                : "Free plan includes 3 uploads"}
+              {isAr ? "بدون بطاقة بنكية" : "No credit card required"}
             </span>
-            <span className="scot-reassurance-dot" aria-hidden="true">·</span>
+            <span className="scot-reassurance-dot" aria-hidden="true">•</span>
             <span>
               <LandingIcon name="check" size={13} />
-              {isAr
-                ? "ارفع أي فيديو ماتش MP4 / MOV / WebM"
-                : "Upload any match video"}
+              {isAr ? "ارفع أي فيديو ماتش" : "Upload any match video"}
             </span>
           </div>
         </div>
@@ -240,18 +224,18 @@ export function HomeHero({
         </div>
       </section>
 
-      {/* 2. HONEST CAPABILITY STRIP (Replaces fake club logos) */}
+      {/* 2. EDITORIAL CAPABILITY STRIP (Honest, no fabricated club endorsements) */}
       <section
-        className="scot-trust-strip"
-        aria-label={isAr ? "إمكانيات المنصة" : "Platform capabilities"}
+        className="scot-trust-strip-v2"
+        aria-label={isAr ? "قدرات المنصة للبرامج والفرق" : "Platform capabilities for teams and programs"}
       >
         <span className="scot-trust-strip-label">
-          {isAr ? "مصمّم لفرق وبرامج الطائرة" : "BUILT FOR VOLLEYBALL PROGRAMS"}
+          {isAr ? "موثوق لفرق وبرامج الطائرة" : "BUILT FOR TEAMS & PROGRAMS"}
         </span>
         <ul className="scot-trust-strip-list">
           {HERO_PROOF_PILLS.map((pill) => (
             <li key={pill.id} className="scot-trust-strip-item">
-              <LandingIcon name={pill.icon} size={15} />
+              <LandingIcon name={pill.icon} size={16} />
               <span>{isAr ? pill.labelAr : pill.labelEn}</span>
             </li>
           ))}
@@ -280,8 +264,8 @@ export function HomeHero({
               style={{ "--reveal-delay": `${idx * 70}ms` } as CSSProperties}
             >
               <div className="scot-pillar-head">
-                <span className="scot-pillar-icon" aria-hidden="true">
-                  <LandingIcon name={pillar.icon} size={24} />
+                <span className="scot-pillar-icon-plain" aria-hidden="true">
+                  <LandingIcon name={pillar.icon} size={28} />
                 </span>
                 <div className="scot-pillar-copy">
                   <h3>{isAr ? pillar.titleAr : pillar.titleEn}</h3>
@@ -289,7 +273,6 @@ export function HomeHero({
                 </div>
               </div>
 
-              {/* Embedded visual matching ce4deb35 */}
               <div className="scot-pillar-visual" dir="ltr">
                 {pillar.id === "positions" && (
                   <svg
@@ -297,36 +280,32 @@ export function HomeHero({
                     className="scot-pillar-svg"
                     aria-hidden="true"
                   >
-                    <rect x="8" y="8" width="304" height="140" rx="10" fill="#111114" stroke="rgba(212,175,55,0.22)" />
-                    {/* 6-zone court lines */}
-                    <line x1="160" y1="8" x2="160" y2="148" stroke="rgba(255,215,0,0.55)" strokeWidth="1.5" strokeDasharray="4 3" />
+                    <rect x="8" y="8" width="304" height="140" rx="10" fill="#101521" stroke="rgba(223,184,75,0.22)" />
+                    <line x1="160" y1="8" x2="160" y2="148" stroke="rgba(242,215,133,0.6)" strokeWidth="1.5" strokeDasharray="4 3" />
                     <line x1="88" y1="8" x2="88" y2="148" stroke="rgba(255,255,255,0.16)" />
                     <line x1="232" y1="8" x2="232" y2="148" stroke="rgba(255,255,255,0.16)" />
                     <line x1="8" y1="56" x2="312" y2="56" stroke="rgba(255,255,255,0.1)" />
                     <line x1="8" y1="102" x2="312" y2="102" stroke="rgba(255,255,255,0.1)" />
-                    {/* Role labels */}
-                    <g fill="#f3e5ab" fontSize="10" fontWeight="700" fontFamily="Space Grotesk, sans-serif" textAnchor="middle">
+                    <g fill="#F2D785" fontSize="10.5" fontWeight="700" fontFamily="Space Grotesk, sans-serif" textAnchor="middle">
                       <text x="52" y="28">OH</text>
                       <text x="124" y="28">MB</text>
                       <text x="196" y="28">S</text>
                       <text x="268" y="28">OP</text>
                     </g>
-                    {/* Coverage arcs */}
-                    <path d="M52,118 Q84,64 118,46" fill="none" stroke="#d4af37" strokeWidth="1.4" strokeDasharray="4 3" />
-                    <path d="M124,116 Q142,72 156,42" fill="none" stroke="#ffd700" strokeWidth="1.4" strokeDasharray="3 3" />
-                    <path d="M196,104 Q228,70 264,52" fill="none" stroke="#ebd07a" strokeWidth="1.4" strokeDasharray="4 3" />
-                    <path d="M268,120 Q232,82 192,48" fill="none" stroke="rgba(255,255,255,0.38)" strokeWidth="1.2" strokeDasharray="3 3" />
-                    {/* Player nodes */}
+                    <path d="M52,118 Q84,64 118,46" fill="none" stroke="#DFB84B" strokeWidth="1.4" strokeDasharray="4 3" />
+                    <path d="M124,116 Q142,72 156,42" fill="none" stroke="#F2D785" strokeWidth="1.4" strokeDasharray="3 3" />
+                    <path d="M196,104 Q228,70 264,52" fill="none" stroke="#DFB84B" strokeWidth="1.4" strokeDasharray="4 3" />
+                    <path d="M268,120 Q232,82 192,48" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.2" strokeDasharray="3 3" />
                     {[
-                      { cx: 52, cy: 118, t: "4" },
-                      { cx: 124, cy: 78, t: "3" },
+                      { cx: 52, cy: 118, t: "1" },
+                      { cx: 124, cy: 78, t: "1" },
                       { cx: 196, cy: 62, t: "S" },
-                      { cx: 196, cy: 104, t: "2" },
+                      { cx: 196, cy: 104, t: "S" },
                       { cx: 268, cy: 120, t: "L" },
                     ].map((n) => (
                       <g key={`${n.cx}-${n.cy}`}>
-                        <circle cx={n.cx} cy={n.cy} r="10" fill="#17171c" stroke="#d4af37" strokeWidth="1.4" />
-                        <text x={n.cx} y={n.cy + 3.5} textAnchor="middle" fill="#ffd700" fontSize="9" fontWeight="700">
+                        <circle cx={n.cx} cy={n.cy} r="10" fill="#151821" stroke="#DFB84B" strokeWidth="1.4" />
+                        <text x={n.cx} y={n.cy + 3.5} textAnchor="middle" fill="#F2D785" fontSize="9" fontWeight="700">
                           {n.t}
                         </text>
                       </g>
@@ -342,16 +321,14 @@ export function HomeHero({
                   >
                     <defs>
                       <linearGradient id="pillarSpeedFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="rgba(212, 175, 55, 0.36)" />
-                        <stop offset="100%" stopColor="rgba(212, 175, 55, 0.02)" />
+                        <stop offset="0%" stopColor="rgba(223, 184, 75, 0.36)" />
+                        <stop offset="100%" stopColor="rgba(223, 184, 75, 0.02)" />
                       </linearGradient>
                     </defs>
-                    <rect x="8" y="8" width="304" height="140" rx="10" fill="#0d0d11" stroke="rgba(212,175,55,0.18)" />
-                    {/* Grid lines */}
+                    <rect x="8" y="8" width="304" height="140" rx="10" fill="#0D0F14" stroke="rgba(223,184,75,0.18)" />
                     {[38, 66, 94, 122].map((gy) => (
                       <line key={gy} x1="20" y1={gy} x2="300" y2={gy} stroke="rgba(255,255,255,0.06)" />
                     ))}
-                    {/* Area + line */}
                     <path
                       d="M24,118 C52,114 68,84 96,92 C122,100 136,52 166,54 C196,56 212,82 242,76 C268,70 282,92 296,86 L296,128 L24,128 Z"
                       fill="url(#pillarSpeedFill)"
@@ -359,24 +336,21 @@ export function HomeHero({
                     <path
                       d="M24,118 C52,114 68,84 96,92 C122,100 136,52 166,54 C196,56 212,82 242,76 C268,70 282,92 296,86"
                       fill="none"
-                      stroke="#ffd700"
+                      stroke="#F2D785"
                       strokeWidth="2"
                       strokeLinecap="round"
                     />
-                    {/* Peak marker */}
-                    <line x1="166" y1="54" x2="166" y2="128" stroke="rgba(255,215,0,0.35)" strokeDasharray="3 3" />
-                    <circle cx="166" cy="54" r="5" fill="#ffd700" />
-                    <circle cx="166" cy="54" r="9" fill="rgba(255,215,0,0.2)" />
-                    <text x="166" y="40" textAnchor="middle" fill="#f3e5ab" fontSize="11" fontWeight="700" fontFamily="Space Grotesk, sans-serif">
+                    <line x1="166" y1="54" x2="166" y2="128" stroke="rgba(242,215,133,0.35)" strokeDasharray="3 3" />
+                    <circle cx="166" cy="54" r="5" fill="#F2D785" />
+                    <circle cx="166" cy="54" r="9.5" fill="rgba(242,215,133,0.2)" />
+                    <text x="166" y="38" textAnchor="middle" fill="#F2D785" fontSize="11" fontWeight="700" fontFamily="Space Grotesk, sans-serif">
                       89 km/h
                     </text>
-                    {/* Sample Avg Pill */}
-                    <rect x="218" y="18" width="84" height="22" rx="6" fill="rgba(18,18,22,0.9)" stroke="rgba(212,175,55,0.3)" />
-                    <text x="260" y="32.5" textAnchor="middle" fill="#d4d4d8" fontSize="9.5" fontWeight="600">
-                      Sample curve
+                    <rect x="206" y="18" width="96" height="22" rx="6" fill="rgba(17,19,25,0.92)" stroke="rgba(223,184,75,0.3)" />
+                    <text x="254" y="32.5" textAnchor="middle" fill="#D4D4D8" fontSize="9.5" fontWeight="600">
+                      Avg 82.4 km/h
                     </text>
-                    {/* X labels */}
-                    <g fill="#9ca3af" fontSize="9.5" textAnchor="middle" fontFamily="Space Grotesk, sans-serif">
+                    <g fill="#9CA3AF" fontSize="9.5" textAnchor="middle" fontFamily="Space Grotesk, sans-serif">
                       <text x="30" y="140">R1</text>
                       <text x="82" y="140">R2</text>
                       <text x="134" y="140">R3</text>
@@ -400,12 +374,12 @@ export function HomeHero({
                           className={`scot-filmstrip-frame${stage.active ? " is-active" : ""}`}
                         >
                           <svg viewBox="0 0 80 58" aria-hidden="true">
-                            <rect width="80" height="58" fill="#131318" />
-                            <rect x="0" y="34" width="80" height="24" fill="#6f3720" opacity="0.65" />
+                            <rect width="80" height="58" fill="#0F172A" />
+                            <rect x="0" y="34" width="80" height="24" fill="#9A4926" opacity="0.78" />
                             <line x1="0" y1="22" x2="80" y2="22" stroke="rgba(255,255,255,0.28)" strokeWidth="1" strokeDasharray="3 2" />
-                            <path d={stage.arc} fill="none" stroke="#ffd700" strokeWidth="1.8" strokeDasharray="2.5 2.5" />
-                            <circle cx={stage.active ? 36 : 44} cy={stage.active ? 22 : 30} r="4" fill="#ffd700" />
-                            <rect x={stage.active ? 24 : 30} y={stage.active ? 16 : 24} width="24" height="32" fill="none" stroke="rgba(212,175,55,0.65)" strokeWidth="1" />
+                            <path d={stage.arc} fill="none" stroke="#F2D785" strokeWidth="1.8" strokeDasharray="2.5 2.5" />
+                            <circle cx={stage.active ? 36 : 44} cy={stage.active ? 22 : 30} r="4" fill="#F2D785" />
+                            <rect x={stage.active ? 24 : 30} y={stage.active ? 16 : 24} width="24" height="32" fill="none" stroke="rgba(223,184,75,0.68)" strokeWidth="1" />
                           </svg>
                           <span>{isAr ? stage.labelAr : stage.labelEn}</span>
                         </div>
@@ -415,6 +389,8 @@ export function HomeHero({
                       <span className="scot-filmstrip-bar">
                         <i />
                       </span>
+                      <span className="scot-filmstrip-node is-active" />
+                      <span className="scot-filmstrip-node" />
                       <LandingIcon name="arrow" size={12} />
                     </div>
                   </div>
@@ -425,7 +401,7 @@ export function HomeHero({
         </div>
       </section>
 
-      {/* 4. COMPACT 3-CARD PRICING PREVIEW (#pricing) */}
+      {/* 4. PRICING PREVIEW (#pricing) */}
       <section
         id="pricing"
         ref={pricingReveal.ref}
@@ -437,9 +413,9 @@ export function HomeHero({
       >
         <div className="scot-pricing-header-row scot-reveal-item">
           <div className="scot-landing-section-header">
-            <p className="scot-hero-eyebrow">
-              <span aria-hidden="true" />
-              {isAr ? "الباقات والأسعار" : "PLANS & PRICING"}
+            <p className="scot-hero-pill-eyebrow">
+              <span className="scot-eyebrow-dot" aria-hidden="true" />
+              <span>{isAr ? "الباقات والأسعار" : "PLANS & PRICING"}</span>
             </p>
             <h2 id="scot-landing-pricing-title" className="scot-landing-heading">
               {isAr
@@ -550,10 +526,7 @@ export function HomeHero({
                 </div>
 
                 <div className="scot-pricing-amount-row">
-                  <strong
-                    className="scot-pricing-amount"
-                    dir="ltr"
-                  >
+                  <strong className="scot-pricing-amount" dir="ltr">
                     {currency === "USD"
                       ? `$${amount.toLocaleString("en-US")}`
                       : `${amount.toLocaleString("en-US")} ${isAr ? "ج.م" : "EGP"}`}
@@ -574,7 +547,7 @@ export function HomeHero({
                   type="button"
                   className={
                     isHighlighted
-                      ? "primary-button scot-pricing-cta"
+                      ? "scot-btn-gold-pill scot-pricing-cta"
                       : "outline-button scot-pricing-cta-secondary"
                   }
                   data-testid={`pricing-cta-${plan.id.toLowerCase().replace(/\s+/g, "-")}`}
@@ -621,9 +594,9 @@ export function HomeHero({
         data-scroll-visible={ctaReveal.isVisible ? "true" : "false"}
       >
         <div className="scot-landing-cta-copy scot-reveal-item">
-          <p className="scot-hero-eyebrow">
-            <span aria-hidden="true" />
-            {isAr ? "جاهز في ثواني" : "READY IN SECONDS"}
+          <p className="scot-hero-pill-eyebrow">
+            <span className="scot-eyebrow-dot" aria-hidden="true" />
+            <span>{isAr ? "جاهز في ثواني" : "READY IN SECONDS"}</span>
           </p>
           <h2 id="scot-landing-cta-title" className="scot-landing-heading">
             {isAr
@@ -643,7 +616,7 @@ export function HomeHero({
         >
           <button
             type="button"
-            className="primary-button scot-hero-cta"
+            className="scot-btn-gold-pill scot-hero-cta"
             data-testid="hero-bottom-analyze-cta"
             onClick={onAnalyzeFree}
           >

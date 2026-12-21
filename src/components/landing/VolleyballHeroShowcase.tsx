@@ -17,15 +17,15 @@ interface TrackedPlayerBox {
   w: number
   h: number
   labelW: number
-  roleColor: string
 }
 
 const TRACKED_PLAYERS: readonly TrackedPlayerBox[] = [
-  { id: "s-7", label: "#7 Setter", x: 64, y: 120, w: 68, h: 108, labelW: 72, roleColor: "#d4af37" },
-  { id: "l-3", label: "#3 Libero", x: 58, y: 242, w: 66, h: 86, labelW: 70, roleColor: "#ebd07a" },
-  { id: "oh-12", label: "#12 Outside Hitter", x: 184, y: 146, w: 86, h: 162, labelW: 118, roleColor: "#ffd700" },
-  { id: "mb-5", label: "#5 Middle Blocker", x: 292, y: 116, w: 64, h: 132, labelW: 114, roleColor: "#d4af37" },
-  { id: "op-9", label: "#9 Opposite", x: 382, y: 156, w: 66, h: 132, labelW: 86, roleColor: "#ebd07a" },
+  { id: "s-7", label: "#7 Setter", x: 162, y: 158, w: 66, h: 122, labelW: 68 },
+  { id: "s-7b", label: "#7 Setter", x: 52, y: 128, w: 66, h: 100, labelW: 68 },
+  { id: "l-3", label: "#3 Libero", x: 46, y: 248, w: 68, h: 92, labelW: 68 },
+  { id: "oh-12", label: "#12 Outside Hitter", x: 222, y: 128, w: 86, h: 170, labelW: 118 },
+  { id: "mb-5", label: "#5 Middle Blocker", x: 332, y: 116, w: 72, h: 138, labelW: 114 },
+  { id: "op-9", label: "#9 Opposite", x: 404, y: 166, w: 74, h: 148, labelW: 84 },
 ]
 
 export function VolleyballHeroShowcase({
@@ -67,11 +67,12 @@ export function VolleyballHeroShowcase({
       <div className="scot-showcase-v2-stage">
         {/* Top Overlay HUD */}
         <div className="scot-showcase-v2-top-hud">
-          <span className="scot-showcase-live-pill">
+          <span
+            className="scot-showcase-live-pill"
+            title={isAr ? "معاينة تفاعلية تجريبية" : "Interactive sample preview"}
+          >
             <span className="scot-showcase-live-dot" aria-hidden="true" />
-            <span>
-              {isAr ? "معاينة تحليل ذكي" : "SAMPLE AI ANALYSIS"}
-            </span>
+            <span>{isAr ? "تحليل ذكي مباشر" : "LIVE AI ANALYSIS"}</span>
           </span>
 
           <label className="scot-showcase-rally-select-wrap">
@@ -96,45 +97,50 @@ export function VolleyballHeroShowcase({
           </label>
         </div>
 
-        {/* Perspective Arena SVG with Bounding Boxes & Dotted Gold Ball Arc */}
+        {/* Rich Indoor Volleyball Arena SVG with Blue Apron, Terracotta Court, Tracking & Gold Ball Arc */}
         <div className="scot-showcase-v2-canvas" dir="ltr">
           <svg
             className="scot-showcase-v2-svg"
-            viewBox="0 0 560 350"
+            viewBox="0 0 600 365"
             role="img"
             aria-label={
               isAr
-                ? "معاينة ملعب كرة طائرة مع تتبع اللاعبين ومسار الكرة"
-                : "Sample volleyball match frame showing player tracking boxes and gold ball trajectory arc"
+                ? "معاينة ملعب كرة طائرة مع تتبع اللاعبين ومسار الكرة الذهبي"
+                : "Interactive volleyball match analysis frame showing player tracking boxes and gold dotted ball arc"
             }
           >
             <defs>
-              <linearGradient id="arenaBgGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#080a10" />
-                <stop offset="46%" stopColor="#131318" />
-                <stop offset="100%" stopColor="#0b0c10" />
+              <linearGradient id="arenaUpperBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#070A12" />
+                <stop offset="55%" stopColor="#101829" />
+                <stop offset="100%" stopColor="#0A1322" />
               </linearGradient>
-              <linearGradient id="courtFloorGrad" x1="0" y1="0" x2="0.8" y2="1">
-                <stop offset="0%" stopColor="#9f4e2b" stopOpacity="0.92" />
-                <stop offset="55%" stopColor="#b85c34" stopOpacity="0.88" />
-                <stop offset="100%" stopColor="#7a371c" stopOpacity="0.92" />
+              <linearGradient id="blueApronGrad" x1="0" y1="0" x2="0.2" y2="1">
+                <stop offset="0%" stopColor="#154275" />
+                <stop offset="55%" stopColor="#0F3058" />
+                <stop offset="100%" stopColor="#081C36" />
               </linearGradient>
-              <linearGradient id="apronGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#17171c" stopOpacity="0.92" />
-                <stop offset="100%" stopColor="#0a0a0c" stopOpacity="0.98" />
+              <linearGradient id="terracottaCourtGrad" x1="0.1" y1="0" x2="0.85" y2="1">
+                <stop offset="0%" stopColor="#C96D42" />
+                <stop offset="50%" stopColor="#B85C33" />
+                <stop offset="100%" stopColor="#944322" />
               </linearGradient>
-              <radialGradient id="arenaSpotlight" cx="52%" cy="18%" r="60%">
-                <stop offset="0%" stopColor="rgba(255, 215, 0, 0.22)" />
-                <stop offset="55%" stopColor="rgba(212, 175, 55, 0.06)" />
+              <radialGradient id="volumetricSpot" cx="50%" cy="6%" r="65%">
+                <stop offset="0%" stopColor="rgba(242, 215, 133, 0.28)" />
+                <stop offset="45%" stopColor="rgba(223, 184, 75, 0.08)" />
                 <stop offset="100%" stopColor="transparent" />
               </radialGradient>
-              <linearGradient id="ballArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="rgba(212, 175, 55, 0.25)" />
-                <stop offset="50%" stopColor="#ffd700" />
-                <stop offset="100%" stopColor="rgba(243, 229, 171, 0.55)" />
+              <radialGradient id="crowdWarmGlow" cx="25%" cy="35%" r="35%">
+                <stop offset="0%" stopColor="rgba(255, 200, 120, 0.14)" />
+                <stop offset="100%" stopColor="transparent" />
+              </radialGradient>
+              <linearGradient id="ballArcGradV2" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="rgba(223, 184, 75, 0.2)" />
+                <stop offset="50%" stopColor="#F5DD90" />
+                <stop offset="100%" stopColor="rgba(223, 184, 75, 0.4)" />
               </linearGradient>
-              <filter id="goldGlowSoft" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="3" result="blur" />
+              <filter id="goldHaloSoft" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
                 <feMerge>
                   <feMergeNode in="blur" />
                   <feMergeNode in="SourceGraphic" />
@@ -142,142 +148,204 @@ export function VolleyballHeroShowcase({
               </filter>
             </defs>
 
-            {/* Dark arena background + crowd rows */}
-            <rect width="560" height="350" fill="url(#arenaBgGrad)" />
-            <ellipse cx="290" cy="40" rx="280" ry="120" fill="url(#arenaSpotlight)" />
+            {/* Arena crowd backdrop */}
+            <rect width="600" height="365" fill="url(#arenaUpperBg)" />
+            <ellipse cx="300" cy="24" rx="310" ry="130" fill="url(#volumetricSpot)" />
+            <ellipse cx="140" cy="110" rx="180" ry="80" fill="url(#crowdWarmGlow)" />
 
-            {/* Subtle stadium tier lines */}
+            {/* Subtle stadium tier lines & boards */}
             <g stroke="rgba(255,255,255,0.06)" strokeWidth="1">
-              <line x1="0" y1="68" x2="560" y2="68" />
-              <line x1="0" y1="88" x2="560" y2="88" />
-              <line x1="0" y1="110" x2="560" y2="110" />
-              <line x1="0" y1="132" x2="560" y2="132" />
+              <line x1="0" y1="54" x2="600" y2="54" />
+              <line x1="0" y1="74" x2="600" y2="74" />
+              <line x1="0" y1="96" x2="600" y2="96" />
+              <line x1="0" y1="120" x2="600" y2="120" />
+              <line x1="0" y1="142" x2="600" y2="142" />
             </g>
 
-            {/* Overhead arena lights */}
-            <g fill="rgba(255, 240, 190, 0.22)">
-              <rect x="78" y="18" width="28" height="4" rx="2" />
-              <rect x="194" y="14" width="32" height="4" rx="2" />
-              <rect x="336" y="14" width="32" height="4" rx="2" />
-              <rect x="454" y="18" width="28" height="4" rx="2" />
+            {/* Crowd bokeh dots */}
+            <g fill="rgba(255,255,255,0.12)">
+              <circle cx="48" cy="64" r="2" />
+              <circle cx="88" cy="84" r="1.6" />
+              <circle cx="144" cy="62" r="2" />
+              <circle cx="204" cy="82" r="1.5" />
+              <circle cx="276" cy="58" r="1.8" />
+              <circle cx="384" cy="66" r="1.8" />
+              <circle cx="468" cy="84" r="1.6" />
+              <circle cx="524" cy="60" r="2" />
+              <circle cx="556" cy="88" r="1.5" />
             </g>
 
-            {/* Court blue apron perspective */}
-            <polygon points="0,162 560,162 560,350 0,350" fill="url(#apronGrad)" />
+            {/* Overhead stadium light bars */}
+            <g fill="rgba(255, 244, 210, 0.35)">
+              <rect x="66" y="16" width="32" height="4" rx="2" />
+              <rect x="192" y="12" width="38" height="4" rx="2" />
+              <rect x="370" y="12" width="38" height="4" rx="2" />
+              <rect x="502" y="16" width="32" height="4" rx="2" />
+            </g>
 
-            {/* Terracotta indoor volleyball court */}
+            {/* Court sidelines banner wall */}
+            <rect x="0" y="148" width="600" height="22" fill="#0B192E" stroke="rgba(255,255,255,0.08)" />
+            <g fill="rgba(242,215,133,0.12)">
+              <rect x="18" y="153" width="64" height="10" rx="2" />
+              <rect x="116" y="153" width="84" height="10" rx="2" />
+              <rect x="412" y="153" width="76" height="10" rx="2" />
+              <rect x="514" y="153" width="68" height="10" rx="2" />
+            </g>
+
+            {/* Deep Blue Court Apron */}
+            <polygon points="0,170 600,170 600,365 0,365" fill="url(#blueApronGrad)" />
+
+            {/* Subtle blue apron court reflections */}
+            <polygon points="40,170 560,170 590,365 10,365" fill="rgba(255,255,255,0.03)" />
+
+            {/* Terracotta Orange Indoor Court */}
             <polygon
-              points="76,174 484,174 552,336 8,336"
-              fill="url(#courtFloorGrad)"
-              stroke="rgba(255, 255, 255, 0.8)"
-              strokeWidth="2"
+              points="82,184 518,184 584,352 16,352"
+              fill="url(#terracottaCourtGrad)"
+              stroke="#F8FAFC"
+              strokeWidth="2.2"
             />
 
-            {/* Attack line (3m) and center line */}
-            <line x1="48" y1="238" x2="512" y2="238" stroke="rgba(255,255,255,0.55)" strokeWidth="1.5" />
-            <line x1="28" y1="286" x2="532" y2="286" stroke="rgba(255,255,255,0.45)" strokeWidth="1.5" />
-            <line x1="280" y1="174" x2="280" y2="336" stroke="rgba(255,255,255,0.22)" strokeWidth="1" strokeDasharray="5 5" />
+            {/* Crisp white 3m attack lines & center line */}
+            <line x1="50" y1="248" x2="550" y2="248" stroke="rgba(255,255,255,0.72)" strokeWidth="1.8" />
+            <line x1="30" y1="298" x2="570" y2="298" stroke="rgba(255,255,255,0.52)" strokeWidth="1.4" />
+            <line x1="300" y1="184" x2="300" y2="352" stroke="rgba(255,255,255,0.28)" strokeWidth="1.2" strokeDasharray="6 6" />
 
-            {/* Center Net & Poles */}
+            {/* Volumetric Net & Poles */}
             <g>
-              <line x1="120" y1="96" x2="120" y2="210" stroke="#9ca3af" strokeWidth="4" />
-              <line x1="440" y1="96" x2="440" y2="210" stroke="#9ca3af" strokeWidth="4" />
+              <line x1="126" y1="92" x2="126" y2="218" stroke="#A6B0C2" strokeWidth="4.5" />
+              <line x1="474" y1="92" x2="474" y2="218" stroke="#A6B0C2" strokeWidth="4.5" />
               <rect
-                x="120"
+                x="126"
                 y="108"
-                width="320"
-                height="54"
-                fill="rgba(255,255,255,0.06)"
-                stroke="rgba(255,255,255,0.48)"
-                strokeWidth="1.5"
+                width="348"
+                height="58"
+                fill="rgba(255,255,255,0.07)"
+                stroke="rgba(255,255,255,0.52)"
+                strokeWidth="1.4"
               />
-              {/* Net top white tape */}
-              <line x1="120" y1="108" x2="440" y2="108" stroke="#f8fafc" strokeWidth="3.5" />
-              {/* Net mesh lines */}
-              <g stroke="rgba(255,255,255,0.16)" strokeWidth="0.8">
-                <line x1="120" y1="122" x2="440" y2="122" />
-                <line x1="120" y1="136" x2="440" y2="136" />
-                <line x1="120" y1="150" x2="440" y2="150" />
-                {Array.from({ length: 15 }, (_, i) => {
-                  const nx = 140 + i * 20
-                  return <line key={nx} x1={nx} y1="108" x2={nx} y2="162" />
+              <line x1="126" y1="108" x2="474" y2="108" stroke="#FFFFFF" strokeWidth="4" />
+              <g stroke="rgba(255,255,255,0.18)" strokeWidth="0.9">
+                <line x1="126" y1="122" x2="474" y2="122" />
+                <line x1="126" y1="136" x2="474" y2="136" />
+                <line x1="126" y1="150" x2="474" y2="150" />
+                {Array.from({ length: 17 }, (_, i) => {
+                  const nx = 144 + i * 20
+                  return <line key={nx} x1={nx} y1="108" x2={nx} y2="166" />
                 })}
               </g>
-              {/* Antennae */}
-              <line x1="142" y1="90" x2="142" y2="162" stroke="#d4af37" strokeWidth="2" />
-              <line x1="418" y1="90" x2="418" y2="162" stroke="#d4af37" strokeWidth="2" />
+              <line x1="146" y1="88" x2="146" y2="166" stroke="#DFB84B" strokeWidth="2.2" />
+              <line x1="454" y1="88" x2="454" y2="166" stroke="#DFB84B" strokeWidth="2.2" />
             </g>
 
-            {/* Stylized Athlete Silhouettes inside the court */}
-            <g opacity="0.9">
-              {/* #7 Setter (far left) */}
-              <g transform="translate(98, 178)">
-                <circle cx="0" cy="-34" r="9" fill="#e5e7eb" />
-                <path d="M-12,-22 L12,-22 L15,12 L-15,12 Z" fill="#f8fafc" />
-                <path d="M-10,12 L-14,42 M10,12 L14,42" stroke="#1e293b" strokeWidth="8" strokeLinecap="round" />
-                <path d="M-12,-18 L-24,-2 M12,-18 L24,-10" stroke="#e5e7eb" strokeWidth="5" strokeLinecap="round" />
+            {/* Court contact shadows */}
+            <g fill="rgba(10,16,30,0.34)">
+              <ellipse cx="86" cy="232" rx="22" ry="6" />
+              <ellipse cx="82" cy="336" rx="24" ry="7" />
+              <ellipse cx="264" cy="330" rx="28" ry="8" />
+              <ellipse cx="368" cy="260" rx="24" ry="6" />
+              <ellipse cx="440" cy="316" rx="24" ry="7" />
+            </g>
+
+            {/* Player Silhouettes (Realistic dynamic volleyball poses) */}
+            <g>
+              {/* Back-left defender #7 */}
+              <g transform="translate(86, 184)">
+                <circle cx="0" cy="-34" r="9" fill="#E5E7EB" />
+                <path d="M-12,-22 L12,-22 L15,12 L-15,12 Z" fill="#F8FAFC" />
+                <path d="M-10,12 L-14,42 M10,12 L14,42" stroke="#1E293B" strokeWidth="8.5" strokeLinecap="round" />
+                <path d="M-12,-18 L-24,-2 M12,-18 L24,-10" stroke="#E5E7EB" strokeWidth="5" strokeLinecap="round" />
               </g>
 
-              {/* #3 Libero (back left) */}
-              <g transform="translate(91, 286)">
-                <circle cx="0" cy="-28" r="8" fill="#cbd5e1" />
-                <path d="M-10,-18 L10,-18 L12,10 L-12,10 Z" fill="#1e3a5f" />
-                <path d="M-8,10 L-12,34 M8,10 L12,34" stroke="#0f172a" strokeWidth="7" strokeLinecap="round" />
+              {/* Back-left libero #3 */}
+              <g transform="translate(80, 296)">
+                <circle cx="0" cy="-28" r="8.5" fill="#CBD5E1" />
+                <path d="M-11,-18 L11,-18 L13,12 L-13,12 Z" fill="#1E3A5F" />
+                <path d="M-9,12 L-13,38 M9,12 L13,38" stroke="#0F172A" strokeWidth="7.5" strokeLinecap="round" />
               </g>
 
-              {/* #12 Outside Hitter (mid jump attack) */}
-              <g transform="translate(226, 224)">
-                <circle cx="0" cy="-54" r="11" fill="#fde68a" />
-                <path d="M-16,-40 L16,-40 L18,6 L-18,6 Z" fill="#f8fafc" />
-                <text x="0" y="-12" textAnchor="middle" fill="#0f172a" fontSize="14" fontWeight="800" fontFamily="Space Grotesk, sans-serif">
+              {/* Mid setter #7 */}
+              <g transform="translate(194, 224)">
+                <circle cx="0" cy="-38" r="9.5" fill="#FDE68A" />
+                <path d="M-13,-26 L13,-26 L15,12 L-15,12 Z" fill="#1D3557" />
+                <path d="M-12,-22 L-18,-54 M12,-22 L18,-52" stroke="#FDE68A" strokeWidth="5.5" strokeLinecap="round" />
+                <path d="M-9,12 L-14,48 M9,12 L14,48" stroke="#0F172A" strokeWidth="8.5" strokeLinecap="round" />
+              </g>
+
+              {/* Hero Outside Hitter #12 jumping at center */}
+              <g transform="translate(264, 214)">
+                <circle cx="0" cy="-54" r="11.5" fill="#FDE68A" />
+                <path d="M-17,-40 L17,-40 L20,8 L-18,8 Z" fill="#FFFFFF" />
+                <text
+                  x="0"
+                  y="-10"
+                  textAnchor="middle"
+                  fill="#0F172A"
+                  fontSize="15"
+                  fontWeight="800"
+                  fontFamily="Space Grotesk, sans-serif"
+                >
                   12
                 </text>
-                <path d="M-16,-36 L-28,-66 M16,-36 L26,-16" stroke="#fde68a" strokeWidth="6" strokeLinecap="round" />
-                <path d="M-10,6 L-20,52 L-6,68 M10,6 L14,48 L28,62" stroke="#0f172a" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M-16,-36 L-30,-68 M16,-36 L28,-16" stroke="#FDE68A" strokeWidth="6.5" strokeLinecap="round" />
+                <path d="M-10,8 L-22,56 L-8,72 M10,8 L16,52 L32,68" stroke="#1E293B" strokeWidth="9.5" strokeLinecap="round" strokeLinejoin="round" />
               </g>
 
-              {/* #5 Middle Blocker (at net) */}
-              <g transform="translate(324, 184)">
-                <circle cx="0" cy="-42" r="9.5" fill="#e2e8f0" />
-                <path d="M-13,-30 L13,-30 L14,8 L-14,8 Z" fill="#1e293b" />
-                <path d="M-10,-28 L-14,-62 M10,-28 L14,-62" stroke="#e2e8f0" strokeWidth="5.5" strokeLinecap="round" />
-                <path d="M-8,8 L-12,48 M8,8 L12,48" stroke="#0f172a" strokeWidth="8" strokeLinecap="round" />
+              {/* Middle Blocker #5 at net */}
+              <g transform="translate(366, 186)">
+                <circle cx="0" cy="-44" r="10" fill="#E2E8F0" />
+                <path d="M-14,-32 L14,-32 L15,10 L-15,10 Z" fill="#1E293B" />
+                <path d="M-10,-28 L-16,-66 M10,-28 L16,-66" stroke="#E2E8F0" strokeWidth="6" strokeLinecap="round" />
+                <path d="M-9,10 L-13,54 M9,10 L13,54" stroke="#0F172A" strokeWidth="8.5" strokeLinecap="round" />
               </g>
 
-              {/* #9 Opposite (right) */}
-              <g transform="translate(415, 222)">
-                <circle cx="0" cy="-42" r="9.5" fill="#fde68a" />
-                <path d="M-13,-30 L13,-30 L15,10 L-15,10 Z" fill="#334155" />
-                <text x="0" y="-6" textAnchor="middle" fill="#ffd700" fontSize="11" fontWeight="700" fontFamily="Space Grotesk, sans-serif">
+              {/* Opposite #9 on right */}
+              <g transform="translate(440, 240)">
+                <circle cx="0" cy="-42" r="9.5" fill="#FDE68A" />
+                <path d="M-13,-30 L13,-30 L15,12 L-15,12 Z" fill="#1E3A8A" />
+                <text
+                  x="0"
+                  y="-6"
+                  textAnchor="middle"
+                  fill="#F2D785"
+                  fontSize="12"
+                  fontWeight="700"
+                  fontFamily="Space Grotesk, sans-serif"
+                >
                   9
                 </text>
-                <path d="M-8,10 L-14,50 M8,10 L14,50" stroke="#0f172a" strokeWidth="8" strokeLinecap="round" />
+                <path d="M-8,12 L-14,54 M8,12 L14,54" stroke="#0F172A" strokeWidth="8.5" strokeLinecap="round" />
               </g>
             </g>
 
             {/* Glowing Dotted Gold Ball Trajectory Arc */}
-            <g filter="url(#goldGlowSoft)">
+            <g filter="url(#goldHaloSoft)">
               <path
-                d={`M 118 168 Q ${rally.ballApexX - 60} ${rally.ballApexY} ${rally.ballApexX} ${rally.ballApexY + 12} Q ${rally.ballApexX + 70} ${rally.ballApexY + 8} ${rally.ballEndX} ${rally.ballEndY}`}
+                d={`M 188 168 Q ${rally.ballApexX - 70} ${rally.ballApexY} ${rally.ballApexX} ${rally.ballApexY + 12} Q ${rally.ballApexX + 78} ${rally.ballApexY + 8} ${rally.ballEndX} ${rally.ballEndY}`}
                 fill="none"
-                stroke="url(#ballArcGrad)"
-                strokeWidth="3"
+                stroke="url(#ballArcGradV2)"
+                strokeWidth="3.2"
                 strokeDasharray="4 7"
                 strokeLinecap="round"
                 className={isPlaying && !reducedMotion ? "scot-ball-arc-animated" : undefined}
               />
-              {/* Secondary faint scatter trail */}
               <path
-                d={`M 118 168 Q ${rally.ballApexX - 60} ${rally.ballApexY + 14} ${rally.ballApexX} ${rally.ballApexY + 24}`}
+                d={`M 188 176 Q ${rally.ballApexX - 65} ${rally.ballApexY + 16} ${rally.ballApexX} ${rally.ballApexY + 26}`}
                 fill="none"
-                stroke="rgba(255, 215, 0, 0.25)"
-                strokeWidth="1.5"
+                stroke="rgba(242, 215, 133, 0.35)"
+                strokeWidth="1.4"
                 strokeDasharray="2 6"
               />
-              {/* Volleyball icon at apex */}
+              {/* Ball sparkle halo */}
+              <circle cx={rally.ballApexX} cy={rally.ballApexY + 12} r="20" fill="rgba(242,215,133,0.18)" />
               <g transform={`translate(${rally.ballApexX}, ${rally.ballApexY + 12})`}>
-                <circle r="11" fill="#f8fafc" stroke="#d4af37" strokeWidth="2" />
-                <path d="M-9,-4 Q0,2 9,-4 M-7,6 Q0,0 7,6 M0,-11 Q5,0 0,11" fill="none" stroke="#1e293b" strokeWidth="1.3" />
+                <circle r="11.5" fill="#F8FAFC" stroke="#DFB84B" strokeWidth="2" />
+                <path
+                  d="M-9,-4 Q0,2 9,-4 M-7,6 Q0,0 7,6 M0,-11 Q5,0 0,11"
+                  fill="none"
+                  stroke="#1E293B"
+                  strokeWidth="1.35"
+                />
               </g>
             </g>
 
@@ -286,42 +354,40 @@ export function VolleyballHeroShowcase({
               <g className="scot-showcase-boxes">
                 {TRACKED_PLAYERS.map((p) => {
                   const isActive = p.id === rally.activePlayerId
-                  const strokeCol = isActive ? "#ffd700" : "rgba(212, 175, 55, 0.72)"
+                  const strokeCol = isActive ? "#F2D785" : "rgba(223, 184, 75, 0.72)"
                   const tick = 10
                   return (
-                    <g key={p.id} opacity={isActive ? 1 : 0.86}>
+                    <g key={p.id} opacity={isActive ? 1 : 0.88}>
                       <rect
                         x={p.x}
                         y={p.y}
                         width={p.w}
                         height={p.h}
                         rx="3"
-                        fill={isActive ? "rgba(255, 215, 0, 0.08)" : "rgba(212, 175, 55, 0.025)"}
+                        fill={isActive ? "rgba(223, 184, 75, 0.09)" : "rgba(223, 184, 75, 0.03)"}
                         stroke={strokeCol}
-                        strokeWidth={isActive ? "1.8" : "1.2"}
+                        strokeWidth={isActive ? "1.7" : "1.15"}
                       />
-                      {/* Corner bracket accents */}
                       <path
                         d={`M${p.x},${p.y + tick} V${p.y} H${p.x + tick} M${p.x + p.w - tick},${p.y} H${p.x + p.w} V${p.y + tick} M${p.x},${p.y + p.h - tick} V${p.y + p.h} H${p.x + tick} M${p.x + p.w - tick},${p.y + p.h} H${p.x + p.w} V${p.y + p.h - tick}`}
                         fill="none"
-                        stroke="#ffd700"
+                        stroke="#F2D785"
                         strokeWidth={isActive ? "2.4" : "1.8"}
                       />
-                      {/* Label Tag */}
                       <rect
                         x={p.x}
                         y={p.y - 21}
                         width={p.labelW}
                         height="18"
                         rx="4"
-                        fill="rgba(10, 10, 12, 0.9)"
+                        fill="rgba(8, 9, 12, 0.9)"
                         stroke={strokeCol}
                         strokeWidth="1"
                       />
                       <text
                         x={p.x + 8}
                         y={p.y - 9}
-                        fill={isActive ? "#ffd700" : "#f3e5ab"}
+                        fill={isActive ? "#F5E29F" : "#E5D5A6"}
                         fontSize="10"
                         fontWeight="600"
                         fontFamily="Space Grotesk, Inter, sans-serif"
@@ -336,7 +402,7 @@ export function VolleyballHeroShowcase({
           </svg>
         </div>
 
-        {/* Right Floating Telemetry Stat Chips (dock cleanly below on mobile) */}
+        {/* 3 Overlapping Translucent Right Stat Cards */}
         <div className="scot-showcase-v2-chips" aria-label={isAr ? "إحصائيات العينة" : "Sample rally telemetry"}>
           <div className="scot-showcase-chip">
             <span className="scot-showcase-chip-icon">
@@ -443,11 +509,32 @@ export function VolleyballHeroShowcase({
           <button
             type="button"
             className="scot-showcase-util-btn"
+            aria-label={isAr ? "لقطة شاشة" : "Capture frame"}
+            title={isAr ? "لقطة شاشة" : "Capture frame"}
+            onClick={() => setRallyIndex((prev) => (prev + 1) % HERO_SAMPLE_RALLIES.length)}
+          >
+            <LandingIcon name="camera" size={13} />
+          </button>
+
+          <button
+            type="button"
+            className="scot-showcase-util-btn"
             onClick={() => setRallyIndex((prev) => (prev + 1) % HERO_SAMPLE_RALLIES.length)}
             aria-label={isAr ? "النقطة التالية" : "Next sample rally"}
             title={isAr ? "النقطة التالية" : "Next sample rally"}
           >
             <LandingIcon name="maximize" size={13} />
+          </button>
+
+          <button
+            type="button"
+            className="scot-showcase-util-btn"
+            aria-label={isAr ? "المزيد من الخيارات" : "More options"}
+            onClick={() => setTrackingOn((prev) => !prev)}
+          >
+            <span aria-hidden="true" style={{ fontSize: 12, lineHeight: 1, letterSpacing: 1 }}>
+              •••
+            </span>
           </button>
         </div>
       </div>

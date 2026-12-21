@@ -35,6 +35,8 @@ export type ProfileIconName =
   | "search"
   | "close"
   | "award"
+  | "bell"
+  | "messageSquare"
 
 export interface ProfileIconProps {
   name: ProfileIconName
@@ -248,6 +250,15 @@ const ICONS: Record<ProfileIconName, ReactNode> = {
       <circle cx="12" cy="8" r="5.5" />
       <path d="M15.4 12.6 17 21.5l-5-3-5 3 1.6-8.9" />
     </>
+  ),
+  bell: (
+    <>
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+    </>
+  ),
+  messageSquare: (
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" />
   ),
 }
 

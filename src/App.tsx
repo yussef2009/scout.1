@@ -25,6 +25,7 @@ import {
 import { SCOT_LOGO_CREST } from "./logo-data"
 import WearablePage from "./wearable/WearablePage"
 import FullDashboardPage from "./dashboard/FullDashboardPage"
+import AnalyzeDashboardView from "./dashboard/AnalyzeDashboardView"
 import SportBackground from "./SportBackground"
 import {
   MediaCenterPage,
@@ -8056,105 +8057,35 @@ function App({
       )}
 
       {view === "Dashboard" && (
-        <section className="sport-strip" aria-label="Scot sports selector">
-          <button
-            type="button"
-            className={`sport-strip-trigger ${showSportsMenu ? "open" : ""}`}
-            onClick={() => setShowSportsMenu((prev) => !prev)}
-            aria-expanded={showSportsMenu}
-            title="Click to select sports for the dashboard"
-            data-testid="sport-strip-trigger"
-          >
-            <span className="sport-strip-title">Scot sports</span>
-            <span className="sport-active-pill">
-              <span className="sport-active-dot" />
-              <span style={{ marginRight: 4 }}>{SPORT_ICONS[sport] || "🏆"}</span>
-              {sport}
-            </span>
-            <span className={`sport-chevron ${showSportsMenu ? "open" : ""}`}>
-              <Icon name="chevron" size={13} />
-            </span>
-          </button>
-
-          {showSportsMenu && (
-            <div
-              className={`sport-strip-list ${hoveredSport ? "has-hover" : ""}`}
-              role="tablist"
-              onMouseLeave={() => setHoveredSport(null)}
-              data-testid="sport-strip-list"
-            >
-              {sports.map((item) => {
-                const isHovered = hoveredSport === item
-                const isBlurred = Boolean(hoveredSport && hoveredSport !== item)
-                const isActive = sport === item
-                const sportIcon = SPORT_ICONS[item] || "🏆"
-
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    className={`sport-strip-item ${isActive ? "active" : ""} ${isHovered ? "hovered" : ""} ${isBlurred ? "blurred" : ""}`}
-                    onClick={() => {
-                      setSport(item)
-                    }}
-                    onMouseEnter={() => setHoveredSport(item)}
-                    onFocus={() => setHoveredSport(item)}
-                    onBlur={() => setHoveredSport(null)}
-                    role="tab"
-                    aria-selected={isActive}
-                    aria-label={item}
-                    title={item}
-                    data-testid={`sport-item-${item.toLowerCase().replace(/[^a-z0-9]/g, "-")}`}
-                  >
-                    <span className="sport-item-icon">{sportIcon}</span>
-                    <span className="sport-item-name">{item}</span>
-                    {isActive && <span className="sport-item-active-dot" />}
-                  </button>
-                )
-              })}
-            </div>
-          )}
-        </section>
-      )}
-
-      {view === "Dashboard" && (
-        <div className="scot-workspace-shell" dir={lang === "ar" ? "rtl" : "ltr"}>
-          <WorkspaceSidebar
-            activeView="Dashboard"
-            sport={sport}
-            model={model}
-            userName={userName}
-            role={role}
-            userPlan={userPlan}
-            lang={lang}
-            onNavigate={(target) => {
-              setView(target)
-              window.scrollTo({ top: 0, behavior: "smooth" })
-            }}
-            onOpenSettings={() => setView("Settings")}
-            onOpenSupport={openSupport}
-            onOpenPlans={() => openPlans("Dashboard")}
-          />
-          <div className="scot-workspace-main page-shell" id="dashboard">
-            <div className="scot-dashboard-quickbar">
-              <div>
-                <span className="scot-analyze-crumb">
-                  {lang === "ar" ? `لوحة التحكم / ${sport}` : `Dashboard / ${sport} Command`}
-                </span>
-                <h1>{lang === "ar" ? "مركز الأداء" : "Performance Dashboard"}</h1>
-              </div>
-              <button
-                type="button"
-                className="primary-button scot-analyze-export-btn"
-                onClick={() => {
-                  setView("Profile")
-                  window.scrollTo({ top: 0, behavior: "smooth" })
-                }}
-              >
-                <LandingIcon name="upload" size={14} />
-                <span>{lang === "ar" ? "تحليل فيديو جديد" : "Analyze New Clip"}</span>
-              </button>
-            </div>
+        <AnalyzeDashboardView
+          sport={sport}
+          setSport={setSport}
+          model={model}
+          userName={userName}
+          role={role}
+          userPlan={userPlan}
+          avatarUrl={
+            typeof supabaseUser?.user_metadata?.avatar_url === "string"
+              ? supabaseUser.user_metadata.avatar_url
+              : undefined
+          }
+          lang={lang}
+          demoMode={demoMode}
+          mediaClips={mediaClips}
+          onAddMediaClip={handleAddMediaClip}
+          onNavigate={(target) => {
+            setView(target)
+            window.scrollTo({ top: 0, behavior: "smooth" })
+          }}
+          onOpenSettings={() => setView("Settings")}
+          onOpenSupport={openSupport}
+          onOpenPlans={() => openPlans("Dashboard")}
+          onOpenPerformanceReport={() => {
+            setActiveReportForExport(null)
+            setView("PerformanceReport")
+          }}
+          overviewPanel={
+            <div id="dashboard" className="scot-overview-panel">
             <section className="control-deck">
             <div className="scope-switch">
               <span>COMPETITION SCOPE</span>
@@ -8396,7 +8327,8 @@ function App({
             />
           </div>
           </div>
-        </div>
+          }
+        />
       )}
 
       {view === "FullDashboard" && (

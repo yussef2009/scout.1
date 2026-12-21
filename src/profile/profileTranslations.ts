@@ -280,6 +280,8 @@ export function getProfileCopy(lang: "en" | "ar") {
       videoAnalysis: isAr ? "تحليل الفيديو" : "Video Analysis",
       athletes: isAr ? "اللاعبون" : "My Athletes",
       reports: isAr ? "التقارير" : "Reports",
+      calendar: isAr ? "التقويم" : "Calendar",
+      messages: isAr ? "الرسائل" : "Messages",
       explore: isAr ? "استكشاف" : "Explore",
       wearable: isAr ? "الأجهزة القابلة للارتداء" : "Wearables",
       profile: isAr ? "الملف الشخصي" : "Profile",
@@ -290,6 +292,9 @@ export function getProfileCopy(lang: "en" | "ar") {
         ? "افتح رؤى الذكاء الاصطناعي المتقدمة والتحليل الأوسع والأولوية في الدعم."
         : "Unlock advanced AI insights, expanded match quotas & priority support.",
       upgradePlan: isAr ? "ترقية الباقة" : "Upgrade Plan",
+      topSearchPlaceholder: isAr
+        ? "ابحث في الفيديوهات أو اللاعبين أو التقارير..."
+        : "Search videos, athletes, reports...",
     },
     hero: {
       verifiedAria: isAr ? "حساب موثّق" : "Verified account",
