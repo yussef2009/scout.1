@@ -2165,3 +2165,2791 @@ footer.scot-footer .logo {
     transform: none !important;
   }
 }
+
+
+/* ==========================================================================
+   V2 MOCKUP REBUILD LAYOUTS (LANDING, DASHBOARD/ANALYZE, PLANS, ATHLETE)
+   Matches ce4deb35, ef312b6c, b941b3ed, 9f4be794 in obsidian #0a0a0c + gold
+   ========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Shared pills & eyebrow */
+.scot-hero-pill-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  background: rgba(212, 175, 55, 0.08);
+  color: #f3e5ab;
+  font-family: 'Space Grotesk', 'Cairo', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.scot-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffd700;
+  box-shadow: 0 0 8px rgba(255, 215, 0, 0.75);
+  flex-shrink: 0;
+}
+
+.scot-sample-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  background: rgba(212, 175, 55, 0.1);
+  color: #f3e5ab;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.scot-mini-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: rgba(212, 175, 55, 0.08);
+  color: #ebd07a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   1. LANDING V2 (ce4deb35)
+   ========================================================================== */
+.scot-logo-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+  gap: 3px;
+}
+
+.scot-logo-tagline {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: #9ca3af;
+  white-space: nowrap;
+}
+
+.scot-landing-nav-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--scot-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scot-landing-nav-btn:hover {
+  color: var(--gold-bright);
+}
+
+.scot-landing-text-signin {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: #e4e4e7;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.scot-landing-text-signin:hover {
+  color: #ffd700;
+}
+
+.scot-landing-getstarted-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  background: rgba(212, 175, 55, 0.08);
+  color: #f3e5ab;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.scot-landing-getstarted-btn:hover {
+  background: rgba(212, 175, 55, 0.2);
+  border-color: #ffd700;
+  color: #ffffff;
+}
+
+.scot-hero-v2 {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.22fr);
+  gap: clamp(24px, 3.5vw, 48px);
+  padding: clamp(28px, 4vw, 52px);
+  background:
+    radial-gradient(50% 70% at 15% 15%, rgba(212, 175, 55, 0.1), transparent 65%),
+    radial-gradient(55% 75% at 78% 45%, rgba(212, 175, 55, 0.09), transparent 70%),
+    linear-gradient(155deg, #101014, #0a0a0c);
+}
+
+.scot-hero-v2-title {
+  font-size: clamp(36px, 4.8vw, 62px);
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+}
+
+.scot-hero-v2-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.scot-hero-v2-primary-btn {
+  min-height: 50px;
+  padding: 0 26px;
+  border-radius: 999px !important;
+  clip-path: none !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.scot-hero-v2-demo-btn {
+  min-height: 50px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.scot-hero-v2-demo-btn:hover,
+.scot-hero-v2-demo-btn[aria-pressed="true"] {
+  border-color: #d4af37;
+  background: rgba(212, 175, 55, 0.12);
+}
+
+.scot-demo-play-ring {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: inline-grid;
+  place-items: center;
+  color: #ffd700;
+}
+
+.scot-hero-v2-reassurance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 12.5px;
+  color: #9ca3af;
+}
+
+.scot-hero-v2-reassurance span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scot-hero-v2-reassurance svg {
+  color: #d4af37;
+}
+
+/* Match Analysis Showcase Card (ce4deb35) */
+.scot-showcase-v2 {
+  position: relative;
+  min-width: 0;
+}
+
+.scot-showcase-v2-stage {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  background: #0c0c10;
+  overflow: visible;
+  box-shadow:
+    0 28px 64px -26px rgba(0, 0, 0, 0.92),
+    0 0 42px -18px rgba(212, 175, 55, 0.28);
+}
+
+.scot-showcase-v2-top-hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.scot-showcase-v2-top-hud > * {
+  pointer-events: auto;
+}
+
+.scot-showcase-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  background: rgba(10, 10, 12, 0.84);
+  backdrop-filter: blur(8px);
+  color: #f3e5ab;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.scot-showcase-rally-select {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: rgba(10, 10, 12, 0.88);
+  color: #f3e5ab;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scot-showcase-v2-canvas {
+  border-radius: 17px 17px 0 0;
+  overflow: hidden;
+  background: #090b10;
+}
+
+.scot-showcase-v2-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scot-showcase-v2-chips {
+  position: absolute;
+  top: 52px;
+  right: -18px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 196px;
+}
+
+.scot-showcase-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  background: rgba(14, 14, 18, 0.92);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.85);
+}
+
+.scot-showcase-chip-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  background: rgba(212, 175, 55, 0.1);
+  color: #ffd700;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.scot-showcase-chip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.scot-showcase-chip-kicker {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #9ca3af;
+}
+
+.scot-showcase-chip-val-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scot-showcase-chip-val-row strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.scot-showcase-chip-val-row small {
+  font-size: 11px;
+  color: #d4d4d8;
+  font-weight: 500;
+}
+
+.scot-chip-delta {
+  font-size: 10px;
+  font-weight: 700;
+  color: #ffd700;
+}
+
+.scot-chip-segments {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.scot-chip-segments i {
+  width: 4px;
+  height: 10px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  display: inline-block;
+}
+
+.scot-chip-segments i.filled {
+  background: #ffd700;
+}
+
+.scot-showcase-v2-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(212, 175, 55, 0.18);
+  border-radius: 0 0 17px 17px;
+  background: #0d0d11;
+}
+
+.scot-showcase-play-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.48);
+  background: rgba(212, 175, 55, 0.12);
+  color: #ffd700;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.scot-showcase-timeline {
+  flex: 1 1 auto;
+  min-width: 48px;
+}
+
+.scot-showcase-timeline-track {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.scot-showcase-timeline-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d4af37, #ffd700);
+}
+
+.scot-showcase-timeline-thumb {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #ffd700;
+  transform: translate(-50%, -50%);
+}
+
+.scot-showcase-time {
+  font-family: 'Space Grotesk', monospace;
+  font-size: 11px;
+  color: #d4d4d8;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.scot-showcase-track-toggle {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #9ca3af;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.scot-showcase-track-toggle.is-on {
+  border-color: rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.14);
+  color: #f3e5ab;
+}
+
+.scot-showcase-util-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #d4d4d8;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+@keyframes scotDashFlow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+.scot-ball-arc-animated {
+  animation: scotDashFlow 1.2s linear infinite;
+}
+
+/* Trust / Capability Strip */
+.scot-trust-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 18px 28px;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 175, 55, 0.14);
+  background: #0d0d10;
+}
+
+.scot-trust-strip-label {
+  font-family: 'Space Grotesk', 'Cairo', sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #9ca3af;
+  text-transform: uppercase;
+}
+
+.scot-trust-strip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+}
+
+.scot-trust-strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #d4d4d8;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.scot-trust-strip-item svg {
+  color: #d4af37;
+  flex-shrink: 0;
+}
+
+/* 3-Card Illustrated Feature Pillars */
+.scot-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.scot-pillar-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px;
+  border-radius: 18px;
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  background: linear-gradient(165deg, #131318, #0c0c0f);
+  transition: border-color 180ms ease, transform 200ms ease;
+}
+
+.scot-pillar-card:hover {
+  border-color: rgba(212, 175, 55, 0.42);
+}
+
+.scot-pillar-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.scot-pillar-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: rgba(212, 175, 55, 0.08);
+  color: #d4af37;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.scot-pillar-copy h3 {
+  margin: 0 0 6px;
+  font-family: 'Space Grotesk', 'Cairo', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.scot-pillar-copy p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #a1a1aa;
+}
+
+.scot-pillar-visual {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0a0a0d;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.scot-pillar-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scot-pillar-filmstrip {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scot-filmstrip-frames {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.scot-filmstrip-frame {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #111116;
+  text-align: center;
+}
+
+.scot-filmstrip-frame.is-active {
+  border-color: #ffd700;
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
+}
+
+.scot-filmstrip-frame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scot-filmstrip-frame span {
+  display: block;
+  padding: 4px 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #d4d4d8;
+}
+
+.scot-filmstrip-scrubber {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d4af37;
+}
+
+.scot-filmstrip-bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.scot-filmstrip-bar i {
+  display: block;
+  width: 48%;
+  height: 100%;
+  background: linear-gradient(90deg, #d4af37, #ffd700);
+}
+
+.scot-pricing-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+/* ==========================================================================
+   2. PLANS PAGE V2 (b941b3ed)
+   ========================================================================== */
+.scot-plans-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-bottom: 84px;
+}
+
+.scot-plans-v2-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scot-plans-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d4d4d8;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scot-plans-back-btn:hover {
+  border-color: #d4af37;
+  color: #ffd700;
+}
+
+.scot-plans-active-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.14), rgba(17, 17, 20, 0.92));
+  color: #ffd700;
+}
+
+.scot-plans-active-kicker {
+  display: block;
+  font-size: 10px;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.scot-plans-active-pill strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  color: #ffd700;
+}
+
+.scot-plans-v2-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 18px 0 6px;
+}
+
+.scot-plans-v2-hero .scot-hero-pill-eyebrow {
+  align-self: center;
+}
+
+.scot-plans-v2-title {
+  margin: 0;
+  font-family: 'Space Grotesk', 'Cairo', sans-serif;
+  font-size: clamp(32px, 4.4vw, 54px);
+  font-weight: 700;
+  line-height: 1.06;
+  color: #ffffff;
+}
+
+.scot-plans-v2-title em {
+  font-style: normal;
+  background: linear-gradient(135deg, #f6e095, #d4af37);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.scot-plans-v2-subtitle {
+  margin: 0;
+  max-width: 58ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #a1a1aa;
+}
+
+.scot-plans-v2-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.scot-plans-v2-note {
+  margin: 0;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.scot-plans-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(34, 197, 94, 0.42);
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.scot-plans-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.scot-plan-card-v2 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 24px 22px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: #111114;
+}
+
+.scot-plan-card-v2.is-featured {
+  border-color: #d4af37;
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.14) 0%, #131318 38%, #0c0c0f 100%);
+  box-shadow: 0 24px 60px -22px rgba(212, 175, 55, 0.28);
+}
+
+.scot-plan-popular-badge {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f0d784, #d4af37);
+  color: #0a0a0c;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.scot-plan-card-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.scot-plan-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: rgba(212, 175, 55, 0.08);
+  color: #d4af37;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.scot-plan-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scot-plan-title-row h3 {
+  margin: 0;
+  font-family: 'Space Grotesk', 'Cairo', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.scot-plan-current-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  background: rgba(212, 175, 55, 0.14);
+  color: #ffd700;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.scot-plan-tagline {
+  margin: 0;
+  font-size: 12.5px;
+  color: #a1a1aa;
+}
+
+.scot-plan-price-block {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scot-plan-price-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 38px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.scot-plan-price-sym {
+  font-size: 15px;
+  font-weight: 600;
+  color: #d4d4d8;
+}
+
+.scot-plan-price-period {
+  font-size: 12.5px;
+  color: #9ca3af;
+}
+
+.scot-plan-billing-sub {
+  font-size: 11.5px;
+  color: #ebd07a;
+}
+
+.scot-plan-feature-list {
+  list-style: none;
+  margin: 0;
+  padding: 16px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.scot-plan-feature-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: #e4e4e7;
+}
+
+.scot-plan-feature-list svg {
+  color: #d4af37;
+  flex-shrink: 0;
+}
+
+.scot-plan-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scot-plan-btn-gold {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px !important;
+  clip-path: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.scot-plan-btn-outline {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px !important;
+  clip-path: none !important;
+  border-color: rgba(212, 175, 55, 0.42);
+  color: #f3e5ab;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.scot-plan-btn-disabled {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #9ca3af;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: default;
+}
+
+.scot-plan-fawry-btn {
+  width: 100%;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: rgba(212, 175, 55, 0.08);
+  color: #ebd07a;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.scot-plan-footnote {
+  text-align: center;
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.scot-plans-enterprise-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  background: linear-gradient(135deg, #141418, #0c0c0f);
+}
+
+.scot-enterprise-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex: 1 1 380px;
+}
+
+.scot-enterprise-left .scot-plan-title-row {
+  justify-content: flex-start;
+}
+
+.scot-enterprise-left p {
+  margin: 6px 0 12px;
+  font-size: 13px;
+  color: #a1a1aa;
+}
+
+.scot-enterprise-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.scot-enterprise-features li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #d4d4d8;
+}
+
+.scot-enterprise-features svg {
+  color: #d4af37;
+}
+
+.scot-enterprise-right {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 220px;
+}
+
+.scot-plans-trust-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-around;
+  gap: 12px 24px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  background: #0d0d10;
+}
+
+.scot-plans-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #d4d4d8;
+}
+
+.scot-plans-trust-item svg {
+  color: #d4af37;
+}
+
+.scot-plans-compare-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.scot-plans-section-head h2,
+.scot-plans-faq-intro h2 {
+  margin: 0;
+  font-family: 'Space Grotesk', 'Cairo', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.scot-plans-section-head p,
+.scot-plans-faq-intro p {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  color: #a1a1aa;
+}
+
+.scot-plans-compare-scroll {
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  background: #111114;
+}
+
+.scot-plans-compare-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+.scot-plans-compare-table th,
+.scot-plans-compare-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: center;
+  font-size: 13px;
+  color: #d4d4d8;
+}
+
+.scot-plans-compare-table th:first-child,
+.scot-plans-compare-table td:first-child {
+  text-align: start;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.scot-plans-compare-table .is-featured-col {
+  background: rgba(212, 175, 55, 0.08);
+  color: #ffd700;
+}
+
+.scot-compare-col-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: #f3e5ab;
+}
+
+.scot-compare-check {
+  display: inline-grid;
+  place-items: center;
+  color: #d4af37;
+}
+
+.scot-plans-faq-section {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.scot-plans-faq-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.scot-plans-faq-intro .scot-plan-btn-outline {
+  width: auto;
+  padding: 0 20px;
+}
+
+.scot-plans-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scot-plans-faq-item {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: #111114;
+  overflow: hidden;
+}
+
+.scot-plans-faq-item.is-open {
+  border-color: rgba(212, 175, 55, 0.42);
+}
+
+.scot-plans-faq-trigger {
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 18px;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.scot-plans-faq-toggle {
+  color: #ffd700;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.scot-plans-faq-answer {
+  margin: 0;
+  padding: 0 18px 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #a1a1aa;
+}
+
+.scot-plans-cta-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 28px 32px;
+  border-radius: 18px;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  background:
+    radial-gradient(60% 100% at 88% 50%, rgba(212, 175, 55, 0.2), transparent 70%),
+    linear-gradient(135deg, #141418, #0b0b0e);
+}
+
+.scot-plans-cta-banner h2 {
+  margin: 0 0 4px;
+  font-family: 'Space Grotesk', 'Cairo', sans-serif;
+  font-size: 24px;
+  color: #ffffff;
+}
+
+.scot-plans-cta-banner p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #d4d4d8;
+}
+
+.scot-plans-cta-banner .scot-plan-btn-gold {
+  width: auto;
+  padding: 0 26px;
+}
+
+.scot-fawry-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+}
+
+.scot-fawry-modal {
+  max-width: 440px;
+  width: 100%;
+  padding: 26px;
+  border-radius: 20px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: #111114;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scot-fawry-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin: 0 auto;
+  background: rgba(212, 175, 55, 0.14);
+  color: #ffd700;
+  display: grid;
+  place-items: center;
+}
+
+.scot-fawry-modal h3 {
+  margin: 0;
+  font-size: 19px;
+  color: #ffd700;
+}
+
+.scot-fawry-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #a1a1aa;
+}
+
+.scot-fawry-code-box {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  background: #0a0a0c;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scot-fawry-code-box span {
+  font-size: 11px;
+  color: #9ca3af;
+  text-transform: uppercase;
+}
+
+.scot-fawry-code-box strong {
+  font-family: monospace;
+  font-size: 28px;
+  color: #ffd700;
+  letter-spacing: 3px;
+}
+
+.scot-fawry-instructions {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #d4d4d8;
+}
+
+.scot-fawry-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   3. WORKSPACE SIDEBAR + ANALYZE / DASHBOARD (ef312b6c)
+   ========================================================================== */
+.scot-workspace-shell {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  min-height: calc(100vh - 72px);
+  gap: 0;
+  max-width: 100%;
+}
+
+.scot-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 14px;
+  border-inline-end: 1px solid rgba(212, 175, 55, 0.14);
+  background: #0b0b0e;
+}
+
+.scot-sidebar-club-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  background: #131318;
+}
+
+.scot-sidebar-club-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(212, 175, 55, 0.12);
+  color: #ffd700;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.scot-sidebar-club-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.scot-sidebar-club-meta strong {
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.scot-sidebar-club-meta span {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.scot-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.scot-sidebar-item {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #a1a1aa;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.scot-sidebar-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+}
+
+.scot-sidebar-item.is-active {
+  border-color: rgba(212, 175, 55, 0.48);
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.06));
+  color: #ffd700;
+}
+
+.scot-sidebar-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scot-sidebar-model-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  background: #121216;
+  color: #ffffff;
+  text-align: start;
+  cursor: pointer;
+}
+
+.scot-sidebar-model-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #ffd700;
+}
+
+.scot-sidebar-model-name {
+  font-family: monospace;
+  font-size: 10.5px;
+  color: #d4d4d8;
+  word-break: break-all;
+}
+
+.scot-sidebar-model-card small {
+  font-size: 10.5px;
+  color: #9ca3af;
+}
+
+.scot-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.scot-sidebar-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f0d784, #d4af37);
+  color: #0a0a0c;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.scot-sidebar-user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.scot-sidebar-user-meta strong {
+  font-size: 12.5px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scot-sidebar-plan-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ebd07a;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+.scot-workspace-main {
+  width: 100% !important;
+  max-width: 1440px;
+  padding: 24px clamp(16px, 2.5vw, 32px) 60px;
+  min-width: 0;
+}
+
+.scot-dashboard-quickbar,
+.scot-analyze-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.scot-analyze-crumb {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #d4af37;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.scot-dashboard-quickbar h1,
+.scot-analyze-title-row h1 {
+  margin: 0;
+  font-family: 'Space Grotesk', 'Cairo', sans-serif;
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.scot-analyze-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.scot-plan-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  background: rgba(212, 175, 55, 0.14);
+  color: #ffd700;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scot-analyze-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.scot-analyze-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.scot-analyze-export-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px !important;
+  clip-path: none !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scot-analyze-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(290px, 0.95fr);
+  gap: 18px;
+  align-items: start;
+  margin-bottom: 20px;
+}
+
+.scot-analyze-left,
+.scot-analyze-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.scot-analyze-upload-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-radius: 16px !important;
+}
+
+.scot-analyze-upload-top {
+  margin-bottom: 0 !important;
+}
+
+.scot-analyze-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.scot-analyze-dropzone {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 18px !important;
+  min-height: auto !important;
+  text-align: start !important;
+}
+
+.scot-dropzone-copy {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.scot-dropzone-copy strong {
+  font-size: 13.5px;
+  color: #ffffff;
+}
+
+.scot-dropzone-copy small {
+  font-size: 11.5px;
+  color: #9ca3af;
+}
+
+.scot-analyze-stage {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: #0a0c12;
+}
+
+.scot-analyze-stage-hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  z-index: 2;
+}
+
+.scot-analyze-stage-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scot-analyze-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #0d0d11;
+  border-top: 1px solid rgba(212, 175, 55, 0.14);
+}
+
+.scot-stage-phases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.scot-stage-phases .is-active {
+  color: #ffd700;
+  font-weight: 700;
+}
+
+.scot-stage-toggles {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.scot-stage-toggles button {
+  min-height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #9ca3af;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scot-stage-toggles button.is-on {
+  border-color: #d4af37;
+  background: rgba(212, 175, 55, 0.16);
+  color: #ffd700;
+}
+
+.scot-analyze-charts-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.scot-chart-card,
+.scot-ratings-panel,
+.scot-zones-panel {
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  background: #111114;
+}
+
+.scot-chart-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.scot-chart-card-head h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.scot-chart-card-head span {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.scot-mini-svg-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scot-chart-empty {
+  padding: 24px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.scot-ratings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.scot-rating-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #0d0d10;
+}
+
+.scot-rating-item img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  flex-shrink: 0;
+}
+
+.scot-rating-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.scot-rating-item-top,
+.scot-rating-item-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.scot-rating-item-top strong {
+  font-size: 12.5px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scot-rating-score {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffd700;
+}
+
+.scot-rating-item-sub {
+  font-size: 10.5px;
+  color: #9ca3af;
+}
+
+.scot-rating-trend {
+  color: #4ade80;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.scot-rating-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 9.5px;
+  color: #9ca3af;
+}
+
+.scot-rating-bars span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.scot-rating-bars i,
+.scot-zone-bar-row i,
+.scot-stat-bar {
+  display: block;
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.scot-rating-bars em,
+.scot-zone-bar-row em,
+.scot-stat-bar em {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b88f24, #ffd700);
+}
+
+.scot-stat-bar.is-warn em {
+  background: linear-gradient(90deg, #ef4444, #f59e0b);
+}
+
+.scot-compare-players-btn {
+  width: 100%;
+  min-height: 38px;
+  border-radius: 10px !important;
+  clip-path: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.scot-zones-grid {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.scot-mini-court-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scot-zones-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scot-zone-bar-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  color: #d4d4d8;
+}
+
+.scot-zone-bar-row strong {
+  text-align: end;
+  font-size: 10.5px;
+  color: #ffd700;
+}
+
+.scot-zones-footer-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.scot-zones-footer-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.scot-zones-footer-stats span {
+  font-size: 10px;
+  color: #9ca3af;
+}
+
+.scot-zones-footer-stats strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   4. ATHLETE PROFILE & RANKINGS V2 (9f4be794)
+   ========================================================================== */
+.scot-athlete-v2-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.scot-athlete-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scot-athlete-crumb-row,
+.scot-athlete-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.scot-athlete-util-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 9px !important;
+  clip-path: none !important;
+  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scot-athlete-v2-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.95fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.scot-athlete-dossier-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.scot-athlete-hero-card {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 190px;
+  gap: 20px;
+  align-items: center;
+  padding: 22px;
+  border-radius: 18px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background:
+    radial-gradient(60% 90% at 8% 0%, rgba(212, 175, 55, 0.14), transparent 60%),
+    linear-gradient(145deg, #15151a, #0b0b0e);
+}
+
+.scot-athlete-portrait-wrap {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  aspect-ratio: 3 / 4;
+}
+
+.scot-athlete-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scot-athlete-portrait-num {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(10, 10, 12, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #ffd700;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.scot-athlete-hero-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.scot-athlete-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scot-athlete-name-row h1 {
+  margin: 0;
+  font-family: 'Space Grotesk', 'Cairo', sans-serif;
+  font-size: clamp(24px, 3vw, 34px);
+  color: #ffffff;
+}
+
+.scot-verified-gold {
+  color: #ffd700;
+  display: inline-grid;
+  place-items: center;
+}
+
+.scot-athlete-meta-line {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #d4d4d8;
+}
+
+.scot-athlete-club-line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+}
+
+.scot-athlete-club-line strong {
+  color: #f3e5ab;
+}
+
+.scot-athlete-club-line span {
+  color: #9ca3af;
+}
+
+.scot-athlete-bio {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #a1a1aa;
+}
+
+.scot-athlete-hero-rating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.scot-rating-ring-lg .score-ring {
+  width: 82px !important;
+  height: 82px !important;
+  min-width: 82px !important;
+  min-height: 82px !important;
+}
+
+.scot-rating-ring-lg .score-ring span {
+  font-size: 26px !important;
+}
+
+.scot-rating-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #9ca3af;
+}
+
+.scot-rating-ranks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin: 4px 0;
+}
+
+.scot-rating-ranks span {
+  display: block;
+  font-size: 10px;
+  color: #9ca3af;
+}
+
+.scot-rating-ranks strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  color: #f3e5ab;
+}
+
+.scot-athlete-hero-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.scot-athlete-cta-gold,
+.scot-athlete-cta-outline {
+  min-height: 36px !important;
+  padding: 0 12px !important;
+  border-radius: 9px !important;
+  clip-path: none !important;
+  font-size: 11.5px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.scot-athlete-stats-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.scot-stat-tile {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #111114;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.scot-stat-tile.is-gold {
+  border-color: rgba(212, 175, 55, 0.36);
+  background: linear-gradient(155deg, rgba(212, 175, 55, 0.12), #111114);
+}
+
+.scot-stat-tile-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9ca3af;
+}
+
+.scot-stat-tile strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.scot-stat-unit {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-inline-start: 2px;
+}
+
+.scot-stat-tile > small {
+  font-size: 11px;
+  color: #a1a1aa;
+}
+
+.scot-athlete-charts-2,
+.scot-athlete-traits-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.scot-athlete-card {
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  background: #111114;
+}
+
+.scot-athlete-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.scot-athlete-card-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scot-athlete-card-sub {
+  display: block;
+  font-size: 11px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+.scot-radar-svg,
+.scot-trend-svg,
+.scot-modal-radar svg {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.scot-trend-svg {
+  max-width: 100%;
+}
+
+.scot-modal-radar {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  background: #0d0d10;
+}
+
+.scot-radar-legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  font-size: 11px;
+  color: #a1a1aa;
+  margin-top: 6px;
+}
+
+.scot-radar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scot-radar-legend i.gold-line {
+  width: 14px;
+  height: 2px;
+  background: #ffd700;
+  display: inline-block;
+}
+
+.scot-radar-legend i.dashed-line {
+  width: 14px;
+  height: 0;
+  border-top: 2px dashed rgba(255, 255, 255, 0.5);
+  display: inline-block;
+}
+
+.scot-tier-compact {
+  margin-top: 12px;
+}
+
+.scot-trait-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scot-trait-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scot-trait-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #e4e4e7;
+}
+
+.scot-trait-badge {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.scot-trait-badge.is-good {
+  background: rgba(212, 175, 55, 0.16);
+  color: #ffd700;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+.scot-trait-badge.is-warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.scot-trait-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.scot-trait-bar-wrap strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  color: #d4d4d8;
+  min-width: 24px;
+  text-align: end;
+}
+
+.scot-athlete-empty {
+  padding: 48px 24px;
+  border-radius: 16px;
+  border: 1px dashed rgba(212, 175, 55, 0.3);
+  background: #111114;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #a1a1aa;
+}
+
+/* Right Leaderboard Panel */
+.scot-leaderboard-panel-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: #111114;
+}
+
+.scot-lb-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.scot-lb-head h2 {
+  margin: 0;
+  font-family: 'Space Grotesk', 'Cairo', sans-serif;
+  font-size: 19px;
+  color: #ffffff;
+}
+
+.scot-lb-sub {
+  font-size: 11.5px;
+  color: #9ca3af;
+}
+
+.scot-lb-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 6px;
+  overflow-x: auto;
+}
+
+.scot-lb-tabs button {
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.scot-lb-tabs button.active {
+  color: #ffd700;
+  border-bottom-color: #ffd700;
+}
+
+.scot-lb-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scot-lb-selects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.scot-lb-selects select {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0b0b0e;
+  color: #e4e4e7;
+  font-size: 12px;
+}
+
+.scot-lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scot-lb-row {
+  display: grid;
+  grid-template-columns: 26px 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #0d0d10;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.scot-lb-row:hover {
+  border-color: rgba(212, 175, 55, 0.35);
+}
+
+.scot-lb-row.is-selected {
+  border-color: #d4af37;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.16), rgba(13, 13, 16, 0.95));
+  box-shadow: 0 0 20px -10px rgba(212, 175, 55, 0.45);
+}
+
+.scot-lb-rank {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.06);
+  color: #d4d4d8;
+}
+
+.scot-lb-rank.rank-1 {
+  background: linear-gradient(135deg, #f6e095, #d4af37);
+  color: #0a0a0c;
+}
+
+.scot-lb-avatar-ring {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  background: #17171c;
+  color: #f3e5ab;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+
+.scot-lb-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.scot-lb-info strong {
+  font-size: 13px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scot-lb-info small {
+  font-size: 10.5px;
+  color: #9ca3af;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scot-lb-team {
+  color: #d4d4d8 !important;
+}
+
+.scot-lb-score-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.scot-lb-score-col strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  color: #ffd700;
+  line-height: 1;
+}
+
+.scot-lb-cmp-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: transparent;
+  color: #ebd07a;
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scot-lb-cmp-pill.active {
+  background: #d4af37;
+  color: #0a0a0c;
+}
+
+.scot-lb-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.scot-lb-table-toggle {
+  min-height: 36px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #d4d4d8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scot-lb-table-toggle:hover {
+  border-color: #d4af37;
+  color: #ffd700;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+@media (max-width: 1200px) {
+  .scot-showcase-v2-chips {
+    position: static;
+    width: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 10px 12px;
+    background: #0c0c10;
+    border-top: 1px solid rgba(212, 175, 55, 0.14);
+  }
+  .scot-showcase-v2-canvas {
+    border-radius: 17px 17px 0 0;
+  }
+  .scot-workspace-shell {
+    grid-template-columns: 1fr;
+  }
+  .scot-sidebar {
+    display: none;
+  }
+}
+
+@media (max-width: 1080px) {
+  .scot-hero-v2 {
+    grid-template-columns: 1fr;
+  }
+  .scot-athlete-v2-grid,
+  .scot-analyze-grid {
+    grid-template-columns: 1fr;
+  }
+  .scot-athlete-stats-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .scot-pillars-grid,
+  .scot-plans-grid-3,
+  .scot-pricing-grid-3,
+  .scot-analyze-charts-row,
+  .scot-plans-faq-section {
+    grid-template-columns: 1fr !important;
+  }
+  .scot-athlete-hero-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .scot-athlete-portrait-wrap {
+    max-width: 180px;
+    margin: 0 auto;
+  }
+  .scot-athlete-name-row,
+  .scot-athlete-meta-line {
+    justify-content: center;
+  }
+  .scot-athlete-hero-info .scot-hero-pill-eyebrow {
+    align-self: center;
+  }
+  .scot-athlete-hero-rating {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 14px;
+  }
+  .scot-athlete-charts-2,
+  .scot-athlete-traits-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .scot-showcase-v2-chips {
+    grid-template-columns: 1fr;
+  }
+  .scot-athlete-stats-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .scot-zones-grid {
+    grid-template-columns: 1fr;
+  }
+  .scot-mini-court-wrap {
+    max-width: 180px;
+    margin: 0 auto;
+  }
+  .scot-fawry-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   LIGHT THEME OVERRIDES FOR V2 MOCKUPS (>= 4.5:1 Contrast)
+   ========================================================================== */
+.theme-light .scot-pillar-card,
+.theme-light .scot-plan-card-v2,
+.theme-light .scot-plans-enterprise-banner,
+.theme-light .scot-plans-compare-scroll,
+.theme-light .scot-plans-faq-item,
+.theme-light .scot-chart-card,
+.theme-light .scot-ratings-panel,
+.theme-light .scot-zones-panel,
+.theme-light .scot-athlete-card,
+.theme-light .scot-stat-tile,
+.theme-light .scot-leaderboard-panel-v2,
+.theme-light .scot-sidebar,
+.theme-light .scot-trust-strip,
+.theme-light .scot-plans-trust-strip {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.theme-light .scot-pillar-copy h3,
+.theme-light .scot-plans-v2-title,
+.theme-light .scot-plan-title-row h3,
+.theme-light .scot-plan-price-num,
+.theme-light .scot-plans-section-head h2,
+.theme-light .scot-plans-faq-intro h2,
+.theme-light .scot-plans-faq-trigger,
+.theme-light .scot-athlete-name-row h1,
+.theme-light .scot-stat-tile strong,
+.theme-light .scot-lb-head h2,
+.theme-light .scot-lb-info strong,
+.theme-light .scot-chart-card-head h3,
+.theme-light .scot-rating-item-top strong {
+  color: #0f172a;
+}
+
+.theme-light .scot-pillar-copy p,
+.theme-light .scot-plans-v2-subtitle,
+.theme-light .scot-plan-tagline,
+.theme-light .scot-plan-feature-list li,
+.theme-light .scot-plans-compare-table td,
+.theme-light .scot-plans-faq-answer,
+.theme-light .scot-trust-strip-item,
+.theme-light .scot-plans-trust-item {
+  color: #334155;
+}
+
+.theme-light .scot-hero-pill-eyebrow,
+.theme-light .scot-sample-pill,
+.theme-light .scot-mini-tag {
+  color: #78350f;
+  background: rgba(180, 83, 9, 0.1);
+  border-color: rgba(180, 83, 9, 0.32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scot-ball-arc-animated {
+    animation: none !important;
+  }
+}

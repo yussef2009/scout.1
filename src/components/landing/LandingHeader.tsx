@@ -121,9 +121,14 @@ export function LandingHeader({
                 className="logo-crest-img"
               />
             </span>
-            <span className="logo-text">
+            <span className="logo-text scot-logo-stack">
               <span className="logo-wordmark" dir="ltr">
                 SC<span>O</span>T
+              </span>
+              <span className="scot-logo-tagline">
+                {isAr
+                  ? "ذكاء الأداء الرياضي"
+                  : "ATHLETIC PERFORMANCE INTELLIGENCE"}
               </span>
             </span>
           </button>
@@ -133,20 +138,36 @@ export function LandingHeader({
           className="desktop-nav scot-landing-nav"
           aria-label={isAr ? "التنقل في المنصة" : "Product navigation"}
         >
-          {LANDING_NAV_ITEMS.map((item) => (
-            <a
-              key={item.id}
-              href={item.href}
-              className={activeSection === item.id ? "active" : ""}
-              aria-current={activeSection === item.id ? "location" : undefined}
-              onClick={(event) => handleHashClick(event, item.id, item.href)}
-            >
-              {isAr ? item.labelAr : item.labelEn}
-            </a>
-          ))}
+          <a
+            href="#features"
+            className={activeSection === "features" ? "active" : ""}
+            aria-current={activeSection === "features" ? "location" : undefined}
+            onClick={(event) => handleHashClick(event, "features", "#features")}
+          >
+            {isAr ? "المميزات" : "Features"}
+          </a>
+          <a
+            href="#pricing"
+            className={activeSection === "pricing" ? "active" : ""}
+            aria-current={activeSection === "pricing" ? "location" : undefined}
+            onClick={(event) => handleHashClick(event, "pricing", "#pricing")}
+          >
+            {isAr ? "الأسعار" : "Pricing"}
+          </a>
+          <button
+            type="button"
+            className="scot-landing-nav-btn"
+            onClick={() => {
+              setAccountMenuOpen(false)
+              setMobileMenuOpen(false)
+              onOpenSupport()
+            }}
+          >
+            {isAr ? "الدعم" : "Support"}
+          </button>
         </nav>
 
-        <div className="header-actions">
+        <div className="header-actions scot-landing-header-actions">
           <button
             type="button"
             className="outline-button scot-landing-lang-btn"
@@ -159,7 +180,19 @@ export function LandingHeader({
 
           <button
             type="button"
-            className="primary-button scot-landing-signin-btn desktop-only"
+            className="scot-landing-text-signin desktop-only"
+            onClick={() => {
+              setAccountMenuOpen(false)
+              setMobileMenuOpen(false)
+              onSignIn()
+            }}
+          >
+            {isAr ? "تسجيل الدخول" : "Sign in"}
+          </button>
+
+          <button
+            type="button"
+            className="scot-landing-getstarted-btn desktop-only"
             data-testid="landing-signin-cta"
             onClick={() => {
               setAccountMenuOpen(false)
@@ -167,8 +200,8 @@ export function LandingHeader({
               onSignIn()
             }}
           >
-            <span>{isAr ? "تسجيل الدخول" : "Sign in"}</span>
-            <LandingIcon name="arrow" size={13} />
+            <span>{isAr ? "ابدأ الآن" : "Get started"}</span>
+            <LandingIcon name="arrow" size={14} />
           </button>
 
           <div className="account-menu-container" ref={accountMenuRef}>
@@ -340,24 +373,51 @@ export function LandingHeader({
             </div>
 
             <div className="mobile-tab-links">
-              {LANDING_NAV_ITEMS.map((item) => (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  className={`mobile-tab-link ${activeSection === item.id ? "active" : ""}`}
-                  aria-current={activeSection === item.id ? "location" : undefined}
-                  onClick={(event) => handleHashClick(event, item.id, item.href)}
-                >
-                  <span className="mobile-tab-link-icon">
-                    <LandingIcon name="arrow" size={15} />
+              <a
+                href="#features"
+                className={`mobile-tab-link ${activeSection === "features" ? "active" : ""}`}
+                onClick={(event) => handleHashClick(event, "features", "#features")}
+              >
+                <span className="mobile-tab-link-icon">
+                  <LandingIcon name="arrow" size={15} />
+                </span>
+                <div className="mobile-tab-link-info">
+                  <span className="mobile-tab-link-name">
+                    {isAr ? "المميزات" : "Features"}
                   </span>
-                  <div className="mobile-tab-link-info">
-                    <span className="mobile-tab-link-name">
-                      {isAr ? item.labelAr : item.labelEn}
-                    </span>
-                  </div>
-                </a>
-              ))}
+                </div>
+              </a>
+              <a
+                href="#pricing"
+                className={`mobile-tab-link ${activeSection === "pricing" ? "active" : ""}`}
+                onClick={(event) => handleHashClick(event, "pricing", "#pricing")}
+              >
+                <span className="mobile-tab-link-icon">
+                  <LandingIcon name="arrow" size={15} />
+                </span>
+                <div className="mobile-tab-link-info">
+                  <span className="mobile-tab-link-name">
+                    {isAr ? "الأسعار" : "Pricing"}
+                  </span>
+                </div>
+              </a>
+              <button
+                type="button"
+                className="mobile-tab-link"
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  onOpenSupport()
+                }}
+              >
+                <span className="mobile-tab-link-icon">
+                  <LandingIcon name="help" size={15} />
+                </span>
+                <div className="mobile-tab-link-info">
+                  <span className="mobile-tab-link-name">
+                    {isAr ? "الدعم" : "Support"}
+                  </span>
+                </div>
+              </button>
             </div>
 
             <div className="mobile-tab-actions">
@@ -385,7 +445,7 @@ export function LandingHeader({
                 }}
               >
                 <LandingIcon name="arrow" size={14} />
-                <span>{isAr ? "سجّل دخول / حلّل مجاناً" : "Sign in / Analyze free"}</span>
+                <span>{isAr ? "ابدأ الآن / سجّل دخول" : "Get started / Sign in"}</span>
               </button>
             </div>
           </div>

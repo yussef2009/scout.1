@@ -63,8 +63,158 @@ export const HERO_PROOF_PILLS: readonly HeroProofPill[] = [
   {
     id: "bilingual",
     icon: "dossier",
-    labelEn: "Bilingual EN / AR Dossiers",
+    labelEn: "Bilingual EN / AR Reports",
     labelAr: "تقارير عربي وإنجليزي",
+  },
+  {
+    id: "fivb",
+    icon: "award",
+    labelEn: "FIVB-Aligned Metrics",
+    labelAr: "مقاييس متوافقة مع FIVB",
+  },
+  {
+    id: "formats",
+    icon: "film",
+    labelEn: "MP4 · MOV · WebM",
+    labelAr: "MP4 · MOV · WebM",
+  },
+] as const
+
+export interface HeroSampleRally {
+  id: string
+  labelEn: string
+  labelAr: string
+  timeLabel: string
+  durationLabel: string
+  progressPct: number
+  jumpCm: string
+  jumpDelta: string
+  secondaryLabelEn: string
+  secondaryLabelAr: string
+  secondaryValue: string
+  secondaryUnitEn: string
+  secondaryUnitAr: string
+  secondaryDelta: string
+  contactRating: string
+  contactSegments: number
+  ballApexX: number
+  ballApexY: number
+  ballEndX: number
+  ballEndY: number
+  activePlayerId: string
+}
+
+export const HERO_SAMPLE_RALLIES: readonly HeroSampleRally[] = [
+  {
+    id: "rally-24",
+    labelEn: "Rally 24 (Sample)",
+    labelAr: "نقطة 24 (معاينة)",
+    timeLabel: "00:18",
+    durationLabel: "00:32",
+    progressPct: 56,
+    jumpCm: "81.2",
+    jumpDelta: "+4.1%",
+    secondaryLabelEn: "SPIKE SPEED",
+    secondaryLabelAr: "سرعة الضرب",
+    secondaryValue: "89",
+    secondaryUnitEn: "km/h",
+    secondaryUnitAr: "كم/س",
+    secondaryDelta: "+5.8%",
+    contactRating: "9.4",
+    contactSegments: 5,
+    ballApexX: 300,
+    ballApexY: 36,
+    ballEndX: 432,
+    ballEndY: 162,
+    activePlayerId: "oh-12",
+  },
+  {
+    id: "rally-14",
+    labelEn: "Rally 14 (Sample)",
+    labelAr: "نقطة 14 (معاينة)",
+    timeLabel: "00:09",
+    durationLabel: "00:24",
+    progressPct: 38,
+    jumpCm: "78.4",
+    jumpDelta: "+3.2%",
+    secondaryLabelEn: "HANG TIME",
+    secondaryLabelAr: "مدة الطيران",
+    secondaryValue: "0.86",
+    secondaryUnitEn: "sec",
+    secondaryUnitAr: "ثانية",
+    secondaryDelta: "Elite",
+    contactRating: "9.1",
+    contactSegments: 4,
+    ballApexX: 256,
+    ballApexY: 48,
+    ballEndX: 386,
+    ballEndY: 148,
+    activePlayerId: "s-7",
+  },
+  {
+    id: "rally-31",
+    labelEn: "Rally 31 (Sample)",
+    labelAr: "نقطة 31 (معاينة)",
+    timeLabel: "00:26",
+    durationLabel: "00:36",
+    progressPct: 72,
+    jumpCm: "82.6",
+    jumpDelta: "+4.8%",
+    secondaryLabelEn: "GROUND CONTACT",
+    secondaryLabelAr: "لمس الأرض",
+    secondaryValue: "192",
+    secondaryUnitEn: "ms",
+    secondaryUnitAr: "م.ث",
+    secondaryDelta: "Optimal",
+    contactRating: "9.2",
+    contactSegments: 5,
+    ballApexX: 334,
+    ballApexY: 42,
+    ballEndX: 472,
+    ballEndY: 174,
+    activePlayerId: "op-9",
+  },
+] as const
+
+export interface MockupFeaturePillar {
+  id: "positions" | "speed" | "movement"
+  icon: LandingIconName
+  titleEn: string
+  titleAr: string
+  bodyEn: string
+  bodyAr: string
+}
+
+export const MOCKUP_FEATURE_PILLARS: readonly MockupFeaturePillar[] = [
+  {
+    id: "positions",
+    icon: "users",
+    titleEn: "Positions",
+    titleAr: "التمركز والمناطق",
+    bodyEn:
+      "Map every rotation, coverage and role in real time. See who plays where — and why it works.",
+    bodyAr:
+      "اعرف كل دوران وتغطية ودور لكل لاعب في الملعب، وشوف مين بيغطي فين وليـه.",
+  },
+  {
+    id: "speed",
+    icon: "gauge",
+    titleEn: "Speed",
+    titleAr: "السرعة والقفز",
+    bodyEn:
+      "Measure jump reach, spike velocity and reaction time on every contact with frame-level precision.",
+    bodyAr:
+      "قيس ارتفاع القفز وسرعة الضرب وزمن رد الفعل في كل لمسة بدقة فريم بفريم.",
+  },
+  {
+    id: "movement",
+    icon: "film",
+    titleEn: "Movement review",
+    titleAr: "مراجعة الحركة",
+    bodyEn:
+      "Break down footwork, approach and timing rally by rally. Share clips your athletes can act on.",
+    bodyAr:
+      "حلّل خطوات الاقتراب والتوقيت والهبوط نقطة بنقطة، وشارك لقطات واضحة تساعد اللاعبين يتطوروا.",
   },
 ] as const
 

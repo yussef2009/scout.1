@@ -44,6 +44,8 @@ import AdminPortalPage from "./admin/AdminPortalPage"
 import PlansPage from "./plans/PlansPage"
 import HomeHero from "./components/HomeHero"
 import LandingHeader from "./components/landing/LandingHeader"
+import { LandingIcon } from "./components/landing/LandingIcons"
+import { VOLLEYBALL_ATHLETES } from "./config/athletes"
 import SupportModal from "./components/SupportModal"
 import AuthModal, {
   type AuthMode,
@@ -976,6 +978,125 @@ async function cropFrameFromImage(
   })
 }
 
+function WorkspaceSidebar({
+  activeView,
+  sport,
+  model,
+  userName,
+  role,
+  userPlan,
+  lang = "en",
+  onNavigate,
+  onOpenSettings,
+  onOpenSupport,
+  onOpenPlans,
+}: {
+  activeView: string
+  sport: string
+  model: string
+  userName: string
+  role: string
+  userPlan?: string
+  lang?: "en" | "ar"
+  onNavigate: (target: string) => void
+  onOpenSettings?: () => void
+  onOpenSupport?: () => void
+  onOpenPlans?: () => void
+}) {
+  const isAr = lang === "ar"
+  const navItems = [
+    { id: "Dashboard", labelEn: "Dashboard", labelAr: "لوحة التحكم", icon: "home" as const },
+    { id: "Profile", labelEn: "Analyze", labelAr: "التحليل", icon: "barChart" as const },
+    { id: "FullDashboard", labelEn: "Players", labelAr: "اللاعبون", icon: "users" as const },
+    { id: "Explore", labelEn: "Explore", labelAr: "استكشاف", icon: "court" as const },
+    { id: "PerformanceReport", labelEn: "Reports", labelAr: "التقارير", icon: "dossier" as const },
+  ]
+
+  return (
+    <aside className="scot-sidebar" aria-label={isAr ? "قائمة مساحة العمل" : "Workspace navigation"} dir={isAr ? "rtl" : "ltr"}>
+      <div className="scot-sidebar-club-pill">
+        <span className="scot-sidebar-club-icon" aria-hidden="true">
+          <LandingIcon name="shield" size={16} />
+        </span>
+        <div className="scot-sidebar-club-meta">
+          <strong>{sport}</strong>
+          <span>{isAr ? `${role} · نشط` : `${role} · Active`}</span>
+        </div>
+      </div>
+
+      <nav className="scot-sidebar-nav">
+        {navItems.map((item) => {
+          const isActive = activeView === item.id
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`scot-sidebar-item${isActive ? " is-active" : ""}`}
+              aria-current={isActive ? "page" : undefined}
+              onClick={() => onNavigate(item.id)}
+            >
+              <LandingIcon name={item.icon} size={17} />
+              <span>{isAr ? item.labelAr : item.labelEn}</span>
+            </button>
+          )
+        })}
+      </nav>
+
+      <div className="scot-sidebar-bottom">
+        <button
+          type="button"
+          className="scot-sidebar-item"
+          onClick={() => (onOpenSettings ? onOpenSettings() : onNavigate("Settings"))}
+        >
+          <LandingIcon name="settings" size={16} />
+          <span>{isAr ? "الإعدادات" : "Settings"}</span>
+        </button>
+
+        {onOpenSupport && (
+          <button
+            type="button"
+            className="scot-sidebar-item"
+            onClick={onOpenSupport}
+          >
+            <LandingIcon name="help" size={16} />
+            <span>{isAr ? "الدعم والمساعدة" : "Help & Support"}</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          className="scot-sidebar-model-card"
+          onClick={() => (onOpenSettings ? onOpenSettings() : onNavigate("Settings"))}
+          title={isAr ? "تغيير نموذج الذكاء الاصطناعي" : "Open AI Vision Settings"}
+        >
+          <div className="scot-sidebar-model-head">
+            <LandingIcon name="cpu" size={15} />
+            <strong>{isAr ? "نموذج الذكاء" : "AI Model"}</strong>
+          </div>
+          <span className="scot-sidebar-model-name" dir="ltr">{model}</span>
+          <small>{isAr ? "تتبع · قفز · سرعة" : "Tracking · Jump · Speed"}</small>
+        </button>
+
+        <div className="scot-sidebar-user">
+          <span className="scot-sidebar-avatar" aria-hidden="true">
+            {(userName || "S").slice(0, 1).toUpperCase()}
+          </span>
+          <div className="scot-sidebar-user-meta">
+            <strong>{userName}</strong>
+            <button
+              type="button"
+              className="scot-sidebar-plan-link"
+              onClick={() => (onOpenPlans ? onOpenPlans() : onNavigate("Plans"))}
+            >
+              {userPlan || "PRO ACADEMY"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  )
+}
+
 function ProfileView({
   sport,
   role,
@@ -994,6 +1115,9 @@ function ProfileView({
   onSaveProfileRecord,
   userPlan,
   onOpenPlans,
+  lang = "en",
+  onNavigate,
+  onOpenSupport,
 }: {
   sport: string
   role: string
@@ -1012,6 +1136,9 @@ function ProfileView({
   onSaveProfileRecord?: (record: ProfileRecord) => void
   userPlan?: string
   onOpenPlans?: () => void
+  lang?: "en" | "ar"
+  onNavigate?: (view: string) => void
+  onOpenSupport?: () => void
 }) {
   const [videoFile, setVideoFile] = useState<File | null>(null)
   const [videoUrl, setVideoUrl] = useState("")
@@ -1657,91 +1784,132 @@ function ProfileView({
     )
   }
 
+  const isAr = lang === "ar"
+  const [previewTrackingOn, setPreviewTrackingOn] = useState(true)
+  const [previewBallTrailOn, setPreviewBallTrailOn] = useState(true)
+
+  const ratingsPanelRows = useMemo(() => {
+    if (reports.length > 0) {
+      return reports.slice(0, 4).map((item, idx) => ({
+        id: item.player?.id || `rep-${idx}`,
+        name: item.player?.label || name,
+        meta: `#${item.player?.jerseyNumber || idx + 1} · ${item.report.position}`,
+        rating: (item.report.overallScore / 10).toFixed(1),
+        trend: "+0.3",
+        jumpLabel: "—",
+        speedLabel: "—",
+        movScore: Math.min(99, item.report.overallScore),
+        image: athletes[idx % athletes.length].image,
+        isSample: false,
+      }))
+    }
+    if (!demoMode) return []
+    return VOLLEYBALL_ATHLETES.slice(0, 4).map((ath) => ({
+      id: ath.id,
+      name: ath.name,
+      meta: `#${ath.rank} · ${ath.position}`,
+      rating: (ath.score / 10).toFixed(1),
+      trend: ath.trend,
+      jumpLabel: `${ath.vertical.toFixed(0)} cm`,
+      speedLabel: ath.secondaryMetric,
+      movScore: ath.score,
+      image: ath.image,
+      isSample: true,
+    }))
+  }, [reports, demoMode, name])
+
+  const zoneCoverages = [
+    { zone: 1, pct: 68 },
+    { zone: 2, pct: 54 },
+    { zone: 3, pct: 41 },
+    { zone: 4, pct: 36 },
+    { zone: 5, pct: 28 },
+    { zone: 6, pct: 33 },
+  ]
+
+  const jumpChartBars = useMemo(() => {
+    if (reports.length > 0) {
+      return reports.slice(0, 6).map((r, i) => ({
+        tag: `#${r.player?.jerseyNumber || i + 1}`,
+        val: Math.max(40, Math.min(100, r.report.overallScore)),
+        label: `${r.report.overallScore}`,
+      }))
+    }
+    if (!demoMode) return []
+    return VOLLEYBALL_ATHLETES.map((a) => ({
+      tag: `#${a.rank}`,
+      val: a.vertical,
+      label: a.vertical.toFixed(0),
+    }))
+  }, [reports, demoMode])
+
   return (
-    <div className="page-shell subpage-shell">
-      <section className="subpage-heading">
-        <div>
-          <p className="eyebrow">
-            <span /> {role.toUpperCase()} WORKSPACE · {sport.toUpperCase()}
-          </p>
-          <h1>
-            {role === "Club"
-              ? "ROSTER"
-              : role === "Scout"
-                ? "SCOUTING"
-                : "PERFORMANCE"}
-            <br />
-            <em>PROFILE.</em>
-          </h1>
-        </div>
-        <div className="profile-identity">
-          <img src={athletes[0].image} alt={name} />
-          <div>
-            <span>
-              VERIFIED{" "}
-              {role === "Club"
-                ? "CLUB"
-                : role === "Scout"
-                  ? "SCOUT"
-                  : "ATHLETE"}
+    <div className="scot-workspace-shell" dir={isAr ? "rtl" : "ltr"}>
+      <WorkspaceSidebar
+        activeView="Profile"
+        sport={sport}
+        model={model}
+        userName={name}
+        role={role}
+        userPlan={userPlan}
+        lang={lang}
+        onNavigate={(target) => onNavigate?.(target)}
+        onOpenSettings={onOpenSettings}
+        onOpenSupport={onOpenSupport}
+        onOpenPlans={onOpenPlans}
+      />
+
+      <div className="scot-workspace-main page-shell subpage-shell">
+        <header className="scot-analyze-header">
+          <div className="scot-analyze-header-left">
+            <span className="scot-analyze-crumb">
+              {isAr ? `التحليل / ${sport}` : `Analyze / Match Analysis`}
             </span>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", margin: "4px 0" }}>
-              <strong style={{ margin: 0 }}>{name}</strong>
+            <div className="scot-analyze-title-row">
+              <h1>{isAr ? "التحليل الذكي" : "Analyze"}</h1>
               <button
                 type="button"
                 onClick={onOpenPlans}
-                className="profile-plan-badge"
+                className="profile-plan-badge scot-plan-pill-btn"
                 title="View Subscription Plans & Quotas"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "5px",
-                  padding: "2px 8px",
-                  borderRadius: "9999px",
-                  fontSize: "10px",
-                  fontWeight: 800,
-                  fontFamily: "'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif",
-                  letterSpacing: "0.05em",
-                  textTransform: "uppercase",
-                  background: "linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.08))",
-                  color: "#f3e5ab",
-                  border: "1px solid rgba(212, 175, 55, 0.42)",
-                  boxShadow: "0 0 10px rgba(212, 175, 55, 0.18)",
-                  cursor: "pointer",
-                  transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
-                }}
               >
-                <span style={{ fontSize: "11px", color: "#f59e0b" }}>⚡</span>
+                <LandingIcon name="bolt" size={11} />
                 <span>{userPlan || "PRO ACADEMY"}</span>
-                <span style={{ fontSize: "10px", opacity: 0.75 }}>›</span>
               </button>
+              {demoMode && reports.length === 0 && (
+                <span className="scot-sample-pill">
+                  {isAr ? "معاينة تجريبية" : "Sample Preview"}
+                </span>
+              )}
             </div>
-            <small>
-              {sport} ·{" "}
-              {role === "Player"
-                ? "Point Guard"
-                : role === "Club"
-                  ? "Academy operations"
-                  : "Talent pipeline"}
-            </small>
-            <div className="follow-counter-bar">
-              <span
-                className="follow-counter-item"
-                onClick={() => setShowFollowModal("followers")}
-              >
-                <strong>{followers.length}</strong> Followers
-              </span>
-              <span
-                className="follow-counter-item"
-                onClick={() => setShowFollowModal("following")}
-              >
-                <strong>{following.length}</strong> Following
-              </span>
-            </div>
+            <p className="scot-analyze-subtitle">
+              {isAr
+                ? `${sport} · مساحة عمل ${role} · ارفع فيديو ماتش أو تمرين`
+                : `${sport} · ${role} Workspace · Upload match or practice footage`}
+            </p>
           </div>
-          <ScoreRing score={94} />
-        </div>
-      </section>
+
+          <div className="scot-analyze-header-actions">
+            <button
+              type="button"
+              className="outline-button scot-athlete-util-btn"
+              onClick={onOpenMediaCenter}
+            >
+              <LandingIcon name="film" size={14} />
+              <span>{isAr ? "الوسائط" : "Media Center"}</span>
+            </button>
+
+            <button
+              type="button"
+              className="primary-button scot-analyze-export-btn"
+              disabled={!demoMode && !reports.length}
+              onClick={() => onOpenPerformanceReport?.(reports[0]?.report ?? null)}
+            >
+              <LandingIcon name="download" size={14} />
+              <span>{isAr ? "تصدير التقرير" : "Export Report"}</span>
+            </button>
+          </div>
+        </header>
 
       {/* Followers / Following Modal */}
       {showFollowModal && (
@@ -1817,62 +1985,164 @@ function ProfileView({
         </button>
       </div>
 
-      {/* Analysis Tab */}
+      {/* Analysis Tab (Mockup ef312b6c layout) */}
       {activeTab === "analysis" && (
         <>
-          <div className="profile-grid">
-            <section className="upload-card" id="video-upload-section">
-              <div className="panel-title">
-                <div>
-                  <span className="section-kicker">NEW ANALYSIS</span>
-                  <h2>VIDEO INPUT</h2>
+          <div className="scot-analyze-grid">
+            {/* LEFT STAGE: Compact Dropzone + Court Preview + 3 Charts */}
+            <div className="scot-analyze-left">
+              <section className="upload-card scot-analyze-upload-card" id="video-upload-section">
+                <div className="panel-title scot-analyze-upload-top">
+                  <div>
+                    <span className="section-kicker">NEW ANALYSIS</span>
+                    <h2>VIDEO INPUT</h2>
+                  </div>
+                  <div className="scot-analyze-badges">
+                    <span
+                      className="secure-label"
+                      style={{
+                        cursor: "pointer",
+                        background: "rgba(212, 175, 55, 0.12)",
+                        color: "var(--gold)",
+                        borderColor: "rgba(212, 175, 55, 0.3)",
+                      }}
+                      onClick={onOpenSettings}
+                      title="Active AI Vision Model · Click to change in Settings"
+                    >
+                      <Icon name="bolt" size={13} /> {model}
+                    </span>
+                    <span className="secure-label">
+                      <Icon name="shield" size={13} /> GEMINI · DIRECT API
+                    </span>
+                  </div>
                 </div>
-                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <span
-                    className="secure-label"
-                    style={{
-                      cursor: "pointer",
-                      background: "rgba(224, 174, 82, 0.12)",
-                      color: "var(--gold)",
-                      borderColor: "rgba(224, 174, 82, 0.3)",
-                    }}
-                    onClick={onOpenSettings}
-                    title="Active AI Vision Model · Click to change in Settings"
-                  >
-                    <Icon name="bolt" size={13} /> {model}
+                <label
+                  className={`dropzone scot-analyze-dropzone ${videoFile ? "has-file" : ""}`}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => {
+                    event.preventDefault()
+                    if (!busy) acceptFile(event.dataTransfer.files[0])
+                  }}
+                >
+                  <input
+                    type="file"
+                    accept="video/mp4,video/quicktime,video/webm"
+                    disabled={busy}
+                    onChange={(event) => acceptFile(event.target.files?.[0])}
+                  />
+                  <span className="drop-icon">
+                    <LandingIcon name={videoFile ? "shield" : "upload"} size={20} />
                   </span>
-                  <span className="secure-label">
-                    <Icon name="shield" size={13} /> GEMINI · DIRECT API
+                  <div className="scot-dropzone-copy">
+                    <strong>{videoFile?.name ?? "DROP PERFORMANCE FOOTAGE"}</strong>
+                    <small>
+                      {videoFile
+                        ? `${model} · ${(videoFile.size / (1024 * 1024)).toFixed(1)} MB`
+                        : "MP4, MOV, or WebM · Maximum 2 GB · keyframes extracted on-device"}
+                    </small>
+                  </div>
+                  <span className="browse-button">
+                    {videoFile ? "REPLACE VIDEO" : "BROWSE FILES"}
                   </span>
-                </div>
-              </div>
-              <label
-                className={`dropzone ${videoFile ? "has-file" : ""}`}
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={(event) => {
-                  event.preventDefault()
-                  if (!busy) acceptFile(event.dataTransfer.files[0])
-                }}
-              >
-                <input
-                  type="file"
-                  accept="video/mp4,video/quicktime,video/webm"
-                  disabled={busy}
-                  onChange={(event) => acceptFile(event.target.files?.[0])}
-                />
-                <span className="drop-icon">
-                  <Icon name={videoFile ? "shield" : "arrow"} size={24} />
-                </span>
-                <strong>{videoFile?.name ?? "DROP PERFORMANCE FOOTAGE"}</strong>
-                <small>
-                  {videoFile
-                    ? `${model} · ${(videoFile.size / (1024 * 1024)).toFixed(1)} MB`
-                    : "MP4, MOV, or WebM · Maximum 2 GB · keyframes extracted on-device"}
-                </small>
-                <span className="browse-button">
-                  {videoFile ? "REPLACE VIDEO" : "BROWSE FILES"}
-                </span>
-              </label>
+                </label>
+
+                {!videoUrl && (
+                  <div className="scot-analyze-stage" dir="ltr">
+                    <div className="scot-analyze-stage-hud">
+                      <span className="scot-showcase-live-pill">
+                        <span className="scot-showcase-live-dot" aria-hidden="true" />
+                        <span>
+                          {demoMode
+                            ? isAr
+                              ? "معاينة تتبع تجريبية"
+                              : "Sample Tracking Preview"
+                            : isAr
+                              ? "في انتظار الفيديو"
+                              : "Awaiting Video Upload"}
+                        </span>
+                      </span>
+                      <span className="scot-mini-tag">{model}</span>
+                    </div>
+
+                    <svg
+                      viewBox="0 0 640 310"
+                      className="scot-analyze-stage-svg"
+                      role="img"
+                      aria-label={isAr ? "معاينة ملعب الطائرة" : "Volleyball court analysis preview"}
+                    >
+                      <defs>
+                        <linearGradient id="azCourt" x1="0" y1="0" x2="0.8" y2="1">
+                          <stop offset="0%" stopColor="#9c4c2a" stopOpacity="0.92" />
+                          <stop offset="100%" stopColor="#6c3118" stopOpacity="0.95" />
+                        </linearGradient>
+                        <linearGradient id="azBg" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#090c14" />
+                          <stop offset="100%" stopColor="#0d1729" />
+                        </linearGradient>
+                      </defs>
+                      <rect width="640" height="310" fill="url(#azBg)" />
+                      <polygon points="74,126 566,126 626,294 14,294" fill="url(#azCourt)" stroke="rgba(255,255,255,0.78)" strokeWidth="1.8" />
+                      <line x1="42" y1="196" x2="598" y2="196" stroke="rgba(255,255,255,0.45)" strokeWidth="1.3" />
+                      <line x1="320" y1="126" x2="320" y2="294" stroke="rgba(255,255,255,0.2)" strokeDasharray="5 5" />
+                      {/* Center net */}
+                      <rect x="132" y="64" width="376" height="54" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.42)" />
+                      <line x1="132" y1="64" x2="508" y2="64" stroke="#f8fafc" strokeWidth="3" />
+                      <line x1="132" y1="54" x2="132" y2="148" stroke="#9ca3af" strokeWidth="3" />
+                      <line x1="508" y1="54" x2="508" y2="148" stroke="#9ca3af" strokeWidth="3" />
+
+                      {/* Ball trail arc */}
+                      {demoMode && previewBallTrailOn && (
+                        <g>
+                          <path d="M180,150 Q310,14 452,140" fill="none" stroke="#ffd700" strokeWidth="2.8" strokeDasharray="4 6" />
+                          <circle cx="310" cy="70" r="9" fill="#f8fafc" stroke="#d4af37" strokeWidth="1.8" />
+                        </g>
+                      )}
+
+                      {/* Player tracking boxes */}
+                      {demoMode && previewTrackingOn && [
+                        { id: "#7 OH", x: 112, y: 120, w: 54, h: 96 },
+                        { id: "#4 MB", x: 204, y: 162, w: 54, h: 102 },
+                        { id: "#12 MB", x: 288, y: 152, w: 56, h: 108 },
+                        { id: "#3 L", x: 374, y: 158, w: 50, h: 94 },
+                        { id: "#8 OH", x: 454, y: 116, w: 56, h: 100 },
+                      ].map((box) => (
+                        <g key={box.id}>
+                          <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="rgba(212,175,55,0.06)" stroke="#d4af37" strokeWidth="1.4" />
+                          <rect x={box.x} y={box.y - 18} width="46" height="16" rx="3" fill="rgba(10,10,12,0.9)" stroke="#d4af37" strokeWidth="0.9" />
+                          <text x={box.x + 6} y={box.y - 7} fill="#ffd700" fontSize="9.5" fontWeight="700">{box.id}</text>
+                        </g>
+                      ))}
+                    </svg>
+
+                    <div className="scot-analyze-stage-bar">
+                      <div className="scot-stage-phases">
+                        <span>Serve</span>
+                        <span>Receive</span>
+                        <span className="is-active">Set</span>
+                        <span>Attack</span>
+                        <span>Recovery</span>
+                      </div>
+                      <div className="scot-stage-toggles">
+                        <button
+                          type="button"
+                          className={previewTrackingOn ? "is-on" : ""}
+                          aria-pressed={previewTrackingOn}
+                          onClick={() => setPreviewTrackingOn((p) => !p)}
+                        >
+                          {isAr ? "التتبع" : "Tracking"}
+                        </button>
+                        <button
+                          type="button"
+                          className={previewBallTrailOn ? "is-on" : ""}
+                          aria-pressed={previewBallTrailOn}
+                          onClick={() => setPreviewBallTrailOn((p) => !p)}
+                        >
+                          {isAr ? "مسار الكرة" : "Ball Trail"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               {videoUrl && (
                 <div
                   className="video-detection-suite"
@@ -2832,7 +3102,242 @@ function ProfileView({
               </div>
             </section>
 
-            <section className="profile-summary">
+              {/* Bottom 3 Analytics Chart Cards (Mockup ef312b6c) */}
+              <div className="scot-analyze-charts-row">
+                {/* Chart 1: Jump Performance */}
+                <article className="scot-chart-card">
+                  <div className="scot-chart-card-head">
+                    <div>
+                      <h3>{isAr ? "أداء القفز" : "Jump Performance"}</h3>
+                      <span>{reports.length ? (isAr ? "نتائج التحليل" : "From analyzed clip") : (isAr ? "قيم تجريبية" : "Sample touch height (cm)")}</span>
+                    </div>
+                    {demoMode && !reports.length && <span className="scot-mini-tag">Sample</span>}
+                  </div>
+                  {jumpChartBars.length > 0 ? (
+                    <svg viewBox="0 0 260 120" className="scot-mini-svg-chart" direction="ltr" aria-hidden="true">
+                      <line x1="16" y1="96" x2="248" y2="96" stroke="rgba(255,255,255,0.1)" />
+                      <line x1="16" y1="36" x2="248" y2="36" stroke="rgba(212,175,55,0.28)" strokeDasharray="3 3" />
+                      {jumpChartBars.map((b, i) => {
+                        const bw = 26
+                        const gap = (210 - jumpChartBars.length * bw) / Math.max(1, jumpChartBars.length + 1)
+                        const x = 22 + gap + i * (bw + gap)
+                        const h = Math.max(18, (b.val / 120) * 72)
+                        const y = 96 - h
+                        return (
+                          <g key={b.tag}>
+                            <rect x={x} y={y} width={bw} height={h} rx="4" fill={i % 2 === 0 ? "#d4af37" : "#f3e5ab"} />
+                            <text x={x + bw / 2} y={y - 5} textAnchor="middle" fill="#ffd700" fontSize="9" fontWeight="700">{b.label}</text>
+                            <text x={x + bw / 2} y="110" textAnchor="middle" fill="#9ca3af" fontSize="9">{b.tag}</text>
+                          </g>
+                        )
+                      })}
+                    </svg>
+                  ) : (
+                    <div className="scot-chart-empty">{isAr ? "ارفع فيديو لحساب القفز" : "Upload video to plot jumps"}</div>
+                  )}
+                </article>
+
+                {/* Chart 2: Speed & Movement */}
+                <article className="scot-chart-card">
+                  <div className="scot-chart-card-head">
+                    <div>
+                      <h3>{isAr ? "السرعة والحركة" : "Speed & Movement"}</h3>
+                      <span>{isAr ? "منحنى الحركة (نقطة عينة)" : "Rally pace curve"}</span>
+                    </div>
+                    {demoMode && !reports.length && <span className="scot-mini-tag">Sample</span>}
+                  </div>
+                  {demoMode || reports.length > 0 ? (
+                    <svg viewBox="0 0 260 120" className="scot-mini-svg-chart" direction="ltr" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="azSpeedGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="rgba(212,175,55,0.32)" />
+                          <stop offset="100%" stopColor="rgba(212,175,55,0)" />
+                        </linearGradient>
+                      </defs>
+                      {[32, 62, 92].map((gy) => (
+                        <line key={gy} x1="18" y1={gy} x2="246" y2={gy} stroke="rgba(255,255,255,0.06)" />
+                      ))}
+                      <path d="M20,86 L62,56 L104,42 L146,28 L188,58 L240,46 L240,96 L20,96 Z" fill="url(#azSpeedGrad)" />
+                      <path d="M20,86 L62,56 L104,42 L146,28 L188,58 L240,46" fill="none" stroke="#ffd700" strokeWidth="2" />
+                      <path d="M20,92 L62,80 L104,68 L146,56 L188,74 L240,70" fill="none" stroke="#ebd07a" strokeWidth="1.4" strokeDasharray="3 2" />
+                      <circle cx="146" cy="28" r="4" fill="#ffd700" />
+                      <g fill="#9ca3af" fontSize="9" textAnchor="middle">
+                        <text x="24" y="110">0s</text>
+                        <text x="96" y="110">2s</text>
+                        <text x="168" y="110">4s</text>
+                        <text x="236" y="110">6s</text>
+                      </g>
+                    </svg>
+                  ) : (
+                    <div className="scot-chart-empty">{isAr ? "في انتظار بيانات السرعة" : "Awaiting speed telemetry"}</div>
+                  )}
+                </article>
+
+                {/* Chart 3: Movement Review Heatmap */}
+                <article className="scot-chart-card">
+                  <div className="scot-chart-card-head">
+                    <div>
+                      <h3>{isAr ? "خريطة الحركة" : "Movement Review"}</h3>
+                      <span>{isAr ? "تغطية الملعب الحرارية" : "Court coverage heatmap"}</span>
+                    </div>
+                    {demoMode && !reports.length && <span className="scot-mini-tag">Sample</span>}
+                  </div>
+                  <svg viewBox="0 0 260 120" className="scot-mini-svg-chart" direction="ltr" aria-hidden="true">
+                    <defs>
+                      <radialGradient id="hmHot1">
+                        <stop offset="0%" stopColor="rgba(255,215,0,0.85)" />
+                        <stop offset="55%" stopColor="rgba(212,175,55,0.32)" />
+                        <stop offset="100%" stopColor="rgba(212,175,55,0)" />
+                      </radialGradient>
+                      <radialGradient id="hmHot2">
+                        <stop offset="0%" stopColor="rgba(239,68,68,0.68)" />
+                        <stop offset="55%" stopColor="rgba(212,175,55,0.22)" />
+                        <stop offset="100%" stopColor="rgba(212,175,55,0)" />
+                      </radialGradient>
+                    </defs>
+                    <rect x="18" y="12" width="224" height="96" rx="8" fill="#101826" stroke="rgba(212,175,55,0.25)" />
+                    <line x1="130" y1="12" x2="130" y2="108" stroke="rgba(255,255,255,0.35)" strokeDasharray="3 3" />
+                    <line x1="82" y1="12" x2="82" y2="108" stroke="rgba(255,255,255,0.12)" />
+                    <line x1="178" y1="12" x2="178" y2="108" stroke="rgba(255,255,255,0.12)" />
+                    {(demoMode || reports.length > 0) && (
+                      <>
+                        <circle cx="96" cy="54" r="32" fill="url(#hmHot2)" />
+                        <circle cx="164" cy="68" r="28" fill="url(#hmHot1)" />
+                        <circle cx="66" cy="76" r="20" fill="url(#hmHot1)" opacity="0.7" />
+                      </>
+                    )}
+                  </svg>
+                </article>
+              </div>
+            </div>
+
+            {/* RIGHT COLUMN: Player Ratings + Position Zones 1–6 Mini Court + Baseline */}
+            <aside className="scot-analyze-right">
+              {/* Right Panel 1: Player Ratings */}
+              <section className="scot-ratings-panel">
+                <div className="panel-title">
+                  <div>
+                    <span className="section-kicker">{reports.length ? "LIVE ANALYSIS" : "SAMPLE ROSTER"}</span>
+                    <h2>{isAr ? "تقييمات اللاعبين" : "Player Ratings"}</h2>
+                  </div>
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => onNavigate?.("FullDashboard")}
+                  >
+                    {isAr ? "عرض الكل" : "View all"}
+                  </button>
+                </div>
+
+                {ratingsPanelRows.length > 0 ? (
+                  <div className="scot-ratings-list">
+                    {ratingsPanelRows.map((row) => (
+                      <div key={row.id} className="scot-rating-item">
+                        <img src={row.image} alt={row.name} />
+                        <div className="scot-rating-item-body">
+                          <div className="scot-rating-item-top">
+                            <strong>{row.name}</strong>
+                            <span className="scot-rating-score" dir="ltr">{row.rating}</span>
+                          </div>
+                          <div className="scot-rating-item-sub">
+                            <span>{row.meta}</span>
+                            <span className="scot-rating-trend" dir="ltr">▲ {row.trend}</span>
+                          </div>
+                          <div className="scot-rating-bars" dir="ltr">
+                            <span>JMP <i><em style={{ width: `${Math.min(98, row.movScore)}%` }} /></i></span>
+                            <span>MOV <i><em style={{ width: `${Math.min(98, row.movScore - 4)}%` }} /></i></span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="scot-chart-empty">{isAr ? "ارفع فيديو لعرض تقييمات اللاعبين" : "Analyze footage to populate ratings."}</p>
+                )}
+
+                <button
+                  type="button"
+                  className="outline-button scot-compare-players-btn"
+                  onClick={() => onNavigate?.("FullDashboard")}
+                >
+                  <span>{isAr ? "مقارنة اللاعبين" : "Compare players"}</span>
+                  <LandingIcon name="arrow" size={14} />
+                </button>
+              </section>
+
+              {/* Right Panel 2: Position Zones 1–6 Mini Court */}
+              <section className="scot-zones-panel">
+                <div className="panel-title">
+                  <div>
+                    <span className="section-kicker">{demoMode && !reports.length ? "SAMPLE COVERAGE" : "ROTATION MAP"}</span>
+                    <h2>{isAr ? "مناطق الملعب (1–6)" : "Position Zones"}</h2>
+                  </div>
+                </div>
+
+                <div className="scot-zones-grid">
+                  <div className="scot-mini-court-wrap" dir="ltr">
+                    <svg viewBox="0 0 180 206" className="scot-mini-court-svg" role="img" aria-label="Volleyball zones 1 to 6">
+                      <defs>
+                        <radialGradient id="zHot">
+                          <stop offset="0%" stopColor="rgba(255,215,0,0.68)" />
+                          <stop offset="100%" stopColor="rgba(212,175,55,0)" />
+                        </radialGradient>
+                      </defs>
+                      <rect x="8" y="8" width="164" height="190" rx="8" fill="#101520" stroke="rgba(212,175,55,0.38)" strokeWidth="1.4" />
+                      {/* Heat glow on Zone 1 */}
+                      {(demoMode || reports.length > 0) && (
+                        <>
+                          <circle cx="144" cy="164" r="34" fill="url(#zHot)" />
+                          <circle cx="90" cy="60" r="24" fill="url(#zHot)" opacity="0.55" />
+                        </>
+                      )}
+                      {/* Net line */}
+                      <line x1="6" y1="103" x2="174" y2="103" stroke="#ffd700" strokeWidth="2.5" strokeDasharray="4 3" />
+                      {/* Vertical 3-col lines */}
+                      <line x1="62" y1="8" x2="62" y2="198" stroke="rgba(255,255,255,0.18)" />
+                      <line x1="118" y1="8" x2="118" y2="198" stroke="rgba(255,255,255,0.18)" />
+                      <line x1="8" y1="62" x2="172" y2="62" stroke="rgba(255,255,255,0.12)" />
+                      <line x1="8" y1="144" x2="172" y2="144" stroke="rgba(255,255,255,0.12)" />
+                      {/* Zone numbers */}
+                      <g fill="#f3e5ab" fontSize="14" fontWeight="700" textAnchor="middle" fontFamily="Space Grotesk, sans-serif">
+                        <text x="35" y="42">4</text>
+                        <text x="90" y="42">3</text>
+                        <text x="145" y="42">2</text>
+                        <text x="35" y="176">5</text>
+                        <text x="90" y="176">6</text>
+                        <text x="145" y="176" fill="#ffd700">1</text>
+                      </g>
+                    </svg>
+                  </div>
+
+                  <div className="scot-zones-bars">
+                    {zoneCoverages.map((z) => (
+                      <div key={z.zone} className="scot-zone-bar-row">
+                        <span>{isAr ? `منطقة ${z.zone}` : `Zone ${z.zone}`}</span>
+                        <i><em style={{ width: `${demoMode || reports.length ? z.pct : 0}%` }} /></i>
+                        <strong dir="ltr">{demoMode || reports.length ? `${z.pct}%` : "—"}</strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="scot-zones-footer-stats" dir="ltr">
+                  <div>
+                    <span>Jump Avg</span>
+                    <strong>{demoMode ? "81.2 cm" : "—"}</strong>
+                  </div>
+                  <div>
+                    <span>Hang Time</span>
+                    <strong>{demoMode ? "0.86 s" : "—"}</strong>
+                  </div>
+                  <div>
+                    <span>Contact</span>
+                    <strong>{demoMode ? "192 ms" : "—"}</strong>
+                  </div>
+                </div>
+              </section>
+
+              <section className="profile-summary">
               <div className="panel-title">
                 <div>
                   <span className="section-kicker">CAREER SIGNAL</span>
@@ -2909,6 +3414,7 @@ function ProfileView({
                 ))}
               </div>
             </section>
+            </aside>
           </div>
 
           <section
@@ -3225,6 +3731,7 @@ function ProfileView({
 
       {/* Privacy Settings Tab */}
       {activeTab === "privacy" && <PrivacyPanel />}
+      </div>
     </div>
   )
 }
@@ -4914,23 +5421,44 @@ function PublicProfileModal({
               </p>
             </div>
           ) : (
-            <div className="baseline-list" style={{ marginTop: 10 }}>
-              <div>
-                <span>Scot Rating</span>
-                <strong>{profile.score}/100</strong>
-                <b className="safe">Top 3%</b>
+            <>
+              <div className="baseline-list" style={{ marginTop: 10 }}>
+                <div>
+                  <span>Scot Rating</span>
+                  <strong>{profile.score}/100</strong>
+                  <b className="safe">Top 3%</b>
+                </div>
+                <div>
+                  <span>Trend Rate</span>
+                  <strong>{profile.trend}</strong>
+                  <b className="safe">Positive</b>
+                </div>
+                <div>
+                  <span>Biomechanical Rank</span>
+                  <strong>#{profile.rank}</strong>
+                  <b>Regional</b>
+                </div>
               </div>
-              <div>
-                <span>Trend Rate</span>
-                <strong>{profile.trend}</strong>
-                <b className="safe">Positive</b>
+              <div className="scot-modal-radar" dir="ltr">
+                <svg viewBox="0 0 240 156" role="img" aria-label={`${profile.name} performance radar`}>
+                  <polygon points="120,16 202,60 172,136 68,136 38,60" fill="none" stroke="rgba(255,255,255,0.12)" />
+                  <polygon points="120,42 174,70 154,120 86,120 66,70" fill="none" stroke="rgba(255,255,255,0.08)" />
+                  <polygon
+                    points={`120,${Math.round(84 - (profile.score / 100) * 66)} ${Math.round(120 + (profile.score / 100) * 76)},62 ${Math.round(120 + ((profile.score - 4) / 100) * 50)},130 ${Math.round(120 - ((profile.score - 6) / 100) * 48)},128 ${Math.round(120 - ((profile.score - 2) / 100) * 72)},64`}
+                    fill="rgba(212,175,55,0.22)"
+                    stroke="#ffd700"
+                    strokeWidth="2"
+                  />
+                  <g fill="#d4d4d8" fontSize="9.5" fontWeight="600" textAnchor="middle">
+                    <text x="120" y="10">Power</text>
+                    <text x="218" y="64">Speed</text>
+                    <text x="180" y="150">Control</text>
+                    <text x="60" y="150">Form</text>
+                    <text x="22" y="64">Jump</text>
+                  </g>
+                </svg>
               </div>
-              <div>
-                <span>Biomechanical Rank</span>
-                <strong>#{profile.rank}</strong>
-                <b>Regional</b>
-              </div>
-            </div>
+            </>
           )}
         </div>
 
@@ -10295,8 +10823,44 @@ function App({
       )}
 
       {view === "Dashboard" && (
-        <div className="page-shell" id="dashboard">
-          <section className="control-deck">
+        <div className="scot-workspace-shell" dir={lang === "ar" ? "rtl" : "ltr"}>
+          <WorkspaceSidebar
+            activeView="Dashboard"
+            sport={sport}
+            model={model}
+            userName={userName}
+            role={role}
+            userPlan={userPlan}
+            lang={lang}
+            onNavigate={(target) => {
+              setView(target)
+              window.scrollTo({ top: 0, behavior: "smooth" })
+            }}
+            onOpenSettings={() => setView("Settings")}
+            onOpenSupport={openSupport}
+            onOpenPlans={() => openPlans("Dashboard")}
+          />
+          <div className="scot-workspace-main page-shell" id="dashboard">
+            <div className="scot-dashboard-quickbar">
+              <div>
+                <span className="scot-analyze-crumb">
+                  {lang === "ar" ? `لوحة التحكم / ${sport}` : `Dashboard / ${sport} Command`}
+                </span>
+                <h1>{lang === "ar" ? "مركز الأداء" : "Performance Dashboard"}</h1>
+              </div>
+              <button
+                type="button"
+                className="primary-button scot-analyze-export-btn"
+                onClick={() => {
+                  setView("Profile")
+                  window.scrollTo({ top: 0, behavior: "smooth" })
+                }}
+              >
+                <LandingIcon name="upload" size={14} />
+                <span>{lang === "ar" ? "تحليل فيديو جديد" : "Analyze New Clip"}</span>
+              </button>
+            </div>
+            <section className="control-deck">
             <div className="scope-switch">
               <span>COMPETITION SCOPE</span>
               <div>
@@ -10536,6 +11100,7 @@ function App({
               onOpenPlans={() => openPlans("Dashboard")}
             />
           </div>
+          </div>
         </div>
       )}
 
@@ -10544,6 +11109,7 @@ function App({
           sport={sport}
           setSport={setSport}
           theme={theme}
+          lang={lang}
           demoMode={demoMode}
           onSelectProfile={setViewingProfile}
           onBackToOverview={() => {
@@ -10576,6 +11142,12 @@ function App({
           onSaveProfileRecord={handleSaveProfileRecord}
           userPlan={userPlan}
           onOpenPlans={() => openPlans("Profile")}
+          lang={lang}
+          onNavigate={(target) => {
+            setView(target)
+            window.scrollTo({ top: 0, behavior: "smooth" })
+          }}
+          onOpenSupport={openSupport}
         />
       )}
       {view === "Plans" && (
