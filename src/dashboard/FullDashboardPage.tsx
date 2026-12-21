@@ -468,16 +468,25 @@ export default function FullDashboardPage({
     })
   }, [activeAthlete])
 
-  const themeClass =
-    theme === "Light"
-      ? "theme-light"
-      : theme === "Midnight"
-        ? "theme-midnight"
-        : theme === "OLED"
-          ? "theme-oled"
-          : theme === "Cyber"
-            ? "theme-cyber"
-            : ""
+  const themeClass = theme === "OLED" ? "theme-oled" : ""
+
+  useEffect(() => {
+    if (!isCompareModalOpen) return
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsCompareModalOpen(false)
+    }
+    window.addEventListener("keydown", handleEsc)
+    return () => window.removeEventListener("keydown", handleEsc)
+  }, [isCompareModalOpen])
+
+  const handleOpenCompareNav = () => {
+    if (compareList.length === 0 && filteredAthletes.length >= 2) {
+      setCompareList([filteredAthletes[0], filteredAthletes[1]])
+    } else if (compareList.length === 0 && activeAthlete) {
+      setCompareList([activeAthlete])
+    }
+    setIsCompareModalOpen(true)
+  }
 
   const isActiveCompared = activeAthlete
     ? compareList.some((a) => a.id === activeAthlete.id)
@@ -507,11 +516,14 @@ export default function FullDashboardPage({
             <button type="button" onClick={onBackToOverview}>
               {isAr ? "لوحة التحكم" : "Dashboard"}
             </button>
-            <button type="button" className="is-active" aria-current="page">
+            <button type="button" onClick={() => setShowFullTable(false)}>
               {isAr ? "اللاعبون" : "Athletes"}
             </button>
-            <button type="button" onClick={() => onNavigate?.("Explore")}>
-              {isAr ? "استكشاف" : "Explore"}
+            <button type="button" className="is-active" aria-current="page">
+              {isAr ? "التصنيفات" : "Rankings"}
+            </button>
+            <button type="button" onClick={handleOpenCompareNav}>
+              {isAr ? "المقارنة" : "Compare"}
             </button>
             <button type="button" onClick={() => onNavigate?.("PerformanceReport")}>
               {isAr ? "التقارير" : "Reports"}

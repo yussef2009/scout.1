@@ -334,7 +334,7 @@ export function MediaEditorModal({
           >
             {/* Phone Screen Canvas Frame */}
             <div
-              className={`relative overflow-hidden rounded-2xl bg-[#0e121e] border border-amber-500/45 shadow-2xl flex items-center justify-center transition-all duration-300 ${
+              className={`relative overflow-hidden rounded-2xl bg-[#0a0a0c] border border-amber-500/45 shadow-2xl flex items-center justify-center transition-all duration-300 ${
                 aspectRatio === "9:16"
                   ? "w-[210px] sm:w-[250px] h-[373px] sm:h-[444px]"
                   : aspectRatio === "1:1"
@@ -404,7 +404,7 @@ export function MediaEditorModal({
 
               {/* Top Speed Metric Stamp */}
               {showSpeedMetric && (
-                <div className="absolute top-9 left-2.5 z-20 px-2 py-1 rounded-lg bg-black/85 border border-emerald-500/50 backdrop-blur-md text-[10px] font-mono text-emerald-400 font-bold pointer-events-none shadow-lg">
+                <div className="absolute top-9 left-2.5 z-20 px-2 py-1 rounded-lg bg-black/85 border border-[#d4af37]/50 backdrop-blur-md text-[10px] font-mono text-[#ffd700] font-bold pointer-events-none shadow-lg">
                   ⚡ 33.8 KM/H PEAK
                 </div>
               )}
@@ -413,7 +413,7 @@ export function MediaEditorModal({
               <div className="absolute bottom-2.5 inset-x-2.5 z-20 flex flex-col gap-1.5 pointer-events-none">
                 {showPlayerTag && (
                   <div className="flex items-center gap-1.5 bg-black/75 px-2.5 py-1 rounded-full backdrop-blur-md self-start border border-white/15">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-[#ffd700] animate-pulse" />
                     <span className="text-[11px] font-bold text-white">{currentUserName}</span>
                     <span className="text-[9px] font-mono text-amber-300">#{selectedSport}</span>
                   </div>
@@ -472,7 +472,7 @@ export function MediaEditorModal({
           {/* RIGHT: Controls & Instagram Creation Tools (7 cols on lg) */}
           <div
             className="lg:col-span-7 p-3 sm:p-5 flex flex-col gap-4"
-            style={{ backgroundColor: "#181c2a" }}
+            style={{ backgroundColor: "#111114" }}
           >
             {/* Aspect Ratio Options */}
             <div>
@@ -615,7 +615,7 @@ export function MediaEditorModal({
                   className={`w-full py-2 px-3 rounded-xl text-xs font-mono font-bold border transition-all cursor-pointer flex items-center justify-center gap-2 ${
                     isMuted
                       ? "bg-red-500/20 text-red-400 border-red-500/40"
-                      : "bg-emerald-500/20 text-emerald-400 border-emerald-500/40"
+                      : "bg-[#d4af37]/15 text-[#ffd700] border-[#d4af37]/40"
                   }`}
                 >
                   <span>{isMuted ? "🔇 ORIGINAL SOUND MUTED" : "🔊 SOUND ACTIVE"}</span>

@@ -805,7 +805,7 @@
 .scot-prof-stat-delta {
   font-size: 12px;
   font-weight: 600;
-  color: #4ade80;
+  color: #ebd07a;
 }
 
 .scot-prof-stat-sub {
@@ -1031,9 +1031,9 @@
   gap: 5px;
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid rgba(34, 197, 94, 0.35);
-  background: rgba(34, 197, 94, 0.14);
-  color: #4ade80;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: rgba(212, 175, 55, 0.14);
+  color: #ebd07a;
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
@@ -1045,7 +1045,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #22c55e;
+  background: #d4af37;
 }
 
 .scot-prof-row-chevron {
@@ -1264,13 +1264,13 @@
 }
 
 .scot-prof-status-pill.is-completed {
-  background: rgba(34, 197, 94, 0.14);
-  border: 1px solid rgba(34, 197, 94, 0.32);
-  color: #4ade80;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  color: #ebd07a;
 }
 
 .scot-prof-status-pill.is-completed::before {
-  background: #22c55e;
+  background: #d4af37;
 }
 
 .scot-prof-status-pill.is-progress {
@@ -1702,7 +1702,7 @@
 /* ── Light Theme Overrides (>= 4.5:1 Contrast) ──────────────────────────── */
 .theme-light .scot-prof-shell {
   background: #f5f4ef;
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-prof-sidebar,
@@ -1712,7 +1712,7 @@
 .theme-light .scot-prof-strength-card,
 .theme-light .scot-prof-modal {
   background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.12);
+  border-color: rgba(16, 16, 20, 0.12);
 }
 
 .theme-light .scot-prof-plan-card,
@@ -1728,7 +1728,7 @@
 .theme-light .scot-prof-row-value,
 .theme-light .scot-prof-security-info strong,
 .theme-light .scot-prof-studio-head h2 {
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-prof-bio,
@@ -1739,15 +1739,15 @@
 .theme-light .scot-prof-report-meta,
 .theme-light .scot-prof-nav-item,
 .theme-light .scot-prof-tab {
-  color: #334155;
+  color: #2a2a33;
 }
 
 .theme-light .scot-prof-btn-secondary,
 .theme-light .scot-prof-browse-btn,
 .theme-light .scot-prof-mini-btn {
   background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.18);
-  color: #0f172a;
+  border-color: rgba(16, 16, 20, 0.18);
+  color: #101014;
 }
 
 .theme-light .scot-prof-field input,
@@ -1755,8 +1755,8 @@
 .theme-light .scot-prof-field select,
 .theme-light .scot-prof-search-wrap {
   background: #f8fafc;
-  border-color: rgba(15, 23, 42, 0.18);
-  color: #0f172a;
+  border-color: rgba(16, 16, 20, 0.18);
+  color: #101014;
 }
 
 .theme-light .scot-prof-plan-pill,

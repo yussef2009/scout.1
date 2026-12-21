@@ -98,10 +98,10 @@ export function NewsBulletinCard({
   let categoryBadgeClass =
     "border-amber-500/40 bg-amber-500/15 text-amber-300"
   if (categoryUpper.includes("COMBINE")) {
-    categoryBadgeClass = "border-cyan-500/40 bg-cyan-500/15 text-cyan-300"
+    categoryBadgeClass = "border-[#d4af37]/40 bg-[#d4af37]/12 text-[#f3e5ab]"
   } else if (categoryUpper.includes("TACTICAL")) {
     categoryBadgeClass =
-      "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+      "border-[#d4af37]/45 bg-[#d4af37]/15 text-[#ebd07a]"
   } else if (categoryUpper.includes("ANNOUNCEMENT")) {
     categoryBadgeClass =
       "border-yellow-400/50 bg-yellow-400/20 text-yellow-300 font-bold"

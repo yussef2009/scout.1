@@ -307,7 +307,7 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                       fontSize: "11px",
                       padding: "3px 8px",
                       borderRadius: "6px",
-                      backgroundColor: engineHealth ? "rgba(16, 185, 129, 0.2)" : "rgba(245, 158, 11, 0.2)",
+                      backgroundColor: engineHealth ? "rgba(212, 175, 55, 0.2)" : "rgba(245, 158, 11, 0.2)",
                       color: engineHealth ? "#f2d785" : "#fbbf24",
                       fontWeight: 600,
                     }}
@@ -315,7 +315,7 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                     {engineHealth ? `Connected (${engineLatency}ms)` : "Ready / Standby"}
                   </span>
                 </div>
-                <p style={{ fontSize: "12px", color: "#9ca3af", margin: 0, lineHeight: 1.5 }}>
+                <p style={{ fontSize: "12px", color: "#a8a8b3", margin: 0, lineHeight: 1.5 }}>
                   {engineHealth
                     ? `Running in ${engineHealth.environment} mode under service "${engineHealth.service}".`
                     : "The FastAPI backend is ready in ai_engine/. Launch with: uvicorn api.app:app --host 0.0.0.0 --port 8000"}
@@ -438,7 +438,7 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
           {activeTab === "env" && (
             <div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                <span style={{ fontSize: "12px", color: "#9ca3af" }}>
+                <span style={{ fontSize: "12px", color: "#a8a8b3" }}>
                   Save this into <code style={{ color: "#fbbf24" }}>ai_engine/.env</code>:
                 </span>
                 <button
@@ -447,7 +447,7 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                     padding: "6px 12px",
                     fontSize: "11px",
                     borderRadius: "6px",
-                    backgroundColor: copiedKey === "env_full" ? "rgba(16, 185, 129, 0.2)" : "rgba(255, 255, 255, 0.08)",
+                    backgroundColor: copiedKey === "env_full" ? "rgba(212, 175, 55, 0.2)" : "rgba(255, 255, 255, 0.08)",
                     color: copiedKey === "env_full" ? "#f2d785" : "#ffffff",
                     border: "1px solid rgba(255, 255, 255, 0.1)",
                     cursor: "pointer",

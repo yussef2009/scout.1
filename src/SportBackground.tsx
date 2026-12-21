@@ -12,11 +12,11 @@ export default function SportBackground({ sport, theme }: SportBackgroundProps) 
   const isOled = theme === "OLED"
 
   const strokeColor = isLight
-    ? "rgba(15, 23, 42, 0.08)"
+    ? "rgba(10, 10, 12, 0.08)"
     : isMidnight
-      ? "rgba(56, 189, 248, 0.12)"
+      ? "rgba(212, 175, 55, 0.12)"
       : isCyber
-        ? "rgba(16, 185, 129, 0.12)"
+        ? "rgba(212, 175, 55, 0.12)"
         : isOled
           ? "rgba(255, 255, 255, 0.08)"
           : "rgba(212, 175, 55, 0.12)"
@@ -24,19 +24,19 @@ export default function SportBackground({ sport, theme }: SportBackgroundProps) 
   const strokeAccent = isLight
     ? "rgba(180, 83, 9, 0.22)"
     : isMidnight
-      ? "rgba(56, 189, 248, 0.28)"
+      ? "rgba(212, 175, 55, 0.28)"
       : isCyber
-        ? "rgba(16, 185, 129, 0.28)"
+        ? "rgba(212, 175, 55, 0.28)"
         : isOled
           ? "rgba(255, 255, 255, 0.25)"
           : "rgba(255, 215, 0, 0.28)"
 
   const strokeSubtle = isLight
-    ? "rgba(15, 23, 42, 0.04)"
+    ? "rgba(10, 10, 12, 0.04)"
     : isMidnight
-      ? "rgba(56, 189, 248, 0.05)"
+      ? "rgba(212, 175, 55, 0.05)"
       : isCyber
-        ? "rgba(16, 185, 129, 0.05)"
+        ? "rgba(212, 175, 55, 0.05)"
         : isOled
           ? "rgba(255, 255, 255, 0.04)"
           : "rgba(255, 255, 255, 0.05)"
@@ -44,7 +44,7 @@ export default function SportBackground({ sport, theme }: SportBackgroundProps) 
   const ballFill = isLight
     ? "rgba(255, 255, 255, 0.6)"
     : isMidnight
-      ? "rgba(11, 19, 34, 0.6)"
+      ? "rgba(16, 16, 20, 0.6)"
       : isCyber
         ? "rgba(9, 20, 14, 0.6)"
         : isOled
@@ -546,7 +546,7 @@ export default function SportBackground({ sport, theme }: SportBackgroundProps) 
               <circle cx="200" cy="200" r="170" fill={ballFill} stroke={strokeAccent} strokeWidth="3.5" />
               <circle cx="200" cy="200" r="150" strokeWidth="1.8" />
               {/* Hub */}
-              <circle cx="200" cy="200" r="24" fill={isLight ? "#e2e8f0" : "#27272a"} strokeWidth="2" />
+              <circle cx="200" cy="200" r="24" fill={isLight ? "#d4d4d8" : "#17171c"} strokeWidth="2" />
               {/* Radiating Aerodynamic Spokes */}
               {Array.from({ length: 16 }).map((_, i) => {
                 const angle = (i * 360) / 16

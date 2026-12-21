@@ -166,7 +166,7 @@ export function LiveMatchStreamView({
 
   const eventTypeIcons: Record<LiveAnalysisEvent["eventType"], { icon: string; color: string; label: string }> = {
     goal: { icon: "⚽", color: "text-amber-400 border-amber-400/40 bg-amber-500/10", label: "GOAL" },
-    "key-pass": { icon: "🎯", color: "text-emerald-400 border-emerald-400/40 bg-emerald-500/10", label: "KEY PASS" },
+    "key-pass": { icon: "🎯", color: "text-[#ebd07a] border-[#d4af37]/40 bg-[#d4af37]/10", label: "KEY PASS" },
     recovery: { icon: "🛡️", color: "text-[#ebd07a] border-[#d4af37]/40 bg-[#d4af37]/10", label: "BALL RECOVERY" },
     sprint: { icon: "⚡", color: "text-yellow-400 border-yellow-400/40 bg-yellow-500/10", label: "EXPLOSIVE SPRINT" },
     tackle: { icon: "🛑", color: "text-zinc-200 border-white/25 bg-white/10", label: "TACTICAL TACKLE" },
@@ -250,7 +250,7 @@ export function LiveMatchStreamView({
               <span className="text-[10px] text-neutral-400">(2ND HALF)</span>
             </div>
             <div className="text-neutral-400">
-              PITCH: <span className="text-emerald-400">OPTIMAL (18°C)</span>
+              PITCH: <span className="text-[#ffd700]">OPTIMAL (18°C)</span>
             </div>
           </div>
         </div>
@@ -270,10 +270,10 @@ export function LiveMatchStreamView({
 
             {/* Simulated Live Tactical Bounding Boxes */}
             <div
-              className="absolute top-[35%] left-[45%] w-[80px] h-[130px] border-2 border-emerald-400/90 rounded pointer-events-none animate-pulse"
-              style={{ boxShadow: "0 0 15px rgba(52, 211, 153, 0.4)" }}
+              className="absolute top-[35%] left-[45%] w-[80px] h-[130px] border-2 border-[#d4af37]/90 rounded pointer-events-none animate-pulse"
+              style={{ boxShadow: "0 0 15px rgba(212, 175, 55, 0.4)" }}
             >
-              <span className="absolute -top-5 left-0 text-[9px] font-mono font-bold bg-emerald-500 text-black px-1 rounded whitespace-nowrap">
+              <span className="absolute -top-5 left-0 text-[9px] font-mono font-bold bg-[#d4af37] text-black px-1 rounded whitespace-nowrap">
                 #10 M. Vance [33.8 km/h]
               </span>
             </div>
@@ -347,7 +347,7 @@ export function LiveMatchStreamView({
                   )}
                 </div>
                 <span className="text-[11px] font-mono text-neutral-400">
-                  LATENCY: <strong className="text-emerald-400">24ms</strong>
+                  LATENCY: <strong className="text-[#ffd700]">24ms</strong>
                 </span>
               </div>
 
@@ -374,12 +374,12 @@ export function LiveMatchStreamView({
               </div>
 
               {/* Pitch Canvas Representation */}
-              <div className="relative w-full h-36 rounded-lg bg-emerald-950/60 border border-emerald-500/30 overflow-hidden flex items-center justify-center">
+              <div className="relative w-full h-36 rounded-lg bg-[#111114] border border-[#d4af37]/30 overflow-hidden flex items-center justify-center">
                 {/* Center Circle & Lines */}
-                <div className="absolute inset-y-0 left-1/2 w-[1px] bg-emerald-400/30" />
-                <div className="w-16 h-16 rounded-full border border-emerald-400/30" />
-                <div className="absolute inset-y-4 left-0 w-8 border-r border-t border-b border-emerald-400/30" />
-                <div className="absolute inset-y-4 right-0 w-8 border-l border-t border-b border-emerald-400/30" />
+                <div className="absolute inset-y-0 left-1/2 w-[1px] bg-[#d4af37]/30" />
+                <div className="w-16 h-16 rounded-full border border-[#d4af37]/30" />
+                <div className="absolute inset-y-4 left-0 w-8 border-r border-t border-b border-[#d4af37]/30" />
+                <div className="absolute inset-y-4 right-0 w-8 border-l border-t border-b border-[#d4af37]/30" />
 
                 {/* Player Dots */}
                 <div
@@ -407,7 +407,7 @@ export function LiveMatchStreamView({
                 <span className="text-xs font-mono font-bold text-amber-300">
                   LIVE BIOMECHANICAL TELEMETRY
                 </span>
-                <span className="text-[10px] font-mono text-emerald-400">SYNCHRONIZED</span>
+                <span className="text-[10px] font-mono text-[#ffd700]">SYNCHRONIZED</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs">
@@ -421,7 +421,7 @@ export function LiveMatchStreamView({
                 </div>
                 <div className="p-2 rounded bg-black/40 border border-white/5">
                   <span className="text-[10px] font-mono text-neutral-400 block">HIGH INTENSITY BURSTS</span>
-                  <strong className="text-sm font-mono text-emerald-300">26 ACTIONS</strong>
+                  <strong className="text-sm font-mono text-[#f3e5ab]">26 ACTIONS</strong>
                 </div>
                 <div className="p-2 rounded bg-black/40 border border-white/5">
                   <span className="text-[10px] font-mono text-neutral-400 block">HEART RATE AVG</span>
@@ -467,7 +467,7 @@ export function LiveMatchStreamView({
                           {badge.icon} {badge.label}
                         </span>
                       </div>
-                      <span className="text-[10px] font-mono font-bold text-emerald-400">
+                      <span className="text-[10px] font-mono font-bold text-[#ffd700]">
                         {evt.impact}
                       </span>
                     </div>
@@ -496,7 +496,7 @@ export function LiveMatchStreamView({
               <span className="text-xs font-mono font-bold text-white flex items-center gap-1.5">
                 <span>💬</span> SCOUT LIVE DISCUSSION
               </span>
-              <span className="text-[10px] font-mono text-emerald-400">ACTIVE FEED</span>
+              <span className="text-[10px] font-mono text-[#ffd700]">ACTIVE FEED</span>
             </div>
 
             <div className="flex flex-col gap-2 max-h-[220px] overflow-y-auto pr-1 no-scrollbar text-xs">

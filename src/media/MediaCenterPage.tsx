@@ -32,15 +32,53 @@ export interface MediaClip {
   verified?: boolean
 }
 
+function makeVolleyballClipPoster(
+  sessionLabel: string,
+  metricValue: string,
+  zoneTag: string,
+  arcPath: string,
+  ballX: number,
+  ballY: number,
+): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#070709"/>
+        <stop offset="55%" stop-color="#111114"/>
+        <stop offset="100%" stop-color="#1c160c"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="${Math.round((ballX / 800) * 100)}%" cy="${Math.round((ballY / 450) * 100)}%" r="48%">
+        <stop offset="0%" stop-color="rgba(212,175,55,0.28)"/>
+        <stop offset="100%" stop-color="rgba(212,175,55,0)"/>
+      </radialGradient>
+    </defs>
+    <rect width="800" height="450" fill="url(#bg)"/>
+    <rect width="800" height="450" fill="url(#glow)"/>
+    <polygon points="100,320 700,320 760,420 40,420" fill="#231712" stroke="rgba(212,175,55,0.4)" stroke-width="2"/>
+    <line x1="72" y1="364" x2="728" y2="364" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+    <line x1="400" y1="320" x2="400" y2="420" stroke="rgba(212,175,55,0.45)" stroke-dasharray="6 5" stroke-width="1.5"/>
+    <rect x="170" y="160" width="460" height="92" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.26)" stroke-width="1.5"/>
+    <line x1="170" y1="160" x2="630" y2="160" stroke="#f5f5f7" stroke-width="3"/>
+    <line x1="170" y1="138" x2="170" y2="320" stroke="#a8a8b3" stroke-width="4"/>
+    <line x1="630" y1="138" x2="630" y2="320" stroke="#a8a8b3" stroke-width="4"/>
+    <path d="${arcPath}" fill="none" stroke="#ffd700" stroke-width="3.5" stroke-dasharray="6 9" stroke-linecap="round"/>
+    <circle cx="${ballX}" cy="${ballY}" r="18" fill="rgba(255,215,0,0.18)"/>
+    <circle cx="${ballX}" cy="${ballY}" r="11" fill="#f5f5f7" stroke="#d4af37" stroke-width="2.5"/>
+    <text x="36" y="54" fill="#d4af37" font-family="sans-serif" font-size="16" font-weight="700" letter-spacing="2">${sessionLabel} · VOLLEYBALL SAMPLE</text>
+    <text x="36" y="96" fill="#ffffff" font-family="sans-serif" font-size="38" font-weight="800">${metricValue}</text>
+    <text x="764" y="54" text-anchor="end" fill="#ebd07a" font-family="sans-serif" font-size="15" font-weight="600">${zoneTag}</text>
+  </svg>`
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
+}
+
 export const initialDemoClips: MediaClip[] = [
   {
     id: "clip-demo-18",
     session: "SESSION 18",
-    title: "Vertical Jump & Rim Elevation",
-    value: "0.83s",
+    title: "Approach Jump & Net Clearance",
+    value: "0.86s",
     label: "Hang time",
-    image:
-      "https://images.unsplash.com/photo-1547347298-4074fc3086f0?auto=format&fit=crop&w=800&q=80",
+    image: makeVolleyballClipPoster("SESSION 18", "0.86s HANG", "ZONE 4 · OH", "M160,295 Q340,68 595,210", 365, 118),
     date: "Oct 18, 2026",
     sport: "Volleyball",
     duration: "0:18",
@@ -51,11 +89,10 @@ export const initialDemoClips: MediaClip[] = [
   {
     id: "clip-demo-17",
     session: "SESSION 17",
-    title: "Baseline Drive & Takeoff Mechanics",
-    value: "78.4cm",
-    label: "Vertical",
-    image:
-      "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=800&q=80",
+    title: "Cross-Court Spike & Takeoff Mechanics",
+    value: "81.2cm",
+    label: "Approach Jump",
+    image: makeVolleyballClipPoster("SESSION 17", "81.2 cm", "ZONE 2 · OP", "M610,280 Q415,72 195,245", 420, 128),
     date: "Oct 16, 2026",
     sport: "Volleyball",
     duration: "0:22",
@@ -68,9 +105,8 @@ export const initialDemoClips: MediaClip[] = [
     session: "SESSION 16",
     title: "Quick Middle Block & Landing Control",
     value: "186ms",
-    label: "Contact",
-    image:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
+    label: "Ground Contact",
+    image: makeVolleyballClipPoster("SESSION 16", "186 ms", "ZONE 3 · MB", "M285,295 Q405,112 520,275", 405, 152),
     date: "Oct 14, 2026",
     sport: "Volleyball",
     duration: "0:29",
@@ -84,8 +120,7 @@ export const initialDemoClips: MediaClip[] = [
     title: "Outside Hitter Approach Acceleration",
     value: "104 km/h",
     label: "Spike Velocity",
-    image:
-      "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80",
+    image: makeVolleyballClipPoster("SESSION 15", "104 km/h", "ZONE 4 · OH", "M180,265 Q380,82 615,290", 390, 126),
     date: "Oct 11, 2026",
     sport: "Volleyball",
     duration: "0:15",
@@ -99,8 +134,7 @@ export const initialDemoClips: MediaClip[] = [
     title: "Defensive Dig & Lateral Court Transition",
     value: "1.42s",
     label: "Reaction",
-    image:
-      "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80",
+    image: makeVolleyballClipPoster("SESSION 14", "1.42s DIG", "ZONE 6 · LIB", "M210,335 Q410,130 620,210", 475, 168),
     date: "Oct 08, 2026",
     sport: "Volleyball",
     duration: "0:26",
@@ -114,102 +148,11 @@ export const initialDemoClips: MediaClip[] = [
     title: "Jump Serve Toss & Contact Chain",
     value: "0.68s",
     label: "Swing Release",
-    image:
-      "https://images.unsplash.com/photo-1519766304817-4f37bda74a29?auto=format&fit=crop&w=800&q=80",
+    image: makeVolleyballClipPoster("SESSION 13", "0.68s REL", "SERVE · Z1", "M130,305 Q385,54 670,285", 325, 118),
     date: "Oct 04, 2026",
     sport: "Volleyball",
     duration: "0:14",
     overallScore: 95,
-    grade: "A+",
-    verified: true,
-  },
-  {
-    id: "clip-demo-12",
-    session: "SESSION 12",
-    title: "Eurostep Footwork & Landing Flexion",
-    value: "42.6°",
-    label: "Knee Flexion",
-    image:
-      "https://images.unsplash.com/photo-1517649763962-0c623266ddc0?auto=format&fit=crop&w=800&q=80",
-    date: "Sep 29, 2026",
-    sport: "Basketball",
-    duration: "0:31",
-    overallScore: 88,
-    grade: "B+",
-    verified: true,
-  },
-  {
-    id: "clip-demo-11",
-    session: "SESSION 11",
-    title: "Pick & Roll Read Biomechanics",
-    value: "96%",
-    label: "Symmetry",
-    image:
-      "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=800&q=80",
-    date: "Sep 25, 2026",
-    sport: "Basketball",
-    duration: "0:35",
-    overallScore: 93,
-    grade: "A",
-    verified: true,
-  },
-  {
-    id: "clip-demo-10",
-    session: "SESSION 10",
-    title: "Post Entry Pivot & Up-and-Under",
-    value: "74.2cm",
-    label: "Vertical",
-    image:
-      "https://images.unsplash.com/photo-1505666287802-931dc83948e9?auto=format&fit=crop&w=800&q=80",
-    date: "Sep 20, 2026",
-    sport: "Basketball",
-    duration: "0:20",
-    overallScore: 87,
-    grade: "B+",
-    verified: true,
-  },
-  {
-    id: "clip-demo-09",
-    session: "SESSION 9",
-    title: "Full Court Press Breakout Sprint",
-    value: "3.92m/s²",
-    label: "Acceleration",
-    image:
-      "https://images.unsplash.com/photo-1577471488278-16eec37ffcc2?auto=format&fit=crop&w=800&q=80",
-    date: "Sep 15, 2026",
-    sport: "Basketball",
-    duration: "0:28",
-    overallScore: 94,
-    grade: "A+",
-    verified: true,
-  },
-  {
-    id: "clip-demo-08",
-    session: "SESSION 8",
-    title: "Isolation Crossover & Burst",
-    value: "192ms",
-    label: "Step Cadence",
-    image:
-      "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=800&q=80",
-    date: "Sep 10, 2026",
-    sport: "Basketball",
-    duration: "0:19",
-    overallScore: 91,
-    grade: "A",
-    verified: true,
-  },
-  {
-    id: "clip-demo-07",
-    session: "SESSION 7",
-    title: "Chasedown Block Approach Velocity",
-    value: "0.81s",
-    label: "Air Time",
-    image:
-      "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80",
-    date: "Sep 05, 2026",
-    sport: "Basketball",
-    duration: "0:23",
-    overallScore: 96,
     grade: "A+",
     verified: true,
   },
@@ -273,7 +216,7 @@ export function MediaCenterPage({
         role: "Contesting Defender",
         jerseyNumber: "4",
         bbox: [210, 570, 790, 840],
-        teamColorHex: "#22d3ee",
+        teamColorHex: "#d4af37",
       },
       {
         id: "p3",
@@ -282,7 +225,7 @@ export function MediaCenterPage({
         role: "Perimeter Spacer",
         jerseyNumber: "7",
         bbox: [290, 40, 710, 220],
-        teamColorHex: "#818cf8",
+        teamColorHex: "#ebd07a",
       },
     ]
   }, [activeClipModal, name])

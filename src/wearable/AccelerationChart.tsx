@@ -217,7 +217,7 @@ export function AccelerationChart({
                   y1={gravityY}
                   x2={padding.left + plotWidth}
                   y2={gravityY}
-                  stroke="rgba(34, 197, 94, 0.45)"
+                  stroke="rgba(212, 175, 55, 0.45)"
                   strokeWidth="1.2"
                   strokeDasharray="2 3"
                 />
@@ -225,7 +225,7 @@ export function AccelerationChart({
                   x={padding.left + plotWidth - 4}
                   y={gravityY - 4}
                   textAnchor="end"
-                  fill="rgba(34, 197, 94, 0.8)"
+                  fill="rgba(212, 175, 55, 0.8)"
                   fontSize="8.5"
                   fontWeight="600"
                   fontFamily="'Space Grotesk', sans-serif"

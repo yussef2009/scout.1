@@ -260,8 +260,8 @@ export function ScoutReportViewerModal({
                 <span className="text-[10px] font-mono tracking-widest uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
                   {resolvedReport.reportType}
                 </span>
-                <span className="text-[11px] font-mono text-emerald-400 flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block" />
+                <span className="text-[11px] font-mono text-[#ffd700] flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-[#ffd700] animate-pulse inline-block" />
                   VERIFIED ATTACHMENT
                 </span>
               </div>
@@ -321,7 +321,7 @@ export function ScoutReportViewerModal({
                 <span className="text-[10px] font-mono text-neutral-400">{m.label}</span>
                 <strong className="text-base font-bold text-amber-300 font-mono my-1">{m.value}</strong>
                 {m.benchmark && (
-                  <span className="text-[9px] text-emerald-400 font-mono">{m.benchmark}</span>
+                  <span className="text-[9px] text-[#d4af37] font-mono">{m.benchmark}</span>
                 )}
               </div>
             ))}
@@ -330,14 +330,14 @@ export function ScoutReportViewerModal({
 
         {/* Strengths & Growth Areas */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
-            <span className="text-[10px] font-mono font-bold text-emerald-400 flex items-center gap-1 mb-2">
+          <div className="p-3 rounded-xl bg-[#d4af37]/10 border border-[#d4af37]/30">
+            <span className="text-[10px] font-mono font-bold text-[#ffd700] flex items-center gap-1 mb-2">
               <span>✓</span> VERIFIED STRENGTHS
             </span>
             <ul className="flex flex-col gap-1.5 text-xs text-neutral-200">
               {resolvedReport.strengths?.map((str, i) => (
                 <li key={i} className="flex items-start gap-1.5">
-                  <span className="text-emerald-400 font-bold">•</span>
+                  <span className="text-[#ffd700] font-bold">•</span>
                   <span>{str}</span>
                 </li>
               ))}
@@ -369,7 +369,7 @@ export function ScoutReportViewerModal({
           </p>
           <div className="mt-2.5 pt-2 border-t border-white/10 flex items-center gap-2">
             <span className="text-[10px] font-mono text-neutral-400">RECOMMENDATION:</span>
-            <span className="text-xs font-semibold text-emerald-300">{resolvedReport.recommendation}</span>
+            <span className="text-xs font-semibold text-[#f3e5ab]">{resolvedReport.recommendation}</span>
           </div>
         </div>
 

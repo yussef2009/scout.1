@@ -238,7 +238,7 @@ export function ReelsStreamModal({
                 {/* Top Corner Reticles (Instagram + HUD) */}
                 <div className="absolute top-4 left-4 z-20 flex items-center gap-2">
                   <span className="px-2 py-0.5 rounded-full bg-black/60 border border-amber-400/50 text-[10px] font-mono text-amber-300 font-bold backdrop-blur-md flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#ffd700] animate-pulse" />
                     60 FPS CV
                   </span>
                   {post.rating && (
@@ -252,7 +252,7 @@ export function ReelsStreamModal({
                 <aside className="absolute right-3 sm:right-4 bottom-20 z-30 flex flex-col items-center gap-4.5">
                   {/* Author Avatar with Gradient Story Ring */}
                   <div className="relative group cursor-pointer" onClick={() => onSelectProfile?.(post.authorName)}>
-                    <div className="w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-amber-400 via-rose-500 to-emerald-400 shadow-lg">
+                    <div className="w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#ffd700] via-[#d4af37] to-[#b88f24] shadow-lg">
                       <img
                         src={post.authorImage}
                         alt={post.authorName}

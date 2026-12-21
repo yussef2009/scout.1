@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import type { SportSchemaRow } from "../../supabase"
 import type {
   AdminSiteConfig,
@@ -34,6 +34,10 @@ export function AdminWebsiteControlsTab({
 }: AdminWebsiteControlsTabProps) {
   const isAr = lang === "ar"
   const [draft, setDraft] = useState<AdminSiteConfig>(siteConfig)
+
+  useEffect(() => {
+    setDraft(siteConfig)
+  }, [siteConfig])
 
   const updateBanner = <K extends keyof AdminSiteConfig["banner"]>(
     key: K,

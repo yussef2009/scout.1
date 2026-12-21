@@ -217,6 +217,11 @@ export function HomeHero({
           <div className="scot-hero-v2-reassurance">
             <span>
               <LandingIcon name="check" size={13} />
+              {isAr ? "باقة مجانية متاحة" : "Free plan included"}
+            </span>
+            <span className="scot-reassurance-dot" aria-hidden="true">•</span>
+            <span>
+              <LandingIcon name="check" size={13} />
               {isAr ? "بدون بطاقة بنكية" : "No credit card required"}
             </span>
             <span className="scot-reassurance-dot" aria-hidden="true">•</span>
@@ -320,7 +325,7 @@ export function HomeHero({
                       { cx: 268, cy: 120, t: "L" },
                     ].map((n) => (
                       <g key={`${n.cx}-${n.cy}`}>
-                        <circle cx={n.cx} cy={n.cy} r="10" fill="#151821" stroke="#DFB84B" strokeWidth="1.4" />
+                        <circle cx={n.cx} cy={n.cy} r="10" fill="#17171c" stroke="#DFB84B" strokeWidth="1.4" />
                         <text x={n.cx} y={n.cy + 3.5} textAnchor="middle" fill="#F2D785" fontSize="9" fontWeight="700">
                           {n.t}
                         </text>
@@ -341,7 +346,7 @@ export function HomeHero({
                         <stop offset="100%" stopColor="rgba(223, 184, 75, 0.02)" />
                       </linearGradient>
                     </defs>
-                    <rect x="8" y="8" width="304" height="140" rx="10" fill="#0D0F14" stroke="rgba(223,184,75,0.18)" />
+                    <rect x="8" y="8" width="304" height="140" rx="10" fill="#0d0d10" stroke="rgba(223,184,75,0.18)" />
                     {[38, 66, 94, 122].map((gy) => (
                       <line key={gy} x1="20" y1={gy} x2="300" y2={gy} stroke="rgba(255,255,255,0.06)" />
                     ))}
@@ -366,7 +371,7 @@ export function HomeHero({
                     <text x="254" y="32.5" textAnchor="middle" fill="#D4D4D8" fontSize="9.5" fontWeight="600">
                       Avg 82.4 km/h
                     </text>
-                    <g fill="#9CA3AF" fontSize="9.5" textAnchor="middle" fontFamily="Space Grotesk, sans-serif">
+                    <g fill="#a8a8b3" fontSize="9.5" textAnchor="middle" fontFamily="Space Grotesk, sans-serif">
                       <text x="30" y="140">R1</text>
                       <text x="82" y="140">R2</text>
                       <text x="134" y="140">R3</text>
@@ -391,7 +396,7 @@ export function HomeHero({
                         >
                           <svg viewBox="0 0 80 58" aria-hidden="true">
                             <rect width="80" height="58" fill="#0A0A0B" />
-                            <rect x="0" y="34" width="80" height="24" fill="#35231B" opacity="0.82" />
+                            <rect x="0" y="34" width="80" height="24" fill="#261a14" opacity="0.82" />
                             <line x1="0" y1="22" x2="80" y2="22" stroke="rgba(255,255,255,0.28)" strokeWidth="1" strokeDasharray="3 2" />
                             <path d={stage.arc} fill="none" stroke="#F2D785" strokeWidth="1.8" strokeDasharray="2.5 2.5" />
                             <circle cx={stage.active ? 36 : 44} cy={stage.active ? 22 : 30} r="4" fill="#F2D785" />

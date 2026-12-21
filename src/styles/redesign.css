@@ -11,7 +11,7 @@
   --scot-border-strong: rgba(212, 175, 55, 0.38);
   --scot-text: #ffffff;
   --scot-text-secondary: #d4d4d8;
-  --scot-text-muted: #9ca3af;
+  --scot-text-muted: #a8a8b3;
 
   --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --motion-ease-soft: cubic-bezier(0.215, 0.61, 0.355, 1);
@@ -22,11 +22,11 @@
   --scot-bg: #f6f5f0;
   --scot-surface: #ffffff;
   --scot-surface-2: #f1f0eb;
-  --scot-border: rgba(15, 23, 42, 0.12);
+  --scot-border: rgba(16, 16, 20, 0.12);
   --scot-border-strong: rgba(180, 83, 9, 0.36);
-  --scot-text: #0f172a;
-  --scot-text-secondary: #334155;
-  --scot-text-muted: #475569;
+  --scot-text: #101014;
+  --scot-text-secondary: #2a2a33;
+  --scot-text-muted: #71717a;
 }
 
 /* ==========================================================================
@@ -157,19 +157,19 @@ textarea:focus-visible,
 /* Light-theme topbar & nav parity */
 .theme-light .topbar {
   background: rgba(255, 255, 255, 0.94) !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.10) !important;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06) !important;
+  border-bottom: 1px solid rgba(16, 16, 20, 0.10) !important;
+  box-shadow: 0 4px 20px rgba(16, 16, 20, 0.06) !important;
 }
 
 .theme-light .topbar nav button,
 .theme-light .desktop-nav button {
-  color: #334155 !important;
+  color: #2a2a33 !important;
 }
 
 .theme-light .topbar nav button:hover,
 .theme-light .desktop-nav button:hover {
-  color: #0f172a !important;
-  background: rgba(15, 23, 42, 0.05) !important;
+  color: #101014 !important;
+  background: rgba(16, 16, 20, 0.05) !important;
 }
 
 .theme-light .topbar nav button.active,
@@ -185,7 +185,7 @@ textarea:focus-visible,
 @media (max-width: 1050px) {
   .theme-light .topbar nav {
     background: rgba(255, 255, 255, 0.98);
-    border-bottom-color: rgba(15, 23, 42, 0.12);
+    border-bottom-color: rgba(16, 16, 20, 0.12);
   }
 }
 
@@ -459,8 +459,8 @@ textarea:focus-visible,
   background:
     radial-gradient(circle at 86% 18%, rgba(180, 83, 9, 0.08), transparent 52%),
     linear-gradient(145deg, #ffffff, #f8f7f3);
-  border-color: rgba(15, 23, 42, 0.12);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  border-color: rgba(16, 16, 20, 0.12);
+  box-shadow: 0 12px 32px rgba(16, 16, 20, 0.06);
 }
 
 .theme-light .scot-hero-banner .eyebrow {
@@ -468,7 +468,7 @@ textarea:focus-visible,
 }
 
 .theme-light .scot-hero-banner h1 {
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-hero-banner h1 em {
@@ -476,17 +476,17 @@ textarea:focus-visible,
 }
 
 .theme-light .scot-hero-subtitle {
-  color: #334155;
+  color: #2a2a33;
 }
 
 .theme-light .scot-hero-subtitle strong {
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-audience-pills span {
   background: #f1f0eb;
   border-color: rgba(180, 83, 9, 0.3);
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .outline-button {
@@ -498,40 +498,40 @@ textarea:focus-visible,
 .theme-light .outline-button:hover {
   background: rgba(180, 83, 9, 0.14);
   border-color: #92400e;
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-ghost-button {
-  border-color: rgba(15, 23, 42, 0.18);
-  color: #1e293b;
+  border-color: rgba(16, 16, 20, 0.18);
+  color: #17171c;
 }
 
 .theme-light .scot-ghost-button:hover {
-  background: rgba(15, 23, 42, 0.05);
+  background: rgba(16, 16, 20, 0.05);
   border-color: #92400e;
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-hero-stat {
   background: #f8f7f3;
-  border-color: rgba(15, 23, 42, 0.12);
+  border-color: rgba(16, 16, 20, 0.12);
   border-left-color: #b45309;
 }
 
 .theme-light .scot-hero-stat > span {
-  color: #475569;
+  color: #71717a;
 }
 
 .theme-light .scot-hero-stat > strong {
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-hero-stat > small {
-  color: #334155;
+  color: #2a2a33;
 }
 
 .theme-light .scot-hero-stat > small b {
-  color: #15803d;
+  color: #b88f24;
 }
 
 .theme-light .scot-sample-badge {
@@ -542,8 +542,8 @@ textarea:focus-visible,
 
 .theme-light .scot-how-it-works {
   background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.10);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  border-color: rgba(16, 16, 20, 0.10);
+  box-shadow: 0 8px 24px rgba(16, 16, 20, 0.04);
 }
 
 .theme-light .scot-how-header .section-kicker {
@@ -551,12 +551,12 @@ textarea:focus-visible,
 }
 
 .theme-light .scot-how-header h2 {
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-step-card {
   background: #f8f7f3;
-  border-color: rgba(15, 23, 42, 0.10);
+  border-color: rgba(16, 16, 20, 0.10);
 }
 
 .theme-light .scot-step-card:hover {
@@ -570,11 +570,11 @@ textarea:focus-visible,
 }
 
 .theme-light .scot-step-card h3 {
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-step-card p {
-  color: #334155;
+  color: #2a2a33;
 }
 
 /* ==========================================================================
@@ -660,11 +660,11 @@ td small,
 .theme-light th,
 .theme-light .full-dash-table th {
   background: #f1f0eb;
-  color: #334155;
+  color: #2a2a33;
 }
 
 .theme-light th span {
-  color: #1e293b;
+  color: #17171c;
 }
 
 .theme-light td small,
@@ -683,15 +683,15 @@ td small,
 .theme-light .role-panel .club-total span,
 .theme-light .role-panel .bars span,
 .theme-light .role-panel .radar-labels {
-  color: #475569;
+  color: #71717a;
 }
 
 .theme-light .input-wrap input::placeholder {
-  color: #64748b;
+  color: #a8a8b3;
 }
 
 .theme-light .role-panel .bars b {
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .role-panel .bars i {
@@ -699,7 +699,7 @@ td small,
 }
 
 .theme-light .role-panel .radar-grid {
-  stroke: rgba(15, 23, 42, 0.16);
+  stroke: rgba(16, 16, 20, 0.16);
 }
 
 .theme-light .role-panel .club-total {
@@ -708,13 +708,13 @@ td small,
 }
 
 .theme-light .role-panel .club-total strong {
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .role-panel .club-total small,
 .theme-light .role-panel .spotlight-score > div > small,
 .theme-light .trend {
-  color: #15803d;
+  color: #b88f24;
 }
 
 .theme-light .smart-metrics article > b {
@@ -722,7 +722,7 @@ td small,
 }
 
 .theme-light .smart-metrics article > b.safe {
-  color: #15803d;
+  color: #b88f24;
 }
 
 .theme-light .text-button {
@@ -1025,16 +1025,16 @@ footer.scot-footer .logo {
 /* Light-theme footer */
 .theme-light footer.scot-footer {
   background: #eceae3;
-  border-top: 1px solid rgba(15, 23, 42, 0.12);
-  color: #334155;
+  border-top: 1px solid rgba(16, 16, 20, 0.12);
+  color: #2a2a33;
 }
 
 .theme-light .scot-footer-brand p {
-  color: #334155;
+  color: #2a2a33;
 }
 
 .theme-light .scot-footer-owner {
-  color: #475569 !important;
+  color: #71717a !important;
 }
 
 .theme-light .scot-footer-col h3 {
@@ -1042,7 +1042,7 @@ footer.scot-footer .logo {
 }
 
 .theme-light .scot-footer-col button {
-  color: #1e293b;
+  color: #17171c;
 }
 
 .theme-light .scot-footer-col button:hover {
@@ -1050,11 +1050,11 @@ footer.scot-footer .logo {
 }
 
 .theme-light .scot-footer-bottom {
-  border-top-color: rgba(15, 23, 42, 0.12);
+  border-top-color: rgba(16, 16, 20, 0.12);
 }
 
 .theme-light .scot-footer-bottom small {
-  color: #475569;
+  color: #71717a;
 }
 
 /* ==========================================================================
@@ -1105,9 +1105,9 @@ footer.scot-footer .logo {
   gap: 7px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(34, 197, 94, 0.14);
-  border: 1px solid rgba(34, 197, 94, 0.35);
-  color: #86efac;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  color: #f3e5ab;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -1118,7 +1118,7 @@ footer.scot-footer .logo {
   height: 7px;
   border-radius: 50%;
   background: var(--green);
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.75);
   flex-shrink: 0;
 }
 
@@ -1144,7 +1144,7 @@ footer.scot-footer .logo {
 
 .sport-strip-item.coming-soon.hovered,
 .sport-strip-item.coming-soon:hover {
-  border-color: rgba(148, 163, 184, 0.45);
+  border-color: rgba(168, 168, 179, 0.45);
   background: rgba(255, 255, 255, 0.07);
   color: var(--scot-text);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
@@ -1196,7 +1196,7 @@ footer.scot-footer .logo {
 }
 
 .full-dash-sport-chip.coming-soon:hover {
-  border-color: rgba(148, 163, 184, 0.45);
+  border-color: rgba(168, 168, 179, 0.45);
   background: rgba(255, 255, 255, 0.06);
   color: var(--scot-text);
 }
@@ -1210,43 +1210,43 @@ footer.scot-footer .logo {
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--scot-text-muted);
-  background: rgba(148, 163, 184, 0.14);
-  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(168, 168, 179, 0.14);
+  border: 1px solid rgba(168, 168, 179, 0.24);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 /* Light-theme parity for Task 2 */
 .theme-light .scot-sport-live-pill {
-  background: rgba(21, 128, 61, 0.10);
-  border-color: rgba(21, 128, 61, 0.34);
-  color: #15803d;
+  background: rgba(184, 143, 36, 0.10);
+  border-color: rgba(184, 143, 36, 0.34);
+  color: #b88f24;
 }
 
 .theme-light .scot-sport-soon-pill {
-  background: rgba(15, 23, 42, 0.05);
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #334155;
+  background: rgba(16, 16, 20, 0.05);
+  border-color: rgba(16, 16, 20, 0.14);
+  color: #2a2a33;
 }
 
 .theme-light .sport-strip-item.coming-soon {
-  border-color: rgba(15, 23, 42, 0.22);
-  background: rgba(15, 23, 42, 0.03);
-  color: #334155;
+  border-color: rgba(16, 16, 20, 0.22);
+  background: rgba(16, 16, 20, 0.03);
+  color: #2a2a33;
 }
 
 .theme-light .sport-strip-item.coming-soon.hovered,
 .theme-light .sport-strip-item.coming-soon:hover {
-  border-color: rgba(15, 23, 42, 0.36);
-  background: rgba(15, 23, 42, 0.08);
-  color: #0f172a;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  border-color: rgba(16, 16, 20, 0.36);
+  background: rgba(16, 16, 20, 0.08);
+  color: #101014;
+  box-shadow: 0 2px 8px rgba(16, 16, 20, 0.08);
 }
 
 .theme-light .sport-coming-soon-badge {
-  color: #475569;
-  background: rgba(15, 23, 42, 0.07);
-  border-color: rgba(15, 23, 42, 0.16);
+  color: #71717a;
+  background: rgba(16, 16, 20, 0.07);
+  border-color: rgba(16, 16, 20, 0.16);
 }
 
 .theme-light .sport-strip-notice {
@@ -1256,21 +1256,21 @@ footer.scot-footer .logo {
 }
 
 .theme-light .full-dash-sport-chip.coming-soon {
-  border-color: rgba(15, 23, 42, 0.22);
+  border-color: rgba(16, 16, 20, 0.22);
   background: #f8f7f3;
-  color: #334155;
+  color: #2a2a33;
 }
 
 .theme-light .full-dash-sport-chip.coming-soon:hover {
-  border-color: rgba(15, 23, 42, 0.36);
+  border-color: rgba(16, 16, 20, 0.36);
   background: #f1f0eb;
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .sport-coming-soon-tag {
-  color: #475569;
-  background: rgba(15, 23, 42, 0.07);
-  border-color: rgba(15, 23, 42, 0.16);
+  color: #71717a;
+  background: rgba(16, 16, 20, 0.07);
+  border-color: rgba(16, 16, 20, 0.16);
 }
 
 
@@ -1473,9 +1473,9 @@ footer.scot-footer .logo {
 .scot-support-success {
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1px solid rgba(34, 197, 94, 0.42);
-  background: rgba(34, 197, 94, 0.12);
-  color: #bbf7d0;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  background: rgba(212, 175, 55, 0.12);
+  color: #f5e8ba;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.5;
@@ -1530,9 +1530,9 @@ footer.scot-footer .logo {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.03em;
-  color: #86efac;
-  background: rgba(34, 197, 94, 0.12);
-  border: 1px solid rgba(34, 197, 94, 0.32);
+  color: #f3e5ab;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.32);
 }
 
 .scot-ticket-item strong {
@@ -1619,55 +1619,55 @@ footer.scot-footer .logo {
 }
 
 .theme-light .scot-support-header h1 {
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-support-subtitle {
-  color: #334155;
+  color: #2a2a33;
 }
 
 .theme-light .scot-support-card {
   background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.12);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  border-color: rgba(16, 16, 20, 0.12);
+  box-shadow: 0 8px 24px rgba(16, 16, 20, 0.04);
 }
 
 .theme-light .scot-support-card h2,
 .theme-light .scot-support-card h3 {
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-support-card p {
-  color: #334155;
+  color: #2a2a33;
 }
 
 .theme-light .scot-support-field label,
 .theme-light .scot-support-field > span {
-  color: #334155;
+  color: #2a2a33;
 }
 
 .theme-light .scot-support-field input,
 .theme-light .scot-support-field select,
 .theme-light .scot-support-field textarea {
   background: #f8f7f3;
-  border-color: rgba(15, 23, 42, 0.16);
-  color: #0f172a;
+  border-color: rgba(16, 16, 20, 0.16);
+  color: #101014;
 }
 
 .theme-light .scot-support-field input::placeholder,
 .theme-light .scot-support-field textarea::placeholder {
-  color: #64748b;
+  color: #a8a8b3;
 }
 
 .theme-light .scot-rating-btn {
   background: #f1f0eb;
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #334155;
+  border-color: rgba(16, 16, 20, 0.14);
+  color: #2a2a33;
 }
 
 .theme-light .scot-rating-btn:hover {
   border-color: rgba(180, 83, 9, 0.45);
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-rating-btn.active,
@@ -1684,18 +1684,18 @@ footer.scot-footer .logo {
 }
 
 .theme-light .scot-support-success {
-  background: rgba(21, 128, 61, 0.08);
-  border-color: rgba(21, 128, 61, 0.36);
-  color: #166534;
+  background: rgba(184, 143, 36, 0.08);
+  border-color: rgba(184, 143, 36, 0.36);
+  color: #9a7b2c;
 }
 
 .theme-light .scot-ticket-item {
   background: #f8f7f3;
-  border-color: rgba(15, 23, 42, 0.10);
+  border-color: rgba(16, 16, 20, 0.10);
 }
 
 .theme-light .scot-ticket-meta {
-  color: #475569;
+  color: #71717a;
 }
 
 .theme-light .scot-ticket-badge {
@@ -1705,17 +1705,17 @@ footer.scot-footer .logo {
 }
 
 .theme-light .scot-ticket-status {
-  color: #166534;
-  background: rgba(21, 128, 61, 0.10);
-  border-color: rgba(21, 128, 61, 0.32);
+  color: #9a7b2c;
+  background: rgba(184, 143, 36, 0.10);
+  border-color: rgba(184, 143, 36, 0.32);
 }
 
 .theme-light .scot-ticket-item strong {
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-ticket-item p {
-  color: #334155;
+  color: #2a2a33;
 }
 
 .theme-light .scot-contact-link {
@@ -1728,11 +1728,11 @@ footer.scot-footer .logo {
 
 .theme-light .scot-faq-item {
   background: #f8f7f3;
-  border-color: rgba(15, 23, 42, 0.10);
+  border-color: rgba(16, 16, 20, 0.10);
 }
 
 .theme-light .scot-faq-item summary {
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-faq-item summary:hover {
@@ -1740,7 +1740,7 @@ footer.scot-footer .logo {
 }
 
 .theme-light .scot-faq-item p {
-  color: #334155;
+  color: #2a2a33;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1808,7 +1808,7 @@ footer.scot-footer .logo {
 }
 
 .sport-hero-pill.coming-soon:hover {
-  border-color: rgba(148, 163, 184, 0.45);
+  border-color: rgba(168, 168, 179, 0.45);
   background: rgba(255, 255, 255, 0.06);
   color: var(--scot-text);
 }
@@ -1867,21 +1867,21 @@ footer.scot-footer .logo {
 
 /* Light-theme parity for Explore P0 #3 */
 .theme-light .sport-hero-pill.coming-soon {
-  border-color: rgba(15, 23, 42, 0.22);
-  background: rgba(15, 23, 42, 0.04);
-  color: #334155;
+  border-color: rgba(16, 16, 20, 0.22);
+  background: rgba(16, 16, 20, 0.04);
+  color: #2a2a33;
 }
 
 .theme-light .sport-hero-pill.coming-soon:hover {
-  border-color: rgba(15, 23, 42, 0.36);
-  background: rgba(15, 23, 42, 0.08);
-  color: #0f172a;
+  border-color: rgba(16, 16, 20, 0.36);
+  background: rgba(16, 16, 20, 0.08);
+  color: #101014;
 }
 
 .theme-light .explore-auth-banner {
   border-color: rgba(180, 83, 9, 0.36);
   background: rgba(180, 83, 9, 0.08);
-  color: #1e293b;
+  color: #17171c;
 }
 
 .theme-light .explore-auth-banner-btn {
@@ -1967,8 +1967,8 @@ footer.scot-footer .logo {
   background:
     radial-gradient(circle at 88% 16%, rgba(180, 83, 9, 0.08), transparent 52%),
     #ffffff;
-  border-color: rgba(15, 23, 42, 0.12);
-  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
+  border-color: rgba(16, 16, 20, 0.12);
+  box-shadow: 0 12px 36px rgba(16, 16, 20, 0.06);
 }
 
 .theme-light .scot-notfound-code {
@@ -1978,11 +1978,11 @@ footer.scot-footer .logo {
 }
 
 .theme-light .scot-notfound-card h1 {
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-notfound-card p {
-  color: #334155;
+  color: #2a2a33;
 }
 
 /* Media Center & Editor Polish */
@@ -2031,7 +2031,7 @@ footer.scot-footer .logo {
 .theme-light .media-upload-btn:hover,
 .theme-light .media-center-actions .secondary-button:hover {
   background: rgba(180, 83, 9, 0.18);
-  color: #0f172a;
+  color: #101014;
 }
 
 .media-card-thumb,
@@ -2257,7 +2257,7 @@ footer.scot-footer .logo {
   font-size: 7.5px;
   font-weight: 600;
   letter-spacing: 0.18em;
-  color: #9ca3af;
+  color: #a8a8b3;
   white-space: nowrap;
 }
 
@@ -2390,7 +2390,7 @@ footer.scot-footer .logo {
   align-items: center;
   gap: 8px 12px;
   font-size: 12.5px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-hero-v2-reassurance span {
@@ -2523,7 +2523,7 @@ footer.scot-footer .logo {
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-showcase-chip-val-row {
@@ -2638,7 +2638,7 @@ footer.scot-footer .logo {
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.04);
-  color: #9ca3af;
+  color: #a8a8b3;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -2696,7 +2696,7 @@ footer.scot-footer .logo {
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.16em;
-  color: #9ca3af;
+  color: #a8a8b3;
   text-transform: uppercase;
 }
 
@@ -2911,7 +2911,7 @@ footer.scot-footer .logo {
 .scot-plans-active-kicker {
   display: block;
   font-size: 10px;
-  color: #9ca3af;
+  color: #a8a8b3;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -2971,7 +2971,7 @@ footer.scot-footer .logo {
 .scot-plans-v2-note {
   margin: 0;
   font-size: 12px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-plans-toast {
@@ -3113,7 +3113,7 @@ footer.scot-footer .logo {
 
 .scot-plan-price-period {
   font-size: 12.5px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-plan-billing-sub {
@@ -3181,7 +3181,7 @@ footer.scot-footer .logo {
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.04);
-  color: #9ca3af;
+  color: #a8a8b3;
   font-size: 12.5px;
   font-weight: 700;
   cursor: default;
@@ -3206,7 +3206,7 @@ footer.scot-footer .logo {
 .scot-plan-footnote {
   text-align: center;
   font-size: 11px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-plans-enterprise-banner {
@@ -3519,7 +3519,7 @@ footer.scot-footer .logo {
 
 .scot-fawry-code-box span {
   font-size: 11px;
-  color: #9ca3af;
+  color: #a8a8b3;
   text-transform: uppercase;
 }
 
@@ -3597,7 +3597,7 @@ footer.scot-footer .logo {
 
 .scot-sidebar-club-meta span {
   font-size: 11px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-sidebar-nav {
@@ -3673,7 +3673,7 @@ footer.scot-footer .logo {
 
 .scot-sidebar-model-card small {
   font-size: 10.5px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-sidebar-user {
@@ -3779,7 +3779,7 @@ footer.scot-footer .logo {
 .scot-analyze-subtitle {
   margin: 4px 0 0;
   font-size: 13px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-analyze-header-actions {
@@ -3858,7 +3858,7 @@ footer.scot-footer .logo {
 
 .scot-dropzone-copy small {
   font-size: 11.5px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-analyze-stage {
@@ -3903,7 +3903,7 @@ footer.scot-footer .logo {
   flex-wrap: wrap;
   gap: 12px;
   font-size: 11px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-stage-phases .is-active {
@@ -3922,7 +3922,7 @@ footer.scot-footer .logo {
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: transparent;
-  color: #9ca3af;
+  color: #a8a8b3;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -3966,7 +3966,7 @@ footer.scot-footer .logo {
 
 .scot-chart-card-head span {
   font-size: 11px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-mini-svg-chart {
@@ -3979,7 +3979,7 @@ footer.scot-footer .logo {
   padding: 24px 8px;
   text-align: center;
   font-size: 12px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-ratings-list {
@@ -4041,11 +4041,11 @@ footer.scot-footer .logo {
 
 .scot-rating-item-sub {
   font-size: 10.5px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-rating-trend {
-  color: #4ade80;
+  color: #ebd07a;
   font-size: 10.5px;
   font-weight: 700;
 }
@@ -4055,7 +4055,7 @@ footer.scot-footer .logo {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   font-size: 9.5px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-rating-bars span {
@@ -4150,7 +4150,7 @@ footer.scot-footer .logo {
 
 .scot-zones-footer-stats span {
   font-size: 10px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-zones-footer-stats strong {
@@ -4298,7 +4298,7 @@ footer.scot-footer .logo {
 }
 
 .scot-athlete-club-line span {
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-athlete-bio {
@@ -4333,7 +4333,7 @@ footer.scot-footer .logo {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-rating-ranks {
@@ -4347,7 +4347,7 @@ footer.scot-footer .logo {
 .scot-rating-ranks span {
   display: block;
   font-size: 10px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-rating-ranks strong {
@@ -4402,7 +4402,7 @@ footer.scot-footer .logo {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-stat-tile strong {
@@ -4414,7 +4414,7 @@ footer.scot-footer .logo {
 
 .scot-stat-unit {
   font-size: 11px;
-  color: #9ca3af;
+  color: #a8a8b3;
   margin-inline-start: 2px;
 }
 
@@ -4458,7 +4458,7 @@ footer.scot-footer .logo {
 .scot-athlete-card-sub {
   display: block;
   font-size: 11px;
-  color: #9ca3af;
+  color: #a8a8b3;
   margin-top: 2px;
 }
 
@@ -4617,7 +4617,7 @@ footer.scot-footer .logo {
 
 .scot-lb-sub {
   font-size: 11.5px;
-  color: #9ca3af;
+  color: #a8a8b3;
 }
 
 .scot-lb-tabs {
@@ -4633,7 +4633,7 @@ footer.scot-footer .logo {
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
-  color: #9ca3af;
+  color: #a8a8b3;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -4743,7 +4743,7 @@ footer.scot-footer .logo {
 
 .scot-lb-info small {
   font-size: 10.5px;
-  color: #9ca3af;
+  color: #a8a8b3;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4916,7 +4916,7 @@ footer.scot-footer .logo {
 .theme-light .scot-trust-strip,
 .theme-light .scot-plans-trust-strip {
   background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.12);
+  border-color: rgba(16, 16, 20, 0.12);
 }
 
 .theme-light .scot-pillar-copy h3,
@@ -4932,7 +4932,7 @@ footer.scot-footer .logo {
 .theme-light .scot-lb-info strong,
 .theme-light .scot-chart-card-head h3,
 .theme-light .scot-rating-item-top strong {
-  color: #0f172a;
+  color: #101014;
 }
 
 .theme-light .scot-pillar-copy p,
@@ -4943,7 +4943,7 @@ footer.scot-footer .logo {
 .theme-light .scot-plans-faq-answer,
 .theme-light .scot-trust-strip-item,
 .theme-light .scot-plans-trust-item {
-  color: #334155;
+  color: #2a2a33;
 }
 
 .theme-light .scot-hero-pill-eyebrow,
@@ -5119,7 +5119,7 @@ footer.scot-footer .logo {
 }
 
 .scot-demo-duration {
-  color: #9CA3AF;
+  color: #a8a8b3;
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -5232,7 +5232,7 @@ footer.scot-footer .logo {
   font-size: 6px;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: #9CA3AF;
+  color: #a8a8b3;
   margin-top: 3px;
 }
 
@@ -5281,7 +5281,7 @@ footer.scot-footer .logo {
 
 .scot-az-team-meta small {
   font-size: 10px;
-  color: #9CA3AF;
+  color: #a8a8b3;
 }
 
 .scot-az-team-menu {
@@ -5444,7 +5444,7 @@ footer.scot-footer .logo {
 
 .scot-az-model-sub {
   font-size: 10.5px;
-  color: #9CA3AF;
+  color: #a8a8b3;
 }
 
 .scot-az-model-link {
@@ -5504,7 +5504,7 @@ footer.scot-footer .logo {
 
 .scot-az-user-meta small {
   font-size: 10px;
-  color: #9CA3AF;
+  color: #a8a8b3;
 }
 
 .scot-az-user-more {
@@ -5532,7 +5532,7 @@ footer.scot-footer .logo {
 .scot-az-breadcrumb {
   display: block;
   font-size: 11px;
-  color: #9CA3AF;
+  color: #a8a8b3;
   margin-bottom: 2px;
 }
 
@@ -5553,7 +5553,7 @@ footer.scot-footer .logo {
 .scot-az-header-left p {
   margin: 3px 0 0;
   font-size: 12px;
-  color: #9CA3AF;
+  color: #a8a8b3;
 }
 
 .scot-az-header-actions {
@@ -5573,7 +5573,7 @@ footer.scot-footer .logo {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #9CA3AF;
+  color: #a8a8b3;
 }
 
 .scot-az-search input {
@@ -5725,7 +5725,7 @@ footer.scot-footer .logo {
 
 .scot-az-dz-copy small {
   font-size: 10.5px;
-  color: #9CA3AF;
+  color: #a8a8b3;
 }
 
 .scot-az-dz-right {
@@ -5767,11 +5767,11 @@ footer.scot-footer .logo {
 
 .scot-az-file-info small {
   font-size: 10px;
-  color: #9CA3AF;
+  color: #a8a8b3;
 }
 
 .scot-az-file-info .ok {
-  color: #4ADE80;
+  color: #ebd07a;
 }
 
 .scot-az-mini-btn {
@@ -5964,7 +5964,7 @@ footer.scot-footer .logo {
 
 .scot-az-speed-tag {
   font-size: 10.5px;
-  color: #9CA3AF;
+  color: #a8a8b3;
   padding: 0 4px;
 }
 
@@ -5974,7 +5974,7 @@ footer.scot-footer .logo {
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: transparent;
-  color: #9CA3AF;
+  color: #a8a8b3;
   font-size: 10.5px;
   font-weight: 600;
   cursor: pointer;
@@ -6043,7 +6043,7 @@ footer.scot-footer .logo {
 .scot-az-chart-head span,
 .scot-az-panel-head span {
   font-size: 10px;
-  color: #9CA3AF;
+  color: #a8a8b3;
 }
 
 .scot-az-link-inline {
@@ -6063,7 +6063,7 @@ footer.scot-footer .logo {
   gap: 10px;
   margin-top: 6px;
   font-size: 9.5px;
-  color: #9CA3AF;
+  color: #a8a8b3;
 }
 
 .scot-az-chart-legend span {
@@ -6147,12 +6147,12 @@ footer.scot-footer .logo {
 
 .scot-az-score small {
   font-size: 9.5px;
-  color: #4ADE80;
+  color: #ebd07a;
 }
 
 .scot-az-rating-meta {
   font-size: 10px;
-  color: #9CA3AF;
+  color: #a8a8b3;
 }
 
 .scot-az-mini-bars {
@@ -6160,7 +6160,7 @@ footer.scot-footer .logo {
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   font-size: 8.5px;
-  color: #9CA3AF;
+  color: #a8a8b3;
 }
 
 .scot-az-mini-bars span {
@@ -6235,7 +6235,7 @@ footer.scot-footer .logo {
   margin: 4px 0 0;
   font-size: 10px;
   line-height: 1.4;
-  color: #9CA3AF;
+  color: #a8a8b3;
 }
 
 .scot-az-kpi-strip {
@@ -6256,7 +6256,7 @@ footer.scot-footer .logo {
 
 .scot-az-kpi-strip span {
   font-size: 9.5px;
-  color: #9CA3AF;
+  color: #a8a8b3;
 }
 
 .scot-az-kpi-strip strong {
@@ -6507,7 +6507,7 @@ footer.scot-footer .logo {
 }
 
 .scot-club-shield-sm + div span {
-  color: #9CA3AF;
+  color: #a8a8b3;
   font-size: 11px;
 }
 
@@ -6550,7 +6550,7 @@ footer.scot-footer .logo {
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: #9CA3AF;
+  color: #a8a8b3;
   margin-top: 3px;
 }
 
@@ -6594,7 +6594,7 @@ footer.scot-footer .logo {
 
 .scot-stat-bar-row span {
   font-size: 10px;
-  color: #9CA3AF;
+  color: #a8a8b3;
   font-variant-numeric: tabular-nums;
 }
 
@@ -6698,7 +6698,7 @@ footer.scot-footer .logo {
 }
 
 .scot-lb-compare-label {
-  color: #9CA3AF;
+  color: #a8a8b3;
   font-size: 10.5px;
 }
 
@@ -6801,7 +6801,7 @@ footer.scot-footer .logo {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #9CA3AF;
+  color: #a8a8b3;
 }
 
 .scot-prof-top-search input {

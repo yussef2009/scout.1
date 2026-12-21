@@ -611,12 +611,12 @@ export function AnalyzeDashboardView({
                           <stop offset="100%" stopColor="#0A0A0B" />
                         </linearGradient>
                         <linearGradient id="azBlueFloor" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#121315" />
+                          <stop offset="0%" stopColor="#111114" />
                           <stop offset="100%" stopColor="#070708" />
                         </linearGradient>
                         <linearGradient id="azWoodCourt" x1="0" y1="0" x2="0.8" y2="1">
-                          <stop offset="0%" stopColor="#4F3124" />
-                          <stop offset="100%" stopColor="#281812" />
+                          <stop offset="0%" stopColor="#302019" />
+                          <stop offset="100%" stopColor="#18100c" />
                         </linearGradient>
                         <radialGradient id="azSpot" cx="52%" cy="8%" r="58%">
                           <stop offset="0%" stopColor="rgba(242,215,133,0.22)" />
@@ -659,8 +659,8 @@ export function AnalyzeDashboardView({
 
                       {/* Net */}
                       <g>
-                        <line x1="168" y1="72" x2="168" y2="220" stroke="#9CA3AF" strokeWidth="4.5" />
-                        <line x1="652" y1="72" x2="652" y2="220" stroke="#9CA3AF" strokeWidth="4.5" />
+                        <line x1="168" y1="72" x2="168" y2="220" stroke="#a8a8b3" strokeWidth="4.5" />
+                        <line x1="652" y1="72" x2="652" y2="220" stroke="#a8a8b3" strokeWidth="4.5" />
                         <rect x="168" y="88" width="484" height="68" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.48)" />
                         <line x1="168" y1="88" x2="652" y2="88" stroke="#FFFFFF" strokeWidth="4" />
                         <g stroke="rgba(255,255,255,0.16)" strokeWidth="0.9">
@@ -855,7 +855,7 @@ export function AnalyzeDashboardView({
                               <text x={x + 10} y={102 - h1} textAnchor="middle" fill="#F2D785" fontSize="8.5" fontWeight="700">
                                 {b.val.toFixed(0)}
                               </text>
-                              <text x={x + 11} y="122" textAnchor="middle" fill="#9CA3AF" fontSize="8.5">
+                              <text x={x + 11} y="122" textAnchor="middle" fill="#a8a8b3" fontSize="8.5">
                                 {b.tag}
                               </text>
                             </g>
@@ -907,7 +907,7 @@ export function AnalyzeDashboardView({
                         <text x="156" y="25" fill="#F2D785" fontSize="8" fontWeight="700">#7 OH</text>
                         <text x="156" y="35" fill="#FFFFFF" fontSize="8.5" fontWeight="700">7.2 km/h</text>
                         <text x="156" y="44" fill="#A1A1AA" fontSize="7.5">12.4 m</text>
-                        <g fill="#9CA3AF" fontSize="8.5" textAnchor="middle">
+                        <g fill="#a8a8b3" fontSize="8.5" textAnchor="middle">
                           <text x="20" y="122">0s</text>
                           <text x="100" y="122">2s</text>
                           <text x="180" y="122">4s</text>
@@ -1085,11 +1085,11 @@ export function AnalyzeDashboardView({
                     <line x1="8" y1="144" x2="172" y2="144" stroke="rgba(255,255,255,0.12)" />
                     <g textAnchor="middle" fontFamily="Space Grotesk, sans-serif">
                       <text x="35" y="42" fill="#E5E7EB" fontSize="14" fontWeight="700">4</text>
-                      <text x="35" y="55" fill="#9CA3AF" fontSize="9">#7</text>
+                      <text x="35" y="55" fill="#a8a8b3" fontSize="9">#7</text>
                       <text x="90" y="42" fill="#E5E7EB" fontSize="14" fontWeight="700">3</text>
-                      <text x="90" y="55" fill="#9CA3AF" fontSize="9">#12</text>
+                      <text x="90" y="55" fill="#a8a8b3" fontSize="9">#12</text>
                       <text x="145" y="42" fill="#E5E7EB" fontSize="14" fontWeight="700">2</text>
-                      <text x="145" y="55" fill="#9CA3AF" fontSize="9">#9</text>
+                      <text x="145" y="55" fill="#a8a8b3" fontSize="9">#9</text>
                       <text x="35" y="170" fill="#E5E7EB" fontSize="14" fontWeight="700">5</text>
                       <text x="90" y="170" fill="#E5E7EB" fontSize="14" fontWeight="700">6</text>
                       <text x="145" y="170" fill="#0B0C10" fontSize="15" fontWeight="800">1</text>

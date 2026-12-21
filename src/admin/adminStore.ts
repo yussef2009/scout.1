@@ -195,8 +195,10 @@ export async function syncRegistrationsWithSource(): Promise<{
 
     saveAdminRegistrations(merged)
     return { registrations: merged, source: "supabase" }
-  } catch (err) {
-    console.warn("syncRegistrationsFromSupabase fallback to local:", err)
+  } catch {
+    if (import.meta.env.DEV) {
+      console.warn("syncRegistrationsFromSupabase fallback to local")
+    }
     return { registrations: getAdminRegistrations(), source: "local_fallback" }
   }
 }
@@ -242,8 +244,10 @@ export function submitClubOrScoutRegistration(app: Omit<AdminRegistration, "id" 
           status: "pending",
         })
       }
-    } catch (e) {
-      console.warn("Async Supabase request dispatch ignored:", e)
+    } catch {
+      if (import.meta.env.DEV) {
+        console.warn("Async Supabase request dispatch ignored")
+      }
     }
   })()
 
@@ -335,8 +339,10 @@ export function verifyAndApproveRegistration(
           notes,
         },
       })
-    } catch (e) {
-      console.warn("Async Supabase approval sync exception:", e)
+    } catch {
+      if (import.meta.env.DEV) {
+        console.warn("Async Supabase approval sync skipped")
+      }
     }
   })()
 
@@ -382,8 +388,10 @@ export function rejectRegistration(id: string, reason?: string, adminEmail?: str
           reason,
         },
       })
-    } catch (e) {
-      console.warn("Async Supabase rejection sync exception:", e)
+    } catch {
+      if (import.meta.env.DEV) {
+        console.warn("Async Supabase rejection sync skipped")
+      }
     }
   })()
 

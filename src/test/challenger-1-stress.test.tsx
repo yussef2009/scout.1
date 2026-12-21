@@ -598,8 +598,8 @@ describe("Milestone 4 Challenger 1: Adversarial Stress Testing", () => {
     it("3.2 category badge variations render distinct styling classes", () => {
       const categories = [
         { cat: "Scouting Bulletin", expectedClass: "text-amber-300" },
-        { cat: "Combine Report", expectedClass: "text-cyan-300" },
-        { cat: "Tactical Analysis", expectedClass: "text-emerald-300" },
+        { cat: "Combine Report", expectedClass: "text-[#f3e5ab]" },
+        { cat: "Tactical Analysis", expectedClass: "text-[#ebd07a]" },
         { cat: "Talent Announcement", expectedClass: "text-yellow-300" },
       ]
 

@@ -731,10 +731,10 @@ IDENTIFICATION RULES:
 3. Only report jersey numbers you can clearly read — leave empty string "" if uncertain.
 4. "label": Most specific identifier (e.g. "#12 Blue Near Hitter", "Blue Middle Blocker", "Red #8 Far Setter", "Yellow Libero Near Court").
 5. "bbox": [ymin, xmin, ymax, xmax] normalized bounding box coordinates on a 0-1000 scale around the athlete's body.
-6. "teamColorHex": dominant hex color of the athlete's jersey (e.g. "#fbbf24", "#22d3ee", "#ef4444").
+6. "teamColorHex": dominant hex color of the athlete's jersey (e.g. "#fbbf24", "#d4af37", "#ef4444").
 
 Return ONLY valid JSON matching this exact shape:
-{"players":[{"label":"#12 Blue (Near Hitter)","jerseyNumber":"12","position":"Outside Hitter","team":"Team Blue","teamColorHex":"#22d3ee","bbox":[350,180,680,320],"confidence":88,"description":"Front-row outside hitter on near court, dynamic spiking takeoff","standoutTrait":"Explosive vertical jump and powerful spike angle"}]}
+{"players":[{"label":"#12 Blue (Near Hitter)","jerseyNumber":"12","position":"Outside Hitter","team":"Team Blue","teamColorHex":"#d4af37","bbox":[350,180,680,320],"confidence":88,"description":"Front-row outside hitter on near court, dynamic spiking takeoff","standoutTrait":"Explosive vertical jump and powerful spike angle"}]}
 
 If NO athlete can be reliably identified, return: {"players":[]}`;
 
@@ -761,7 +761,7 @@ If NO athlete can be reliably identified, return: {"players":[]}`;
         jerseyNumber: asText(rec.jerseyNumber).replace(/\D/g, ""),
         position: asText(rec.position, "Athlete"),
         team: asText(rec.team),
-        teamColorHex: asText(rec.teamColorHex, index % 2 === 0 ? "#22d3ee" : "#fbbf24"),
+        teamColorHex: asText(rec.teamColorHex, index % 2 === 0 ? "#d4af37" : "#fbbf24"),
         bbox: rawBbox as [number, number, number, number],
         confidence: Math.max(0, Math.min(100, Math.round(Number(rec.confidence) || 0))),
         description: asText(rec.description),

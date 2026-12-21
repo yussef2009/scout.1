@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import type { SpecialCodeEntry } from "../adminStore"
 import type { PlanOverride, PlanTierId } from "../adminSiteConfig"
 import { AdminIcon } from "../AdminIcons"
@@ -54,6 +54,10 @@ export function AdminCodesTab({
   const [revealedCodes, setRevealedCodes] = useState<Record<string, boolean>>({})
   const [draftPlans, setDraftPlans] =
     useState<Record<PlanTierId, PlanOverride>>(planOverrides)
+
+  useEffect(() => {
+    setDraftPlans(planOverrides)
+  }, [planOverrides])
 
   const toggleReveal = (code: string) => {
     setRevealedCodes((prev) => ({ ...prev, [code]: !prev[code] }))
@@ -389,7 +393,7 @@ export function AdminCodesTab({
                         <span className="admin-timestamp">{c.issuedAt}</span>
                       </td>
                       <td>
-                        <span className="admin-cell-muted admin-num">
+                        <span className="admin-cell-muted admin-num" style={{ whiteSpace: "nowrap" }}>
                           {formatExpiryPresetLabel(
                             c.expiryPreset,
                             c.expiresAt,

@@ -152,7 +152,7 @@ export function ReelCard9x16({
         minHeight: "640px",
         margin: "0 auto 28px auto",
         borderRadius: "20px",
-        background: "linear-gradient(180deg, #090e1a 0%, #060913 50%, #030408 100%)",
+        background: "linear-gradient(180deg, #0a0a0c 0%, #070709 50%, #070709 100%)",
         border: "1px solid rgba(251, 191, 36, 0.35)",
         boxShadow:
           "0 20px 50px rgba(0, 0, 0, 0.75), 0 0 24px rgba(251, 191, 36, 0.14)",
@@ -160,7 +160,7 @@ export function ReelCard9x16({
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        color: "#f8fafc",
+        color: "#f5f5f7",
       }}
     >
       {/* 4 L-shaped Cybernetic Gold Corner Brackets (HUD Reticles) */}
@@ -253,7 +253,7 @@ export function ReelCard9x16({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#05070f",
+          background: "#0a0a0c",
           zIndex: 1,
         }}
       >
@@ -337,7 +337,7 @@ export function ReelCard9x16({
             position: "absolute",
             inset: 0,
             background:
-              "linear-gradient(180deg, rgba(5,7,15,0.72) 0%, rgba(5,7,15,0.05) 25%, rgba(5,7,15,0.2) 60%, rgba(3,4,8,0.92) 85%, #030408 100%)",
+              "linear-gradient(180deg, rgba(7,7,9,0.72) 0%, rgba(7,7,9,0.05) 25%, rgba(7,7,9,0.2) 60%, rgba(7,7,9,0.92) 85%, #070709 100%)",
             pointerEvents: "none",
           }}
         />
@@ -540,7 +540,7 @@ export function ReelCard9x16({
             border: post.isLiked
               ? "1.5px solid #fbbf24"
               : "1px solid rgba(255, 255, 255, 0.22)",
-            color: post.isLiked ? "#fbbf24" : "#f1f5f9",
+            color: post.isLiked ? "#fbbf24" : "#f5f5f7",
             cursor: "pointer",
             backdropFilter: "blur(8px)",
             transition: "all 0.18s ease",
@@ -588,7 +588,7 @@ export function ReelCard9x16({
             border: isCommentsOpen
               ? "1.5px solid #fbbf24"
               : "1px solid rgba(255, 255, 255, 0.22)",
-            color: isCommentsOpen ? "#fbbf24" : "#f1f5f9",
+            color: isCommentsOpen ? "#fbbf24" : "#f5f5f7",
             cursor: "pointer",
             backdropFilter: "blur(8px)",
             transition: "all 0.18s ease",
@@ -629,12 +629,12 @@ export function ReelCard9x16({
             height: 44,
             borderRadius: "50%",
             background: !isMuted
-              ? "rgba(34, 197, 94, 0.22)"
+              ? "rgba(212, 175, 55, 0.22)"
               : "rgba(12, 17, 30, 0.8)",
             border: !isMuted
               ? "1.5px solid #d4af37"
               : "1px solid rgba(255, 255, 255, 0.22)",
-            color: !isMuted ? "#4ade80" : "#94a3b8",
+            color: !isMuted ? "#ffd700" : "#a8a8b3",
             cursor: "pointer",
             backdropFilter: "blur(8px)",
             transition: "all 0.18s ease",
@@ -695,7 +695,7 @@ export function ReelCard9x16({
             borderRadius: "50%",
             background: "rgba(12, 17, 30, 0.8)",
             border: "1px solid rgba(255, 255, 255, 0.22)",
-            color: "#f1f5f9",
+            color: "#f5f5f7",
             cursor: "pointer",
             backdropFilter: "blur(8px)",
             transition: "all 0.18s ease",
@@ -751,7 +751,7 @@ export function ReelCard9x16({
               border: isSaved
                 ? "1.5px solid #fbbf24"
                 : "1px solid rgba(255, 255, 255, 0.22)",
-              color: isSaved ? "#fbbf24" : "#f1f5f9",
+              color: isSaved ? "#fbbf24" : "#f5f5f7",
               cursor: "pointer",
               backdropFilter: "blur(8px)",
               transition: "all 0.18s ease",
@@ -903,7 +903,7 @@ export function ReelCard9x16({
                 padding: 0,
                 fontSize: "13.5px",
                 fontWeight: 700,
-                color: "#f8fafc",
+                color: "#f5f5f7",
                 cursor: onSelectProfile ? "pointer" : "default",
                 fontFamily: "'Space Grotesk', sans-serif",
                 whiteSpace: "nowrap",
@@ -984,7 +984,7 @@ export function ReelCard9x16({
           >
             {post.sport.toUpperCase()}
           </span>
-          <span style={{ fontSize: "10px", color: "#94a3b8" }}>
+          <span style={{ fontSize: "10px", color: "#a8a8b3" }}>
             {post.timestamp}
           </span>
         </div>
@@ -1031,7 +1031,7 @@ export function ReelCard9x16({
                   border: "1px solid rgba(251, 191, 36, 0.38)",
                   borderRadius: "6px",
                   fontSize: "9.5px",
-                  color: "#cbd5e1",
+                  color: "#d4d4d8",
                   backdropFilter: "blur(6px)",
                   boxShadow: "0 2px 8px rgba(0, 0, 0, 0.4)",
                 }}
@@ -1142,7 +1142,7 @@ export function ReelCard9x16({
               style={{
                 background: "none",
                 border: "none",
-                color: "#94a3b8",
+                color: "#a8a8b3",
                 cursor: "pointer",
                 fontSize: "13px",
                 padding: "2px 6px",
@@ -1165,7 +1165,7 @@ export function ReelCard9x16({
                     display: "flex",
                     gap: "8px",
                     padding: "6px 8px",
-                    background: "rgba(20, 26, 42, 0.7)",
+                    background: "rgba(23, 23, 28, 0.7)",
                     borderRadius: "6px",
                     border: "1px solid rgba(255, 255, 255, 0.06)",
                   }}
@@ -1204,7 +1204,7 @@ export function ReelCard9x16({
                         fontSize: "10px",
                       }}
                     >
-                      <strong style={{ color: "#f1f5f9" }}>
+                      <strong style={{ color: "#f5f5f7" }}>
                         {comm.authorName}
                       </strong>
                       <span
@@ -1224,7 +1224,7 @@ export function ReelCard9x16({
                       </span>
                       <small
                         style={{
-                          color: "#64748b",
+                          color: "#a8a8b3",
                           marginLeft: "auto",
                           fontSize: "8.5px",
                         }}
@@ -1236,7 +1236,7 @@ export function ReelCard9x16({
                       className="comment-text"
                       style={{
                         fontSize: "11px",
-                        color: "#cbd5e1",
+                        color: "#d4d4d8",
                         marginTop: "2px",
                         lineHeight: 1.3,
                       }}
@@ -1253,7 +1253,7 @@ export function ReelCard9x16({
               style={{
                 padding: "12px",
                 textAlign: "center",
-                color: "#64748b",
+                color: "#a8a8b3",
                 fontSize: "10px",
               }}
             >
@@ -1291,7 +1291,7 @@ export function ReelCard9x16({
                 borderRadius: "6px",
                 padding: "6px 10px",
                 fontSize: "11px",
-                color: "#f8fafc",
+                color: "#f5f5f7",
                 outline: "none",
               }}
             />

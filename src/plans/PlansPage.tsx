@@ -14,6 +14,7 @@ export interface PlansPageProps {
   backLabel?: string
   authenticated?: boolean
   onRequireAuth?: () => void
+  onOpenSupport?: () => void
 }
 
 interface PlanDefinition {
@@ -41,6 +42,7 @@ export function PlansPage({
   backLabel,
   authenticated = true,
   onRequireAuth,
+  onOpenSupport,
 }: PlansPageProps) {
   const isAr = lang === "ar"
   const [currency, setCurrency] = useState<"EGP" | "USD">("EGP")
@@ -765,7 +767,7 @@ export function PlansPage({
           <button
             type="button"
             className="scot-plan-btn-outline"
-            onClick={onBack}
+            onClick={() => (onOpenSupport ? onOpenSupport() : onBack())}
           >
             <span>{isAr ? "تواصل مع الدعم" : "Contact Support"}</span>
             <LandingIcon name="arrow" size={14} />

@@ -26,7 +26,6 @@ import { SCOT_LOGO_CREST } from "./logo-data"
 import WearablePage from "./wearable/WearablePage"
 import FullDashboardPage from "./dashboard/FullDashboardPage"
 import AnalyzeDashboardView from "./dashboard/AnalyzeDashboardView"
-import SportBackground from "./SportBackground"
 import {
   MediaCenterPage,
   initialDemoClips,
@@ -1910,7 +1909,7 @@ function LiveRecordingPanel({
 
         <p
           className="touch-critique-text"
-          style={{ fontSize: 12, color: "#cbd5e1", lineHeight: 1.6 }}
+          style={{ fontSize: 12, color: "#d4d4d8", lineHeight: 1.6 }}
         >
           <strong>MASTER AI SYNTHESIS:</strong> Across {points.length} recorded
           points, transition play demonstrated elite spatial awareness and jump
@@ -2777,7 +2776,7 @@ function PublicProfileModal({
             style={{
               fontSize: 12,
               lineHeight: 1.6,
-              color: "#cbd5e1",
+              color: "#d4d4d8",
               marginTop: 8,
             }}
           >
@@ -3669,8 +3668,8 @@ function FeedView({
                 width: "8px",
                 height: "8px",
                 borderRadius: "50%",
-                backgroundColor: "#10b981",
-                boxShadow: "0 0 10px #10b981",
+                backgroundColor: "#d4af37",
+                boxShadow: "0 0 10px #d4af37",
                 display: "inline-block",
               }}
             />
@@ -5396,32 +5395,14 @@ function SettingsView({
                   {
                     id: "Dark",
                     name: "Dark Obsidian",
-                    desc: "Optimized for film rooms & low light",
+                    desc: "Signature obsidian black & champagne gold",
                     previewClass: "dark",
-                  },
-                  {
-                    id: "Light",
-                    name: "Daylight Arena",
-                    desc: "Enhanced daylight clarity & sunlit arenas",
-                    previewClass: "light",
-                  },
-                  {
-                    id: "Midnight",
-                    name: "Midnight Navy",
-                    desc: "Deep tactical navy for night matches",
-                    previewClass: "midnight",
                   },
                   {
                     id: "OLED",
                     name: "OLED Pitch Black",
-                    desc: "Pure pitch black with sharp contrast borders",
+                    desc: "Pure pitch black with sharp gold contrast borders",
                     previewClass: "oled",
-                  },
-                  {
-                    id: "Cyber",
-                    name: "Cyber Matrix",
-                    desc: "Tactical biomechanical intelligence lab",
-                    previewClass: "cyber",
                   },
                 ].map((item) => (
                   <button
@@ -5452,11 +5433,8 @@ function SettingsView({
               <div className="accent-options">
                 {[
                   ["Pure Gold", "gold"],
-                  ["Electric Amber", "amber"],
-                  ["Neon Emerald", "emerald"],
-                  ["Cyber Cyan", "cyan"],
-                  ["Viper Crimson", "crimson"],
-                  ["Ultra Violet", "violet"],
+                  ["Champagne Gold", "champagne"],
+                  ["Amber Gold", "amber"],
                   ["Platinum", "platinum"],
                   ["Champion Bronze", "bronze"],
                 ].map(([name, color]) => (
@@ -5982,41 +5960,29 @@ const accentTokens: Record<
     pale: "#f3e5ab",
     line: "rgba(212, 175, 55, 0.35)",
   },
+  "Champagne Gold": {
+    gold: "#c9a227",
+    bright: "#ebd07a",
+    pale: "#f5e8ba",
+    line: "rgba(201, 162, 39, 0.35)",
+  },
+  "Amber Gold": {
+    gold: "#d99b26",
+    bright: "#f5c542",
+    pale: "#f8e2a0",
+    line: "rgba(217, 155, 38, 0.35)",
+  },
   "Electric Amber": {
-    gold: "#ff9f0a",
-    bright: "#ffb340",
-    pale: "#ffe0b2",
-    line: "rgba(255, 159, 10, 0.35)",
-  },
-  "Neon Emerald": {
-    gold: "#10b981",
-    bright: "#34d399",
-    pale: "#a7f3d0",
-    line: "rgba(16, 185, 129, 0.35)",
-  },
-  "Cyber Cyan": {
-    gold: "#0ea5e9",
-    bright: "#38bdf8",
-    pale: "#bae6fd",
-    line: "rgba(14, 165, 233, 0.35)",
-  },
-  "Viper Crimson": {
-    gold: "#f43f5e",
-    bright: "#fb7185",
-    pale: "#fecdd3",
-    line: "rgba(244, 63, 94, 0.35)",
-  },
-  "Ultra Violet": {
-    gold: "#a855f7",
-    bright: "#c084fc",
-    pale: "#e9d5ff",
-    line: "rgba(168, 85, 247, 0.35)",
+    gold: "#d99b26",
+    bright: "#f5c542",
+    pale: "#f8e2a0",
+    line: "rgba(217, 155, 38, 0.35)",
   },
   Platinum: {
-    gold: "#94a3b8",
-    bright: "#e2e8f0",
-    pale: "#f1f5f9",
-    line: "rgba(148, 163, 184, 0.35)",
+    gold: "#b5b5bf",
+    bright: "#e5e5ec",
+    pale: "#f5f5f7",
+    line: "rgba(212, 212, 220, 0.32)",
   },
   "Champion Bronze": {
     gold: "#b77945",
@@ -6387,13 +6353,6 @@ function App({
   const [activeAdmin, setActiveAdmin] = useState<AdminAccount | null>(() => getActiveAdminSession())
   const isAdminLoggedIn = Boolean(activeAdmin)
 
-  // Security guard: Ensure unauthenticated users cannot access the Admin view
-  useEffect(() => {
-    if (view === "Admin" && !isAdminLoggedIn) {
-      setView("Home")
-    }
-  }, [view, isAdminLoggedIn])
-
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
@@ -6527,9 +6486,7 @@ function App({
   const [theme, setTheme] = useState(() => {
     try {
       const saved = localStorage.getItem("scoutai_theme")
-      if (saved && ["Dark", "Light", "Midnight", "OLED", "Cyber"].includes(saved)) {
-        return saved
-      }
+      if (saved === "OLED") return "OLED"
     } catch {}
     return "Dark"
   })
@@ -6807,7 +6764,8 @@ function App({
         setSport(profile.sport || "Volleyball")
         setCountry(profile.country || "Egypt")
         setCity(profile.city || "")
-        setTheme(preferenceString(preferences.theme, "Dark"))
+        const rawTheme = preferenceString(preferences.theme, "Dark")
+        setTheme(rawTheme === "OLED" ? "OLED" : "Dark")
         setAccent(preferenceString(preferences.accent, "Pure Gold"))
         setUnits(preferenceString(preferences.units, "Metric"))
         setTimeZone(preferenceString(preferences.timeZone, "Africa/Cairo"))
@@ -7124,16 +7082,7 @@ function App({
     }
   }
 
-  const themeClass =
-    theme === "Light"
-      ? "theme-light"
-      : theme === "Midnight"
-        ? "theme-midnight"
-        : theme === "OLED"
-          ? "theme-oled"
-          : theme === "Cyber"
-            ? "theme-cyber"
-            : ""
+  const themeClass = theme === "OLED" ? "theme-oled" : ""
 
   useEffect(() => {
     const themeClasses = ["theme-light", "theme-midnight", "theme-oled", "theme-cyber"]
@@ -7143,7 +7092,7 @@ function App({
       document.documentElement.classList.add(themeClass)
       document.body.classList.add(themeClass)
     }
-    document.documentElement.setAttribute("data-theme", theme.toLowerCase())
+    document.documentElement.setAttribute("data-theme", theme === "OLED" ? "oled" : "obsidian")
     try {
       localStorage.setItem("scoutai_theme", theme)
     } catch {}
@@ -7176,7 +7125,6 @@ function App({
         } as React.CSSProperties
       }
     >
-      {view !== "Admin" && <SportBackground sport={sport} theme={theme} />}
       {view !== "Admin" && siteConfig.maintenanceMode && (
         <div
           role="status"
@@ -7302,7 +7250,7 @@ function App({
             onToggleLang={toggleLanguage}
             theme={theme}
             onToggleTheme={() =>
-              setTheme((prev) => (prev === "Light" ? "Dark" : "Light"))
+              setTheme((prev) => (prev === "OLED" ? "Dark" : "OLED"))
             }
             onSignIn={() => openAuthDialog("Sign in")}
             onOpenSupport={openSupport}
@@ -8611,6 +8559,10 @@ function App({
           lang={lang}
           authenticated={authenticated}
           onRequireAuth={() => openAuthDialog("Sign in")}
+          onOpenSupport={() => {
+            setView("Support")
+            window.scrollTo({ top: 0, behavior: "smooth" })
+          }}
         />
       )}
       {view === "Support" && (
@@ -8743,7 +8695,7 @@ function App({
       )}
       </div>
 
-      {view === "Admin" && isAdminLoggedIn && (
+      {view === "Admin" && (
         <AdminPortalPage
           onExitAdmin={() => {
             clearActiveAdminSession()
@@ -8755,6 +8707,9 @@ function App({
           lang={lang}
           onToggleLang={toggleLanguage}
           adminAccount={activeAdmin}
+          appAuthenticated={authenticated}
+          appUserEmail={userEmail}
+          appUserRole={role}
           currentUserPlan={userPlan}
           onChangeUserPlan={handleUpdateUserPlan}
           onAdminSignOut={() => {

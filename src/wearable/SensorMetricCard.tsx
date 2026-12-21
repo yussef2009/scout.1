@@ -31,7 +31,7 @@ export function SensorMetricCard({
     normal: "",
     gold: "text-amber-400",
     green: "safe",
-    muted: "text-slate-500",
+    muted: "text-zinc-400",
   }[statusColor]
 
   return (

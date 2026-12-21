@@ -69,7 +69,7 @@ export function PerformanceReportPage({
   const [showSignatures, setShowSignatures] = useState(true)
   const [highlightMetric, setHighlightMetric] = useState("vertical")
   const [colorTheme, setColorTheme] = useState<
-    "nano-banana" | "dark" | "clean-white" | "navy"
+    "nano-banana" | "dark" | "clean-white"
   >("nano-banana")
   const [customScoutNote, setCustomScoutNote] = useState("")
 
@@ -742,16 +742,6 @@ export function PerformanceReportPage({
                   >
                     <strong>Clean White Sheet</strong>
                     <span>Ink-saving print format</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`theme-choice-btn ${
-                      colorTheme === "navy" ? "active" : ""
-                    }`}
-                    onClick={() => setColorTheme("navy")}
-                  >
-                    <strong>Federation Navy</strong>
-                    <span>Tactical navy contrast</span>
                   </button>
                 </div>
               </div>

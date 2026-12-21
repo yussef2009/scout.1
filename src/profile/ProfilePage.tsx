@@ -1815,10 +1815,8 @@ export function ProfilePage({
                       fontSize: 12.5,
                     }}
                   >
-                    <option value="Dark">Dark</option>
-                    <option value="Midnight">Midnight</option>
-                    <option value="OLED">OLED</option>
-                    <option value="Light">Light</option>
+                    <option value="Dark">Dark Obsidian</option>
+                    <option value="OLED">OLED Pitch Black</option>
                   </select>
                 </div>
               )}

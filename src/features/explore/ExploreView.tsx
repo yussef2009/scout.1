@@ -1085,7 +1085,7 @@ export function ExploreView({
               title={`View ${athlete.name}'s talent dossier (${athlete.breakthrough})`}
             >
               <div className="relative shrink-0">
-                <div className="w-11 h-11 rounded-full p-[2px] bg-gradient-to-tr from-amber-400 via-rose-500 to-emerald-400">
+                <div className="w-11 h-11 rounded-full p-[2px] bg-gradient-to-tr from-[#ffd700] via-[#d4af37] to-[#b88f24]">
                   <img
                     src={athlete.image}
                     alt={`${athlete.name} — ${athlete.sport} ${athlete.role}`}

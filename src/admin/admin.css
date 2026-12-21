@@ -6,15 +6,7 @@
    ========================================================================== */
 
 .admin-portal-root,
-.admin-auth-guard-shell,
-.theme-light .admin-portal-root,
-.theme-light .admin-auth-guard-shell,
-.theme-light.admin-portal-root,
-.theme-light.admin-auth-guard-shell,
-[data-theme="light"] .admin-portal-root,
-[data-theme="light"] .admin-auth-guard-shell,
-.theme-midnight .admin-portal-root,
-.theme-cyber .admin-portal-root {
+.admin-auth-guard-shell {
   --admin-bg: #0a0a0c;
   --admin-surface: #111114;
   --admin-surface-2: #18181c;

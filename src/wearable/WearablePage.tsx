@@ -69,8 +69,8 @@ export function WearablePage({ theme = "Dark", lang = "en" }: WearablePageProps)
 
   return (
     <div
-      className={`page-shell wearable-page-shell ${theme === "Light" ? "theme-light" : ""}`}
-      data-theme={theme}
+      className={`page-shell wearable-page-shell ${theme === "OLED" ? "theme-oled" : ""}`}
+      data-theme={theme === "OLED" ? "oled" : "obsidian"}
       dir={isAr ? "rtl" : "ltr"}
     >
       {/* Page Header */}
@@ -117,7 +117,7 @@ export function WearablePage({ theme = "Dark", lang = "en" }: WearablePageProps)
               </span>
             </div>
           </div>
-          <p style={{ marginTop: 8, color: "var(--scot-text-secondary, #b6bccd)", fontSize: 13 }}>
+          <p style={{ marginTop: 8, color: "var(--scot-text-secondary, #a8a8b3)", fontSize: 13 }}>
             {isAr
               ? "استقبل قراءات التسارع والجيروسكوب المباشرة عبر Wi-Fi أو USB أو وضع المحاكاة الاختباري."
               : "Stream live accelerometer and gyroscope telemetry over Wi-Fi, USB Serial, or bench simulator mode."}

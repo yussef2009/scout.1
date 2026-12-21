@@ -116,14 +116,14 @@ export function VolleyballHeroShowcase({
                 <stop offset="100%" stopColor="#070708" />
               </linearGradient>
               <linearGradient id="blueApronGrad" x1="0" y1="0" x2="0.2" y2="1">
-                <stop offset="0%" stopColor="#121417" />
+                <stop offset="0%" stopColor="#111114" />
                 <stop offset="55%" stopColor="#0B0C0E" />
                 <stop offset="100%" stopColor="#060607" />
               </linearGradient>
               <linearGradient id="terracottaCourtGrad" x1="0.1" y1="0" x2="0.85" y2="1">
-                <stop offset="0%" stopColor="#4F3124" />
-                <stop offset="50%" stopColor="#3B241A" />
-                <stop offset="100%" stopColor="#261710" />
+                <stop offset="0%" stopColor="#302019" />
+                <stop offset="50%" stopColor="#231712" />
+                <stop offset="100%" stopColor="#160f0c" />
               </linearGradient>
               <radialGradient id="courtVignette" cx="48%" cy="62%" r="60%">
                 <stop offset="0%" stopColor="rgba(212, 175, 55, 0.06)" />
@@ -222,8 +222,8 @@ export function VolleyballHeroShowcase({
 
             {/* Volumetric Net & Poles */}
             <g>
-              <line x1="126" y1="92" x2="126" y2="218" stroke="#A6B0C2" strokeWidth="4.5" />
-              <line x1="474" y1="92" x2="474" y2="218" stroke="#A6B0C2" strokeWidth="4.5" />
+              <line x1="126" y1="92" x2="126" y2="218" stroke="#9a9aa6" strokeWidth="4.5" />
+              <line x1="474" y1="92" x2="474" y2="218" stroke="#9a9aa6" strokeWidth="4.5" />
               <rect
                 x="126"
                 y="108"
@@ -248,7 +248,7 @@ export function VolleyballHeroShowcase({
             </g>
 
             {/* Court contact shadows */}
-            <g fill="rgba(10,16,30,0.34)">
+            <g fill="rgba(7,7,9,0.45)">
               <ellipse cx="86" cy="232" rx="22" ry="6" />
               <ellipse cx="82" cy="336" rx="24" ry="7" />
               <ellipse cx="264" cy="330" rx="28" ry="8" />
@@ -262,13 +262,13 @@ export function VolleyballHeroShowcase({
               <g transform="translate(86, 184)">
                 <circle cx="0" cy="-34" r="9" fill="#E5E7EB" />
                 <path d="M-12,-22 L12,-22 L15,12 L-15,12 Z" fill="#F8FAFC" />
-                <path d="M-10,12 L-14,42 M10,12 L14,42" stroke="#1E293B" strokeWidth="8.5" strokeLinecap="round" />
+                <path d="M-10,12 L-14,42 M10,12 L14,42" stroke="#17171c" strokeWidth="8.5" strokeLinecap="round" />
                 <path d="M-12,-18 L-24,-2 M12,-18 L24,-10" stroke="#E5E7EB" strokeWidth="5" strokeLinecap="round" />
               </g>
 
               {/* Back-left libero #3 */}
               <g transform="translate(80, 296)">
-                <circle cx="0" cy="-28" r="8.5" fill="#CBD5E1" />
+                <circle cx="0" cy="-28" r="8.5" fill="#d4d4d8" />
                 <path d="M-11,-18 L11,-18 L13,12 L-13,12 Z" fill="#1C1914" />
                 <path d="M-9,12 L-13,38 M9,12 L13,38" stroke="#0C0C0D" strokeWidth="7.5" strokeLinecap="round" />
               </g>
@@ -352,7 +352,7 @@ export function VolleyballHeroShowcase({
                 <path
                   d="M-9,-4 Q0,2 9,-4 M-7,6 Q0,0 7,6 M0,-11 Q5,0 0,11"
                   fill="none"
-                  stroke="#1E293B"
+                  stroke="#17171c"
                   strokeWidth="1.35"
                 />
               </g>

@@ -171,12 +171,16 @@ export async function fetchAdminProfiles(): Promise<ProfileRow[]> {
       .order("created_at", { ascending: false });
 
     if (error) {
-      console.warn("Could not fetch profiles via Supabase, checking fallback:", error.message);
+      if (import.meta.env.DEV) {
+        console.warn("Could not fetch profiles via Supabase; using fallback.");
+      }
       return [];
     }
     return (data || []) as ProfileRow[];
-  } catch (err) {
-    console.error("fetchAdminProfiles exception:", err);
+  } catch {
+    if (import.meta.env.DEV) {
+      console.warn("fetchAdminProfiles unavailable; using fallback.");
+    }
     return [];
   }
 }
@@ -319,12 +323,16 @@ export async function fetchAdminVerificationRequests(): Promise<VerificationRequ
       .order("created_at", { ascending: false });
 
     if (error) {
-      console.warn("fetchAdminVerificationRequests warning:", error.message);
+      if (import.meta.env.DEV) {
+        console.warn("fetchAdminVerificationRequests unavailable.");
+      }
       return [];
     }
     return (data || []) as VerificationRequestRow[];
-  } catch (err) {
-    console.error("fetchAdminVerificationRequests exception:", err);
+  } catch {
+    if (import.meta.env.DEV) {
+      console.warn("fetchAdminVerificationRequests unavailable.");
+    }
     return [];
   }
 }
@@ -362,12 +370,16 @@ export async function fetchAdminSportSchemas(): Promise<SportSchemaRow[]> {
       .order("name", { ascending: true });
 
     if (error) {
-      console.warn("fetchAdminSportSchemas warning:", error.message);
+      if (import.meta.env.DEV) {
+        console.warn("fetchAdminSportSchemas unavailable.");
+      }
       return [];
     }
     return (data || []) as SportSchemaRow[];
-  } catch (err) {
-    console.error("fetchAdminSportSchemas exception:", err);
+  } catch {
+    if (import.meta.env.DEV) {
+      console.warn("fetchAdminSportSchemas unavailable.");
+    }
     return [];
   }
 }
@@ -404,12 +416,16 @@ export async function fetchAdminAuditLogs(): Promise<AdminAuditLogRow[]> {
       .limit(100);
 
     if (error) {
-      console.warn("fetchAdminAuditLogs warning:", error.message);
+      if (import.meta.env.DEV) {
+        console.warn("fetchAdminAuditLogs unavailable.");
+      }
       return [];
     }
     return (data || []) as AdminAuditLogRow[];
-  } catch (err) {
-    console.error("fetchAdminAuditLogs exception:", err);
+  } catch {
+    if (import.meta.env.DEV) {
+      console.warn("fetchAdminAuditLogs unavailable.");
+    }
     return [];
   }
 }
@@ -431,10 +447,12 @@ export async function recordAdminAuditLog(entry: {
       admin_id: entry.admin_id,
       admin_email: entry.admin_email,
     });
-    if (error) {
-      console.error("recordAdminAuditLog failed:", error.message);
+    if (error && import.meta.env.DEV) {
+      console.warn("recordAdminAuditLog failed.");
     }
-  } catch (err) {
-    console.error("recordAdminAuditLog error:", err);
+  } catch {
+    if (import.meta.env.DEV) {
+      console.warn("recordAdminAuditLog unavailable.");
+    }
   }
 }

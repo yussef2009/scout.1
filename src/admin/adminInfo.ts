@@ -241,8 +241,10 @@ export function saveAdminSession(admin: AdminAccount): void {
     const data = JSON.stringify(sessionPayload)
     sessionStorage.setItem(ADMIN_SESSION_STORAGE_KEY, data)
     localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, data)
-  } catch (err) {
-    console.warn("Unable to save admin session:", err)
+  } catch {
+    if (import.meta.env.DEV) {
+      console.warn("Unable to save admin session")
+    }
   }
 }
 
@@ -253,7 +255,9 @@ export function clearActiveAdminSession(): void {
   try {
     sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY)
     localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY)
-  } catch (err) {
-    console.warn("Unable to clear admin session:", err)
+  } catch {
+    if (import.meta.env.DEV) {
+      console.warn("Unable to clear admin session")
+    }
   }
 }

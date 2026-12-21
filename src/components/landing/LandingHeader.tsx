@@ -283,15 +283,15 @@ export function LandingHeader({
                 className="mobile-tab-action-btn"
                 onClick={onToggleTheme}
               >
-                <LandingIcon name={theme === "Light" ? "moon" : "sun"} size={14} />
+                <LandingIcon name={theme === "OLED" ? "sun" : "moon"} size={14} />
                 <span>
                   {isAr
-                    ? theme === "Light"
-                      ? "المظهر: فاتح"
-                      : "المظهر: داكن"
-                    : theme === "Light"
-                      ? "Theme: Light"
-                      : "Theme: Dark"}
+                    ? theme === "OLED"
+                      ? "المظهر: أسود OLED"
+                      : "المظهر: أوبسيديان داكن"
+                    : theme === "OLED"
+                      ? "Theme: OLED Pitch Black"
+                      : "Theme: Dark Obsidian"}
                 </span>
               </button>
 

@@ -986,8 +986,8 @@ useEffect(() => {
                       {/* Center net */}
                       <rect x="132" y="64" width="376" height="54" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.42)" />
                       <line x1="132" y1="64" x2="508" y2="64" stroke="#f8fafc" strokeWidth="3" />
-                      <line x1="132" y1="54" x2="132" y2="148" stroke="#9ca3af" strokeWidth="3" />
-                      <line x1="508" y1="54" x2="508" y2="148" stroke="#9ca3af" strokeWidth="3" />
+                      <line x1="132" y1="54" x2="132" y2="148" stroke="#a8a8b3" strokeWidth="3" />
+                      <line x1="508" y1="54" x2="508" y2="148" stroke="#a8a8b3" strokeWidth="3" />
 
                       {/* Ball trail arc */}
                       {demoMode && previewBallTrailOn && (
@@ -2026,7 +2026,7 @@ useEffect(() => {
                           <g key={b.tag}>
                             <rect x={x} y={y} width={bw} height={h} rx="4" fill={i % 2 === 0 ? "#d4af37" : "#f3e5ab"} />
                             <text x={x + bw / 2} y={y - 5} textAnchor="middle" fill="#ffd700" fontSize="9" fontWeight="700">{b.label}</text>
-                            <text x={x + bw / 2} y="110" textAnchor="middle" fill="#9ca3af" fontSize="9">{b.tag}</text>
+                            <text x={x + bw / 2} y="110" textAnchor="middle" fill="#a8a8b3" fontSize="9">{b.tag}</text>
                           </g>
                         )
                       })}
@@ -2060,7 +2060,7 @@ useEffect(() => {
                       <path d="M20,86 L62,56 L104,42 L146,28 L188,58 L240,46" fill="none" stroke="#ffd700" strokeWidth="2" />
                       <path d="M20,92 L62,80 L104,68 L146,56 L188,74 L240,70" fill="none" stroke="#ebd07a" strokeWidth="1.4" strokeDasharray="3 2" />
                       <circle cx="146" cy="28" r="4" fill="#ffd700" />
-                      <g fill="#9ca3af" fontSize="9" textAnchor="middle">
+                      <g fill="#a8a8b3" fontSize="9" textAnchor="middle">
                         <text x="24" y="110">0s</text>
                         <text x="96" y="110">2s</text>
                         <text x="168" y="110">4s</text>

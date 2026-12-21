@@ -94,6 +94,9 @@ interface AdminPortalProps {
   lang?: "en" | "ar"
   onToggleLang?: () => void
   adminAccount?: AdminAccount | null
+  appAuthenticated?: boolean
+  appUserEmail?: string
+  appUserRole?: string
   onAdminSignOut?: () => void
   currentUserPlan?: string
   onChangeUserPlan?: (plan: string) => void
@@ -280,6 +283,9 @@ export default function AdminPortalPage({
   lang = "en",
   onToggleLang,
   adminAccount,
+  appAuthenticated = false,
+  appUserEmail = "",
+  appUserRole = "Player",
   onAdminSignOut,
   currentUserPlan,
   onChangeUserPlan,
@@ -1676,6 +1682,20 @@ export default function AdminPortalPage({
         userEmail={currentAdminUser.email}
         assignedRole={currentAdminProfile?.role}
         onSignOut={handleSignOutAdmin}
+        onBypass={import.meta.env.DEV ? handleBypassAdminLogin : undefined}
+        onExit={onExitAdmin}
+      />
+    )
+  }
+
+  if (!isAuthorizedAdmin && appAuthenticated) {
+    return (
+      <AdminUnauthorizedView
+        currentTheme={currentTheme}
+        lang={lang}
+        userEmail={appUserEmail || (lang === "ar" ? "حساب مستخدم عادي" : "Signed-in Member")}
+        assignedRole={appUserRole || "Player"}
+        onSignOut={onExitAdmin}
         onBypass={import.meta.env.DEV ? handleBypassAdminLogin : undefined}
         onExit={onExitAdmin}
       />

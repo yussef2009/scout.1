@@ -1,5 +1,6 @@
 export const VIEW_TO_PATH: Record<string, string> = {
-  Dashboard: "/",
+  Home: "/",
+  Dashboard: "/dashboard",
   FullDashboard: "/rankings",
   Explore: "/explore",
   Wearable: "/wearable",
@@ -13,7 +14,8 @@ export const VIEW_TO_PATH: Record<string, string> = {
 }
 
 export const VIEW_TITLES: Record<string, string> = {
-  Dashboard: "SCOT — Athletic Performance Intelligence",
+  Home: "SCOT — Athletic Performance Intelligence",
+  Dashboard: "Analyze Dashboard | SCOT",
   FullDashboard: "Rankings & Leaderboard | SCOT",
   Explore: "Explore Intel & Reels | SCOT",
   Wearable: "Wearable Sensor Telemetry | SCOT",
@@ -30,7 +32,10 @@ export const VIEW_TITLES: Record<string, string> = {
 export function resolveViewFromPath(pathname: string): string {
   const cleanPath = (pathname || "/").split("?")[0].split("#")[0] || "/"
   const normalized = cleanPath.length > 1 ? cleanPath.replace(/\/+$/, "") : cleanPath
-  const match = Object.entries(VIEW_TO_PATH).find(([, path]) => path === normalized)
+  if (normalized === "/") return "Home"
+  const match = Object.entries(VIEW_TO_PATH).find(
+    ([view, path]) => view !== "Home" && path === normalized,
+  )
   return match ? match[0] : "NotFound"
 }
 
