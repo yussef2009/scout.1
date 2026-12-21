@@ -3,17 +3,21 @@
 
 :root {
   --black: #0a0a0c;
-  --panel: #121216;
-  --panel-raised: #1a1a20;
+  --surface-obsidian: #0d0d10;
+  --panel: #111114;
+  --panel-raised: #17171c;
   --gold: #d4af37;
   --gold-bright: #ffd700;
+  --gold-champagne: #ebd07a;
   --gold-pale: #f3e5ab;
+  --gold-deep: #b88f24;
+  --gold-cta: linear-gradient(135deg, #f0d784 0%, #d4af37 55%, #b88f24 100%);
   --white: #ffffff;
-  --gray: #ffffff;
-  --muted: rgba(255, 255, 255, 0.75);
+  --gray: #d4d4d8;
+  --muted: rgba(255, 255, 255, 0.72);
   --green: #22c55e;
-  --line: rgba(255, 255, 255, 0.09);
-  --gold-line: rgba(212, 175, 55, 0.3);
+  --line: rgba(255, 255, 255, 0.08);
+  --gold-line: rgba(212, 175, 55, 0.28);
   font-family: 'Inter', sans-serif;
   color: var(--white);
   background: var(--black);
@@ -21,28 +25,28 @@
 }
 
 /* ==========================================================================
-   NANO BANANA HIGH-PERFORMANCE DESIGN TOKENS
+   NANO BANANA HIGH-PERFORMANCE DESIGN TOKENS (OBSIDIAN + METALLIC GOLD)
    ========================================================================== */
 .gold-glow {
-  box-shadow: 0 0 35px -5px rgba(255, 225, 0, 0.22);
+  box-shadow: 0 0 36px -8px rgba(212, 175, 55, 0.24);
 }
 .banana-gradient {
-  background: linear-gradient(135deg, #FFE100 0%, #F59E0B 100%);
+  background: linear-gradient(135deg, #f0d784 0%, #d4af37 55%, #b88f24 100%);
 }
 .banana-gradient-text {
-  background: linear-gradient(135deg, #FFE100 0%, #F59E0B 100%);
+  background: linear-gradient(135deg, #f6e095 0%, #d4af37 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 .banana-glass {
-  background: rgba(14, 18, 28, 0.88);
+  background: rgba(14, 14, 18, 0.92);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 225, 0, 0.2);
+  border: 1px solid rgba(212, 175, 55, 0.22);
 }
 .banana-glass-active {
-  background: rgba(255, 225, 0, 0.14) !important;
-  border-color: #FFE100 !important;
-  color: #FFE100 !important;
+  background: rgba(212, 175, 55, 0.16) !important;
+  border-color: #d4af37 !important;
+  color: #ffd700 !important;
 }
 
 /* ==========================================================================
@@ -6202,13 +6206,13 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
 
 .tier-fill.pro {
   height: 100%;
-  background: #38bdf8;
+  background: linear-gradient(90deg, #b88f24, #e6c567);
   border-radius: 99px;
 }
 
 .tier-fill.academy {
   height: 100%;
-  background: #a855f7;
+  background: linear-gradient(90deg, #6b5d3e, #9c8859);
   border-radius: 99px;
 }
 
@@ -6624,9 +6628,9 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
 }
 
 .audit-badge.verified {
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  color: var(--gold-pale);
 }
 
 .audit-badge .dot {
@@ -9700,7 +9704,7 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
 
 .col-header.strengths { color: #4ade80; }
 .col-header.improvements { color: #fbbf24; }
-.col-header.recommendations { color: #38bdf8; }
+.col-header.recommendations { color: var(--gold-pale); }
 
 .sheet-col-box ul {
   margin: 0;
@@ -16882,9 +16886,9 @@ html[dir="rtl"] .mobile-tab-link-icon {
   font-weight: 800;
   padding: 2px 7px;
   border-radius: 6px;
-  background: rgba(34, 211, 238, 0.15);
-  color: #22d3ee;
-  border: 1px solid rgba(34, 211, 238, 0.3);
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--gold-bright);
+  border: 1px solid rgba(212, 175, 55, 0.34);
 }
 
 .vault-3d-position-tag {
@@ -20637,4 +20641,214 @@ bdi {
     transition: none !important;
     transform: none !important;
   }
+}
+
+/* ==========================================================================
+   APPROVED BLACK + GOLD OBSIDIAN REDESIGN LAYER
+   Scoped to dark mode via :not(.theme-light) to preserve light-mode parity
+   ========================================================================== */
+main:not(.theme-light) {
+  background-color: #0a0a0c;
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -8%, rgba(212, 175, 55, 0.085), transparent 68%),
+    linear-gradient(rgba(212, 175, 55, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212, 175, 55, 0.018) 1px, transparent 1px);
+  background-size: 100% 100%, 72px 72px, 72px 72px;
+}
+
+/* Landing surfaces (obsidian + metallic gold hierarchy) */
+main:not(.theme-light) .scot-hero {
+  background:
+    radial-gradient(64% 80% at 8% 0%, rgba(212, 175, 55, 0.13), transparent 65%),
+    radial-gradient(46% 60% at 92% 18%, rgba(212, 175, 55, 0.07), transparent 70%),
+    linear-gradient(155deg, #131317, #0a0a0c);
+  border-color: rgba(212, 175, 55, 0.22);
+  box-shadow: 0 28px 70px -30px rgba(0, 0, 0, 0.92), 0 0 42px -24px rgba(212, 175, 55, 0.16);
+}
+
+main:not(.theme-light) .scot-hero-title em {
+  background: linear-gradient(135deg, #f6e095 0%, #d4af37 65%, #c59b27 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--gold-bright);
+  -webkit-text-stroke: 0;
+}
+
+main:not(.theme-light) .scot-hero-cta,
+main:not(.theme-light) .scot-pricing-cta,
+main:not(.theme-light) .scot-landing-signin-btn {
+  background: var(--gold-cta);
+  color: #0a0a0c;
+  border-radius: 10px;
+  clip-path: none;
+  box-shadow: 0 10px 26px -8px rgba(212, 175, 55, 0.42);
+}
+
+main:not(.theme-light) .scot-hero-cta:hover,
+main:not(.theme-light) .scot-pricing-cta:hover,
+main:not(.theme-light) .scot-landing-signin-btn:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 14px 32px -6px rgba(212, 175, 55, 0.52);
+}
+
+main:not(.theme-light) .scot-showcase-card {
+  background: linear-gradient(165deg, #141418, #0a0a0c);
+  border-color: rgba(212, 175, 55, 0.32);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.9), 0 0 38px -18px rgba(212, 175, 55, 0.24);
+}
+
+main:not(.theme-light) .scot-showcase-court-wrap {
+  background: #0d0d10;
+  border-color: rgba(212, 175, 55, 0.16);
+}
+
+main:not(.theme-light) .scot-showcase-metric {
+  background: #111114;
+  border-color: rgba(212, 175, 55, 0.16);
+}
+
+main:not(.theme-light) .scot-landing-section {
+  background: linear-gradient(160deg, #121216, #0a0a0c);
+  border-color: rgba(212, 175, 55, 0.16);
+  box-shadow: 0 22px 52px -30px rgba(0, 0, 0, 0.88);
+}
+
+main:not(.theme-light) .scot-landing-metric-card,
+main:not(.theme-light) .scot-how-step,
+main:not(.theme-light) .scot-landing-role-card,
+main:not(.theme-light) .scot-pricing-card {
+  background: #111114;
+  border-color: rgba(212, 175, 55, 0.14);
+}
+
+main:not(.theme-light) .scot-landing-metric-card:hover,
+main:not(.theme-light) .scot-how-step:hover,
+main:not(.theme-light) .scot-landing-role-card:hover,
+main:not(.theme-light) .scot-pricing-card:hover {
+  background: #16161b;
+  border-color: rgba(212, 175, 55, 0.34);
+}
+
+main:not(.theme-light) .scot-pricing-card.is-popular {
+  border-color: var(--gold);
+  background: linear-gradient(175deg, rgba(212, 175, 55, 0.14) 0%, #111114 42%, #0c0c0f 100%);
+  box-shadow: 0 20px 46px -22px rgba(212, 175, 55, 0.32);
+}
+
+main:not(.theme-light) .scot-role-highlights svg,
+main:not(.theme-light) .scot-pricing-limits svg {
+  color: var(--gold);
+}
+
+main:not(.theme-light) .scot-segmented-toggle {
+  background: #111114;
+  border-color: rgba(212, 175, 55, 0.16);
+}
+
+main:not(.theme-light) .scot-segmented-toggle button.active {
+  background: var(--gold-cta);
+  color: #0a0a0c;
+}
+
+main:not(.theme-light) .scot-landing-cta {
+  background:
+    radial-gradient(60% 90% at 95% 50%, rgba(212, 175, 55, 0.16), transparent 70%),
+    linear-gradient(155deg, #15151a, #0a0a0c);
+  border-color: rgba(212, 175, 55, 0.24);
+}
+
+main:not(.theme-light) .scot-landing-footer {
+  background: #08080a;
+  border-top-color: rgba(212, 175, 55, 0.16);
+}
+
+/* Dashboard, Analyze & Athlete/Rankings obsidian + gold cards */
+main:not(.theme-light) .control-deck,
+main:not(.theme-light) .smart-metrics,
+main:not(.theme-light) .leaderboard-card,
+main:not(.theme-light) .role-panel,
+main:not(.theme-light) .upload-card,
+main:not(.theme-light) .profile-summary,
+main:not(.theme-light) .output-panel,
+main:not(.theme-light) .profile-identity,
+main:not(.theme-light) .media-gallery,
+main:not(.theme-light) .report-card,
+main:not(.theme-light) .full-dash-kpi-card,
+main:not(.theme-light) .full-dash-controls-deck,
+main:not(.theme-light) .full-dash-table-card,
+main:not(.theme-light) .full-dash-sport-bar {
+  background: #111114;
+  border-color: rgba(212, 175, 55, 0.16);
+  border-radius: 14px;
+}
+
+main:not(.theme-light) .leaderboard-card,
+main:not(.theme-light) .full-dash-table-card,
+main:not(.theme-light) .smart-metrics {
+  overflow: hidden;
+}
+
+main:not(.theme-light) .full-dash-table-card {
+  box-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.85);
+}
+
+main:not(.theme-light) .full-dash-kpi-card {
+  box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.78);
+}
+
+main:not(.theme-light) th,
+main:not(.theme-light) .full-dash-table th {
+  background: #0c0c0f;
+  color: #a1a1aa;
+}
+
+main:not(.theme-light) tbody tr:hover,
+main:not(.theme-light) .full-dash-table tbody tr:hover {
+  background: rgba(212, 175, 55, 0.055);
+}
+
+main:not(.theme-light) .smart-metrics article.featured::before {
+  background: linear-gradient(90deg, #b88f24, #ffd700, #d4af37);
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.42);
+}
+
+main:not(.theme-light) .dropzone {
+  border-color: rgba(212, 175, 55, 0.34);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.045), rgba(10, 10, 12, 0.45));
+  border-radius: 12px;
+}
+
+main:not(.theme-light) .dropzone:hover,
+main:not(.theme-light) .dropzone.has-file {
+  border-color: var(--gold);
+  background: rgba(212, 175, 55, 0.075);
+}
+
+main:not(.theme-light) .profile-tabs button.active,
+main:not(.theme-light) .scope-switch button.active,
+main:not(.theme-light) .scope-switch-compact button.active {
+  background: var(--gold-cta);
+  color: #0a0a0c;
+  border-color: var(--gold);
+}
+
+main:not(.theme-light) .input-wrap,
+main:not(.theme-light) .select-wrap,
+main:not(.theme-light) .search-filter-input,
+main:not(.theme-light) .select-pill-wrap,
+main:not(.theme-light) .scope-switch > div,
+main:not(.theme-light) .scope-switch-compact {
+  background: #0c0c0f;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+main:not(.theme-light) .full-dash-compare-modal {
+  background: #111114;
+  border-color: rgba(212, 175, 55, 0.38);
+}
+
+main:not(.theme-light) .sport-strip {
+  background: #0b0b0e;
+  border-bottom-color: rgba(212, 175, 55, 0.14);
 }

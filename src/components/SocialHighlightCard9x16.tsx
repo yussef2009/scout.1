@@ -138,7 +138,7 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
     ctx.font = "bold 48px 'Outfit', sans-serif"
     ctx.fillText(athleteName.toUpperCase(), 170, 520)
 
-    ctx.fillStyle = "#22d3ee"
+    ctx.fillStyle = "#f3e5ab"
     ctx.font = "bold 26px 'Outfit', sans-serif"
     ctx.fillText(`${sport.toUpperCase()} · ${position.toUpperCase()}`, 640, 520)
 
@@ -165,8 +165,8 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
 
       // Bar Fill (Gradient)
       const fillGrad = ctx.createLinearGradient(110, 0, 110 + (m.score / 100) * 860, 0)
-      fillGrad.addColorStop(0, "#22d3ee")
-      fillGrad.addColorStop(1, "#10b981")
+      fillGrad.addColorStop(0, "#d4af37")
+      fillGrad.addColorStop(1, "#ffd700")
       ctx.fillStyle = fillGrad
       ctx.fillRect(110, barY + 44, (m.score / 100) * 860, 22)
 
@@ -219,7 +219,7 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
         position: "fixed",
         inset: 0,
         zIndex: 9999,
-        background: "rgba(3, 6, 15, 0.88)",
+        background: "rgba(5, 5, 7, 0.9)",
         backdropFilter: "blur(16px)",
         display: "flex",
         alignItems: "center",
@@ -230,8 +230,8 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
     >
       <div
         style={{
-          background: "#0a0e1c",
-          border: "1px solid rgba(251, 191, 36, 0.3)",
+          background: "#111114",
+          border: "1px solid rgba(212, 175, 55, 0.35)",
           borderRadius: "24px",
           maxWidth: "480px",
           width: "100%",
@@ -270,10 +270,10 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
             margin: "20px auto",
             width: "220px",
             height: "390px",
-            background: "linear-gradient(135deg, #090e1d, #05070e)",
+            background: "linear-gradient(135deg, #141418, #09090b)",
             borderRadius: "16px",
-            border: "2px solid rgba(251, 191, 36, 0.4)",
-            boxShadow: "0 10px 30px rgba(251, 191, 36, 0.15)",
+            border: "2px solid rgba(212, 175, 55, 0.42)",
+            boxShadow: "0 10px 30px rgba(212, 175, 55, 0.14)",
             padding: "16px",
             display: "flex",
             flexDirection: "column",
@@ -288,7 +288,7 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
             <div style={{ fontSize: "14px", fontWeight: 900, color: "#ffffff", marginTop: "4px" }}>
               {athleteName}
             </div>
-            <div style={{ fontSize: "10px", color: "#22d3ee" }}>
+            <div style={{ fontSize: "10px", color: "#f3e5ab" }}>
               {sport} · {position}
             </div>
           </div>

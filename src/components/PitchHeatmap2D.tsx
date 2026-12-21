@@ -39,19 +39,19 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
   const isDark = theme === "dark"
 
   const goldColor = isNanoBanana
-    ? "#FFE100"
+    ? "#d4af37"
     : isCleanWhite
       ? "#B45309"
       : isNavy
         ? "#38BDF8"
-        : "var(--gold-bright, #fbbf24)"
+        : "var(--gold-bright, #ffd700)"
   const goldGlow = isNanoBanana
-    ? "rgba(255, 225, 0, 0.25)"
+    ? "rgba(212, 175, 55, 0.22)"
     : isCleanWhite
       ? "rgba(180, 83, 9, 0.15)"
       : isNavy
         ? "rgba(56, 189, 248, 0.25)"
-        : "rgba(251, 191, 36, 0.2)"
+        : "rgba(212, 175, 55, 0.2)"
 
   // Dynamic zone metrics & titles tailored per sport
   let zone1Label = "ATTACKING THIRD"
@@ -223,7 +223,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
     : isTennis
       ? "radial-gradient(ellipse at center, #140e08 0%, #080604 100%)"
       : isVolleyball
-        ? "radial-gradient(ellipse at center, #0a1420 0%, #050a12 100%)"
+        ? "radial-gradient(ellipse at center, #15151a 0%, #09090c 100%)"
         : isTrack
           ? "radial-gradient(ellipse at center, #1b0a0e 0%, #0d0407 100%)"
           : isBoxing
@@ -243,7 +243,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
       className={`pitch-heatmap-container pitch-theme-${theme}`}
       style={{
         background: isNanoBanana
-          ? "rgba(14, 18, 28, 0.85)"
+          ? "rgba(14, 14, 18, 0.94)"
           : isCleanWhite
             ? "#f8fafc"
             : isNavy
@@ -251,7 +251,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
               : "rgba(255, 255, 255, 0.04)",
         border: `1px solid ${
           isNanoBanana
-            ? "rgba(255, 225, 0, 0.22)"
+            ? "rgba(212, 175, 55, 0.24)"
             : isCleanWhite
               ? "#e2e8f0"
               : isNavy
@@ -326,15 +326,15 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
               width: "8px",
               height: "8px",
               borderRadius: "50%",
-              background: "#A3E635",
-              boxShadow: "0 0 10px #A3E635",
+              background: "#ffd700",
+              boxShadow: "0 0 10px rgba(255, 215, 0, 0.65)",
             }}
           />
           <span
             style={{
               fontSize: "11px",
               fontWeight: 800,
-              color: "#A3E635",
+              color: "#f3e5ab",
               fontFamily: "monospace",
               letterSpacing: "0.06em",
             }}
@@ -379,21 +379,21 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
             <defs>
               {/* Radial Heatmap Gradients */}
               <radialGradient id="heat-gold" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#FFE100" stopOpacity="0.9" />
-                <stop offset="45%" stopColor="#F59E0B" stopOpacity="0.65" />
-                <stop offset="80%" stopColor="#A3E635" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#FFE100" stopOpacity="0" />
+                <stop offset="0%" stopColor="#ffd700" stopOpacity="0.9" />
+                <stop offset="45%" stopColor="#d4af37" stopOpacity="0.62" />
+                <stop offset="80%" stopColor="#b88f24" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#d4af37" stopOpacity="0" />
               </radialGradient>
               <radialGradient id="heat-secondary" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.8" />
-                <stop offset="50%" stopColor="#FFE100" stopOpacity="0.4" />
-                <stop offset="100%" stopColor="#FFE100" stopOpacity="0" />
+                <stop offset="0%" stopColor="#d4af37" stopOpacity="0.8" />
+                <stop offset="50%" stopColor="#ffd700" stopOpacity="0.38" />
+                <stop offset="100%" stopColor="#d4af37" stopOpacity="0" />
               </radialGradient>
               <linearGradient id="track-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.4" />
-                <stop offset="35%" stopColor="#FFE100" stopOpacity="0.8" />
-                <stop offset="70%" stopColor="#A3E635" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#FFE100" stopOpacity="0.3" />
+                <stop offset="0%" stopColor="#b88f24" stopOpacity="0.4" />
+                <stop offset="35%" stopColor="#ffd700" stopOpacity="0.82" />
+                <stop offset="70%" stopColor="#d4af37" stopOpacity="0.8" />
+                <stop offset="100%" stopColor="#b88f24" stopOpacity="0.3" />
               </linearGradient>
             </defs>
 
@@ -591,7 +591,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
           <div
             style={{
               background: isNanoBanana
-                ? "rgba(16, 20, 30, 0.85)"
+                ? "rgba(19, 19, 24, 0.94)"
                 : isCleanWhite
                   ? "#ffffff"
                   : isNavy
@@ -655,7 +655,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
           <div
             style={{
               background: isNanoBanana
-                ? "rgba(16, 20, 30, 0.85)"
+                ? "rgba(19, 19, 24, 0.94)"
                 : isCleanWhite
                   ? "#ffffff"
                   : isNavy
@@ -698,7 +698,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                   ? "#ffffff"
                   : isCleanWhite
                     ? "#0284c7"
-                    : "#22d3ee",
+                    : "#f3e5ab",
                 marginTop: "4px",
               }}
             >
@@ -719,7 +719,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
           <div
             style={{
               background: isNanoBanana
-                ? "rgba(16, 20, 30, 0.85)"
+                ? "rgba(19, 19, 24, 0.94)"
                 : isCleanWhite
                   ? "#ffffff"
                   : isNavy
@@ -762,7 +762,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                   ? "#ffffff"
                   : isCleanWhite
                     ? "#6366f1"
-                    : "#818cf8",
+                    : "#d4af37",
                 marginTop: "4px",
               }}
             >
@@ -783,7 +783,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
           <div
             style={{
               background: isNanoBanana
-                ? "rgba(16, 20, 30, 0.85)"
+                ? "rgba(19, 19, 24, 0.94)"
                 : isCleanWhite
                   ? "#ffffff"
                   : isNavy

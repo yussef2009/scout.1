@@ -305,7 +305,7 @@ export function NanoBananaAnalysisView({
             className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-mono font-bold flex items-center space-x-2 transition-all cursor-pointer ${
               activeTab === "teams"
                 ? "banana-glass-active shadow-lg shadow-yellow-500/25 border font-black scale-[1.02]"
-                : "bg-black/40 text-slate-300 hover:text-white hover:bg-slate-800/60 border border-yellow-400/15"
+                : "bg-black/40 text-slate-300 hover:text-white hover:bg-white/10 border border-yellow-400/15"
             }`}
           >
             <span className="text-sm">🛡️</span>
@@ -322,7 +322,7 @@ export function NanoBananaAnalysisView({
             className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-mono font-bold flex items-center space-x-2 transition-all cursor-pointer ${
               activeTab === "player_report"
                 ? "banana-glass-active shadow-lg shadow-yellow-500/25 border font-black scale-[1.02]"
-                : "bg-black/40 text-slate-300 hover:text-white hover:bg-slate-800/60 border border-yellow-400/15"
+                : "bg-black/40 text-slate-300 hover:text-white hover:bg-white/10 border border-yellow-400/15"
             }`}
           >
             <span className="text-sm">⚡</span>
@@ -516,7 +516,7 @@ export function NanoBananaAnalysisView({
                     className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer shrink-0 flex items-center space-x-2 ${
                       isSelected
                         ? "banana-glass-active shadow-lg shadow-yellow-500/20 border font-black scale-[1.02]"
-                        : "bg-black/50 text-slate-300 hover:text-white hover:bg-slate-800/80 border border-yellow-400/15"
+                        : "bg-black/50 text-slate-300 hover:text-white hover:bg-white/10 border border-yellow-400/15"
                     }`}
                   >
                     <span className="text-yellow-400">#{p?.jerseyNumber || idx + 1}</span>
@@ -607,7 +607,7 @@ export function NanoBananaAnalysisView({
                   <div className="text-xs text-slate-400 font-mono">
                     Grade {currentReport.overallGrade} · Verified
                   </div>
-                  <div className="text-[11px] text-lime-400 font-bold mt-1">
+                  <div className="text-[11px] text-[#ebd07a] font-bold mt-1">
                     ● CERTIFIED PROSPECT
                   </div>
                 </div>
@@ -641,11 +641,11 @@ export function NanoBananaAnalysisView({
                       </span>
                     </div>
                     <div className="mt-2.5 flex items-center justify-between text-[11px] font-mono">
-                      <span className="text-lime-400 font-bold">{kpi.delta}</span>
+                      <span className="text-[#ebd07a] font-bold">{kpi.delta}</span>
                       <span className="text-slate-500">{kpi.pct}%tile</span>
                     </div>
                     {/* Mini Progress Bar */}
-                    <div className="w-full bg-slate-800 h-1 rounded-full mt-2 overflow-hidden">
+                    <div className="w-full bg-white/10 h-1 rounded-full mt-2 overflow-hidden">
                       <div
                         className="banana-gradient h-full rounded-full"
                         style={{ width: `${kpi.pct}%` }}
@@ -670,8 +670,8 @@ export function NanoBananaAnalysisView({
                     Homography projection: Optical YOLO Re-ID & spatial event density
                   </p>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-mono text-lime-400 bg-lime-400/10 px-3 py-1 rounded-lg border border-lime-400/20">
-                  <span className="w-2 h-2 rounded-full bg-lime-400 animate-ping"></span>
+                <div className="flex items-center gap-2 text-xs font-mono text-[#ebd07a] bg-[#d4af37]/15 px-3 py-1 rounded-lg border border-[#d4af37]/35">
+                  <span className="w-2 h-2 rounded-full bg-[#d4af37] animate-ping"></span>
                   <span>LIVE HOMOGRAPHY ACCREDITED</span>
                 </div>
               </div>
@@ -704,10 +704,10 @@ export function NanoBananaAnalysisView({
                     </h3>
                   </div>
                   <div className="flex items-center space-x-2 text-xs font-mono bg-yellow-400/10 px-3 py-1.5 rounded-xl border border-yellow-400/25 text-yellow-300 font-bold">
-                    <span className="w-2 h-2 rounded-full bg-lime-400 inline-block animate-pulse"></span>
+                    <span className="w-2 h-2 rounded-full bg-[#d4af37] inline-block animate-pulse"></span>
                     <span>DATA VOLLEY 4</span>
                     <span>·</span>
-                    <span className="text-lime-400">FIVB VIS STANDARD</span>
+                    <span className="text-[#ebd07a]">FIVB VIS STANDARD</span>
                   </div>
                 </div>
 
@@ -724,7 +724,7 @@ export function NanoBananaAnalysisView({
                           ? (currentReport.volleyballMetrics.trueAttackEfficiency > 0 ? `+${currentReport.volleyballMetrics.trueAttackEfficiency}` : `${currentReport.volleyballMetrics.trueAttackEfficiency}`)
                           : "+0.38"}
                       </span>
-                      <span className="text-xs font-mono text-lime-400 font-bold">
+                      <span className="text-xs font-mono text-[#ebd07a] font-bold">
                         Target &gt; 0.35
                       </span>
                     </div>
@@ -743,7 +743,7 @@ export function NanoBananaAnalysisView({
                       <span className="text-2xl font-black text-white">
                         {currentReport.volleyballMetrics?.passExpectedSideout ?? "0.64"}
                       </span>
-                      <span className="text-xs font-mono text-lime-400 font-bold">
+                      <span className="text-xs font-mono text-[#ebd07a] font-bold">
                         Target &gt; 0.58
                       </span>
                     </div>
@@ -783,7 +783,7 @@ export function NanoBananaAnalysisView({
                       <span className="text-2xl font-black text-white">
                         88.4%
                       </span>
-                      <span className="text-xs font-mono text-lime-400 font-bold">
+                      <span className="text-xs font-mono text-[#ebd07a] font-bold">
                         In-System
                       </span>
                     </div>
@@ -803,22 +803,22 @@ export function NanoBananaAnalysisView({
                     <div className="p-3 bg-black/40 rounded-xl border border-yellow-400/15">
                       <span className="text-[10px] font-mono text-slate-400 block">Penultimate Stride</span>
                       <span className="text-base font-black text-white font-mono">1.48x leg</span>
-                      <span className="text-[10px] text-lime-400 block font-mono">Optimal (1.30–1.65)</span>
+                      <span className="text-[10px] text-[#ebd07a] block font-mono">Optimal (1.30–1.65)</span>
                     </div>
                     <div className="p-3 bg-black/40 rounded-xl border border-yellow-400/15">
                       <span className="text-[10px] font-mono text-slate-400 block">Plant Foot Angle</span>
                       <span className="text-base font-black text-white font-mono">38.5° inward</span>
-                      <span className="text-[10px] text-lime-400 block font-mono">Optimal (30°–45°)</span>
+                      <span className="text-[10px] text-[#ebd07a] block font-mono">Optimal (30°–45°)</span>
                     </div>
                     <div className="p-3 bg-black/40 rounded-xl border border-yellow-400/15">
                       <span className="text-[10px] font-mono text-slate-400 block">Arm Abduction</span>
                       <span className="text-base font-black text-white font-mono">102° angle</span>
-                      <span className="text-[10px] text-lime-400 block font-mono">Optimal (90°–110°)</span>
+                      <span className="text-[10px] text-[#ebd07a] block font-mono">Optimal (90°–110°)</span>
                     </div>
                     <div className="p-3 bg-black/40 rounded-xl border border-yellow-400/15">
                       <span className="text-[10px] font-mono text-slate-400 block">X-Factor Separation</span>
                       <span className="text-base font-black text-white font-mono">34.2° torque</span>
-                      <span className="text-[10px] text-lime-400 block font-mono">Elite (≥ 30°)</span>
+                      <span className="text-[10px] text-[#ebd07a] block font-mono">Elite (≥ 30°)</span>
                     </div>
                   </div>
                 </div>
@@ -871,7 +871,7 @@ export function NanoBananaAnalysisView({
                         <span className="text-slate-300">{item.name}</span>
                         <span className="text-yellow-400 font-bold">{item.score}/100</span>
                       </div>
-                      <div className="w-full bg-slate-800/80 h-2 rounded-full overflow-hidden">
+                      <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
                         <div
                           className="banana-gradient h-full rounded-full transition-all duration-500"
                           style={{ width: `${item.score}%` }}
@@ -982,7 +982,7 @@ export function NanoBananaAnalysisView({
                         <span className="text-yellow-400 font-bold">
                           TOUCH #{activeTouch.touchNumber} ({activeTouch.timestamp})
                         </span>
-                        <span className="px-2 py-0.5 rounded text-[10px] bg-lime-400/15 text-lime-400 border border-lime-400/30 font-bold">
+                        <span className="px-2 py-0.5 rounded text-[10px] bg-[#d4af37]/15 text-[#ebd07a] border border-[#d4af37]/35 font-bold">
                           {activeTouch.quality.toUpperCase()} EXECUTION
                         </span>
                       </div>

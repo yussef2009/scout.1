@@ -159,13 +159,13 @@ export function LiveMatchStreamView({
     recovery: { icon: "🛡️", color: "text-blue-400 border-blue-400/40 bg-blue-500/10", label: "BALL RECOVERY" },
     sprint: { icon: "⚡", color: "text-yellow-400 border-yellow-400/40 bg-yellow-500/10", label: "EXPLOSIVE SPRINT" },
     tackle: { icon: "🛑", color: "text-purple-400 border-purple-400/40 bg-purple-500/10", label: "TACTICAL TACKLE" },
-    save: { icon: "🧤", color: "text-cyan-400 border-cyan-400/40 bg-cyan-500/10", label: "KEY SAVE" },
+    save: { icon: "🧤", color: "text-[#f3e5ab] border-[#d4af37]/40 bg-[#d4af37]/10", label: "KEY SAVE" },
   }
 
   return (
     <div className="w-full flex flex-col gap-6 animate-fadeIn text-white max-w-full overflow-x-hidden">
       {/* Header Banner */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#090d18] via-[#0e1628] to-[#090d18] border border-amber-500/30 p-4 sm:p-6 shadow-2xl">
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0a0a0c] via-[#15151a] to-[#0a0a0c] border border-[#d4af37]/30 p-4 sm:p-6 shadow-2xl">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-500 text-2xl animate-pulse shadow-lg shadow-red-500/20">
@@ -376,7 +376,7 @@ export function LiveMatchStreamView({
                   title="Marcus Vance"
                 />
                 <div
-                  className="absolute top-[55%] left-[40%] w-3 h-3 rounded-full bg-cyan-400 border-2 border-white shadow-[0_0_8px_#22d3ee]"
+                  className="absolute top-[55%] left-[40%] w-3 h-3 rounded-full bg-[#f3e5ab] border-2 border-white shadow-[0_0_8px_#d4af37]"
                   title="Ziad El-Sayed"
                 />
                 <div

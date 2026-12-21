@@ -23,7 +23,7 @@ export const BoundingBoxOverlay: React.FC<BoundingBoxOverlayProps> = ({
       preserveAspectRatio="none"
     >
       <defs>
-        <filter id="box-glow-cyan" x="-20%" y="-20%" width="140%" height="140%">
+        <filter id="box-glow-champagne" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="8" result="blur" />
           <feComposite in="SourceGraphic" in2="blur" operator="over" />
         </filter>
@@ -50,8 +50,8 @@ export const BoundingBoxOverlay: React.FC<BoundingBoxOverlayProps> = ({
 
         const isSelected = selectedPlayerId === p.id
         const strokeColor = isSelected
-          ? "#fbbf24"
-          : p.teamColorHex || (idx % 2 === 0 ? "#22d3ee" : "#818cf8")
+          ? "#ffd700"
+          : p.teamColorHex || (idx % 2 === 0 ? "#ebd07a" : "#d4af37")
 
         return (
           <g
@@ -68,12 +68,12 @@ export const BoundingBoxOverlay: React.FC<BoundingBoxOverlayProps> = ({
               y={ymin}
               width={w}
               height={h}
-              fill={isSelected ? "rgba(251, 191, 36, 0.18)" : "rgba(34, 211, 238, 0.08)"}
+              fill={isSelected ? "rgba(255, 215, 0, 0.18)" : "rgba(212, 175, 55, 0.10)"}
               stroke={strokeColor}
               strokeWidth={isSelected ? 5 : 3}
               strokeDasharray={isSelected ? "none" : "8 4"}
               rx={10}
-              filter={isSelected ? "url(#box-glow-gold)" : "url(#box-glow-cyan)"}
+              filter={isSelected ? "url(#box-glow-gold)" : "url(#box-glow-champagne)"}
             />
 
             {/* Corner Targeting Accents */}
@@ -108,7 +108,7 @@ export const BoundingBoxOverlay: React.FC<BoundingBoxOverlayProps> = ({
               y={Math.max(8, ymin - 46)}
               width={Math.min(320, Math.max(140, p.label.length * 16 + 80))}
               height={42}
-              fill="rgba(7, 11, 24, 0.92)"
+              fill="rgba(10, 10, 12, 0.92)"
               stroke={strokeColor}
               strokeWidth={2}
               rx={6}

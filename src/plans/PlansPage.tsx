@@ -161,16 +161,16 @@ export function PlansPage({
             style={{
               padding: "12px 20px",
               borderRadius: 16,
-              background: "linear-gradient(135deg, rgba(99,102,241,0.2), rgba(6,182,212,0.15))",
-              border: "1px solid rgba(56,189,248,0.4)",
-              boxShadow: "0 0 20px rgba(6,182,212,0.15)",
+              background: "linear-gradient(135deg, rgba(212,175,55,0.16), rgba(212,175,55,0.04))",
+              border: "1px solid rgba(212,175,55,0.42)",
+              boxShadow: "0 0 24px rgba(212,175,55,0.14)",
               textAlign: isAr ? "right" : "left",
             }}
           >
             <span style={{ fontSize: 10, fontFamily: "monospace", color: "var(--muted)", textTransform: "uppercase", display: "block" }}>
               {isAr ? "باقتك النشطة حالياً" : "Current Active Plan"}
             </span>
-            <strong style={{ fontSize: 18, color: "#38bdf8", fontFamily: "'Space Grotesk', sans-serif" }}>
+            <strong style={{ fontSize: 18, color: "#ffd700", fontFamily: "'Space Grotesk', sans-serif" }}>
               ⚡ {activePlan}
             </strong>
           </div>
@@ -209,8 +209,8 @@ export function PlansPage({
           gap: 16,
           padding: "16px 20px",
           borderRadius: 16,
-          background: "rgba(18,18,21,0.9)",
-          border: "1px solid var(--line)",
+          background: "#111114",
+          border: "1px solid rgba(212,175,55,0.18)",
           marginBottom: 24,
         }}
       >
@@ -219,7 +219,7 @@ export function PlansPage({
           <span style={{ fontSize: 11, fontFamily: "monospace", color: "var(--muted)", textTransform: "uppercase" }}>
             {isAr ? "العملة:" : "Currency:"}
           </span>
-          <div style={{ display: "flex", gap: 4, background: "#0c0c0e", padding: 3, borderRadius: 10, border: "1px solid var(--line)" }}>
+          <div style={{ display: "flex", gap: 4, background: "#0a0a0c", padding: 3, borderRadius: 10, border: "1px solid rgba(255,255,255,0.08)" }}>
             <button
               type="button"
               onClick={() => setCurrency("EGP")}
@@ -230,8 +230,8 @@ export function PlansPage({
                 fontWeight: 700,
                 border: "none",
                 cursor: "pointer",
-                background: currency === "EGP" ? "linear-gradient(135deg, #059669, #0d9488)" : "transparent",
-                color: currency === "EGP" ? "#fff" : "var(--muted)",
+                background: currency === "EGP" ? "linear-gradient(135deg, #f0d784, #d4af37)" : "transparent",
+                color: currency === "EGP" ? "#0a0a0c" : "var(--muted)",
               }}
             >
               🇪🇬 {isAr ? "الجنيه المصري (EGP)" : "EGP (Egypt PPP)"}
@@ -246,8 +246,8 @@ export function PlansPage({
                 fontWeight: 700,
                 border: "none",
                 cursor: "pointer",
-                background: currency === "USD" ? "linear-gradient(135deg, #4f46e5, #06b6d4)" : "transparent",
-                color: currency === "USD" ? "#fff" : "var(--muted)",
+                background: currency === "USD" ? "linear-gradient(135deg, #f0d784, #d4af37)" : "transparent",
+                color: currency === "USD" ? "#0a0a0c" : "var(--muted)",
               }}
             >
               🌐 {isAr ? "دولار أمريكي (USD)" : "USD (Global)"}
@@ -256,7 +256,7 @@ export function PlansPage({
         </div>
 
         {/* Frequency Switcher */}
-        <div style={{ display: "flex", gap: 4, background: "#0c0c0e", padding: 3, borderRadius: 10, border: "1px solid var(--line)" }}>
+        <div style={{ display: "flex", gap: 4, background: "#0a0a0c", padding: 3, borderRadius: 10, border: "1px solid rgba(255,255,255,0.08)" }}>
           <button
             type="button"
             onClick={() => setCycle("monthly")}
@@ -267,8 +267,8 @@ export function PlansPage({
               fontWeight: 700,
               border: "none",
               cursor: "pointer",
-              background: cycle === "monthly" ? "var(--panel-raised, #303038)" : "transparent",
-              color: cycle === "monthly" ? "#fff" : "var(--muted)",
+              background: cycle === "monthly" ? "linear-gradient(135deg, #f0d784, #d4af37)" : "transparent",
+              color: cycle === "monthly" ? "#0a0a0c" : "var(--muted)",
             }}
           >
             {isAr ? "شهري" : "Monthly"}
@@ -283,8 +283,8 @@ export function PlansPage({
               fontWeight: 700,
               border: "none",
               cursor: "pointer",
-              background: cycle === "annual" ? "var(--panel-raised, #303038)" : "transparent",
-              color: cycle === "annual" ? "#fff" : "var(--muted)",
+              background: cycle === "annual" ? "linear-gradient(135deg, #f0d784, #d4af37)" : "transparent",
+              color: cycle === "annual" ? "#0a0a0c" : "var(--muted)",
             }}
           >
             {isAr ? "سنوي (خصم 20%)" : "Annual (-20%)"}
@@ -302,27 +302,27 @@ export function PlansPage({
           gap: 12,
           padding: "12px 18px",
           borderRadius: 12,
-          background: "rgba(56, 189, 248, 0.05)",
-          border: "1px solid rgba(56, 189, 248, 0.2)",
+          background: "#111114",
+          border: "1px solid rgba(212, 175, 55, 0.2)",
           marginBottom: 24,
           fontSize: 12,
-          color: "#94a3b8",
+          color: "#a1a1aa",
         }}
       >
-        <span style={{ fontWeight: 600, color: "#e2e8f0" }}>
+        <span style={{ fontWeight: 600, color: "#f3e5ab" }}>
           {isAr ? "طرق السداد المعتمدة في مصر:" : "Egyptian Local Payment Methods:"}
         </span>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <span style={{ padding: "3px 8px", borderRadius: 6, background: "rgba(255,255,255,0.06)", color: "#38bdf8" }}>
+          <span style={{ padding: "3px 10px", borderRadius: 6, background: "rgba(212,175,55,0.08)", border: "1px solid rgba(212,175,55,0.22)", color: "#f3e5ab" }}>
             💳 Meeza (بطاقة ميزة)
           </span>
-          <span style={{ padding: "3px 8px", borderRadius: 6, background: "rgba(255,255,255,0.06)", color: "#f59e0b" }}>
+          <span style={{ padding: "3px 10px", borderRadius: 6, background: "rgba(212,175,55,0.08)", border: "1px solid rgba(212,175,55,0.22)", color: "#f3e5ab" }}>
             🏪 Fawry Pay (فوري كاش)
           </span>
-          <span style={{ padding: "3px 8px", borderRadius: 6, background: "rgba(255,255,255,0.06)", color: "#10b981" }}>
+          <span style={{ padding: "3px 10px", borderRadius: 6, background: "rgba(212,175,55,0.08)", border: "1px solid rgba(212,175,55,0.22)", color: "#f3e5ab" }}>
             📱 Vodafone Cash / InstaPay
           </span>
-          <span style={{ padding: "3px 8px", borderRadius: 6, background: "rgba(255,255,255,0.06)", color: "#a855f7" }}>
+          <span style={{ padding: "3px 10px", borderRadius: 6, background: "rgba(212,175,55,0.08)", border: "1px solid rgba(212,175,55,0.22)", color: "#f3e5ab" }}>
             🏦 Visa / Mastercard
           </span>
         </div>
@@ -351,10 +351,10 @@ export function PlansPage({
                 padding: "24px 20px",
                 borderRadius: 18,
                 background: p.popular
-                  ? "linear-gradient(180deg, rgba(17,24,54,0.95), rgba(10,14,32,0.95))"
-                  : "rgba(18,18,21,0.9)",
-                border: p.popular ? "1px solid rgba(99, 102, 241, 0.6)" : "1px solid var(--line)",
-                boxShadow: p.popular ? "0 0 30px rgba(99, 102, 241, 0.2)" : "none",
+                  ? "linear-gradient(180deg, rgba(212,175,55,0.13) 0%, #121216 38%, #0c0c0f 100%)"
+                  : "#111114",
+                border: p.popular ? "1px solid #d4af37" : "1px solid rgba(255,255,255,0.09)",
+                boxShadow: p.popular ? "0 0 36px rgba(212, 175, 55, 0.18)" : "none",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
@@ -369,8 +369,8 @@ export function PlansPage({
                     transform: "translateX(-50%)",
                     padding: "3px 12px",
                     borderRadius: 999,
-                    background: "linear-gradient(90deg, #4f46e5, #06b6d4)",
-                    color: "#fff",
+                    background: "linear-gradient(90deg, #f0d784, #d4af37)",
+                    color: "#0a0a0c",
                     fontSize: 10,
                     fontWeight: 800,
                     letterSpacing: "0.08em",
@@ -393,9 +393,9 @@ export function PlansPage({
                         borderRadius: 999,
                         fontSize: 10,
                         fontWeight: 700,
-                        background: "rgba(56, 189, 248, 0.2)",
-                        color: "#38bdf8",
-                        border: "1px solid rgba(56, 189, 248, 0.4)",
+                        background: "rgba(212, 175, 55, 0.16)",
+                        color: "#ffd700",
+                        border: "1px solid rgba(212, 175, 55, 0.4)",
                       }}
                     >
                       {isAr ? "باقتك الحالية" : "Active"}
@@ -422,8 +422,8 @@ export function PlansPage({
                 {/* Limits Checklist */}
                 <ul style={{ listStyle: "none", padding: 0, margin: "0 0 24px 0", display: "flex", flexDirection: "column", gap: 8 }}>
                   {p.limits.map((lim, i) => (
-                    <li key={i} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "#cbd5e1" }}>
-                      <span style={{ color: "#34d399", fontSize: 14, fontWeight: "bold" }}>✓</span>
+                    <li key={i} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "#e4e4e7" }}>
+                      <span style={{ color: "#d4af37", fontSize: 14, fontWeight: "bold" }}>✓</span>
                       <span>{lim}</span>
                     </li>
                   ))}
@@ -442,15 +442,27 @@ export function PlansPage({
                     borderRadius: 10,
                     fontSize: 12,
                     fontWeight: 700,
-                    border: isCurrent ? "1px solid var(--line)" : "none",
+                    border: isCurrent
+                      ? "1px solid rgba(255,255,255,0.1)"
+                      : p.popular
+                        ? "none"
+                        : "1px solid rgba(212,175,55,0.38)",
                     cursor: isCurrent ? "default" : "pointer",
                     background: isCurrent
-                      ? "rgba(255,255,255,0.05)"
+                      ? "rgba(255,255,255,0.04)"
                       : p.popular
-                        ? "linear-gradient(135deg, #4f46e5, #06b6d4)"
-                        : "linear-gradient(135deg, #059669, #0d9488)",
-                    color: isCurrent ? "var(--muted)" : "#fff",
-                    boxShadow: isCurrent ? "none" : "0 0 16px rgba(99,102,241,0.3)",
+                        ? "linear-gradient(135deg, #f0d784 0%, #d4af37 55%, #b88f24 100%)"
+                        : "rgba(212,175,55,0.1)",
+                    color: isCurrent
+                      ? "var(--muted)"
+                      : p.popular
+                        ? "#0a0a0c"
+                        : "#f3e5ab",
+                    boxShadow: isCurrent
+                      ? "none"
+                      : p.popular
+                        ? "0 8px 24px -6px rgba(212,175,55,0.42)"
+                        : "none",
                     transition: "all 0.2s",
                   }}
                 >
@@ -469,9 +481,9 @@ export function PlansPage({
                       borderRadius: 8,
                       fontSize: 11,
                       fontWeight: 600,
-                      background: "rgba(245, 158, 11, 0.1)",
-                      border: "1px solid rgba(245, 158, 11, 0.3)",
-                      color: "#fbbf24",
+                      background: "rgba(212, 175, 55, 0.08)",
+                      border: "1px solid rgba(212, 175, 55, 0.28)",
+                      color: "#ebd07a",
                       cursor: "pointer",
                     }}
                   >
@@ -504,15 +516,15 @@ export function PlansPage({
               width: "100%",
               padding: 24,
               borderRadius: 20,
-              background: "#0c1228",
-              border: "1px solid rgba(245, 158, 11, 0.4)",
-              boxShadow: "0 0 40px rgba(245, 158, 11, 0.25)",
+              background: "#111114",
+              border: "1px solid rgba(212, 175, 55, 0.45)",
+              boxShadow: "0 24px 64px rgba(0, 0, 0, 0.85), 0 0 40px rgba(212, 175, 55, 0.18)",
               color: "#fff",
               textAlign: "center",
             }}
           >
             <div style={{ fontSize: 32, marginBottom: 8 }}>🏪</div>
-            <h3 style={{ fontSize: 18, fontWeight: 800, color: "#fbbf24", margin: "0 0 6px 0" }}>
+            <h3 style={{ fontSize: 18, fontWeight: 800, color: "#ffd700", margin: "0 0 6px 0" }}>
               {isAr ? "كود السداد النقدي عبر فوري" : "Fawry Cash Payment Reference"}
             </h3>
             <p style={{ fontSize: 12, color: "var(--muted)", margin: "0 0 16px 0" }}>
@@ -526,19 +538,19 @@ export function PlansPage({
                 padding: "16px",
                 borderRadius: 12,
                 background: "rgba(0,0,0,0.6)",
-                border: "1px solid rgba(245, 158, 11, 0.3)",
+                border: "1px solid rgba(212, 175, 55, 0.32)",
                 marginBottom: 16,
               }}
             >
               <span style={{ fontSize: 10, fontFamily: "monospace", color: "var(--muted)", textTransform: "uppercase" }}>
                 {isAr ? "الرقم المرجعي للدفع:" : "Reference Code:"}
               </span>
-              <div style={{ fontSize: 28, fontWeight: 900, fontFamily: "monospace", color: "#fbbf24", letterSpacing: 3, marginTop: 4 }}>
+              <div style={{ fontSize: 28, fontWeight: 900, fontFamily: "monospace", color: "#ffd700", letterSpacing: 3, marginTop: 4 }}>
                 {fawryModal.code}
               </div>
             </div>
 
-            <p style={{ fontSize: 11, color: "#cbd5e1", lineHeight: 1.5, marginBottom: 20, textAlign: isAr ? "right" : "left" }}>
+            <p style={{ fontSize: 11, color: "#d4d4d8", lineHeight: 1.5, marginBottom: 20, textAlign: isAr ? "right" : "left" }}>
               {isAr
                 ? "توجه لأي سوبرماركت أو كشك به ماكينة فوري واطلب الدفع على كود الخدمة (788) برقم الكود أعلاه."
                 : "Present this 10-digit code at any Fawry retail kiosk or supermarket. Pay under service code 788."}
@@ -555,8 +567,8 @@ export function PlansPage({
                 width: "100%",
                 padding: "10px",
                 borderRadius: 10,
-                background: "linear-gradient(135deg, #f59e0b, #d97706)",
-                color: "#000",
+                background: "linear-gradient(135deg, #f0d784, #d4af37)",
+                color: "#0a0a0c",
                 fontWeight: 800,
                 fontSize: 13,
                 border: "none",

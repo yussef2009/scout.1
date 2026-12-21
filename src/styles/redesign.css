@@ -4,14 +4,14 @@
    ========================================================================== */
 
 :root {
-  --scot-bg: #09090d;
-  --scot-surface: #111218;
-  --scot-surface-2: #181a24;
-  --scot-border: rgba(255, 255, 255, 0.10);
-  --scot-border-strong: rgba(212, 175, 55, 0.34);
-  --scot-text: #f8fafc;
-  --scot-text-secondary: #b6bccd;
-  --scot-text-muted: #94a3b8;
+  --scot-bg: #0a0a0c;
+  --scot-surface: #111114;
+  --scot-surface-2: #17171c;
+  --scot-border: rgba(212, 175, 55, 0.14);
+  --scot-border-strong: rgba(212, 175, 55, 0.38);
+  --scot-text: #ffffff;
+  --scot-text-secondary: #d4d4d8;
+  --scot-text-muted: #9ca3af;
 
   --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --motion-ease-soft: cubic-bezier(0.215, 0.61, 0.355, 1);
@@ -87,10 +87,10 @@ textarea:focus-visible,
   position: sticky !important;
   top: 0 !important;
   z-index: 1000 !important;
-  background: rgba(9, 10, 13, 0.92) !important;
+  background: rgba(10, 10, 12, 0.92) !important;
   backdrop-filter: blur(20px) saturate(160%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
-  border-bottom: 1px solid var(--scot-border) !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.18) !important;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
 }
 
@@ -203,7 +203,7 @@ textarea:focus-visible,
   border: 1px solid var(--scot-border);
   background:
     radial-gradient(circle at 86% 18%, rgba(212, 175, 55, 0.12), transparent 52%),
-    linear-gradient(145deg, rgba(17, 18, 24, 0.94), rgba(11, 12, 16, 0.96));
+    linear-gradient(145deg, #131317, #0a0a0c);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
   min-width: 0;
 }
@@ -319,7 +319,7 @@ textarea:focus-visible,
   border-radius: 12px;
   border: 1px solid var(--scot-border);
   border-left: 2px solid var(--gold);
-  background: rgba(24, 26, 36, 0.72);
+  background: rgba(23, 23, 28, 0.85);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1923,7 +1923,7 @@ footer.scot-footer .logo {
   border: 1px solid var(--scot-border);
   background:
     radial-gradient(circle at 88% 16%, rgba(212, 175, 55, 0.12), transparent 52%),
-    linear-gradient(145deg, rgba(17, 18, 24, 0.96), rgba(11, 12, 16, 0.98));
+    linear-gradient(145deg, #131317, #0a0a0c);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
 }
 
@@ -2038,7 +2038,7 @@ footer.scot-footer .logo {
 .clip-thumb-wrap {
   aspect-ratio: 16 / 9;
   min-height: 160px;
-  background: linear-gradient(145deg, #11131b, #181b26);
+  background: linear-gradient(145deg, #111114, #18181d);
 }
 
 .media-card-thumb img,

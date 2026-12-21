@@ -743,9 +743,9 @@ function RolePanel({
                         fontSize: "9px",
                         fontWeight: 800,
                         letterSpacing: "0.04em",
-                        background: "linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.2))",
-                        color: "#38bdf8",
-                        border: "1px solid rgba(56, 189, 248, 0.4)",
+                        background: "linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.08))",
+                        color: "#f3e5ab",
+                        border: "1px solid rgba(212, 175, 55, 0.42)",
                         cursor: "pointer",
                       }}
                     >
@@ -1703,10 +1703,10 @@ function ProfileView({
                   fontFamily: "'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif",
                   letterSpacing: "0.05em",
                   textTransform: "uppercase",
-                  background: "linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.22))",
-                  color: "#38bdf8",
-                  border: "1px solid rgba(56, 189, 248, 0.45)",
-                  boxShadow: "0 0 10px rgba(56, 189, 248, 0.25)",
+                  background: "linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.08))",
+                  color: "#f3e5ab",
+                  border: "1px solid rgba(212, 175, 55, 0.42)",
+                  boxShadow: "0 0 10px rgba(212, 175, 55, 0.18)",
                   cursor: "pointer",
                   transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
                 }}
@@ -9838,9 +9838,9 @@ function App({
                               fontWeight: 800,
                               letterSpacing: "0.05em",
                               textTransform: "uppercase",
-                              background: "linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.22))",
-                              color: "#38bdf8",
-                              border: "1px solid rgba(56, 189, 248, 0.45)",
+                              background: "linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.08))",
+                              color: "#f3e5ab",
+                              border: "1px solid rgba(212, 175, 55, 0.42)",
                               cursor: "pointer",
                             }}
                           >
