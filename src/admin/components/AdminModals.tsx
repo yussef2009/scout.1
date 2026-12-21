@@ -2,6 +2,9 @@ import { useEffect, useState } from "react"
 import type { ProfileRow, SportSchemaRow } from "../../supabase"
 import type { AdminRegistration } from "../adminStore"
 import { AdminIcon } from "../AdminIcons"
+import { maskAccessCode } from "../adminFormatters"
+
+export type ExpiryPreset = "30d" | "90d" | "365d" | "never"
 
 interface AdminModalsProps {
   lang: "en" | "ar"
@@ -53,9 +56,11 @@ interface AdminModalsProps {
   showCodeModal: boolean
   newCodeEntity: string
   newCodeRole: "Club" | "Scout"
+  newCodeExpiry: ExpiryPreset
   generatedCodeResult: string | null
   onNewCodeEntityChange: (value: string) => void
   onNewCodeRoleChange: (value: "Club" | "Scout") => void
+  onNewCodeExpiryChange: (value: ExpiryPreset) => void
   onCloseCodeModal: () => void
   onConfirmGenerateCode: () => boolean
   onCopyCode: (code: string) => void
@@ -63,12 +68,33 @@ interface AdminModalsProps {
   revokeTargetCode: string | null
   onCloseRevokeModal: () => void
   onConfirmRevokeCode: (code: string) => void
+
+  showAddMemberModal?: boolean
+  onCloseAddMemberModal?: () => void
+  onConfirmAddMember?: (member: {
+    full_name: string
+    email: string
+    role: string
+    sport: string
+    city: string
+    country: string
+    is_verified: boolean
+  }) => void
 }
 
 export function AdminModals(props: AdminModalsProps) {
   const { lang } = props
   const isAr = lang === "ar"
   const [modalError, setModalError] = useState("")
+  const [showCertHash, setShowCertHash] = useState(false)
+  const [revealGeneratedCode, setRevealGeneratedCode] = useState(false)
+  const [newMemberName, setNewMemberName] = useState("")
+  const [newMemberEmail, setNewMemberEmail] = useState("")
+  const [newMemberRole, setNewMemberRole] = useState("Player")
+  const [newMemberSport, setNewMemberSport] = useState("Volleyball")
+  const [newMemberCity, setNewMemberCity] = useState("Alexandria")
+  const [newMemberCountry, setNewMemberCountry] = useState("Egypt")
+  const [newMemberVerified, setNewMemberVerified] = useState(true)
 
   const hasOpenModal = Boolean(
     props.docViewerModalApp ||
@@ -78,16 +104,21 @@ export function AdminModals(props: AdminModalsProps) {
       props.showAddSportModal ||
       props.showAddMetricModal ||
       props.showCodeModal ||
-      props.revokeTargetCode,
+      props.revokeTargetCode ||
+      props.showAddMemberModal,
   )
 
   useEffect(() => {
     setModalError("")
+    setShowCertHash(false)
+    setRevealGeneratedCode(false)
   }, [
+    props.docViewerModalApp,
     props.showAddSportModal,
     props.showAddMetricModal,
     props.showCodeModal,
     props.revokeTargetCode,
+    props.generatedCodeResult,
   ])
 
   useEffect(() => {
@@ -95,6 +126,7 @@ export function AdminModals(props: AdminModalsProps) {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return
       if (props.revokeTargetCode) props.onCloseRevokeModal()
+      else if (props.showAddMemberModal) props.onCloseAddMemberModal?.()
       else if (props.showCodeModal) props.onCloseCodeModal()
       else if (props.showAddMetricModal) props.onCloseAddMetric()
       else if (props.showAddSportModal) props.onCloseAddSport()
@@ -127,7 +159,7 @@ export function AdminModals(props: AdminModalsProps) {
             <div className="admin-modal-header">
               <div>
                 <span className="admin-section-kicker">
-                  {isAr ? "فحص المستندات" : "Credential Verification Suite"}
+                  {isAr ? "فحص المستندات" : "Credential Verification"}
                 </span>
                 <h3>
                   {isAr
@@ -146,8 +178,6 @@ export function AdminModals(props: AdminModalsProps) {
             </div>
 
             <div className="admin-cert-canvas">
-              <div className="admin-cert-watermark">ACCREDITED SCOT</div>
-
               <div className="admin-cert-header">
                 <div className="admin-cert-title-block">
                   <h4>{props.docViewerModalApp.name}</h4>
@@ -157,7 +187,7 @@ export function AdminModals(props: AdminModalsProps) {
                   </span>
                 </div>
                 <div className="admin-cert-seal" aria-hidden="true">
-                  <AdminIcon name="award" size={24} />
+                  <AdminIcon name="award" size={22} />
                 </div>
               </div>
 
@@ -184,7 +214,7 @@ export function AdminModals(props: AdminModalsProps) {
 
                 <div className="admin-cert-field">
                   <span>{isAr ? "المرفق" : "Attachment"}</span>
-                  <strong className="admin-text-info" dir="ltr">
+                  <strong dir="ltr">
                     {props.docViewerModalApp.proofFileName ||
                       "official_accreditation_seal.pdf"}
                   </strong>
@@ -199,16 +229,57 @@ export function AdminModals(props: AdminModalsProps) {
                 </div>
               </div>
 
-              <div className="admin-cert-footer" dir="ltr">
-                <span>
-                  SHA256:
-                  {props.docViewerModalApp.id
-                    .replace(/[^a-f0-9]/gi, "")
-                    .padEnd(16, "0")}
-                </span>
-                <span>
-                  STATUS: {props.docViewerModalApp.status.toUpperCase()}
-                </span>
+              <div className="admin-cert-footer">
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 10,
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <span className="admin-status-tag">
+                    <i
+                      className={`admin-sem-dot ${
+                        props.docViewerModalApp.status === "verified"
+                          ? "is-ok"
+                          : props.docViewerModalApp.status === "pending"
+                            ? "is-warn"
+                            : "is-err"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {props.docViewerModalApp.status.toUpperCase()}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    className="admin-link-btn"
+                    aria-expanded={showCertHash}
+                    onClick={() => setShowCertHash((prev) => !prev)}
+                  >
+                    <AdminIcon
+                      name={showCertHash ? "chevronUp" : "chevronDown"}
+                      size={14}
+                    />
+                    <span>
+                      {isAr ? "تفاصيل التحقق التقنية" : "Technical verification details"}
+                    </span>
+                  </button>
+                </div>
+
+                {showCertHash && (
+                  <div className="admin-tech-details-panel" dir="ltr">
+                    <div className="admin-detail-row">
+                      <span>Record Reference</span>
+                      <strong className="code-text">
+                        {props.docViewerModalApp.id}
+                      </strong>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -252,7 +323,7 @@ export function AdminModals(props: AdminModalsProps) {
           >
             <div className="admin-modal-header">
               <div>
-                <span className="admin-section-kicker admin-text-danger">
+                <span className="admin-section-kicker">
                   {isAr ? "رفض الاعتماد" : "Accreditation Rejection"}
                 </span>
                 <h3>
@@ -427,7 +498,7 @@ export function AdminModals(props: AdminModalsProps) {
           >
             <div className="admin-modal-header">
               <div>
-                <span className="admin-section-kicker admin-text-danger">
+                <span className="admin-section-kicker">
                   {isAr ? "إجراء إداري" : "Disciplinary Enforcement"}
                 </span>
                 <h3>
@@ -743,7 +814,7 @@ export function AdminModals(props: AdminModalsProps) {
             <div className="admin-modal-header">
               <div>
                 <span className="admin-section-kicker">
-                  {isAr ? "إصدار كود اعتماد" : "Cryptographic Dispatch"}
+                  {isAr ? "إصدار كود اعتماد" : "Access Key Dispatch"}
                 </span>
                 <h3>
                   {isAr ? "إصدار كود دخول خاص" : "Issue Special Access Code"}
@@ -776,22 +847,50 @@ export function AdminModals(props: AdminModalsProps) {
               />
             </label>
 
-            <label className="admin-field-label">
-              <span>{isAr ? "نوع الصلاحية" : "Target role"}</span>
-              <select
-                value={props.newCodeRole}
-                onChange={(e) =>
-                  props.onNewCodeRoleChange(e.target.value as "Club" | "Scout")
-                }
-              >
-                <option value="Club">
-                  {isAr ? "نادي / أكاديمية رياضية" : "Club / Sporting Academy"}
-                </option>
-                <option value="Scout">
-                  {isAr ? "كشاف مواهب محترف" : "Professional Talent Scout"}
-                </option>
-              </select>
-            </label>
+            <div className="admin-modal-two-col">
+              <label className="admin-field-label">
+                <span>{isAr ? "نوع الصلاحية" : "Target role"}</span>
+                <select
+                  value={props.newCodeRole}
+                  onChange={(e) =>
+                    props.onNewCodeRoleChange(
+                      e.target.value as "Club" | "Scout",
+                    )
+                  }
+                >
+                  <option value="Club">
+                    {isAr ? "نادي / أكاديمية" : "Club / Academy"}
+                  </option>
+                  <option value="Scout">
+                    {isAr ? "كشاف محترف" : "Pro Scout"}
+                  </option>
+                </select>
+              </label>
+
+              <label className="admin-field-label">
+                <span>{isAr ? "مدة الصلاحية" : "Code expiry"}</span>
+                <select
+                  data-testid="admin-code-expiry-select"
+                  value={props.newCodeExpiry}
+                  onChange={(e) =>
+                    props.onNewCodeExpiryChange(e.target.value as ExpiryPreset)
+                  }
+                >
+                  <option value="30d">
+                    {isAr ? "30 يوم" : "30 days"}
+                  </option>
+                  <option value="90d">
+                    {isAr ? "90 يوم" : "90 days"}
+                  </option>
+                  <option value="365d">
+                    {isAr ? "سنة واحدة" : "1 year"}
+                  </option>
+                  <option value="never">
+                    {isAr ? "بدون انتهاء" : "No expiry"}
+                  </option>
+                </select>
+              </label>
+            </div>
 
             {modalError && (
               <p className="admin-inline-error" role="alert">
@@ -804,15 +903,40 @@ export function AdminModals(props: AdminModalsProps) {
                 <span>
                   {isAr ? "تم إصدار الكود بنجاح:" : "Issued access code:"}
                 </span>
-                <strong dir="ltr">{props.generatedCodeResult}</strong>
-                <button
-                  type="button"
-                  className="admin-copy-code-btn"
-                  onClick={() => props.onCopyCode(props.generatedCodeResult!)}
-                >
-                  <AdminIcon name="copy" size={13} />
-                  <span>{isAr ? "نسخ الكود" : "Copy code"}</span>
-                </button>
+                <strong dir="ltr">
+                  {revealGeneratedCode
+                    ? props.generatedCodeResult
+                    : maskAccessCode(props.generatedCodeResult)}
+                </strong>
+                <div className="admin-issued-code-actions">
+                  <button
+                    type="button"
+                    className="admin-secondary-btn"
+                    onClick={() => setRevealGeneratedCode((prev) => !prev)}
+                  >
+                    <AdminIcon
+                      name={revealGeneratedCode ? "eyeOff" : "eye"}
+                      size={13}
+                    />
+                    <span>
+                      {revealGeneratedCode
+                        ? isAr
+                          ? "إخفاء"
+                          : "Hide"
+                        : isAr
+                          ? "إظهار"
+                          : "Reveal"}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-copy-code-btn"
+                    onClick={() => props.onCopyCode(props.generatedCodeResult!)}
+                  >
+                    <AdminIcon name="copy" size={13} />
+                    <span>{isAr ? "نسخ الكود" : "Copy code"}</span>
+                  </button>
+                </div>
               </div>
             )}
 
@@ -862,7 +986,7 @@ export function AdminModals(props: AdminModalsProps) {
           >
             <div className="admin-modal-header">
               <div>
-                <span className="admin-section-kicker admin-text-danger">
+                <span className="admin-section-kicker">
                   {isAr ? "تأكيد الإلغاء" : "Security Revocation"}
                 </span>
                 <h3>{isAr ? "إلغاء كود الاعتماد" : "Revoke Access Code"}</h3>
@@ -882,7 +1006,7 @@ export function AdminModals(props: AdminModalsProps) {
                 <>
                   هل أنت متأكد من إلغاء الكود{" "}
                   <strong className="code-pill" dir="ltr">
-                    {props.revokeTargetCode}
+                    {maskAccessCode(props.revokeTargetCode)}
                   </strong>
                   ؟ لن يتمكن أي مستخدم جديد من التفعيل به.
                 </>
@@ -890,7 +1014,7 @@ export function AdminModals(props: AdminModalsProps) {
                 <>
                   Are you sure you want to revoke{" "}
                   <strong className="code-pill" dir="ltr">
-                    {props.revokeTargetCode}
+                    {maskAccessCode(props.revokeTargetCode)}
                   </strong>
                   ? New registrations will no longer be able to use this code.
                 </>
@@ -912,6 +1036,174 @@ export function AdminModals(props: AdminModalsProps) {
                 onClick={() => props.onConfirmRevokeCode(props.revokeTargetCode!)}
               >
                 {isAr ? "تأكيد إلغاء الكود" : "Revoke code"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {props.showAddMemberModal && props.onConfirmAddMember && (
+        <div
+          className="admin-modal-backdrop"
+          onClick={() => props.onCloseAddMemberModal?.()}
+        >
+          <div
+            className="admin-modal-box"
+            role="dialog"
+            aria-modal="true"
+            data-testid="admin-add-member-modal"
+            dir={isAr ? "rtl" : "ltr"}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="admin-modal-header">
+              <div>
+                <span className="admin-section-kicker">
+                  {isAr ? "دليل الأعضاء" : "Member Directory"}
+                </span>
+                <h3>{isAr ? "إضافة عضو جديد" : "Add New Member"}</h3>
+              </div>
+              <button
+                type="button"
+                className="admin-modal-close"
+                aria-label={isAr ? "إغلاق" : "Close"}
+                onClick={() => props.onCloseAddMemberModal?.()}
+              >
+                <AdminIcon name="x" size={16} />
+              </button>
+            </div>
+
+            <div className="admin-modal-two-col">
+              <label className="admin-field-label">
+                <span>{isAr ? "الاسم الكامل" : "Full name"}</span>
+                <input
+                  type="text"
+                  data-testid="admin-add-member-name"
+                  placeholder={isAr ? "مثال: عمر خالد" : "e.g. Omar Khaled"}
+                  value={newMemberName}
+                  onChange={(e) => {
+                    setNewMemberName(e.target.value)
+                    if (modalError) setModalError("")
+                  }}
+                />
+              </label>
+
+              <label className="admin-field-label">
+                <span>{isAr ? "البريد الإلكتروني" : "Email address"}</span>
+                <input
+                  type="email"
+                  dir="ltr"
+                  data-testid="admin-add-member-email"
+                  placeholder="athlete@scot.io"
+                  value={newMemberEmail}
+                  onChange={(e) => {
+                    setNewMemberEmail(e.target.value)
+                    if (modalError) setModalError("")
+                  }}
+                />
+              </label>
+            </div>
+
+            <div className="admin-modal-two-col">
+              <label className="admin-field-label">
+                <span>{isAr ? "الدور" : "Role"}</span>
+                <select
+                  value={newMemberRole}
+                  onChange={(e) => setNewMemberRole(e.target.value)}
+                >
+                  <option value="Player">Player</option>
+                  <option value="Club">Club</option>
+                  <option value="Scout">Scout</option>
+                  <option value="admin">admin</option>
+                </select>
+              </label>
+
+              <label className="admin-field-label">
+                <span>{isAr ? "الرياضة" : "Sport"}</span>
+                <input
+                  type="text"
+                  value={newMemberSport}
+                  onChange={(e) => setNewMemberSport(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <div className="admin-modal-two-col">
+              <label className="admin-field-label">
+                <span>{isAr ? "المدينة" : "City"}</span>
+                <input
+                  type="text"
+                  value={newMemberCity}
+                  onChange={(e) => setNewMemberCity(e.target.value)}
+                />
+              </label>
+
+              <label className="admin-field-label">
+                <span>{isAr ? "الدولة" : "Country"}</span>
+                <input
+                  type="text"
+                  value={newMemberCountry}
+                  onChange={(e) => setNewMemberCountry(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <label
+              className="admin-field-label"
+              style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+            >
+              <input
+                type="checkbox"
+                checked={newMemberVerified}
+                onChange={(e) => setNewMemberVerified(e.target.checked)}
+                style={{ width: 16, height: 16 }}
+              />
+              <span>
+                {isAr ? "منح شارة التوثيق مباشرة" : "Mark account as verified"}
+              </span>
+            </label>
+
+            {modalError && (
+              <p className="admin-inline-error" role="alert">
+                {modalError}
+              </p>
+            )}
+
+            <div className="admin-modal-footer">
+              <button
+                type="button"
+                className="admin-secondary-btn"
+                onClick={() => props.onCloseAddMemberModal?.()}
+              >
+                {isAr ? "إلغاء" : "Cancel"}
+              </button>
+              <button
+                type="button"
+                className="admin-primary-btn"
+                data-testid="admin-confirm-add-member-btn"
+                onClick={() => {
+                  if (!newMemberName.trim() || !newMemberEmail.trim()) {
+                    setModalError(
+                      isAr
+                        ? "من فضلك أدخل الاسم والبريد الإلكتروني."
+                        : "Please enter both full name and email address.",
+                    )
+                    return
+                  }
+                  props.onConfirmAddMember?.({
+                    full_name: newMemberName.trim(),
+                    email: newMemberEmail.trim(),
+                    role: newMemberRole,
+                    sport: newMemberSport.trim() || "Volleyball",
+                    city: newMemberCity.trim() || "Alexandria",
+                    country: newMemberCountry.trim() || "Egypt",
+                    is_verified: newMemberVerified,
+                  })
+                  setNewMemberName("")
+                  setNewMemberEmail("")
+                  setModalError("")
+                }}
+              >
+                <AdminIcon name="plus" size={14} />
+                <span>{isAr ? "إضافة العضو" : "Add member"}</span>
               </button>
             </div>
           </div>

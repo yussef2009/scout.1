@@ -42,6 +42,10 @@ import {
   TUTORIAL_DATA,
 } from "./components/InteractiveTutorial"
 import AdminPortalPage from "./admin/AdminPortalPage"
+import {
+  getAdminSiteConfig,
+  subscribeSiteConfig,
+} from "./admin/adminSiteConfig"
 import PlansPage from "./plans/PlansPage"
 import ProfilePage from "./profile/ProfilePage"
 import HomeHero from "./components/HomeHero"
@@ -6273,6 +6277,15 @@ function App({
   const [userPlan, setUserPlan] = useState<string>(() => {
     return localStorage.getItem("scot_user_plan") || "PRO ACADEMY"
   })
+  const [siteConfig, setSiteConfig] = useState(() => getAdminSiteConfig())
+  const [bannerDismissed, setBannerDismissed] = useState(false)
+
+  useEffect(() => {
+    return subscribeSiteConfig(() => {
+      setSiteConfig(getAdminSiteConfig())
+      setBannerDismissed(false)
+    })
+  }, [])
 
   const handleUpdateUserPlan = (plan: string) => {
     setUserPlan(plan)
@@ -7163,7 +7176,125 @@ function App({
         } as React.CSSProperties
       }
     >
-      <SportBackground sport={sport} theme={theme} />
+      {view !== "Admin" && <SportBackground sport={sport} theme={theme} />}
+      {view !== "Admin" && siteConfig.maintenanceMode && (
+        <div
+          role="status"
+          data-testid="site-maintenance-banner"
+          dir={lang === "ar" ? "rtl" : "ltr"}
+          style={{
+            position: "relative",
+            zIndex: 60,
+            padding: "9px 18px",
+            background: "#1a1408",
+            borderBottom: "1px solid rgba(234, 179, 8, 0.55)",
+            color: "#fde68a",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 10,
+            fontSize: 13,
+            fontWeight: 600,
+            textAlign: "center",
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: "50%",
+              background: "#eab308",
+              flexShrink: 0,
+            }}
+          />
+          <span>
+            {lang === "ar"
+              ? siteConfig.maintenanceMessageAr
+              : siteConfig.maintenanceMessageEn}
+          </span>
+        </div>
+      )}
+      {view !== "Admin" && siteConfig.banner.enabled && !bannerDismissed && (
+        <div
+          role="region"
+          aria-label={lang === "ar" ? "إعلان المنصة" : "Platform announcement"}
+          data-testid="site-announcement-banner"
+          dir={lang === "ar" ? "rtl" : "ltr"}
+          style={{
+            position: "relative",
+            zIndex: 59,
+            padding: "9px 18px",
+            background:
+              siteConfig.banner.tone === "alert"
+                ? "#1f110d"
+                : siteConfig.banner.tone === "obsidian"
+                  ? "#111114"
+                  : "linear-gradient(90deg, rgba(212,175,55,0.22), rgba(16,16,20,0.96), rgba(212,175,55,0.22))",
+            borderBottom:
+              siteConfig.banner.tone === "alert"
+                ? "1px solid rgba(239, 68, 68, 0.5)"
+                : "1px solid rgba(212, 175, 55, 0.4)",
+            color: "#f5f5f7",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexWrap: "wrap",
+            gap: 12,
+            fontSize: 13,
+          }}
+        >
+          <span>
+            {lang === "ar"
+              ? siteConfig.banner.textAr
+              : siteConfig.banner.textEn}
+          </span>
+          {siteConfig.banner.ctaTarget !== "none" && (
+            <button
+              type="button"
+              onClick={() => {
+                if (siteConfig.banner.ctaTarget === "Plans") {
+                  openPlans(view)
+                } else if (siteConfig.banner.ctaTarget === "Support") {
+                  setView("Support")
+                } else if (siteConfig.banner.ctaTarget === "Explore") {
+                  setView("Explore")
+                }
+              }}
+              style={{
+                padding: "4px 12px",
+                borderRadius: 999,
+                border: "1px solid #d4af37",
+                background: "#d4af37",
+                color: "#0a0a0c",
+                fontWeight: 700,
+                fontSize: 12,
+                cursor: "pointer",
+              }}
+            >
+              {lang === "ar"
+                ? siteConfig.banner.ctaLabelAr
+                : siteConfig.banner.ctaLabelEn}
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label={lang === "ar" ? "إغلاق الإعلان" : "Dismiss announcement"}
+            onClick={() => setBannerDismissed(true)}
+            style={{
+              background: "transparent",
+              border: "none",
+              color: "#c8c8cf",
+              cursor: "pointer",
+              fontSize: 16,
+              lineHeight: 1,
+              padding: "2px 6px",
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
       {isPublicLanding ? (
         <>
           <LandingHeader
@@ -8624,6 +8755,8 @@ function App({
           lang={lang}
           onToggleLang={toggleLanguage}
           adminAccount={activeAdmin}
+          currentUserPlan={userPlan}
+          onChangeUserPlan={handleUpdateUserPlan}
           onAdminSignOut={() => {
             clearActiveAdminSession()
             setActiveAdmin(null)

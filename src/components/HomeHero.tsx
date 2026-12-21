@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 import {
   usePrefersReducedMotion,
   useScrollProgress,
@@ -13,6 +13,11 @@ import {
   type LandingPricingPlan,
 } from "./landing/landingData"
 import { VolleyballHeroShowcase } from "./landing/VolleyballHeroShowcase"
+import {
+  getAdminSiteConfig,
+  subscribeSiteConfig,
+  type PlanTierId,
+} from "../admin/adminSiteConfig"
 
 export interface HomeHeroProps {
   lang: "en" | "ar"
@@ -44,6 +49,13 @@ export function HomeHero({
   const [demoPlaying, setDemoPlaying] = useState(false)
   const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">("monthly")
   const [currency, setCurrency] = useState<"EGP" | "USD">("EGP")
+  const [siteConfig, setSiteConfig] = useState(() => getAdminSiteConfig())
+
+  useEffect(() => {
+    return subscribeSiteConfig(() => {
+      setSiteConfig(getAdminSiteConfig())
+    })
+  }, [])
 
   const heroReveal = useScrollReveal<HTMLElement>({ initialVisible: true })
   const pillarsReveal = useScrollReveal<HTMLElement>({
@@ -96,7 +108,11 @@ export function HomeHero({
     }
   }
 
-  const previewPlans = LANDING_PRICING_PLANS.filter((p) => PREVIEW_PLAN_IDS.has(p.id))
+  const previewPlans = LANDING_PRICING_PLANS.filter((p) => {
+    if (!PREVIEW_PLAN_IDS.has(p.id)) return false
+    const override = siteConfig.planOverrides[p.id as PlanTierId]
+    return override ? override.enabled : true
+  })
 
   return (
     <div
@@ -402,6 +418,7 @@ export function HomeHero({
       </section>
 
       {/* 4. PRICING PREVIEW (#pricing) */}
+      {siteConfig.showPricingSection && (
       <section
         id="pricing"
         ref={pricingReveal.ref}
@@ -482,9 +499,17 @@ export function HomeHero({
 
         <div className="scot-pricing-grid scot-pricing-grid-3">
           {previewPlans.map((plan, idx) => {
-            const isHighlighted = plan.id === "STARTER"
-            const amount =
-              currency === "USD"
+            const override = siteConfig.planOverrides[plan.id as PlanTierId]
+            const isHighlighted = override ? override.popular : plan.id === "STARTER"
+            const amount = override
+              ? currency === "USD"
+                ? billingCycle === "monthly"
+                  ? override.usdMonthly
+                  : override.usdAnnual
+                : billingCycle === "monthly"
+                  ? override.egpMonthly
+                  : override.egpAnnual
+              : currency === "USD"
                 ? plan.priceUsd[billingCycle]
                 : plan.priceEgp[billingCycle]
             const periodLabel =
@@ -582,6 +607,7 @@ export function HomeHero({
           </div>
         )}
       </section>
+      )}
 
       {/* 5. CLOSING CTA BANNER */}
       <section

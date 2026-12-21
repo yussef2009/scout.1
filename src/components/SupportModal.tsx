@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react"
+import { STORAGE_KEYS } from "../services/storageKeys"
+import { notifySupportInboxUpdated } from "../admin/adminSiteConfig"
 
 export interface SupportModalProps {
   isOpen: boolean
@@ -102,8 +104,33 @@ export function SupportModal({
       return
     }
     const randomCode = Math.floor(1000 + Math.random() * 9000)
+    const ticketId = `SCOT-SUP-${randomCode}`
+    const matchedTopic = TOPICS.find((t) => t.value === topic)
+    const newTicket = {
+      id: ticketId,
+      category: matchedTopic ? matchedTopic.en : topic,
+      subject: matchedTopic ? matchedTopic.en : "Support Request",
+      message: trimmed,
+      replyEmail: cleanEmail,
+      rating: null,
+      submittedBy: cleanEmail.split("@")[0] || "Member",
+      status: "Open" as const,
+      createdAt: new Date().toISOString(),
+    }
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEYS.SUPPORT_FEEDBACK)
+      const existing = raw ? JSON.parse(raw) : []
+      const list = Array.isArray(existing) ? existing : []
+      window.localStorage.setItem(
+        STORAGE_KEYS.SUPPORT_FEEDBACK,
+        JSON.stringify([newTicket, ...list].slice(0, 50)),
+      )
+      notifySupportInboxUpdated()
+    } catch {
+      // Ignore storage quota errors
+    }
     setSubmittedEmail(cleanEmail)
-    setTicketRef(`SCOT-SUP-${randomCode}`)
+    setTicketRef(ticketId)
     setMessage("")
   }
 

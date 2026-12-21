@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react"
 import { LandingIcon, type LandingIconName } from "../components/landing/LandingIcons"
+import {
+  getAdminSiteConfig,
+  subscribeSiteConfig,
+  type PlanTierId,
+} from "../admin/adminSiteConfig"
 
 export interface PlansPageProps {
   onBack: () => void
@@ -46,6 +51,13 @@ export function PlansPage({
   const [authError, setAuthError] = useState("")
   const [successToast, setSuccessToast] = useState("")
   const [openFaqIndex, setOpenFaqIndex] = useState<number>(0)
+  const [siteConfig, setSiteConfig] = useState(() => getAdminSiteConfig())
+
+  useEffect(() => {
+    return subscribeSiteConfig(() => {
+      setSiteConfig(getAdminSiteConfig())
+    })
+  }, [])
 
   useEffect(() => {
     setActivePlan(currentPlan)
@@ -63,7 +75,7 @@ export function PlansPage({
     return () => document.removeEventListener("keydown", handleKey)
   }, [fawryModal, checkoutModal])
 
-  const plans: PlanDefinition[] = [
+  const basePlans: PlanDefinition[] = [
     {
       id: "FREE",
       icon: "user",
@@ -158,8 +170,24 @@ export function PlansPage({
     },
   ]
 
+  const plans: PlanDefinition[] = basePlans
+    .map((p) => {
+      const ov = siteConfig.planOverrides[p.id as PlanTierId]
+      if (!ov) return p
+      return {
+        ...p,
+        priceEgp: { monthly: ov.egpMonthly, annual: ov.egpAnnual },
+        priceUsd: { monthly: ov.usdMonthly, annual: ov.usdAnnual },
+        popular: ov.popular,
+      }
+    })
+    .filter((p) => {
+      const ov = siteConfig.planOverrides[p.id as PlanTierId]
+      return ov ? ov.enabled : true
+    })
+
   const primaryPlans = plans.slice(0, 3)
-  const enterprisePlan = plans[3]
+  const enterprisePlan = plans.find((p) => p.id === "ENTERPRISE") || basePlans[3]
 
   const comparisonRows = [
     {

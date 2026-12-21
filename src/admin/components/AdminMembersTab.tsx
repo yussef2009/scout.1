@@ -1,5 +1,6 @@
 import type { ProfileRow } from "../../supabase"
 import { AdminIcon } from "../AdminIcons"
+import { AdminEmptyState } from "./AdminEmptyState"
 
 interface AdminMembersTabProps {
   lang: "en" | "ar"
@@ -11,11 +12,13 @@ interface AdminMembersTabProps {
   memberSearch: string
   memberRoleFilter: string
   memberStatusFilter: string
+  isLocalFallback: boolean
   onSearchChange: (value: string) => void
   onRoleFilterChange: (value: string) => void
   onStatusFilterChange: (value: string) => void
   onPageChange: (page: number) => void
   onSyncRoster: () => void
+  onOpenAddMember?: () => void
   onToggleVerification: (profile: ProfileRow) => void
   onOpenRoleModal: (profile: ProfileRow) => void
   onRestoreUser: (profile: ProfileRow) => void
@@ -32,11 +35,13 @@ export function AdminMembersTab({
   memberSearch,
   memberRoleFilter,
   memberStatusFilter,
+  isLocalFallback,
   onSearchChange,
   onRoleFilterChange,
   onStatusFilterChange,
   onPageChange,
   onSyncRoster,
+  onOpenAddMember,
   onToggleVerification,
   onOpenRoleModal,
   onRestoreUser,
@@ -45,13 +50,23 @@ export function AdminMembersTab({
   const isAr = lang === "ar"
   const startRow = filteredCount === 0 ? 0 : (currentPage - 1) * pageSize + 1
   const endRow = Math.min(currentPage * pageSize, filteredCount)
+  const hasFilters =
+    Boolean(memberSearch.trim()) ||
+    memberRoleFilter !== "all" ||
+    memberStatusFilter !== "all"
 
   return (
     <div className="admin-tab-pane" data-testid="admin-members-tab">
       <div className="admin-pane-header">
         <div>
           <span className="admin-section-kicker">
-            {isAr ? "قاعدة بيانات الأعضاء" : "Database Roster"}
+            {isLocalFallback
+              ? isAr
+                ? "قائمة الأعضاء المحلية"
+                : "Local Fallback Roster"
+              : isAr
+                ? "قاعدة بيانات الأعضاء"
+                : "Database Roster"}
           </span>
           <h2>
             {isAr
@@ -61,18 +76,51 @@ export function AdminMembersTab({
           <p>
             {isAr
               ? "استعرض اللاعبين والأندية والكشافين. عدّل الأدوار، فعّل التوثيق، وأدر حالة الحسابات."
-              : "Inspect registered athletes, organizations, and scouts. Manage roles, accreditation badges, and account standing."}
+              : "Inspect listed athletes, organizations, and scouts. Manage roles, accreditation badges, and account standing."}
           </p>
         </div>
 
         <div className="admin-header-actions-group">
+          <span className="admin-source-tag">
+            <i
+              className={`admin-sem-dot ${isLocalFallback ? "is-warn" : "is-ok"}`}
+              aria-hidden="true"
+            />
+            <span>
+              {isLocalFallback
+                ? isAr
+                  ? "بديل محلي"
+                  : "Local Browser Fallback"
+                : isAr
+                  ? "متصل بقاعدة البيانات"
+                  : "Live (Supabase)"}
+            </span>
+          </span>
+          {onOpenAddMember && (
+            <button
+              type="button"
+              className="admin-secondary-btn"
+              onClick={onOpenAddMember}
+            >
+              <AdminIcon name="plus" size={14} />
+              <span>{isAr ? "إضافة عضو" : "Add member"}</span>
+            </button>
+          )}
           <button
             type="button"
             className="admin-primary-btn"
             onClick={onSyncRoster}
           >
             <AdminIcon name="refresh" size={14} />
-            <span>{isAr ? "مزامنة القائمة" : "Sync roster"}</span>
+            <span>
+              {isLocalFallback
+                ? isAr
+                  ? "إعادة المحاولة"
+                  : "Retry sync"
+                : isAr
+                  ? "تحديث القائمة"
+                  : "Refresh roster"}
+            </span>
           </button>
         </div>
       </div>
@@ -98,7 +146,7 @@ export function AdminMembersTab({
               onClick={() => onSearchChange("")}
               aria-label={isAr ? "مسح البحث" : "Clear search"}
             >
-              <AdminIcon name="x" size={13} />
+              <AdminIcon name="x" size={14} />
             </button>
           )}
         </div>
@@ -106,7 +154,7 @@ export function AdminMembersTab({
         <div className="admin-filter-pills">
           {[
             { id: "all", label: isAr ? "الكل" : "All roles" },
-            { id: "player", label: isAr ? "اللاعبون" : "Players" },
+            { id: "player", label: isAr ? "اللاعبون" : "Athletes" },
             { id: "club", label: isAr ? "الأندية" : "Clubs" },
             { id: "scout", label: isAr ? "الكشافون" : "Scouts" },
             { id: "admin", label: isAr ? "الإدارة" : "Admins" },
@@ -141,35 +189,73 @@ export function AdminMembersTab({
         </div>
       </div>
 
-      <div className="admin-table-container">
-        <div className="admin-table-scroll">
-          <table className="admin-data-table">
-            <thead>
-              <tr>
-                <th>{isAr ? "المستخدم" : "User / Athlete"}</th>
-                <th>{isAr ? "الدور" : "Role"}</th>
-                <th>{isAr ? "الرياضة" : "Sport"}</th>
-                <th>{isAr ? "الموقع" : "Location"}</th>
-                <th>{isAr ? "التوثيق" : "Accreditation"}</th>
-                <th>{isAr ? "الحالة" : "Status"}</th>
-                <th className="admin-col-actions">
-                  {isAr ? "الإجراءات" : "Actions"}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {paginatedProfiles.length === 0 ? (
+      {paginatedProfiles.length === 0 ? (
+        <AdminEmptyState
+          icon="users"
+          testId="admin-members-empty"
+          title={
+            hasFilters
+              ? isAr
+                ? "لا يوجد أعضاء مطابقون"
+                : "No members match these filters"
+              : isAr
+                ? "دليل الأعضاء فارغ"
+                : "No member records available"
+          }
+          description={
+            hasFilters
+              ? isAr
+                ? "امسح البحث أو أعد ضبط التصفية لعرض جميع الأعضاء."
+                : "Clear your search query or reset role and status filters to view all members."
+              : isAr
+                ? "حاول إعادة المزامنة لجلب بيانات الأعضاء من قاعدة البيانات."
+                : "Retry sync to fetch registered member profiles from the database."
+          }
+          primaryAction={
+            hasFilters
+              ? {
+                  label: isAr ? "إعادة ضبط التصفية" : "Reset filters",
+                  icon: "refresh",
+                  onClick: () => {
+                    onSearchChange("")
+                    onRoleFilterChange("all")
+                    onStatusFilterChange("all")
+                  },
+                }
+              : {
+                  label: isAr ? "إعادة المحاولة" : "Retry sync",
+                  icon: "refresh",
+                  onClick: onSyncRoster,
+                }
+          }
+        />
+      ) : (
+        <div className="admin-table-container">
+          <div className="admin-table-scroll">
+            <table className="admin-data-table">
+              <thead>
                 <tr>
-                  <td colSpan={7} className="admin-table-empty">
-                    {isAr
-                      ? "لا يوجد أعضاء مطابقين للبحث أو الفلتر الحالي."
-                      : "No users match the current search and filter criteria."}
-                  </td>
+                  <th>{isAr ? "المستخدم" : "User / Athlete"}</th>
+                  <th>{isAr ? "الدور" : "Role"}</th>
+                  <th>{isAr ? "الرياضة" : "Sport"}</th>
+                  <th>{isAr ? "الموقع" : "Location"}</th>
+                  <th>{isAr ? "التوثيق" : "Accreditation"}</th>
+                  <th>{isAr ? "الحالة" : "Status"}</th>
+                  <th className="admin-col-actions">
+                    {isAr ? "الإجراءات" : "Actions"}
+                  </th>
                 </tr>
-              ) : (
-                paginatedProfiles.map((p) => {
+              </thead>
+              <tbody>
+                {paginatedProfiles.map((p) => {
                   const roleClass = (p.role || "player").toLowerCase()
-                  const statusClass = (p.status || "active").toLowerCase()
+                  const statusLower = (p.status || "active").toLowerCase()
+                  const dotClass =
+                    statusLower === "active"
+                      ? "is-ok"
+                      : statusLower === "suspended"
+                        ? "is-warn"
+                        : "is-err"
                   const initials = (p.full_name || p.email || "U")
                     .split(" ")
                     .map((w) => w[0])
@@ -202,8 +288,9 @@ export function AdminMembersTab({
                       </td>
 
                       <td className="admin-cell-muted">
-                        {p.city ? `${p.city}, ` : ""}
-                        {p.country || "Egypt"}
+                        {p.city
+                          ? `${p.city}${p.country ? `, ${p.country}` : ""}`
+                          : p.country || (isAr ? "غير محدد" : "Unset")}
                       </td>
 
                       <td>
@@ -225,7 +312,7 @@ export function AdminMembersTab({
                             {p.is_verified
                               ? isAr
                                 ? "موثق"
-                                : "Accredited"
+                                : "Verified"
                               : isAr
                                 ? "غير موثق"
                                 : "Unverified"}
@@ -234,9 +321,12 @@ export function AdminMembersTab({
                       </td>
 
                       <td>
-                        <span className={`admin-status-badge ${statusClass}`}>
-                          <i className="admin-status-dot" aria-hidden="true" />
-                          {(p.status || "active").toUpperCase()}
+                        <span className="admin-status-badge">
+                          <i
+                            className={`admin-sem-dot ${dotClass}`}
+                            aria-hidden="true"
+                          />
+                          <span>{(p.status || "active").toUpperCase()}</span>
                         </span>
                       </td>
 
@@ -271,61 +361,61 @@ export function AdminMembersTab({
                       </td>
                     </tr>
                   )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                })}
+              </tbody>
+            </table>
+          </div>
 
-        <div className="admin-pagination-bar">
-          <span className="admin-pagination-meta">
-            {isAr
-              ? `عرض ${startRow} - ${endRow} من ${filteredCount} عضو`
-              : `Showing ${startRow}–${endRow} of ${filteredCount} members`}
-          </span>
+          <div className="admin-pagination-bar">
+            <span className="admin-pagination-meta admin-num">
+              {isAr
+                ? `عرض ${startRow} - ${endRow} من ${filteredCount} عضو`
+                : `Showing ${startRow}–${endRow} of ${filteredCount} members`}
+            </span>
 
-          <div className="admin-pagination-controls">
-            <button
-              type="button"
-              className="admin-page-btn"
-              disabled={currentPage === 1}
-              onClick={() => onPageChange(Math.max(1, currentPage - 1))}
-            >
-              <AdminIcon
-                name={isAr ? "chevronRight" : "chevronLeft"}
-                size={13}
-              />
-              <span>{isAr ? "السابق" : "Prev"}</span>
-            </button>
-
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
+            <div className="admin-pagination-controls">
               <button
-                key={pg}
                 type="button"
-                className={`admin-page-btn ${currentPage === pg ? "active" : ""}`}
-                onClick={() => onPageChange(pg)}
+                className="admin-page-btn"
+                disabled={currentPage === 1}
+                onClick={() => onPageChange(Math.max(1, currentPage - 1))}
               >
-                {pg}
+                <AdminIcon
+                  name={isAr ? "chevronRight" : "chevronLeft"}
+                  size={13}
+                />
+                <span>{isAr ? "السابق" : "Prev"}</span>
               </button>
-            ))}
 
-            <button
-              type="button"
-              className="admin-page-btn"
-              disabled={currentPage === totalPages}
-              onClick={() =>
-                onPageChange(Math.min(totalPages, currentPage + 1))
-              }
-            >
-              <span>{isAr ? "التالي" : "Next"}</span>
-              <AdminIcon
-                name={isAr ? "chevronLeft" : "chevronRight"}
-                size={13}
-              />
-            </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
+                <button
+                  key={pg}
+                  type="button"
+                  className={`admin-page-btn admin-num ${currentPage === pg ? "active" : ""}`}
+                  onClick={() => onPageChange(pg)}
+                >
+                  {pg}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                className="admin-page-btn"
+                disabled={currentPage === totalPages}
+                onClick={() =>
+                  onPageChange(Math.min(totalPages, currentPage + 1))
+                }
+              >
+                <span>{isAr ? "التالي" : "Next"}</span>
+                <AdminIcon
+                  name={isAr ? "chevronLeft" : "chevronRight"}
+                  size={13}
+                />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

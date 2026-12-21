@@ -1,3 +1,4 @@
+import { useState } from "react"
 import type { SportSchemaRow } from "../../supabase"
 import { AdminIcon } from "../AdminIcons"
 
@@ -6,7 +7,9 @@ interface AdminMetricsTabProps {
   sportSchemas: SportSchemaRow[]
   selectedSportId: string
   activeSportSchema: SportSchemaRow | undefined
+  schemasSource?: "supabase" | "local_fallback"
   onSelectSport: (id: string) => void
+  onToggleSportActive: (id: string) => void
   onOpenAddSport: () => void
   onOpenAddMetric: () => void
   onSaveSchema: () => void
@@ -24,7 +27,9 @@ export function AdminMetricsTab({
   sportSchemas,
   selectedSportId,
   activeSportSchema,
+  schemasSource = "local_fallback",
   onSelectSport,
+  onToggleSportActive,
   onOpenAddSport,
   onOpenAddMetric,
   onSaveSchema,
@@ -33,6 +38,9 @@ export function AdminMetricsTab({
   onThresholdChange,
 }: AdminMetricsTabProps) {
   const isAr = lang === "ar"
+  const [showTechnicalKeys, setShowTechnicalKeys] = useState(false)
+
+  const activeSportsCount = sportSchemas.filter((s) => s.is_active).length
 
   return (
     <div className="admin-tab-pane" data-testid="admin-metrics-tab">
@@ -48,12 +56,47 @@ export function AdminMetricsTab({
           </h2>
           <p>
             {isAr
-              ? "حدّد القيم المرجعية وحدود الأداء وإظهار المؤشرات داخل لوحات اللاعبين والأندية."
-              : "Configure baseline defaults, min/max thresholds, visibility, and spotlight badges across sport dashboards."}
+              ? `${activeSportsCount} من ${sportSchemas.length} رياضات نشطة حالياً. حدّد القيم المرجعية وإظهار المؤشرات داخل اللوحات.`
+              : `${activeSportsCount} of ${sportSchemas.length} sports are active. Configure baseline defaults, min/max thresholds, and visibility across dashboards.`}
           </p>
         </div>
 
         <div className="admin-header-actions-group">
+          <span className="admin-source-tag">
+            <i
+              className={`admin-sem-dot ${
+                schemasSource === "supabase" ? "is-ok" : "is-warn"
+              }`}
+              aria-hidden="true"
+            />
+            <span>
+              {schemasSource === "supabase"
+                ? isAr
+                  ? "متصل بقاعدة البيانات"
+                  : "Live (Supabase)"
+                : isAr
+                  ? "تعديل محلي بالمتصفح"
+                  : "Local Browser Override"}
+            </span>
+          </span>
+          <button
+            type="button"
+            className="admin-secondary-btn"
+            aria-pressed={showTechnicalKeys}
+            onClick={() => setShowTechnicalKeys((prev) => !prev)}
+          >
+            <AdminIcon name={showTechnicalKeys ? "eyeOff" : "eye"} size={14} />
+            <span>
+              {showTechnicalKeys
+                ? isAr
+                  ? "إخفاء المعرّفات التقنية"
+                  : "Hide technical keys"
+                : isAr
+                  ? "إظهار المعرّفات التقنية"
+                  : "Show technical keys"}
+            </span>
+          </button>
+
           <button
             type="button"
             className="admin-secondary-btn"
@@ -74,7 +117,11 @@ export function AdminMetricsTab({
         </div>
       </div>
 
-      <div className="admin-sports-tab-bar" role="tablist" aria-label={isAr ? "الرياضات" : "Sports"}>
+      <div
+        className="admin-sports-tab-bar"
+        role="tablist"
+        aria-label={isAr ? "الرياضات" : "Sports"}
+      >
         {sportSchemas.map((schema) => (
           <button
             key={schema.id}
@@ -84,8 +131,12 @@ export function AdminMetricsTab({
             className={`admin-sport-tab-btn ${selectedSportId === schema.id ? "active" : ""}`}
             onClick={() => onSelectSport(schema.id)}
           >
+            <i
+              className={`admin-sem-dot ${schema.is_active ? "is-ok" : "is-warn"}`}
+              aria-hidden="true"
+            />
             <span>{schema.name}</span>
-            <span className="admin-sport-tab-count">
+            <span className="admin-sport-tab-count admin-num">
               {schema.metrics.length}
             </span>
           </button>
@@ -101,11 +152,32 @@ export function AdminMetricsTab({
                   ? `مؤشرات ${activeSportSchema.name}`
                   : `${activeSportSchema.name} Performance Metrics`}
               </span>
-              <span className="admin-metrics-count-badge">
+              <span className="admin-metrics-count-badge admin-num">
                 {activeSportSchema.metrics.filter((m) => m.isVisible).length} /{" "}
                 {activeSportSchema.metrics.length}{" "}
                 {isAr ? "ظاهر" : "visible"}
               </span>
+              <button
+                type="button"
+                className="admin-sm-btn"
+                onClick={() => onToggleSportActive(activeSportSchema.id)}
+              >
+                <i
+                  className={`admin-sem-dot ${
+                    activeSportSchema.is_active ? "is-ok" : "is-warn"
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>
+                  {activeSportSchema.is_active
+                    ? isAr
+                      ? "نشطة"
+                      : "Active"
+                    : isAr
+                      ? "قريباً"
+                      : "Coming Soon"}
+                </span>
+              </button>
             </h3>
 
             <button
@@ -114,11 +186,7 @@ export function AdminMetricsTab({
               onClick={onOpenAddMetric}
             >
               <AdminIcon name="plus" size={14} />
-              <span>
-                {isAr
-                  ? `إضافة مؤشر لـ ${activeSportSchema.name}`
-                  : `Add metric`}
-              </span>
+              <span>{isAr ? "إضافة مؤشر" : "Add metric"}</span>
             </button>
           </div>
 
@@ -142,7 +210,9 @@ export function AdminMetricsTab({
                     <td>
                       <div className="admin-metric-name-cell">
                         <strong>{metric.label}</strong>
-                        <small dir="ltr">{metric.key}</small>
+                        {showTechnicalKeys && (
+                          <small dir="ltr">{metric.key}</small>
+                        )}
                       </div>
                     </td>
 

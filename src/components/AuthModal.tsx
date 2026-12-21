@@ -21,6 +21,10 @@ import {
   LANDING_PRICING_PLANS,
   type LandingPricingPlan,
 } from "./landing/landingData"
+import {
+  getAdminSiteConfig,
+  subscribeSiteConfig,
+} from "../admin/adminSiteConfig"
 
 export type AuthMode = "Register" | "Sign in"
 export type AuthPayload = {
@@ -180,6 +184,13 @@ export function AuthModal({
   const [notice, setNotice] = useState("")
   const [resetEmail, setResetEmail] = useState("")
   const [resetSentTo, setResetSentTo] = useState<string | null>(null)
+  const [siteConfig, setSiteConfig] = useState(() => getAdminSiteConfig())
+
+  useEffect(() => {
+    return subscribeSiteConfig(() => {
+      setSiteConfig(getAdminSiteConfig())
+    })
+  }, [])
 
   const clubCodes = useMemo(() => getAllClubCodes(), [])
   const scoutCodes = useMemo(() => getAllScoutCodes(), [])
@@ -255,6 +266,14 @@ export function AuthModal({
   const submitEmail = async () => {
     setError("")
     setNotice("")
+    if (mode === "Register" && !siteConfig.registrationsOpen) {
+      setError(
+        isAr
+          ? "التسجيل الجديد متوقف مؤقتاً من قِبل إدارة SCOT. يمكنك تسجيل الدخول بحساب حالي."
+          : "New registrations are currently paused by SCOT Administration. Existing members can still sign in.",
+      )
+      return
+    }
     if (!email.trim() || !password) {
       setError(
         isAr
@@ -646,6 +665,19 @@ export function AuthModal({
             </div>
           )}
         </div>
+
+        {step === "form" && mode === "Register" && !siteConfig.registrationsOpen && (
+          <div
+            className="analysis-error"
+            role="status"
+            data-testid="auth-registrations-paused"
+            style={{ marginBottom: 14 }}
+          >
+            {isAr
+              ? "التسجيل الجديد متوقف مؤقتاً من قِبل إدارة SCOT. يمكنك التبديل إلى تسجيل الدخول بحساب حالي."
+              : "New registrations are currently paused by SCOT Administration. Existing members and admins can still sign in."}
+          </div>
+        )}
 
         {step === "form" && mode === "Register" && activePlan && (
           <div

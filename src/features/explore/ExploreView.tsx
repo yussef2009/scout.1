@@ -1,6 +1,11 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { STORAGE_KEYS } from "../../services/storageKeys"
 import { ACTIVE_SPORT, isSportActive } from "../../config/sports"
+import {
+  FEED_POSTS_EVENT,
+  getAdminSiteConfig,
+  subscribeSiteConfig,
+} from "../../admin/adminSiteConfig"
 import {
   ExploreStreamTabs,
   type StreamTab,
@@ -560,6 +565,28 @@ export function ExploreView({
   const [composerAttachReport, setComposerAttachReport] = useState(false)
   const [composerReportTitle, setComposerReportTitle] = useState("")
   const [composerReportNotes, setComposerReportNotes] = useState("")
+  const [siteConfig, setSiteConfig] = useState(() => getAdminSiteConfig())
+
+  useEffect(() => {
+    const syncConfig = () => setSiteConfig(getAdminSiteConfig())
+    const unsubConfig = subscribeSiteConfig(syncConfig)
+    const syncPosts = () => {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEYS.FEED_POSTS)
+        if (stored) {
+          const parsed = JSON.parse(stored)
+          if (Array.isArray(parsed)) setPosts(parsed as FeedPost[])
+        }
+      } catch {
+        // Ignore parse errors
+      }
+    }
+    window.addEventListener(FEED_POSTS_EVENT, syncPosts)
+    return () => {
+      unsubConfig()
+      window.removeEventListener(FEED_POSTS_EVENT, syncPosts)
+    }
+  }, [])
 
   const streamCounts = {
     all: posts.length,
@@ -628,6 +655,12 @@ export function ExploreView({
 
   const handleCreatePost = () => {
     if (!requireAuthAction()) return
+    if (siteConfig.maintenanceMode || !siteConfig.enableCommunityPosting) {
+      showToast(
+        "Community posting is currently paused by SCOT Administration.",
+      )
+      return
+    }
     if (!newContent.trim()) return
     const mediaUrl = SAMPLE_MEDIA_OPTIONS[selectedMediaIndex]?.url || undefined
     const computedGrade = calculateGrade(newRating)
@@ -717,6 +750,12 @@ export function ExploreView({
 
   const handlePublishFromMediaEditor = (data: MediaEditorPublishData) => {
     if (!requireAuthAction()) return
+    if (siteConfig.maintenanceMode || !siteConfig.enableCommunityPosting) {
+      showToast(
+        "Community posting is currently paused by SCOT Administration.",
+      )
+      return
+    }
     const computedGrade = calculateGrade(data.rating)
     const post: FeedPost = {
       id: `post-${Date.now()}`,

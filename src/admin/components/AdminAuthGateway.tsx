@@ -3,23 +3,26 @@ import type { ProfileRow } from "../../supabase"
 import { AdminIcon } from "../AdminIcons"
 import { SCOT_LOGO_CREST } from "../../logo-data"
 import { ADMIN_I18N } from "../adminI18n"
+import "../admin.css"
 
 interface AdminLoadingProps {
-  themeClass: string
-  currentTheme: string
+  themeClass?: string
+  currentTheme?: string
   lang: "en" | "ar"
 }
 
-export function AdminLoadingView({
-  themeClass,
-  currentTheme,
-  lang,
-}: AdminLoadingProps) {
+function getShellClass(currentTheme?: string): string {
+  return currentTheme === "OLED"
+    ? "admin-auth-guard-shell admin-oled"
+    : "admin-auth-guard-shell"
+}
+
+export function AdminLoadingView({ currentTheme, lang }: AdminLoadingProps) {
   const t = ADMIN_I18N[lang].auth
   return (
     <div
-      className={`admin-auth-guard-shell ${themeClass}`}
-      data-theme={currentTheme.toLowerCase()}
+      className={getShellClass(currentTheme)}
+      data-theme={currentTheme === "OLED" ? "oled" : "obsidian"}
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
       <div className="admin-auth-card admin-auth-loading">
@@ -28,16 +31,18 @@ export function AdminLoadingView({
             <AdminIcon name="shield" size={26} />
           </div>
         </div>
-        <h2>{t.loadingTitle}</h2>
-        <p>{t.loadingDesc}</p>
+        <div className="admin-auth-title-block" style={{ marginBottom: 0 }}>
+          <h2>{t.loadingTitle}</h2>
+          <p>{t.loadingDesc}</p>
+        </div>
       </div>
     </div>
   )
 }
 
 interface AdminUnauthorizedProps {
-  themeClass: string
-  currentTheme: string
+  themeClass?: string
+  currentTheme?: string
   lang: "en" | "ar"
   userEmail?: string
   assignedRole?: string
@@ -47,7 +52,6 @@ interface AdminUnauthorizedProps {
 }
 
 export function AdminUnauthorizedView({
-  themeClass,
   currentTheme,
   lang,
   userEmail,
@@ -59,19 +63,19 @@ export function AdminUnauthorizedView({
   const t = ADMIN_I18N[lang].auth
   return (
     <div
-      className={`admin-auth-guard-shell ${themeClass}`}
-      data-theme={currentTheme.toLowerCase()}
+      className={getShellClass(currentTheme)}
+      data-theme={currentTheme === "OLED" ? "oled" : "obsidian"}
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
       <div className="admin-auth-card restricted-card">
         <div className="admin-auth-crest-wrap">
-          <div className="admin-auth-crest restricted">
+          <div className="admin-auth-crest">
             <AdminIcon name="lock" size={26} />
           </div>
         </div>
 
         <div className="admin-auth-title-block">
-          <span className="admin-auth-kicker alert">{t.restrictedKicker}</span>
+          <span className="admin-auth-kicker">{t.restrictedKicker}</span>
           <h1>{t.restrictedTitle}</h1>
           <p>{t.restrictedDesc}</p>
         </div>
@@ -89,8 +93,8 @@ export function AdminUnauthorizedView({
           </div>
           <div className="admin-id-row">
             <span>{t.rlsPolicy}</span>
-            <strong className="admin-text-danger" dir="ltr">
-              ADMIN_PERMISSIONS_DENIED
+            <strong className="admin-text-gold" dir="ltr">
+              {lang === "ar" ? "صلاحيات غير كافية" : "Access Denied"}
             </strong>
           </div>
         </div>
@@ -131,8 +135,8 @@ export function AdminUnauthorizedView({
 }
 
 interface AdminLoginProps {
-  themeClass: string
-  currentTheme: string
+  themeClass?: string
+  currentTheme?: string
   lang: "en" | "ar"
   email: string
   password: string
@@ -146,7 +150,6 @@ interface AdminLoginProps {
 }
 
 export function AdminLoginView({
-  themeClass,
   currentTheme,
   lang,
   email,
@@ -162,8 +165,8 @@ export function AdminLoginView({
   const t = ADMIN_I18N[lang].auth
   return (
     <div
-      className={`admin-auth-guard-shell ${themeClass}`}
-      data-theme={currentTheme.toLowerCase()}
+      className={getShellClass(currentTheme)}
+      data-theme={currentTheme === "OLED" ? "oled" : "obsidian"}
       dir={lang === "ar" ? "rtl" : "ltr"}
     >
       <div className="admin-auth-card" data-testid="admin-auth-gateway">

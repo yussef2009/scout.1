@@ -1,6 +1,10 @@
-import { useRef, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Icon } from "../App"
 import { STORAGE_KEYS } from "../services/storageKeys"
+import {
+  SUPPORT_UPDATED_EVENT,
+  notifySupportInboxUpdated,
+} from "../admin/adminSiteConfig"
 
 export interface SupportFeedbackPageProps {
   lang: "en" | "ar"
@@ -26,6 +30,8 @@ interface SupportTicket {
   submittedBy: string
   status: "Open" | "Reviewed"
   createdAt: string
+  adminReply?: string
+  repliedAt?: string
 }
 
 const CATEGORIES: Array<{ value: SupportCategory; labelAr: string }> = [
@@ -110,6 +116,11 @@ export function SupportFeedbackPage({
   const [tickets, setTickets] = useState<SupportTicket[]>(() =>
     loadStoredTickets()
   )
+  useEffect(() => {
+    const refresh = () => setTickets(loadStoredTickets())
+    window.addEventListener(SUPPORT_UPDATED_EVENT, refresh)
+    return () => window.removeEventListener(SUPPORT_UPDATED_EVENT, refresh)
+  }, [])
   const subjectRef = useRef<HTMLInputElement>(null)
   const messageRef = useRef<HTMLTextAreaElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
@@ -187,6 +198,7 @@ export function SupportFeedbackPage({
     const updatedTickets = [newTicket, ...tickets].slice(0, 25)
     setTickets(updatedTickets)
     saveStoredTickets(updatedTickets)
+    notifySupportInboxUpdated()
 
     setSubject("")
     setMessage("")
@@ -213,6 +225,7 @@ export function SupportFeedbackPage({
     )
     setTickets(updated)
     saveStoredTickets(updated)
+    notifySupportInboxUpdated()
   }
 
   return (
@@ -408,6 +421,23 @@ export function SupportFeedbackPage({
                     </div>
                     <h3>{ticket.subject}</h3>
                     <p>{ticket.message}</p>
+                    {ticket.adminReply && (
+                      <div
+                        className="scot-ticket-admin-reply"
+                        style={{
+                          marginTop: 10,
+                          padding: "10px 12px",
+                          borderRadius: 8,
+                          border: "1px solid rgba(212, 175, 55, 0.3)",
+                          background: "rgba(212, 175, 55, 0.08)",
+                        }}
+                      >
+                        <strong style={{ display: "block", fontSize: 12, color: "var(--gold-bright, #ffd700)", marginBottom: 4 }}>
+                          {isArabic ? "رد إدارة SCOT" : "SCOT Admin Reply"}
+                        </strong>
+                        <p style={{ margin: 0 }}>{ticket.adminReply}</p>
+                      </div>
+                    )}
                     {isAdminLoggedIn && (
                       <div className="scot-ticket-actions">
                         <button

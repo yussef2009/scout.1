@@ -31,6 +31,8 @@ export interface SpecialCodeEntry {
   issuedAt: string
   status: "active" | "revoked"
   registrationId?: string
+  expiresAt?: string
+  expiryPreset?: "30d" | "90d" | "365d" | "never"
 }
 
 const STORAGE_KEY_REGISTRATIONS = "scot_admin_registrations"
@@ -125,7 +127,10 @@ export function saveAdminRegistrations(regs: AdminRegistration[]): void {
   } catch {}
 }
 
-export async function syncRegistrationsFromSupabase(): Promise<AdminRegistration[]> {
+export async function syncRegistrationsWithSource(): Promise<{
+  registrations: AdminRegistration[]
+  source: "supabase" | "local_fallback"
+}> {
   try {
     const { data, error } = await supabase
       .from("verification_requests")
@@ -133,16 +138,26 @@ export async function syncRegistrationsFromSupabase(): Promise<AdminRegistration
       .order("created_at", { ascending: false })
 
     if (error || !data || data.length === 0) {
-      return getAdminRegistrations()
+      return { registrations: getAdminRegistrations(), source: "local_fallback" }
     }
 
     const localList = getAdminRegistrations()
     const converted: AdminRegistration[] = data.map((row: any) => {
       const p = row.profiles || {}
-      const timeStr = row.created_at ? new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "Recently"
+      const timeStr = row.created_at
+        ? new Date(row.created_at).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        : "Recently"
       return {
         id: row.id,
-        role: (row.role === "Club" || row.role === "Scout") ? row.role : (row.role?.toLowerCase() === "club" ? "Club" : "Scout"),
+        role:
+          row.role === "Club" || row.role === "Scout"
+            ? row.role
+            : row.role?.toLowerCase() === "club"
+              ? "Club"
+              : "Scout",
         name: row.organization_name || p.full_name || "Applicant Organization",
         email: p.email || "No email",
         country: p.country || "Egypt",
@@ -152,7 +167,12 @@ export async function syncRegistrationsFromSupabase(): Promise<AdminRegistration
         phone: row.phone || p.phone || undefined,
         benchmark: row.notes || undefined,
         submittedAt: timeStr,
-        status: row.status === "approved" ? "verified" : row.status === "rejected" ? "rejected" : "pending",
+        status:
+          row.status === "approved"
+            ? "verified"
+            : row.status === "rejected"
+              ? "rejected"
+              : "pending",
         notes: row.admin_feedback || undefined,
         profileId: row.profile_id,
         documentType: row.document_type || "Accreditation Badge & License",
@@ -164,17 +184,26 @@ export async function syncRegistrationsFromSupabase(): Promise<AdminRegistration
     // Merge supabase items with local fallback items (prevent duplicate by id or email)
     const merged = [...converted]
     for (const local of localList) {
-      if (!merged.some(m => m.id === local.id || (m.email && m.email === local.email))) {
+      if (
+        !merged.some(
+          (m) => m.id === local.id || (m.email && m.email === local.email),
+        )
+      ) {
         merged.push(local)
       }
     }
 
     saveAdminRegistrations(merged)
-    return merged
+    return { registrations: merged, source: "supabase" }
   } catch (err) {
     console.warn("syncRegistrationsFromSupabase fallback to local:", err)
-    return getAdminRegistrations()
+    return { registrations: getAdminRegistrations(), source: "local_fallback" }
   }
+}
+
+export async function syncRegistrationsFromSupabase(): Promise<AdminRegistration[]> {
+  const { registrations } = await syncRegistrationsWithSource()
+  return registrations
 }
 
 export function submitClubOrScoutRegistration(app: Omit<AdminRegistration, "id" | "submittedAt" | "status">): AdminRegistration {
@@ -416,12 +445,24 @@ export function revokeSpecialCode(code: string): void {
   } catch {}
 }
 
+function isCodeExpired(entry: SpecialCodeEntry): boolean {
+  if (!entry.expiresAt) return false
+  const parsed = Date.parse(entry.expiresAt)
+  if (!Number.isFinite(parsed)) return false
+  // Treat date-only YYYY-MM-DD strings as valid through end of that UTC day
+  const expiryEnd = /^\d{4}-\d{2}-\d{2}$/.test(entry.expiresAt.trim())
+    ? parsed + 86399999
+    : parsed
+  return expiryEnd < Date.now()
+}
+
 export function isValidClubCode(code: string): boolean {
   const clean = code.trim().toUpperCase()
   if (!clean) return false
   const specialCodes = getSpecialCodes()
   const matching = specialCodes.find((c) => c.code.toUpperCase() === clean)
   if (matching) {
+    if (isCodeExpired(matching)) return false
     return matching.role === "Club" && matching.status === "active"
   }
   return BASE_CLUB_CODES.includes(clean)
@@ -433,6 +474,7 @@ export function isValidScoutCode(code: string): boolean {
   const specialCodes = getSpecialCodes()
   const matching = specialCodes.find((c) => c.code.toUpperCase() === clean)
   if (matching) {
+    if (isCodeExpired(matching)) return false
     return matching.role === "Scout" && matching.status === "active"
   }
   return BASE_SCOUT_CODES.includes(clean)
