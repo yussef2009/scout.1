@@ -296,7 +296,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
               fontSize: "18px",
               fontWeight: 800,
               color: isCleanWhite
-                ? "#0f172a"
+                ? "#0B0B0C"
                 : isNanoBanana
                   ? "#FFE100"
                   : "#ffffff",
@@ -482,7 +482,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                 <rect x="195" y="85" width="610" height="450" />
                 <rect x="210" y="100" width="580" height="420" />
                 <circle cx="180" cy="70" r="16" fill="#ef4444" stroke="#FFE100" />
-                <circle cx="820" cy="550" r="16" fill="#3b82f6" stroke="#FFE100" />
+                <circle cx="820" cy="550" r="16" fill="#d4af37" stroke="#f5dd90" />
                 <circle cx="820" cy="70" r="14" fill="#64748b" />
                 <circle cx="180" cy="550" r="14" fill="#64748b" />
                 <circle cx="500" cy="310" r="130" fill="url(#heat-gold)" />
@@ -518,7 +518,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                 <polygon points="500,530 620,410 500,290 380,410" stroke="#FFE100" strokeWidth="3" />
                 <path d="M 220 180 Q 500 70 780 180" stroke="rgba(255,225,0,0.2)" strokeWidth="2" />
                 <g transform="translate(730, 260)">
-                  <rect width="160" height="180" fill="#111827" stroke="#FFE100" strokeWidth="2" />
+                  <rect width="160" height="180" fill="#0F0F10" stroke="#d4af37" strokeWidth="2" />
                   <line x1="53" y1="0" x2="53" y2="180" stroke="rgba(255,225,0,0.4)" />
                   <line x1="106" y1="0" x2="106" y2="180" stroke="rgba(255,225,0,0.4)" />
                   <line x1="0" y1="60" x2="160" y2="60" stroke="rgba(255,225,0,0.4)" />
@@ -538,7 +538,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
               <g stroke="rgba(255, 225, 0, 0.3)" strokeWidth="3" fill="none">
                 <rect x="140" y="110" width="720" height="400" rx="200" stroke="#334155" strokeWidth="12" />
                 <rect x="110" y="80" width="780" height="460" rx="230" stroke="#ef4444" strokeWidth="3" />
-                <rect x="80" y="50" width="840" height="520" rx="260" stroke="#38bdf8" strokeWidth="2" strokeDasharray="8 6" />
+                <rect x="80" y="50" width="840" height="520" rx="260" stroke="#dfb84b" strokeWidth="2" strokeDasharray="8 6" />
                 <path d="M 200 460 Q 500 500 800 460" stroke="#FFE100" strokeWidth="6" fill="none" />
                 <circle cx="800" cy="460" r="9" fill="#FFE100" stroke="#000" strokeWidth="2" />
                 <text x="500" y="310" textAnchor="middle" fill="#FFE100" fontSize="14" fontWeight="bold" fontFamily="monospace">
@@ -618,7 +618,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                   : isCleanWhite
                     ? "#64748b"
                     : isNavy
-                      ? "#38bdf8"
+                      ? "#dfb84b"
                       : "rgba(255,255,255,0.6)",
                 fontWeight: 700,
                 fontFamily: "monospace",
@@ -633,8 +633,8 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                 color: isNanoBanana
                   ? "#ffffff"
                   : isCleanWhite
-                    ? "#059669"
-                    : "#10b981",
+                    ? "#b88f24"
+                    : "#d4af37",
                 marginTop: "4px",
               }}
             >
@@ -682,7 +682,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                   : isCleanWhite
                     ? "#64748b"
                     : isNavy
-                      ? "#38bdf8"
+                      ? "#dfb84b"
                       : "rgba(255,255,255,0.6)",
                 fontWeight: 700,
                 fontFamily: "monospace",
@@ -697,7 +697,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                 color: isNanoBanana
                   ? "#ffffff"
                   : isCleanWhite
-                    ? "#0284c7"
+                    ? "#d4af37"
                     : "#f3e5ab",
                 marginTop: "4px",
               }}
@@ -746,7 +746,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                   : isCleanWhite
                     ? "#64748b"
                     : isNavy
-                      ? "#38bdf8"
+                      ? "#dfb84b"
                       : "rgba(255,255,255,0.6)",
                 fontWeight: 700,
                 fontFamily: "monospace",
@@ -761,7 +761,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                 color: isNanoBanana
                   ? "#ffffff"
                   : isCleanWhite
-                    ? "#6366f1"
+                    ? "#b88f24"
                     : "#d4af37",
                 marginTop: "4px",
               }}
@@ -810,7 +810,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                   : isCleanWhite
                     ? "#b45309"
                     : isNavy
-                      ? "#38bdf8"
+                      ? "#dfb84b"
                       : "#FFE100",
                 fontWeight: 700,
                 fontFamily: "monospace",
@@ -823,7 +823,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                 fontSize: "16px",
                 fontWeight: 800,
                 color: isCleanWhite
-                  ? "#0f172a"
+                  ? "#0B0B0C"
                   : "#ffffff",
                 marginTop: "6px",
                 lineHeight: "1.3",

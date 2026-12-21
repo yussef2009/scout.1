@@ -280,7 +280,7 @@ export function HomeHero({
                     className="scot-pillar-svg"
                     aria-hidden="true"
                   >
-                    <rect x="8" y="8" width="304" height="140" rx="10" fill="#101521" stroke="rgba(223,184,75,0.22)" />
+                    <rect x="8" y="8" width="304" height="140" rx="10" fill="#0B0B0C" stroke="rgba(212,175,55,0.22)" />
                     <line x1="160" y1="8" x2="160" y2="148" stroke="rgba(242,215,133,0.6)" strokeWidth="1.5" strokeDasharray="4 3" />
                     <line x1="88" y1="8" x2="88" y2="148" stroke="rgba(255,255,255,0.16)" />
                     <line x1="232" y1="8" x2="232" y2="148" stroke="rgba(255,255,255,0.16)" />
@@ -374,8 +374,8 @@ export function HomeHero({
                           className={`scot-filmstrip-frame${stage.active ? " is-active" : ""}`}
                         >
                           <svg viewBox="0 0 80 58" aria-hidden="true">
-                            <rect width="80" height="58" fill="#0F172A" />
-                            <rect x="0" y="34" width="80" height="24" fill="#9A4926" opacity="0.78" />
+                            <rect width="80" height="58" fill="#0A0A0B" />
+                            <rect x="0" y="34" width="80" height="24" fill="#35231B" opacity="0.82" />
                             <line x1="0" y1="22" x2="80" y2="22" stroke="rgba(255,255,255,0.28)" strokeWidth="1" strokeDasharray="3 2" />
                             <path d={stage.arc} fill="none" stroke="#F2D785" strokeWidth="1.8" strokeDasharray="2.5 2.5" />
                             <circle cx={stage.active ? 36 : 44} cy={stage.active ? 22 : 30} r="4" fill="#F2D785" />

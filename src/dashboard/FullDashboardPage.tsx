@@ -6,6 +6,7 @@ import {
   type DirectoryProfile,
 } from "../App"
 import { LandingIcon } from "../components/landing/LandingIcons"
+import { SCOT_LOGO_CREST } from "../logo-data"
 import { ACTIVE_SPORT, isSportActive } from "../config/sports"
 import { VOLLEYBALL_ATHLETES, computeTierDistribution } from "../config/athletes"
 
@@ -149,6 +150,7 @@ interface FullDashboardPageProps {
   onBackToOverview: () => void
   onOpenSearch: () => void
   onOpenSettings?: () => void
+  onNavigate?: (view: string) => void
 }
 
 function parseLeadingNumber(raw: string): number {
@@ -256,8 +258,10 @@ export default function FullDashboardPage({
   onSelectProfile,
   onBackToOverview,
   onOpenSearch,
+  onNavigate,
 }: FullDashboardPageProps) {
   const isAr = lang === "ar"
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [selectedSport, setSelectedSport] = useState<string>(() =>
     isSportActive(sport) ? sport : ACTIVE_SPORT,
   )
@@ -481,6 +485,56 @@ export default function FullDashboardPage({
 
   return (
     <div className={`full-dashboard-shell scot-athlete-v2-shell ${themeClass}`} dir={isAr ? "rtl" : "ltr"}>
+      {/* Mockup-Matched Top Navigation Bar (9f4be794) */}
+      <nav className="scot-ath-shell-nav" aria-label={isAr ? "تنقل اللاعبين" : "Athletes workspace navigation"}>
+        <div className="scot-ath-shell-left">
+          <button
+            type="button"
+            className="scot-ath-shell-brand"
+            onClick={() => (onNavigate ? onNavigate("Home") : onBackToOverview())}
+            aria-label={isAr ? "SCOT – الرئيسية" : "SCOT – Home"}
+          >
+            <span className="logo-mark" aria-hidden="true">
+              <img src={SCOT_LOGO_CREST} alt="SCOT Crest" className="logo-crest-img" />
+            </span>
+            <span className="scot-ath-shell-wordmark" dir="ltr">
+              <strong>SCOT</strong>
+              <small>ATHLETIC PERFORMANCE INTELLIGENCE</small>
+            </span>
+          </button>
+
+          <div className={`scot-ath-shell-links${mobileNavOpen ? " is-open" : ""}`}>
+            <button type="button" onClick={onBackToOverview}>
+              {isAr ? "لوحة التحكم" : "Dashboard"}
+            </button>
+            <button type="button" className="is-active" aria-current="page">
+              {isAr ? "اللاعبون" : "Athletes"}
+            </button>
+            <button type="button" onClick={() => onNavigate?.("Explore")}>
+              {isAr ? "استكشاف" : "Explore"}
+            </button>
+            <button type="button" onClick={() => onNavigate?.("PerformanceReport")}>
+              {isAr ? "التقارير" : "Reports"}
+            </button>
+            <button type="button" onClick={() => onNavigate?.("Profile")}>
+              {isAr ? "الملف الرياضي" : "Profile"}
+            </button>
+          </div>
+        </div>
+
+        <div className="scot-ath-shell-right">
+          <button
+            type="button"
+            className="scot-mobile-drawer-btn"
+            onClick={() => setMobileNavOpen((prev) => !prev)}
+            aria-label={isAr ? "قائمة التنقل" : "Toggle navigation menu"}
+            aria-expanded={mobileNavOpen}
+          >
+            <LandingIcon name={mobileNavOpen ? "close" : "menu"} size={18} />
+          </button>
+        </div>
+      </nav>
+
       {/* Sleek Top Breadcrumb & Filter Bar (Mockup 9f4be794) */}
       <header className="scot-athlete-topbar">
         <div className="scot-athlete-crumb-row">

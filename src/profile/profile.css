@@ -7,12 +7,12 @@
 .scot-prof-shell {
   display: grid;
   grid-template-columns: 236px minmax(0, 1fr);
-  min-height: calc(100vh - 72px);
+  min-height: 100vh;
   width: 100%;
   background:
     radial-gradient(ellipse 65% 42% at 72% 4%, rgba(212, 175, 55, 0.085), transparent 62%),
     radial-gradient(ellipse 40% 30% at 15% 2%, rgba(212, 175, 55, 0.045), transparent 60%),
-    #08080a;
+    #060607;
   color: #f4f4f5;
   position: relative;
 }
@@ -24,7 +24,7 @@
   gap: 14px;
   padding: 20px 14px 18px;
   border-inline-end: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(11, 11, 14, 0.94);
+  background: #0A0A0B;
 }
 
 .scot-prof-sidebar-brand {
@@ -335,7 +335,7 @@
   border: 1px solid rgba(212, 175, 55, 0.18);
   background:
     radial-gradient(ellipse 52% 95% at 78% 12%, rgba(212, 175, 55, 0.12), transparent 64%),
-    linear-gradient(145deg, rgba(20, 20, 25, 0.96) 0%, rgba(11, 12, 15, 0.98) 100%);
+    linear-gradient(145deg, #111112 0%, #09090A 100%);
   box-shadow: 0 18px 46px -22px rgba(0, 0, 0, 0.85);
 }
 
@@ -375,7 +375,7 @@
   height: 100%;
   border-radius: 50%;
   overflow: hidden;
-  background: radial-gradient(circle at 35% 28%, #2a2518, #0f1014);
+  background: radial-gradient(circle at 35% 28%, #2a2518, #0D0D0E);
   display: grid;
   place-items: center;
   border: 2px solid #0b0b0e;
@@ -741,7 +741,7 @@
   padding: 18px 20px;
   border-radius: 15px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  background: linear-gradient(160deg, rgba(20, 21, 26, 0.94) 0%, rgba(13, 14, 17, 0.98) 100%);
+  background: linear-gradient(160deg, #101011 0%, #0B0B0C 100%);
   display: flex;
   align-items: flex-start;
   gap: 14px;
@@ -917,7 +917,7 @@
   padding: 20px;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  background: linear-gradient(165deg, rgba(19, 20, 25, 0.96) 0%, rgba(12, 13, 16, 0.98) 100%);
+  background: linear-gradient(165deg, #101011 0%, #0A0A0B 100%);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1587,7 +1587,7 @@
   padding: 24px;
   border-radius: 18px;
   border: 1px solid rgba(212, 175, 55, 0.4);
-  background: linear-gradient(160deg, #16161b 0%, #0d0d10 100%);
+  background: linear-gradient(160deg, #121213 0%, #0B0B0C 100%);
   box-shadow: 0 28px 90px rgba(0, 0, 0, 0.82);
   display: flex;
   flex-direction: column;

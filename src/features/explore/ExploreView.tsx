@@ -903,7 +903,7 @@ export function ExploreView({
           <div className="explore-header-meta min-w-0">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span
-                className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981] inline-block shrink-0"
+                className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#d4af37] inline-block shrink-0"
                 aria-hidden="true"
               />
               <span className="section-kicker !m-0">

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { LandingIcon, type LandingIconName } from "../components/landing/LandingIcons"
 
 export interface PlansPageProps {
@@ -7,6 +7,8 @@ export interface PlansPageProps {
   onSelectPlan?: (planId: string) => void
   lang?: "en" | "ar"
   backLabel?: string
+  authenticated?: boolean
+  onRequireAuth?: () => void
 }
 
 interface PlanDefinition {
@@ -32,14 +34,34 @@ export function PlansPage({
   onSelectPlan,
   lang = "en",
   backLabel,
+  authenticated = true,
+  onRequireAuth,
 }: PlansPageProps) {
   const isAr = lang === "ar"
   const [currency, setCurrency] = useState<"EGP" | "USD">("EGP")
   const [cycle, setCycle] = useState<"monthly" | "annual">("monthly")
   const [activePlan, setActivePlan] = useState(currentPlan)
   const [fawryModal, setFawryModal] = useState<{ code: string; plan: string; amount: number } | null>(null)
+  const [checkoutModal, setCheckoutModal] = useState<{ plan: PlanDefinition; amount: number } | null>(null)
+  const [authError, setAuthError] = useState("")
   const [successToast, setSuccessToast] = useState("")
   const [openFaqIndex, setOpenFaqIndex] = useState<number>(0)
+
+  useEffect(() => {
+    setActivePlan(currentPlan)
+  }, [currentPlan])
+
+  useEffect(() => {
+    if (!fawryModal && !checkoutModal) return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setFawryModal(null)
+        setCheckoutModal(null)
+      }
+    }
+    document.addEventListener("keydown", handleKey)
+    return () => document.removeEventListener("keydown", handleKey)
+  }, [fawryModal, checkoutModal])
 
   const plans: PlanDefinition[] = [
     {
@@ -72,7 +94,7 @@ export function PlansPage({
       taglineEn: "For serious players, trainers & coaches",
       taglineAr: "للمدربين الخصوصيين ومحللي الأداء ومستكشفي المواهب",
       priceEgp: { monthly: 499, annual: 4990 },
-      priceUsd: { monthly: 15, annual: 149 },
+      priceUsd: { monthly: 15, annual: 144 },
       badgeEn: "MOST POPULAR",
       badgeAr: "الأكثر طلباً",
       footnoteEn: "No hidden fees • Cancel anytime",
@@ -96,7 +118,7 @@ export function PlansPage({
       taglineEn: "Tailored for teams, clubs & academies",
       taglineAr: "مصمم لأكاديميات الكرة الطائرة والأندية التنافسية",
       priceEgp: { monthly: 1999, annual: 19990 },
-      priceUsd: { monthly: 49, annual: 490 },
+      priceUsd: { monthly: 49, annual: 470 },
       badgeEn: "ACADEMY",
       badgeAr: "للأكاديميات",
       footnoteEn: "For clubs & academies",
@@ -120,7 +142,7 @@ export function PlansPage({
       taglineEn: "Complete infrastructure for premier clubs & national federations",
       taglineAr: "بنية تحتية متكاملة لأندية الدوري الممتاز والاتحادات الرياضية",
       priceEgp: { monthly: 6999, annual: 69990 },
-      priceUsd: { monthly: 199, annual: 1990 },
+      priceUsd: { monthly: 199, annual: 1910 },
       badgeEn: "Premier League Tier",
       badgeAr: "للأندية الكبرى",
       footnoteEn: "Custom federation SLA",
@@ -230,6 +252,24 @@ export function PlansPage({
   ]
 
   const handleSelect = (plan: PlanDefinition) => {
+    setAuthError("")
+    if (!authenticated) {
+      setAuthError(
+        isAr
+          ? "يرجى تسجيل الدخول أولاً لاختيار الباقة أو ترقيتها."
+          : "Please sign in first to select or upgrade a plan.",
+      )
+      onRequireAuth?.()
+      return
+    }
+
+    const priceObj = currency === "EGP" ? plan.priceEgp : plan.priceUsd
+    const amount = cycle === "annual" ? priceObj.annual : priceObj.monthly
+    if (amount > 0) {
+      setCheckoutModal({ plan, amount })
+      return
+    }
+
     setActivePlan(plan.id)
     if (onSelectPlan) onSelectPlan(plan.id)
 
@@ -238,10 +278,20 @@ export function PlansPage({
         ? `تم تحديث الباقة بنجاح إلى: ${plan.titleAr}`
         : `Subscription successfully updated to: ${plan.titleEn}`,
     )
-    setTimeout(() => setSuccessToast(""), 3500)
+    setTimeout(() => setSuccessToast(""), 4000)
   }
 
   const handleFawryCheckout = (plan: PlanDefinition) => {
+    setAuthError("")
+    if (!authenticated) {
+      setAuthError(
+        isAr
+          ? "يرجى تسجيل الدخول أولاً لإنشاء كود فوري كاش."
+          : "Please sign in first to generate a Fawry payment reference.",
+      )
+      onRequireAuth?.()
+      return
+    }
     const code = Math.floor(1000000000 + Math.random() * 9000000000).toString()
     setFawryModal({
       code,
@@ -324,7 +374,7 @@ export function PlansPage({
               aria-pressed={cycle === "annual"}
               onClick={() => setCycle("annual")}
             >
-              {isAr ? "سنوي" : "Yearly"}
+              {isAr ? "سنوي" : "Annual"}
             </button>
             <span className="scot-plans-save-badge">
               {isAr ? "وفّر 20%" : "Save 20%"}
@@ -361,6 +411,13 @@ export function PlansPage({
               : "Billed monthly in Egyptian Pounds (EGP) or USD. Switch anytime."}
         </p>
       </header>
+
+      {authError && (
+        <div className="scot-plans-toast is-alert" role="alert">
+          <LandingIcon name="shield" size={16} />
+          <span>{authError}</span>
+        </div>
+      )}
 
       {successToast && (
         <div className="scot-plans-toast" role="status">
@@ -774,6 +831,71 @@ export function PlansPage({
         </div>
       </section>
 
+      {/* Checkout Confirmation Modal (paid plans require verification) */}
+      {checkoutModal && (
+        <div
+          className="scot-fawry-backdrop"
+          onClick={() => setCheckoutModal(null)}
+        >
+          <div
+            className="scot-fawry-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={isAr ? "تأكيد طلب الاشتراك" : "Checkout confirmation"}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="scot-modal-x-btn"
+              aria-label={isAr ? "إغلاق نافذة التأكيد" : "Close checkout dialog"}
+              onClick={() => setCheckoutModal(null)}
+            >
+              <LandingIcon name="close" size={16} />
+            </button>
+            <span className="scot-fawry-icon" aria-hidden="true">
+              <LandingIcon name="bolt" size={24} />
+            </span>
+            <h3>
+              {isAr ? "تأكيد طلب الاشتراك" : "Confirm Plan Request"}
+            </h3>
+            <p className="scot-fawry-sub">
+              {isAr
+                ? `${checkoutModal.plan.titleAr} — ${checkoutModal.amount.toLocaleString()} ${sym} / ${cycle === "annual" ? "سنة" : "شهر"}`
+                : `${checkoutModal.plan.titleEn} — ${checkoutModal.amount.toLocaleString()} ${sym} / ${cycle === "annual" ? "yr" : "mo"}`}
+            </p>
+            <p className="scot-fawry-instructions">
+              {isAr
+                ? "لن يتم تفعيل الباقة المدفوعة تلقائياً إلا بعد تأكيد التحقق من الدفع."
+                : "Paid plans are not activated until payment verification is confirmed by our billing team."}
+            </p>
+            <div className="scot-fawry-actions">
+              <button
+                type="button"
+                className="scot-plan-btn-outline"
+                onClick={() => setCheckoutModal(null)}
+              >
+                {isAr ? "إلغاء" : "Cancel"}
+              </button>
+              <button
+                type="button"
+                className="scot-btn-gold-pill scot-plan-btn-gold"
+                onClick={() => {
+                  const chosen = isAr ? checkoutModal.plan.titleAr : checkoutModal.plan.titleEn
+                  setCheckoutModal(null)
+                  setSuccessToast(
+                    isAr
+                      ? `تم إرسال طلب ${chosen}. مطلوب التحقق من الدفع قبل التفعيل.`
+                      : `Payment verification required before activating ${chosen}. Request logged.`,
+                  )
+                }}
+              >
+                {isAr ? "إرسال طلب الدفع" : "Submit Payment Request"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Fawry Cash Code Modal */}
       {fawryModal && (
         <div
@@ -787,6 +909,14 @@ export function PlansPage({
             aria-label={isAr ? "كود فوري كاش" : "Fawry payment reference"}
             onClick={(e) => e.stopPropagation()}
           >
+            <button
+              type="button"
+              className="scot-modal-x-btn"
+              aria-label={isAr ? "إغلاق نافذة فوري" : "Close Fawry dialog"}
+              onClick={() => setFawryModal(null)}
+            >
+              <LandingIcon name="close" size={16} />
+            </button>
             <span className="scot-fawry-icon" aria-hidden="true">
               <LandingIcon name="shield" size={24} />
             </span>
@@ -822,12 +952,16 @@ export function PlansPage({
                 type="button"
                 className="scot-btn-gold-pill scot-plan-btn-gold"
                 onClick={() => {
-                  setActivePlan(fawryModal.plan)
-                  if (onSelectPlan) onSelectPlan(fawryModal.plan)
+                  const chosen = fawryModal.plan
                   setFawryModal(null)
+                  setSuccessToast(
+                    isAr
+                      ? `تم حفظ كود فوري لباقة ${chosen}. تظل الباقة معلّقة حتى التحقق من الدفع.`
+                      : `Fawry reference saved for ${chosen}. Plan remains pending until payment verification is confirmed.`,
+                  )
                 }}
               >
-                {isAr ? "تم، تفعيل الباقة والعودة" : "Done, Activate & Return"}
+                {isAr ? "تم حفظ الكود المرجعي" : "I Saved the Reference Code"}
               </button>
             </div>
           </div>

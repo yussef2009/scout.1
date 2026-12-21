@@ -68,6 +68,7 @@ export function AnalyzeDashboardView({
   const isAr = lang === "ar"
   const [subMode, setSubMode] = useState<"analyze" | "overview">("analyze")
   const [teamMenuOpen, setTeamMenuOpen] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [trackingOn, setTrackingOn] = useState(true)
   const [ballTrailOn, setBallTrailOn] = useState(true)
@@ -173,9 +174,16 @@ export function AnalyzeDashboardView({
   )
 
   return (
-    <div className="scot-az-shell" dir={isAr ? "rtl" : "ltr"}>
+    <div className={`scot-az-shell${mobileNavOpen ? " is-mobile-nav-open" : ""}`} dir={isAr ? "rtl" : "ltr"}>
+      {mobileNavOpen && (
+        <div
+          className="scot-drawer-backdrop"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
       {/* LEFT NARROW SIDEBAR (Mockup ef312b6c) */}
-      <aside className="scot-az-sidebar" aria-label={isAr ? "تنقل لوحة التحليل" : "Analyze workspace sidebar"}>
+      <aside className={`scot-az-sidebar${mobileNavOpen ? " is-open" : ""}`} aria-label={isAr ? "تنقل لوحة التحليل" : "Analyze workspace sidebar"}>
         <button
           type="button"
           className="scot-az-brand"
@@ -186,9 +194,7 @@ export function AnalyzeDashboardView({
             <img src={SCOT_LOGO_CREST} alt="SCOT Crest" className="logo-crest-img" />
           </span>
           <span className="scot-az-brand-text" dir="ltr">
-            <strong>
-              SC<span>O</span>T
-            </strong>
+            <strong>SCOT</strong>
             <small>ATHLETIC PERFORMANCE INTELLIGENCE</small>
           </span>
         </button>
@@ -255,7 +261,10 @@ export function AnalyzeDashboardView({
           <button
             type="button"
             className="scot-az-nav-item"
-            onClick={() => onNavigate("FullDashboard")}
+            onClick={() => {
+              setMobileNavOpen(false)
+              onNavigate("FullDashboard")
+            }}
           >
             <LandingIcon name="user" size={16} />
             <span>{isAr ? "اللاعبون" : "Players"}</span>
@@ -264,18 +273,35 @@ export function AnalyzeDashboardView({
           <button
             type="button"
             className="scot-az-nav-item"
-            onClick={() => onNavigate("Explore")}
+            onClick={() => {
+              setMobileNavOpen(false)
+              onNavigate("Explore")
+            }}
           >
             <LandingIcon name="users" size={16} />
-            <span>{isAr ? "التشكيل" : "Lineup"}</span>
+            <span>{isAr ? "استكشاف" : "Explore"}</span>
           </button>
           <button
             type="button"
             className="scot-az-nav-item"
-            onClick={onOpenPerformanceReport}
+            onClick={() => {
+              setMobileNavOpen(false)
+              onOpenPerformanceReport()
+            }}
           >
             <LandingIcon name="dossier" size={16} />
             <span>{isAr ? "التقارير" : "Reports"}</span>
+          </button>
+          <button
+            type="button"
+            className="scot-az-nav-item"
+            onClick={() => {
+              setMobileNavOpen(false)
+              onNavigate("Profile")
+            }}
+          >
+            <LandingIcon name="award" size={16} />
+            <span>{isAr ? "الملف الرياضي" : "Profile"}</span>
           </button>
         </nav>
 
@@ -336,6 +362,16 @@ export function AnalyzeDashboardView({
         {/* Top Bar Header */}
         <header className="scot-az-header">
           <div className="scot-az-header-left">
+            <button
+              type="button"
+              className="scot-mobile-drawer-btn"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-label={isAr ? "افتح قائمة التحليل" : "Open workspace menu"}
+              aria-expanded={mobileNavOpen}
+            >
+              <LandingIcon name={mobileNavOpen ? "close" : "menu"} size={18} />
+            </button>
+            <div className="scot-az-title-block">
             <span className="scot-az-breadcrumb">
               <span className="gold">
                 {subMode === "analyze"
@@ -358,6 +394,7 @@ export function AnalyzeDashboardView({
                   ? `${sport} • معاينة تجريبية • الشوط 3 — النقطة 14`
                   : `${sport} • Sample Match • Set 3 — Rally 14`}
             </p>
+            </div>
           </div>
 
           <div className="scot-az-header-actions">
@@ -570,19 +607,19 @@ export function AnalyzeDashboardView({
                     >
                       <defs>
                         <linearGradient id="azArenaTop" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#070B14" />
-                          <stop offset="100%" stopColor="#12213B" />
+                          <stop offset="0%" stopColor="#040405" />
+                          <stop offset="100%" stopColor="#0A0A0B" />
                         </linearGradient>
                         <linearGradient id="azBlueFloor" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#14437A" />
-                          <stop offset="100%" stopColor="#091D38" />
+                          <stop offset="0%" stopColor="#121315" />
+                          <stop offset="100%" stopColor="#070708" />
                         </linearGradient>
                         <linearGradient id="azWoodCourt" x1="0" y1="0" x2="0.8" y2="1">
-                          <stop offset="0%" stopColor="#C86D41" />
-                          <stop offset="100%" stopColor="#9B4824" />
+                          <stop offset="0%" stopColor="#4F3124" />
+                          <stop offset="100%" stopColor="#281812" />
                         </linearGradient>
                         <radialGradient id="azSpot" cx="52%" cy="8%" r="58%">
-                          <stop offset="0%" stopColor="rgba(242,215,133,0.28)" />
+                          <stop offset="0%" stopColor="rgba(242,215,133,0.22)" />
                           <stop offset="100%" stopColor="transparent" />
                         </radialGradient>
                         <filter id="azArcGlow" x="-20%" y="-20%" width="140%" height="140%">
@@ -598,23 +635,23 @@ export function AnalyzeDashboardView({
                       <ellipse cx="420" cy="24" rx="400" ry="150" fill="url(#azSpot)" />
 
                       {/* Stadium tiers */}
-                      <g stroke="rgba(255,255,255,0.06)">
+                      <g stroke="rgba(255,255,255,0.05)">
                         <line x1="0" y1="54" x2="820" y2="54" />
                         <line x1="0" y1="78" x2="820" y2="78" />
                         <line x1="0" y1="104" x2="820" y2="104" />
                         <line x1="0" y1="132" x2="820" y2="132" />
                       </g>
-                      <rect x="0" y="138" width="820" height="22" fill="#0B1930" />
+                      <rect x="0" y="138" width="820" height="22" fill="#0B0B0C" />
 
-                      {/* Blue Apron */}
+                      {/* Dark Obsidian Apron */}
                       <polygon points="0,160 820,160 820,390 0,390" fill="url(#azBlueFloor)" />
 
-                      {/* Terracotta Court */}
+                      {/* Muted Dark Walnut Court */}
                       <polygon
                         points="96,174 724,174 804,368 16,368"
                         fill="url(#azWoodCourt)"
-                        stroke="#F8FAFC"
-                        strokeWidth="2.2"
+                        stroke="rgba(248,250,252,0.72)"
+                        strokeWidth="2"
                       />
                       <line x1="56" y1="248" x2="764" y2="248" stroke="rgba(255,255,255,0.72)" strokeWidth="1.8" />
                       <line x1="36" y1="306" x2="784" y2="306" stroke="rgba(255,255,255,0.48)" strokeWidth="1.4" />
@@ -657,23 +694,23 @@ export function AnalyzeDashboardView({
                       {trackingOn && demoMode && (
                         <g>
                           {[
-                            { id: "#7 OH", x: 162, y: 178, w: 66, h: 118, col: "#F2D785", kit: "#1D4ED8" },
-                            { id: "#4 MB", x: 242, y: 204, w: 62, h: 120, col: "#F2D785", kit: "#1E40AF" },
-                            { id: "#12 MB", x: 332, y: 212, w: 64, h: 118, col: "#F2D785", kit: "#1D4ED8" },
-                            { id: "#3 L", x: 422, y: 204, w: 60, h: 114, col: "#F2D785", kit: "#1E3A8A" },
-                            { id: "#5 OH", x: 266, y: 114, w: 56, h: 102, col: "#F87171", kit: "#B91C1C" },
-                            { id: "#11 MB", x: 358, y: 118, w: 58, h: 100, col: "#F87171", kit: "#DC2626" },
-                            { id: "#2 S", x: 446, y: 116, w: 54, h: 102, col: "#F87171", kit: "#B91C1C" },
-                            { id: "#8 OH", x: 528, y: 126, w: 60, h: 114, col: "#F2D785", kit: "#1D4ED8" },
-                            { id: "#6 MB", x: 616, y: 138, w: 58, h: 108, col: "#F87171", kit: "#DC2626" },
+                            { id: "#7 OH", x: 162, y: 178, w: 66, h: 118, col: "#F2D785", kit: "#2B261C" },
+                            { id: "#4 MB", x: 242, y: 204, w: 62, h: 120, col: "#F2D785", kit: "#23201A" },
+                            { id: "#12 MB", x: 332, y: 212, w: 64, h: 118, col: "#F2D785", kit: "#2B261C" },
+                            { id: "#3 L", x: 422, y: 204, w: 60, h: 114, col: "#F2D785", kit: "#1D1A15" },
+                            { id: "#5 OH", x: 266, y: 114, w: 56, h: 102, col: "#E06C6C", kit: "#5C2020" },
+                            { id: "#11 MB", x: 358, y: 118, w: 58, h: 100, col: "#E06C6C", kit: "#692323" },
+                            { id: "#2 S", x: 446, y: 116, w: 54, h: 102, col: "#E06C6C", kit: "#5C2020" },
+                            { id: "#8 OH", x: 528, y: 126, w: 60, h: 114, col: "#F2D785", kit: "#2B261C" },
+                            { id: "#6 MB", x: 616, y: 138, w: 58, h: 108, col: "#E06C6C", kit: "#692323" },
                           ].map((b) => (
                             <g key={b.id}>
                               {/* Stylized player silhouette */}
                               <circle cx={b.x + b.w / 2} cy={b.y + 18} r="7.5" fill="#FDE68A" opacity="0.9" />
-                              <rect x={b.x + b.w / 2 - 11} y={b.y + 27} width="22" height="36" rx="5" fill={b.kit} opacity="0.92" />
+                              <rect x={b.x + b.w / 2 - 11} y={b.y + 27} width="22" height="36" rx="5" fill={b.kit} opacity="0.94" />
                               <path
                                 d={`M${b.x + b.w / 2 - 6},${b.y + 63} L${b.x + b.w / 2 - 11},${b.y + b.h - 10} M${b.x + b.w / 2 + 6},${b.y + 63} L${b.x + b.w / 2 + 11},${b.y + b.h - 10}`}
-                                stroke="#0F172A"
+                                stroke="#0C0C0D"
                                 strokeWidth="7"
                                 strokeLinecap="round"
                               />
@@ -915,7 +952,7 @@ export function AnalyzeDashboardView({
                         <stop offset="100%" stopColor="rgba(245,158,11,0)" />
                       </radialGradient>
                     </defs>
-                    <rect x="14" y="10" width="252" height="106" rx="8" fill="#0F172A" stroke="rgba(223,184,75,0.26)" />
+                    <rect x="14" y="10" width="252" height="106" rx="8" fill="#0B0B0C" stroke="rgba(212,175,55,0.26)" />
                     <line x1="140" y1="10" x2="140" y2="116" stroke="rgba(255,255,255,0.42)" strokeDasharray="3 3" />
                     <line x1="88" y1="10" x2="88" y2="116" stroke="rgba(255,255,255,0.14)" />
                     <line x1="192" y1="10" x2="192" y2="116" stroke="rgba(255,255,255,0.14)" />
@@ -943,8 +980,23 @@ export function AnalyzeDashboardView({
               <section className="scot-az-panel">
                 <div className="scot-az-panel-head">
                   <div>
-                    <h2>{isAr ? "تقييمات اللاعبين" : "Player Ratings"}</h2>
-                    <span>{isAr ? "الشوط 3 • النقطة 14 (عينة)" : "Set 3 • Rally 14 (Sample)"}</span>
+                    <div className="scot-az-title-pill-row">
+                      <h2>{isAr ? "تقييمات اللاعبين" : "Player Ratings"}</h2>
+                      {demoMode && !videoFile && (
+                        <span className="scot-sample-pill scot-sample-pill-xs">
+                          {isAr ? "بيانات تجريبية" : "SAMPLE DATA"}
+                        </span>
+                      )}
+                    </div>
+                    <span>
+                      {demoMode && !videoFile
+                        ? isAr
+                          ? "قائمة طائرة تجريبية — ارفع الفيديو للتحليل المباشر"
+                          : "Sample Volleyball Roster — Upload video for live telemetry"
+                        : isAr
+                          ? "الشوط 3 • النقطة 14"
+                          : "Set 3 • Rally 14"}
+                    </span>
                   </div>
                   <button
                     type="button"
@@ -1019,7 +1071,7 @@ export function AnalyzeDashboardView({
                         <stop offset="100%" stopColor="rgba(223,184,75,0)" />
                       </radialGradient>
                     </defs>
-                    <rect x="8" y="8" width="164" height="190" rx="8" fill="#0E121B" stroke="rgba(223,184,75,0.38)" strokeWidth="1.4" />
+                    <rect x="8" y="8" width="164" height="190" rx="8" fill="#0B0B0C" stroke="rgba(212,175,55,0.34)" strokeWidth="1.4" />
                     {demoMode && (
                       <>
                         <circle cx="144" cy="164" r="38" fill="url(#azZone1Glow)" />

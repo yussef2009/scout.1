@@ -391,7 +391,7 @@ export function LiveMatchStreamView({
                   title="Ziad El-Sayed"
                 />
                 <div
-                  className="absolute top-[30%] left-[65%] w-3 h-3 rounded-full bg-emerald-400 border-2 border-white shadow-[0_0_8px_#34d399]"
+                  className="absolute top-[30%] left-[65%] w-3 h-3 rounded-full bg-amber-300 border-2 border-white shadow-[0_0_8px_#dfb84b]"
                   title="Lucas Silva"
                 />
               </div>

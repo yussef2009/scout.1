@@ -66,13 +66,13 @@ export const initialDemoClips: MediaClip[] = [
   {
     id: "clip-demo-16",
     session: "SESSION 16",
-    title: "Fastbreak Transition & Deceleration",
+    title: "Quick Middle Block & Landing Control",
     value: "186ms",
     label: "Contact",
     image:
       "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
     date: "Oct 14, 2026",
-    sport: "Basketball",
+    sport: "Volleyball",
     duration: "0:29",
     overallScore: 90,
     grade: "A",
@@ -81,13 +81,13 @@ export const initialDemoClips: MediaClip[] = [
   {
     id: "clip-demo-15",
     session: "SESSION 15",
-    title: "Perimeter Cut & Plant Acceleration",
-    value: "8.42m/s",
-    label: "Top Speed",
+    title: "Outside Hitter Approach Acceleration",
+    value: "104 km/h",
+    label: "Spike Velocity",
     image:
       "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80",
     date: "Oct 11, 2026",
-    sport: "Basketball",
+    sport: "Volleyball",
     duration: "0:15",
     overallScore: 89,
     grade: "A-",
@@ -96,13 +96,13 @@ export const initialDemoClips: MediaClip[] = [
   {
     id: "clip-demo-14",
     session: "SESSION 14",
-    title: "Defensive Slide & Lateral Change",
+    title: "Defensive Dig & Lateral Court Transition",
     value: "1.42s",
     label: "Reaction",
     image:
       "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80",
     date: "Oct 08, 2026",
-    sport: "Basketball",
+    sport: "Volleyball",
     duration: "0:26",
     overallScore: 91,
     grade: "A",
@@ -111,13 +111,13 @@ export const initialDemoClips: MediaClip[] = [
   {
     id: "clip-demo-13",
     session: "SESSION 13",
-    title: "Catch & Shoot Kinetic Chain",
+    title: "Jump Serve Toss & Contact Chain",
     value: "0.68s",
-    label: "Release Time",
+    label: "Swing Release",
     image:
       "https://images.unsplash.com/photo-1519766304817-4f37bda74a29?auto=format&fit=crop&w=800&q=80",
     date: "Oct 04, 2026",
-    sport: "Basketball",
+    sport: "Volleyball",
     duration: "0:14",
     overallScore: 95,
     grade: "A+",
@@ -605,7 +605,7 @@ export function MediaCenterPage({
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#22c55e", boxShadow: "0 0 8px #22c55e" }} />
+                    <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#d4af37", boxShadow: "0 0 8px rgba(212,175,55,0.65)" }} />
                     <strong style={{ color: "var(--gold-bright)" }}>{selectedTrackingPlayer.label}</strong>
                   </div>
                   <span style={{ color: "var(--muted)" }}>|</span>

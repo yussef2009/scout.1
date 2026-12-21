@@ -296,8 +296,8 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                         width: "10px",
                         height: "10px",
                         borderRadius: "50%",
-                        backgroundColor: engineHealth ? "#10b981" : "#f59e0b",
-                        boxShadow: engineHealth ? "0 0 10px #10b981" : "0 0 10px #f59e0b",
+                        backgroundColor: engineHealth ? "#d4af37" : "#f59e0b",
+                        boxShadow: engineHealth ? "0 0 10px rgba(212,175,55,0.65)" : "0 0 10px #f59e0b",
                       }}
                     />
                     <strong style={{ fontSize: "14px" }}>FastAPI AI Microservice (ai_engine)</strong>
@@ -308,7 +308,7 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                       padding: "3px 8px",
                       borderRadius: "6px",
                       backgroundColor: engineHealth ? "rgba(16, 185, 129, 0.2)" : "rgba(245, 158, 11, 0.2)",
-                      color: engineHealth ? "#34d399" : "#fbbf24",
+                      color: engineHealth ? "#f2d785" : "#fbbf24",
                       fontWeight: 600,
                     }}
                   >
@@ -334,7 +334,7 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#10b981" }}>MongoDB Atlas</span>
+                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#d4af37" }}>MongoDB Atlas</span>
                     <span style={{ fontSize: "11px", color: "#a1a1aa" }}>Async Motor Driver</span>
                   </div>
                   <div style={{ fontSize: "11px", color: "#d4d4d8" }}>
@@ -448,7 +448,7 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                     fontSize: "11px",
                     borderRadius: "6px",
                     backgroundColor: copiedKey === "env_full" ? "rgba(16, 185, 129, 0.2)" : "rgba(255, 255, 255, 0.08)",
-                    color: copiedKey === "env_full" ? "#34d399" : "#ffffff",
+                    color: copiedKey === "env_full" ? "#f2d785" : "#ffffff",
                     border: "1px solid rgba(255, 255, 255, 0.1)",
                     cursor: "pointer",
                   }}
@@ -486,7 +486,7 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                 <div style={{ fontSize: "12px", fontWeight: 700, color: "#f59e0b", marginBottom: "6px" }}>
                   1. Run Scot AI Engine Locally
                 </div>
-                <pre style={{ backgroundColor: "#0d0d10", padding: "10px", borderRadius: "6px", fontSize: "12px", margin: 0, color: "#34d399" }}>
+                <pre style={{ backgroundColor: "#0B0B0C", padding: "10px", borderRadius: "6px", fontSize: "12px", margin: 0, color: "#f2d785" }}>
                   cd ai_engine{"\n"}pip install -r requirements.txt{"\n"}uvicorn api.app:app --host 0.0.0.0 --port 8000
                 </pre>
               </div>

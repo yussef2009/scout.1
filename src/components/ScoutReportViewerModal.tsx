@@ -130,7 +130,7 @@ export function ScoutReportViewerModal({
     .meta { font-size: 13px; color: #a1a1aa; margin-bottom: 4px; }
     .score-box { background: rgba(0,0,0,0.45); border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 10px; padding: 16px; margin: 20px 0; display: flex; justify-content: space-between; align-items: center; }
     .score { font-size: 32px; font-weight: 900; color: #ffd700; }
-    .grade { font-size: 16px; font-weight: bold; color: #10b981; }
+    .grade { font-size: 16px; font-weight: bold; color: #d4af37; }
     .section { margin-top: 24px; }
     .section-title { font-size: 12px; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; color: #d4af37; margin-bottom: 10px; }
     ul { margin: 0; padding-left: 20px; color: #d4d4d8; }

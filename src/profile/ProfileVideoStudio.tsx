@@ -971,12 +971,12 @@ useEffect(() => {
                     >
                       <defs>
                         <linearGradient id="azCourt" x1="0" y1="0" x2="0.8" y2="1">
-                          <stop offset="0%" stopColor="#9c4c2a" stopOpacity="0.92" />
-                          <stop offset="100%" stopColor="#6c3118" stopOpacity="0.95" />
+                          <stop offset="0%" stopColor="#4F3124" stopOpacity="0.92" />
+                          <stop offset="100%" stopColor="#261710" stopOpacity="0.96" />
                         </linearGradient>
                         <linearGradient id="azBg" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#09090b" />
-                          <stop offset="100%" stopColor="#121216" />
+                          <stop offset="0%" stopColor="#070708" />
+                          <stop offset="100%" stopColor="#0E0E0F" />
                         </linearGradient>
                       </defs>
                       <rect width="640" height="310" fill="url(#azBg)" />
@@ -2182,7 +2182,7 @@ useEffect(() => {
                           <stop offset="100%" stopColor="rgba(212,175,55,0)" />
                         </radialGradient>
                       </defs>
-                      <rect x="8" y="8" width="164" height="190" rx="8" fill="#0f0f13" stroke="rgba(212,175,55,0.38)" strokeWidth="1.4" />
+                      <rect x="8" y="8" width="164" height="190" rx="8" fill="#0B0B0C" stroke="rgba(212,175,55,0.38)" strokeWidth="1.4" />
                       {/* Heat glow on Zone 1 */}
                       {(demoMode || reports.length > 0) && (
                         <>

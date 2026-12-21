@@ -289,7 +289,7 @@ export const ScoutVaultModal: React.FC<ScoutVaultModalProps> = ({
                     <div style={{ fontSize: "18px", fontWeight: 900, color: "#fbbf24", lineHeight: 1 }}>
                       {r.score}
                     </div>
-                    <small style={{ fontSize: "9px", color: "#10b981", fontWeight: 800 }}>
+                    <small style={{ fontSize: "9px", color: "#d4af37", fontWeight: 800 }}>
                       GRADE {r.grade}
                     </small>
                   </div>

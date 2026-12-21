@@ -632,7 +632,7 @@ export function ReelCard9x16({
               ? "rgba(34, 197, 94, 0.22)"
               : "rgba(12, 17, 30, 0.8)",
             border: !isMuted
-              ? "1.5px solid #22c55e"
+              ? "1.5px solid #d4af37"
               : "1px solid rgba(255, 255, 255, 0.22)",
             color: !isMuted ? "#4ade80" : "#94a3b8",
             cursor: "pointer",

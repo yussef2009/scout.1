@@ -108,7 +108,7 @@ export function LandingHeader({
             </span>
             <span className="logo-text scot-logo-stack">
               <span className="logo-wordmark" dir="ltr">
-                SC<span>O</span>T
+                SCOT
               </span>
               <span className="scot-logo-tagline">
                 {isAr

@@ -1,6 +1,7 @@
 import type { FormEvent } from "react"
 import type { ProfileRow } from "../../supabase"
 import { AdminIcon } from "../AdminIcons"
+import { SCOT_LOGO_CREST } from "../../logo-data"
 import { ADMIN_I18N } from "../adminI18n"
 
 interface AdminLoadingProps {
@@ -168,7 +169,12 @@ export function AdminLoginView({
       <div className="admin-auth-card" data-testid="admin-auth-gateway">
         <div className="admin-auth-crest-wrap">
           <div className="admin-auth-crest">
-            <AdminIcon name="shield" size={28} />
+            <img
+              src={SCOT_LOGO_CREST}
+              alt="SCOT Crest"
+              className="logo-crest-img"
+              style={{ width: 32, height: 32 }}
+            />
           </div>
         </div>
 

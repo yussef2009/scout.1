@@ -140,7 +140,7 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
     ctx.fillText("/ 100", 380, 370)
 
     // Grade Stamp
-    ctx.fillStyle = "#10b981"
+    ctx.fillStyle = "#d4af37"
     ctx.font = "900 64px 'Outfit', sans-serif"
     ctx.fillText(`GRADE ${overallGrade}`, 380, 440)
 
@@ -190,7 +190,7 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
     ctx.strokeStyle = "rgba(255, 255, 255, 0.1)"
     ctx.strokeRect(110, 1310, 860, 360)
 
-    ctx.fillStyle = "#10b981"
+    ctx.fillStyle = "#d4af37"
     ctx.font = "bold 26px 'Outfit', sans-serif"
     ctx.fillText("✦ VERIFIED ATHLETIC STRENGTHS", 150, 1370)
 
@@ -321,7 +321,7 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
             <span style={{ fontSize: "36px", fontWeight: 900, color: "#fbbf24" }}>
               {overallScore}
             </span>
-            <div style={{ fontSize: "10px", color: "#10b981", fontWeight: 800 }}>
+            <div style={{ fontSize: "10px", color: "#d4af37", fontWeight: 800 }}>
               GRADE {overallGrade}
             </div>
           </div>

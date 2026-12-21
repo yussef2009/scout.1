@@ -48,7 +48,10 @@ import HomeHero from "./components/HomeHero"
 import LandingHeader from "./components/landing/LandingHeader"
 import { LandingIcon } from "./components/landing/LandingIcons"
 import { VOLLEYBALL_ATHLETES } from "./config/athletes"
+import { getPathForView, resolveViewFromPath } from "./config/routes"
+import NotFoundPage from "./components/NotFoundPage"
 import SupportModal from "./components/SupportModal"
+import SupportFeedbackPage from "./components/SupportFeedbackPage"
 import AuthModal, {
   type AuthMode,
   type AuthPayload,
@@ -569,7 +572,7 @@ export function Logo({ onClick }: { onClick?: () => void }) {
       </span>
       <span className="logo-text">
         <span className="logo-wordmark" dir="ltr">
-          SC<span>O</span>T
+          SCOT
         </span>
       </span>
     </button>
@@ -6040,14 +6043,19 @@ function App({
   const [authOpen, setAuthOpen] = useState(false)
   const initialAuthenticatedRef = useRef(initialAuthenticated)
   const [authenticated, setAuthenticated] = useState(initialAuthenticated)
-  const [userName, setUserName] = useState("Omar Khalil")
+  const [userName, setUserName] = useState(() => (initialAuthenticated ? "Omar Khalil" : "Guest Athlete"))
   const [userEmail, setUserEmail] = useState("")
   const [supabaseUser, setSupabaseUser] = useState<SupabaseUser | null>(null)
   const [profileLoaded, setProfileLoaded] = useState(false)
   const [authReady, setAuthReady] = useState(false)
   const [authError, setAuthError] = useState("")
   const [apiKey, setApiKey] = useState("")
-  const [view, setView] = useState("Home")
+  const [view, setView] = useState(() => {
+    if (typeof window === "undefined") return "Home"
+    const path = window.location.pathname || "/"
+    if (path === "/") return "Home"
+    return resolveViewFromPath(path)
+  })
   const [plansReturnView, setPlansReturnView] = useState<string>("Home")
   const [authInitialMode, setAuthInitialMode] = useState<AuthMode>("Sign in")
   const [pendingAnalyzeAfterAuth, setPendingAnalyzeAfterAuth] = useState(false)
@@ -6087,6 +6095,27 @@ function App({
     setAccountMenuOpen(false)
     setMenuOpen(false)
   }
+
+  // Sync URL pathname with current view and support browser Back/Forward
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    const handlePopState = () => {
+      const path = window.location.pathname || "/"
+      setView(path === "/" ? "Home" : resolveViewFromPath(path))
+    }
+    window.addEventListener("popstate", handlePopState)
+    return () => window.removeEventListener("popstate", handlePopState)
+  }, [])
+
+  useEffect(() => {
+    if (typeof window === "undefined" || view === "NotFound") return
+    const nextPath = view === "Home" ? "/" : getPathForView(view)
+    if (window.location.pathname !== nextPath) {
+      try {
+        window.history.pushState({ view }, "", nextPath)
+      } catch {}
+    }
+  }, [view])
 
   const handleAnalyzeFree = () => {
     setSport("Volleyball")
@@ -6435,19 +6464,21 @@ function App({
   const [replySentSuccess, setReplySentSuccess] = useState(false)
 
   const unreadNotificationsCount = useMemo(() => {
+    if (!authenticated && !isAdminLoggedIn) return 0
     return notifications.filter((n) => {
       if (n.type === "post" && !postNotificationsActive) return false
       return !n.read
     }).length
-  }, [notifications, postNotificationsActive])
+  }, [notifications, postNotificationsActive, authenticated, isAdminLoggedIn])
 
   const filteredNotifications = useMemo(() => {
+    if (!authenticated && !isAdminLoggedIn) return []
     return notifications.filter((n) => {
       if (n.type === "post" && !postNotificationsActive) return false
       if (notificationsTab === "all") return true
       return n.type === notificationsTab
     })
-  }, [notifications, notificationsTab, postNotificationsActive])
+  }, [notifications, notificationsTab, postNotificationsActive, authenticated, isAdminLoggedIn])
 
   const markAllNotificationsAsRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
@@ -7015,6 +7046,8 @@ function App({
     clearActiveAdminSession()
     setActiveAdmin(null)
     setAuthenticated(false)
+    setUserName("Guest Athlete")
+    setUserEmail("")
     setApiKey("")
     setView("Home")
     try {
@@ -7111,7 +7144,12 @@ function App({
     }
   }, [view])
 
-  const isPublicLanding = !authenticated && !isAdminLoggedIn
+  const isPublicLanding = !authenticated && !isAdminLoggedIn && view === "Home"
+  const hasSelfContainedShell =
+    view === "Admin" ||
+    view === "Dashboard" ||
+    view === "Profile" ||
+    view === "FullDashboard"
 
   return (
     <main
@@ -7152,7 +7190,12 @@ function App({
             id="home-landing"
             data-testid="home-landing-page"
           >
-            <HomeHero lang={lang} onAnalyzeFree={handleAnalyzeFree} onSelectPlan={handleSelectLandingPlan} />
+            <HomeHero
+            lang={lang}
+            onAnalyzeFree={handleAnalyzeFree}
+            onSelectPlan={handleSelectLandingPlan}
+            onOpenPricing={() => openPlans("Home")}
+          />
           </div>
           <footer
             className="scot-landing-footer"
@@ -7205,7 +7248,7 @@ function App({
         </>
       ) : (
         <>
-          {view !== "Admin" && (
+          {!hasSelfContainedShell && (
             <>
               <header className="topbar">
         <div className="topbar-left">
@@ -8299,8 +8342,9 @@ function App({
               </div>
               <div className="table-footer">
                 <span>
-                  Showing {visibleAthletes.length} of {demoMode ? "2,148" : "0"}{" "}
-                  ranked athletes
+                  Showing {visibleAthletes.length} of{" "}
+                  {demoMode ? athletes.length : 0} ranked{" "}
+                  {athletes.length === 1 || visibleAthletes.length === 1 ? "athlete" : "athletes"}
                 </span>
                 <button
                   className="text-button"
@@ -8345,6 +8389,10 @@ function App({
           }}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenSettings={() => setView("Settings")}
+          onNavigate={(target) => {
+            setView(target)
+            window.scrollTo({ top: 0, behavior: "smooth" })
+          }}
         />
       )}
       {view === "Profile" && (
@@ -8430,6 +8478,40 @@ function App({
           currentPlan={userPlan}
           onSelectPlan={handleUpdateUserPlan}
           lang={lang}
+          authenticated={authenticated}
+          onRequireAuth={() => openAuthDialog("Sign in")}
+        />
+      )}
+      {view === "Support" && (
+        <SupportFeedbackPage
+          lang={lang}
+          userName={authenticated ? userName : ""}
+          userEmail={authenticated ? userEmail : ""}
+          isAdminLoggedIn={isAdminLoggedIn}
+          onBack={() => {
+            setView("Home")
+            window.scrollTo({ top: 0, behavior: "smooth" })
+          }}
+        />
+      )}
+      {view === "NotFound" && (
+        <NotFoundPage
+          lang={lang}
+          attemptedPath={typeof window !== "undefined" ? window.location.pathname : "/"}
+          onGoHome={() => {
+            setView("Home")
+            try {
+              window.history.pushState({ view: "Home" }, "", "/")
+            } catch {}
+          }}
+          onOpenRankings={() => {
+            setView("FullDashboard")
+            window.scrollTo({ top: 0, behavior: "smooth" })
+          }}
+          onOpenSupport={() => {
+            setView("Support")
+            window.scrollTo({ top: 0, behavior: "smooth" })
+          }}
         />
       )}
       {view === "MediaCenter" && (
@@ -8652,7 +8734,7 @@ function App({
         )
       })()}
 
-      {view !== "Admin" && (
+      {!hasSelfContainedShell && (
         <footer>
           <Logo
             onClick={() => {

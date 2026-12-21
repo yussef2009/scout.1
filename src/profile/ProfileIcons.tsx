@@ -34,6 +34,7 @@ export type ProfileIconName =
   | "sparkle"
   | "search"
   | "close"
+  | "menu"
   | "award"
   | "bell"
   | "messageSquare"
@@ -243,6 +244,13 @@ const ICONS: Record<ProfileIconName, ReactNode> = {
     <>
       <path d="m6 6 12 12" />
       <path d="M18 6 6 18" />
+    </>
+  ),
+  menu: (
+    <>
+      <line x1="3" y1="6" x2="21" y2="6" />
+      <line x1="3" y1="12" x2="21" y2="12" />
+      <line x1="3" y1="18" x2="21" y2="18" />
     </>
   ),
   award: (

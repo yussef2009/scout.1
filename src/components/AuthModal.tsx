@@ -126,7 +126,7 @@ function AuthLogo({ isAr }: { isAr: boolean }) {
       </span>
       <span className="logo-text">
         <span className="logo-wordmark" dir="ltr">
-          SC<span>O</span>T
+          SCOT
         </span>
       </span>
     </div>

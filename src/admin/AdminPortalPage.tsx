@@ -33,6 +33,7 @@ import {
   clearActiveAdminSession,
 } from "./adminInfo"
 import { AdminIcon, type AdminIconName } from "./AdminIcons"
+import { SCOT_LOGO_CREST } from "../logo-data"
 import { ADMIN_I18N, type AdminTabId } from "./adminI18n"
 import {
   AdminLoadingView,
@@ -1202,7 +1203,12 @@ export default function AdminPortalPage({
 
           <div className="admin-badge-logo">
             <span className="admin-shield-icon-well" aria-hidden="true">
-              <AdminIcon name="shield" size={20} />
+              <img
+                src={SCOT_LOGO_CREST}
+                alt=""
+                className="logo-crest-img"
+                style={{ width: 24, height: 24 }}
+              />
             </span>
             <div>
               <div className="admin-title-row">

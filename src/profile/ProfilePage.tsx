@@ -197,6 +197,7 @@ export function ProfilePage({
   const studioRef = useRef<HTMLDivElement | null>(null)
 
   const [editModalOpen, setEditModalOpen] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [reportSearch, setReportSearch] = useState("")
   const [reportFilter, setReportFilter] = useState<"all" | "completed" | "in_progress">("all")
   const [followModal, setFollowModal] = useState<"followers" | "following" | null>(null)
@@ -544,10 +545,17 @@ export function ProfilePage({
   )
 
   return (
-    <div className="scot-prof-shell" dir={isAr ? "rtl" : "ltr"}>
+    <div className={`scot-prof-shell${mobileNavOpen ? " is-mobile-nav-open" : ""}`} dir={isAr ? "rtl" : "ltr"}>
+      {mobileNavOpen && (
+        <div
+          className="scot-drawer-backdrop"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
       {/* Left Navigation Sidebar (Mockup 3965acd6) */}
       <aside
-        className="scot-prof-sidebar"
+        className={`scot-prof-sidebar${mobileNavOpen ? " is-open" : ""}`}
         aria-label={isAr ? "تنقّل الملف الشخصي" : "Profile workspace navigation"}
       >
         <button
@@ -560,9 +568,7 @@ export function ProfilePage({
             <img src={SCOT_LOGO_CREST} alt="SCOT Crest" className="logo-crest-img" />
           </span>
           <span className="scot-prof-brand-stack" dir="ltr">
-            <strong>
-              SC<span>O</span>T
-            </strong>
+            <strong>SCOT</strong>
             <small>{isAr ? "ذكاء الأداء الرياضي" : "SPORTS INTELLIGENCE"}</small>
           </span>
         </button>
@@ -697,6 +703,15 @@ export function ProfilePage({
         {/* Top Breadcrumb + Search + Bell + EN/Arabic Toggle + Avatar (Mockup 3965acd6) */}
         <div className="scot-prof-breadcrumb">
           <div className="scot-prof-crumb-trail">
+            <button
+              type="button"
+              className="scot-mobile-drawer-btn"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-label={isAr ? "افتح قائمة الملف" : "Open profile menu"}
+              aria-expanded={mobileNavOpen}
+            >
+              <ProfileIcon name={mobileNavOpen ? "close" : "menu"} size={18} />
+            </button>
             <button
               type="button"
               className="scot-prof-crumb-btn"
@@ -1204,8 +1219,8 @@ export function ProfilePage({
                         <ProfileIcon name="mail" size={16} />
                       </span>
                       <span className="scot-prof-row-label">{copy.accountSettings.emailAddress}</span>
-                      <span className={`scot-prof-row-value${email ? "" : " is-muted"}`} dir="ltr">
-                        {email || copy.accountSettings.notSignedIn}
+                      <span className={`scot-prof-row-value${authenticated && email ? "" : " is-muted"}`} dir="ltr">
+                        {authenticated && email ? email : copy.accountSettings.notSignedIn}
                       </span>
                       {authenticated && email && (
                         <span className="scot-prof-verified-pill">{copy.accountSettings.verified}</span>
@@ -1474,7 +1489,7 @@ export function ProfilePage({
                   <input
                     id="prof-email"
                     type="email"
-                    value={email}
+                    value={authenticated ? email : ""}
                     placeholder={copy.accountSettings.notSignedIn}
                     disabled
                     dir="ltr"

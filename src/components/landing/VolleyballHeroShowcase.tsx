@@ -72,7 +72,7 @@ export function VolleyballHeroShowcase({
             title={isAr ? "معاينة تفاعلية تجريبية" : "Interactive sample preview"}
           >
             <span className="scot-showcase-live-dot" aria-hidden="true" />
-            <span>{isAr ? "تحليل ذكي مباشر" : "LIVE AI ANALYSIS"}</span>
+            <span>{isAr ? "تحليل ذكي مباشر • عينة" : "LIVE AI ANALYSIS · SAMPLE"}</span>
           </span>
 
           <label className="scot-showcase-rally-select-wrap">
@@ -111,27 +111,32 @@ export function VolleyballHeroShowcase({
           >
             <defs>
               <linearGradient id="arenaUpperBg" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#070A12" />
-                <stop offset="55%" stopColor="#101829" />
-                <stop offset="100%" stopColor="#0A1322" />
+                <stop offset="0%" stopColor="#040405" />
+                <stop offset="55%" stopColor="#0A0A0B" />
+                <stop offset="100%" stopColor="#070708" />
               </linearGradient>
               <linearGradient id="blueApronGrad" x1="0" y1="0" x2="0.2" y2="1">
-                <stop offset="0%" stopColor="#154275" />
-                <stop offset="55%" stopColor="#0F3058" />
-                <stop offset="100%" stopColor="#081C36" />
+                <stop offset="0%" stopColor="#121417" />
+                <stop offset="55%" stopColor="#0B0C0E" />
+                <stop offset="100%" stopColor="#060607" />
               </linearGradient>
               <linearGradient id="terracottaCourtGrad" x1="0.1" y1="0" x2="0.85" y2="1">
-                <stop offset="0%" stopColor="#C96D42" />
-                <stop offset="50%" stopColor="#B85C33" />
-                <stop offset="100%" stopColor="#944322" />
+                <stop offset="0%" stopColor="#4F3124" />
+                <stop offset="50%" stopColor="#3B241A" />
+                <stop offset="100%" stopColor="#261710" />
               </linearGradient>
+              <radialGradient id="courtVignette" cx="48%" cy="62%" r="60%">
+                <stop offset="0%" stopColor="rgba(212, 175, 55, 0.06)" />
+                <stop offset="55%" stopColor="rgba(6, 6, 8, 0.36)" />
+                <stop offset="100%" stopColor="rgba(4, 4, 5, 0.78)" />
+              </radialGradient>
               <radialGradient id="volumetricSpot" cx="50%" cy="6%" r="65%">
-                <stop offset="0%" stopColor="rgba(242, 215, 133, 0.28)" />
-                <stop offset="45%" stopColor="rgba(223, 184, 75, 0.08)" />
+                <stop offset="0%" stopColor="rgba(242, 215, 133, 0.24)" />
+                <stop offset="45%" stopColor="rgba(223, 184, 75, 0.06)" />
                 <stop offset="100%" stopColor="transparent" />
               </radialGradient>
               <radialGradient id="crowdWarmGlow" cx="25%" cy="35%" r="35%">
-                <stop offset="0%" stopColor="rgba(255, 200, 120, 0.14)" />
+                <stop offset="0%" stopColor="rgba(212, 175, 55, 0.1)" />
                 <stop offset="100%" stopColor="transparent" />
               </radialGradient>
               <linearGradient id="ballArcGradV2" x1="0%" y1="100%" x2="100%" y2="0%">
@@ -184,26 +189,30 @@ export function VolleyballHeroShowcase({
             </g>
 
             {/* Court sidelines banner wall */}
-            <rect x="0" y="148" width="600" height="22" fill="#0B192E" stroke="rgba(255,255,255,0.08)" />
-            <g fill="rgba(242,215,133,0.12)">
+            <rect x="0" y="148" width="600" height="22" fill="#0B0B0C" stroke="rgba(255,255,255,0.06)" />
+            <g fill="rgba(242,215,133,0.1)">
               <rect x="18" y="153" width="64" height="10" rx="2" />
               <rect x="116" y="153" width="84" height="10" rx="2" />
               <rect x="412" y="153" width="76" height="10" rx="2" />
               <rect x="514" y="153" width="68" height="10" rx="2" />
             </g>
 
-            {/* Deep Blue Court Apron */}
+            {/* Dark Obsidian Court Apron */}
             <polygon points="0,170 600,170 600,365 0,365" fill="url(#blueApronGrad)" />
 
-            {/* Subtle blue apron court reflections */}
-            <polygon points="40,170 560,170 590,365 10,365" fill="rgba(255,255,255,0.03)" />
+            {/* Subtle court reflections */}
+            <polygon points="40,170 560,170 590,365 10,365" fill="rgba(212,175,55,0.025)" />
 
-            {/* Terracotta Orange Indoor Court */}
+            {/* Muted Dark Walnut-Terracotta Indoor Court (recedes under gold tracking) */}
             <polygon
               points="82,184 518,184 584,352 16,352"
               fill="url(#terracottaCourtGrad)"
-              stroke="#F8FAFC"
-              strokeWidth="2.2"
+              stroke="rgba(248, 250, 252, 0.72)"
+              strokeWidth="2"
+            />
+            <polygon
+              points="82,184 518,184 584,352 16,352"
+              fill="url(#courtVignette)"
             />
 
             {/* Crisp white 3m attack lines & center line */}
@@ -260,16 +269,16 @@ export function VolleyballHeroShowcase({
               {/* Back-left libero #3 */}
               <g transform="translate(80, 296)">
                 <circle cx="0" cy="-28" r="8.5" fill="#CBD5E1" />
-                <path d="M-11,-18 L11,-18 L13,12 L-13,12 Z" fill="#1E3A5F" />
-                <path d="M-9,12 L-13,38 M9,12 L13,38" stroke="#0F172A" strokeWidth="7.5" strokeLinecap="round" />
+                <path d="M-11,-18 L11,-18 L13,12 L-13,12 Z" fill="#1C1914" />
+                <path d="M-9,12 L-13,38 M9,12 L13,38" stroke="#0C0C0D" strokeWidth="7.5" strokeLinecap="round" />
               </g>
 
               {/* Mid setter #7 */}
               <g transform="translate(194, 224)">
                 <circle cx="0" cy="-38" r="9.5" fill="#FDE68A" />
-                <path d="M-13,-26 L13,-26 L15,12 L-15,12 Z" fill="#1D3557" />
+                <path d="M-13,-26 L13,-26 L15,12 L-15,12 Z" fill="#2A2620" />
                 <path d="M-12,-22 L-18,-54 M12,-22 L18,-52" stroke="#FDE68A" strokeWidth="5.5" strokeLinecap="round" />
-                <path d="M-9,12 L-14,48 M9,12 L14,48" stroke="#0F172A" strokeWidth="8.5" strokeLinecap="round" />
+                <path d="M-9,12 L-14,48 M9,12 L14,48" stroke="#0C0C0D" strokeWidth="8.5" strokeLinecap="round" />
               </g>
 
               {/* Hero Outside Hitter #12 jumping at center */}
@@ -280,7 +289,7 @@ export function VolleyballHeroShowcase({
                   x="0"
                   y="-10"
                   textAnchor="middle"
-                  fill="#0F172A"
+                  fill="#0A0A0B"
                   fontSize="15"
                   fontWeight="800"
                   fontFamily="Space Grotesk, sans-serif"
@@ -288,21 +297,21 @@ export function VolleyballHeroShowcase({
                   12
                 </text>
                 <path d="M-16,-36 L-30,-68 M16,-36 L28,-16" stroke="#FDE68A" strokeWidth="6.5" strokeLinecap="round" />
-                <path d="M-10,8 L-22,56 L-8,72 M10,8 L16,52 L32,68" stroke="#1E293B" strokeWidth="9.5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M-10,8 L-22,56 L-8,72 M10,8 L16,52 L32,68" stroke="#18181A" strokeWidth="9.5" strokeLinecap="round" strokeLinejoin="round" />
               </g>
 
               {/* Middle Blocker #5 at net */}
               <g transform="translate(366, 186)">
                 <circle cx="0" cy="-44" r="10" fill="#E2E8F0" />
-                <path d="M-14,-32 L14,-32 L15,10 L-15,10 Z" fill="#1E293B" />
+                <path d="M-14,-32 L14,-32 L15,10 L-15,10 Z" fill="#23201B" />
                 <path d="M-10,-28 L-16,-66 M10,-28 L16,-66" stroke="#E2E8F0" strokeWidth="6" strokeLinecap="round" />
-                <path d="M-9,10 L-13,54 M9,10 L13,54" stroke="#0F172A" strokeWidth="8.5" strokeLinecap="round" />
+                <path d="M-9,10 L-13,54 M9,10 L13,54" stroke="#0C0C0D" strokeWidth="8.5" strokeLinecap="round" />
               </g>
 
               {/* Opposite #9 on right */}
               <g transform="translate(440, 240)">
                 <circle cx="0" cy="-42" r="9.5" fill="#FDE68A" />
-                <path d="M-13,-30 L13,-30 L15,12 L-15,12 Z" fill="#1E3A8A" />
+                <path d="M-13,-30 L13,-30 L15,12 L-15,12 Z" fill="#262118" />
                 <text
                   x="0"
                   y="-6"
@@ -314,7 +323,7 @@ export function VolleyballHeroShowcase({
                 >
                   9
                 </text>
-                <path d="M-8,12 L-14,54 M8,12 L14,54" stroke="#0F172A" strokeWidth="8.5" strokeLinecap="round" />
+                <path d="M-8,12 L-14,54 M8,12 L14,54" stroke="#0C0C0D" strokeWidth="8.5" strokeLinecap="round" />
               </g>
             </g>
 
