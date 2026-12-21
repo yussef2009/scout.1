@@ -2076,8 +2076,8 @@ function ProfileView({
                           <stop offset="100%" stopColor="#6c3118" stopOpacity="0.95" />
                         </linearGradient>
                         <linearGradient id="azBg" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#090c14" />
-                          <stop offset="100%" stopColor="#0d1729" />
+                          <stop offset="0%" stopColor="#09090b" />
+                          <stop offset="100%" stopColor="#121216" />
                         </linearGradient>
                       </defs>
                       <rect width="640" height="310" fill="url(#azBg)" />
@@ -3195,7 +3195,7 @@ function ProfileView({
                         <stop offset="100%" stopColor="rgba(212,175,55,0)" />
                       </radialGradient>
                     </defs>
-                    <rect x="18" y="12" width="224" height="96" rx="8" fill="#101826" stroke="rgba(212,175,55,0.25)" />
+                    <rect x="18" y="12" width="224" height="96" rx="8" fill="#111114" stroke="rgba(212,175,55,0.25)" />
                     <line x1="130" y1="12" x2="130" y2="108" stroke="rgba(255,255,255,0.35)" strokeDasharray="3 3" />
                     <line x1="82" y1="12" x2="82" y2="108" stroke="rgba(255,255,255,0.12)" />
                     <line x1="178" y1="12" x2="178" y2="108" stroke="rgba(255,255,255,0.12)" />
@@ -3283,7 +3283,7 @@ function ProfileView({
                           <stop offset="100%" stopColor="rgba(212,175,55,0)" />
                         </radialGradient>
                       </defs>
-                      <rect x="8" y="8" width="164" height="190" rx="8" fill="#101520" stroke="rgba(212,175,55,0.38)" strokeWidth="1.4" />
+                      <rect x="8" y="8" width="164" height="190" rx="8" fill="#0f0f13" stroke="rgba(212,175,55,0.38)" strokeWidth="1.4" />
                       {/* Heat glow on Zone 1 */}
                       {(demoMode || reports.length > 0) && (
                         <>
@@ -6586,7 +6586,7 @@ function FeedView({
                 lineHeight: 1,
                 borderRadius: "8px",
                 background: "linear-gradient(135deg, #fbbf24 0%, #d97706 100%)",
-                color: "#0f172a",
+                color: "#0a0a0c",
                 border: "1px solid #f59e0b",
                 boxShadow: "0 2px 10px rgba(251, 191, 36, 0.3)",
                 cursor: "pointer",
@@ -8414,7 +8414,7 @@ function SettingsView({
                       <a
                         href="https://aistudio.google.com/app/apikey"
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                       >
                         Get a Gemini API key
                       </a>

@@ -297,7 +297,7 @@ export function HomeHero({
                     className="scot-pillar-svg"
                     aria-hidden="true"
                   >
-                    <rect x="8" y="8" width="304" height="140" rx="10" fill="#101521" stroke="rgba(212,175,55,0.22)" />
+                    <rect x="8" y="8" width="304" height="140" rx="10" fill="#111114" stroke="rgba(212,175,55,0.22)" />
                     {/* 6-zone court lines */}
                     <line x1="160" y1="8" x2="160" y2="148" stroke="rgba(255,215,0,0.55)" strokeWidth="1.5" strokeDasharray="4 3" />
                     <line x1="88" y1="8" x2="88" y2="148" stroke="rgba(255,255,255,0.16)" />
@@ -400,7 +400,7 @@ export function HomeHero({
                           className={`scot-filmstrip-frame${stage.active ? " is-active" : ""}`}
                         >
                           <svg viewBox="0 0 80 58" aria-hidden="true">
-                            <rect width="80" height="58" fill="#131926" />
+                            <rect width="80" height="58" fill="#131318" />
                             <rect x="0" y="34" width="80" height="24" fill="#6f3720" opacity="0.65" />
                             <line x1="0" y1="22" x2="80" y2="22" stroke="rgba(255,255,255,0.28)" strokeWidth="1" strokeDasharray="3 2" />
                             <path d={stage.arc} fill="none" stroke="#ffd700" strokeWidth="1.8" strokeDasharray="2.5 2.5" />

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from "react"
+import React, { useEffect, useState, useMemo, useRef } from "react"
 import { Icon } from "../App"
 import { BoundingBoxOverlay } from "../components/BoundingBoxOverlay"
 import type { DetectedPlayer } from "../video-analysis"
@@ -6,7 +6,7 @@ import type { DetectedPlayer } from "../video-analysis"
 export const MEDIA_FALLBACK_POSTER =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#121726"/><stop offset="100%" stop-color="#1c2540"/></linearGradient></defs><rect width="800" height="450" fill="url(#bg)"/><rect x="28" y="28" width="744" height="394" rx="18" fill="none" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="2"/><text x="400" y="212" text-anchor="middle" fill="#fbbf24" font-family="sans-serif" font-size="28" font-weight="700">SCOT FOOTAGE ARCHIVE</text><text x="400" y="248" text-anchor="middle" fill="#cbd5e1" font-family="sans-serif" font-size="16">VERIFIED BIOMECHANICAL CLIP POSTER</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a0a0c"/><stop offset="100%" stop-color="#17171c"/></linearGradient></defs><rect width="800" height="450" fill="url(#bg)"/><rect x="28" y="28" width="744" height="394" rx="18" fill="none" stroke="#d4af37" stroke-opacity="0.38" stroke-width="2"/><text x="400" y="212" text-anchor="middle" fill="#d4af37" font-family="sans-serif" font-size="28" font-weight="700">SCOT FOOTAGE ARCHIVE</text><text x="400" y="248" text-anchor="middle" fill="#d4d4d8" font-family="sans-serif" font-size="16">VERIFIED BIOMECHANICAL CLIP POSTER</text></svg>`,
   )
 
 const handleClipImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -242,6 +242,17 @@ export function MediaCenterPage({
   const [showTrackingOverlay, setShowTrackingOverlay] = useState(true)
   const [selectedTrackingPlayerId, setSelectedTrackingPlayerId] = useState<string | null>("p1")
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!activeClipModal) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActiveClipModal(null)
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [activeClipModal])
 
   const activeClipPlayers = useMemo<DetectedPlayer[]>(() => {
     if (!activeClipModal) return []
@@ -500,6 +511,9 @@ export function MediaCenterPage({
         >
           <div
             className="media-modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeClipModal.title}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="media-modal-header">
@@ -577,9 +591,9 @@ export function MediaCenterPage({
                     position: "absolute",
                     bottom: 12,
                     left: 14,
-                    background: "rgba(10, 14, 23, 0.88)",
+                    background: "rgba(10, 10, 12, 0.90)",
                     backdropFilter: "blur(8px)",
-                    border: "1px solid rgba(251, 191, 36, 0.35)",
+                    border: "1px solid rgba(212, 175, 55, 0.35)",
                     borderRadius: 8,
                     padding: "6px 12px",
                     display: "flex",
@@ -597,7 +611,7 @@ export function MediaCenterPage({
                   <span style={{ color: "var(--muted)" }}>|</span>
                   <span>{selectedTrackingPlayer.role}</span>
                   <span style={{ color: "var(--muted)" }}>|</span>
-                  <span style={{ color: "#22d3ee", fontFamily: "var(--mono)" }}>CONF: {Math.round(selectedTrackingPlayer.confidence * 100)}%</span>
+                  <span style={{ color: "#ffd700", fontFamily: "var(--mono)" }}>CONF: {Math.round(selectedTrackingPlayer.confidence * 100)}%</span>
                 </div>
               )}
             </div>

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import { Icon } from "../App"
 
 interface SocialHighlightCard9x16Props {
@@ -36,6 +36,17 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [downloading, setDownloading] = useState(false)
 
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose()
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [isOpen, onClose])
+
   if (!isOpen) return null
 
   const handleDownload = () => {
@@ -49,23 +60,23 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
     canvas.width = 1080
     canvas.height = 1920
 
-    // Background Gradient (Deep athletic midnight)
+    // Background Gradient (Deep obsidian black)
     const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1920)
-    bgGrad.addColorStop(0, "#080c18")
-    bgGrad.addColorStop(0.4, "#0e1526")
-    bgGrad.addColorStop(1, "#05070d")
+    bgGrad.addColorStop(0, "#0a0a0c")
+    bgGrad.addColorStop(0.4, "#141418")
+    bgGrad.addColorStop(1, "#070709")
     ctx.fillStyle = bgGrad
     ctx.fillRect(0, 0, 1080, 1920)
 
     // Stadium Glow Orbs
     const orb1 = ctx.createRadialGradient(880, 360, 40, 880, 360, 500)
-    orb1.addColorStop(0, "rgba(251, 191, 36, 0.35)") // Gold
+    orb1.addColorStop(0, "rgba(255, 215, 0, 0.28)") // Gold
     orb1.addColorStop(1, "transparent")
     ctx.fillStyle = orb1
     ctx.fillRect(0, 0, 1080, 1920)
 
     const orb2 = ctx.createRadialGradient(160, 1400, 40, 160, 1400, 600)
-    orb2.addColorStop(0, "rgba(34, 211, 238, 0.3)") // Cyan
+    orb2.addColorStop(0, "rgba(212, 175, 55, 0.22)") // Metallic Gold
     orb2.addColorStop(1, "transparent")
     ctx.fillStyle = orb2
     ctx.fillRect(0, 0, 1080, 1920)
@@ -143,7 +154,7 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
     ctx.fillText(`${sport.toUpperCase()} · ${position.toUpperCase()}`, 640, 520)
 
     // Metrics Title
-    ctx.fillStyle = "#94a3b8"
+    ctx.fillStyle = "#a1a1aa"
     ctx.font = "bold 24px 'Outfit', sans-serif"
     ctx.fillText("BIOMECHANICAL PERFORMANCE BENCHMARKS", 110, 640)
 
@@ -198,7 +209,7 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
     ctx.font = "900 24px 'Outfit', sans-serif"
     ctx.fillText("CERTIFIED SCOT PRO AI RECORD · KINEMATIC INTEGRITY 100%", 110, 1750)
 
-    ctx.fillStyle = "#64748b"
+    ctx.fillStyle = "#71717a"
     ctx.font = "20px 'Outfit', sans-serif"
     ctx.fillText(`SESSION TIMESTAMP: ${date} · HASH 0x8f9c42b103e226da1f8933bce82e`, 110, 1785)
 
@@ -229,6 +240,9 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="9:16 Verified Highlight Card"
         style={{
           background: "#111114",
           border: "1px solid rgba(212, 175, 55, 0.35)",
@@ -243,7 +257,7 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ textAlign: "left" }}>
-            <span style={{ fontSize: "11px", fontWeight: 800, color: "#fbbf24", letterSpacing: "1px" }}>
+            <span style={{ fontSize: "11px", fontWeight: 800, color: "#ffd700", letterSpacing: "1px" }}>
               SOCIAL HIGHLIGHT READY
             </span>
             <h2 style={{ fontSize: "20px", fontWeight: 800, color: "#ffffff", margin: "2px 0 0" }}>
@@ -251,6 +265,8 @@ export const SocialHighlightCard9x16: React.FC<SocialHighlightCard9x16Props> = (
             </h2>
           </div>
           <button
+            type="button"
+            aria-label="Close highlight card modal"
             onClick={onClose}
             style={{
               background: "none",

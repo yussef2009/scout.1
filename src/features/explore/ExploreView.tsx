@@ -1158,7 +1158,7 @@ export function ExploreView({
                 lineHeight: 1,
                 borderRadius: "8px",
                 background: "linear-gradient(135deg, #fbbf24 0%, #d97706 100%)",
-                color: "#0f172a",
+                color: "#0a0a0c",
                 border: "1px solid #f59e0b",
                 boxShadow: "0 2px 10px rgba(251, 191, 36, 0.3)",
                 cursor: "pointer",

@@ -104,6 +104,17 @@ export function LiveMatchStreamView({
     return () => clearInterval(timer)
   }, [])
 
+  useEffect(() => {
+    if (!showAddAnalysis) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowAddAnalysis(false)
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [showAddAnalysis])
+
   const handleLogEvent = (e: React.FormEvent) => {
     e.preventDefault()
     if (!analysisNote.trim()) return
@@ -156,9 +167,9 @@ export function LiveMatchStreamView({
   const eventTypeIcons: Record<LiveAnalysisEvent["eventType"], { icon: string; color: string; label: string }> = {
     goal: { icon: "⚽", color: "text-amber-400 border-amber-400/40 bg-amber-500/10", label: "GOAL" },
     "key-pass": { icon: "🎯", color: "text-emerald-400 border-emerald-400/40 bg-emerald-500/10", label: "KEY PASS" },
-    recovery: { icon: "🛡️", color: "text-blue-400 border-blue-400/40 bg-blue-500/10", label: "BALL RECOVERY" },
+    recovery: { icon: "🛡️", color: "text-[#ebd07a] border-[#d4af37]/40 bg-[#d4af37]/10", label: "BALL RECOVERY" },
     sprint: { icon: "⚡", color: "text-yellow-400 border-yellow-400/40 bg-yellow-500/10", label: "EXPLOSIVE SPRINT" },
-    tackle: { icon: "🛑", color: "text-purple-400 border-purple-400/40 bg-purple-500/10", label: "TACTICAL TACKLE" },
+    tackle: { icon: "🛑", color: "text-zinc-200 border-white/25 bg-white/10", label: "TACTICAL TACKLE" },
     save: { icon: "🧤", color: "text-[#f3e5ab] border-[#d4af37]/40 bg-[#d4af37]/10", label: "KEY SAVE" },
   }
 
@@ -529,7 +540,10 @@ export function LiveMatchStreamView({
           onClick={() => setShowAddAnalysis(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-[#090d16] border border-amber-500/40 p-5 flex flex-col gap-4 text-white shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Log live match analysis event"
+            className="w-full max-w-lg rounded-2xl bg-[#0a0a0c] border border-[#d4af37]/40 p-5 flex flex-col gap-4 text-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-3">

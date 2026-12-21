@@ -216,7 +216,7 @@ export function SupportFeedbackPage({
   }
 
   return (
-    <main className="scot-support-shell" aria-label="Support and feedback">
+    <main className="scot-support-shell" dir={isArabic ? "rtl" : "ltr"} aria-label="Support and feedback">
       <header className="scot-support-header">
         <div>
           <button

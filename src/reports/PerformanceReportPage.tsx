@@ -297,8 +297,8 @@ export function PerformanceReportPage({
             className="secondary-button"
             onClick={() => setShowSocialCard(true)}
             style={{
-              borderColor: "rgba(168, 85, 247, 0.5)",
-              color: "#d8b4fe",
+              borderColor: "var(--gold-line)",
+              color: "var(--gold-champagne)",
             }}
             title="Generate high-resolution 1080x1920 social highlight card"
           >

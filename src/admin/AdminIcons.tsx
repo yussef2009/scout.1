@@ -69,8 +69,8 @@ const PATHS: Record<AdminIconName, ReactNode> = {
     <>
       <line x1="4" y1="7" x2="20" y2="7" />
       <line x1="4" y1="17" x2="20" y2="17" />
-      <circle cx="9" cy="7" r="2.5" fill="var(--admin-surface, #12141b)" />
-      <circle cx="15" cy="17" r="2.5" fill="var(--admin-surface, #12141b)" />
+      <circle cx="9" cy="7" r="2.5" fill="var(--admin-surface, #111114)" />
+      <circle cx="15" cy="17" r="2.5" fill="var(--admin-surface, #111114)" />
     </>
   ),
   cpu: (

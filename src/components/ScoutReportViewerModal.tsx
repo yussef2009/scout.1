@@ -1,4 +1,13 @@
-import React from "react"
+import React, { useEffect } from "react"
+
+function escapeHtml(value: string | number | undefined | null): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+}
 
 export interface AttachedReportData {
   title?: string
@@ -35,6 +44,17 @@ export function ScoutReportViewerModal({
   athleteName = "Verified Athlete",
   sport = "Basketball",
 }: ScoutReportViewerModalProps) {
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose()
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [isOpen, onClose])
+
   if (!isOpen) return null
 
   const resolvedReport: AttachedReportData = {
@@ -84,50 +104,62 @@ export function ScoutReportViewerModal({
         ? rawFileName
         : `${rawFileName}.html`
 
+    const safeTitle = escapeHtml(resolvedReport.title)
+    const safeReportType = escapeHtml(resolvedReport.reportType)
+    const safeAthleteName = escapeHtml(resolvedReport.athleteName)
+    const safeSport = escapeHtml(resolvedReport.sport)
+    const safeScoutName = escapeHtml(resolvedReport.scoutName)
+    const safeScoutRole = escapeHtml(resolvedReport.scoutRole)
+    const safeDate = escapeHtml(resolvedReport.date)
+    const safeScore = escapeHtml(resolvedReport.overallScore)
+    const safeGrade = escapeHtml(resolvedReport.overallGrade)
+    const safeTacticalNotes = escapeHtml(resolvedReport.tacticalNotes)
+    const safeRecommendation = escapeHtml(resolvedReport.recommendation)
+
     const htmlContent = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>${resolvedReport.title}</title>
+  <title>${safeTitle}</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090d16; color: #f3f4f6; padding: 40px; margin: 0; }
-    .card { max-width: 720px; margin: 0 auto; background: #111827; border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 16px; padding: 32px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0a0a0c; color: #f4f4f5; padding: 40px; margin: 0; }
+    .card { max-width: 720px; margin: 0 auto; background: #111114; border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 16px; padding: 32px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
     .header { border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; margin-bottom: 24px; }
-    .badge { display: inline-block; background: rgba(251, 191, 36, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; margin-bottom: 12px; }
+    .badge { display: inline-block; background: rgba(212, 175, 55, 0.16); color: #ffd700; border: 1px solid rgba(212, 175, 55, 0.4); font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; margin-bottom: 12px; }
     h1 { margin: 0 0 8px 0; font-size: 24px; color: #fff; }
-    .meta { font-size: 13px; color: #9ca3af; margin-bottom: 4px; }
-    .score-box { background: rgba(0,0,0,0.4); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 10px; padding: 16px; margin: 20px 0; display: flex; justify-content: space-between; align-items: center; }
-    .score { font-size: 32px; font-weight: 900; color: #fbbf24; }
+    .meta { font-size: 13px; color: #a1a1aa; margin-bottom: 4px; }
+    .score-box { background: rgba(0,0,0,0.45); border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 10px; padding: 16px; margin: 20px 0; display: flex; justify-content: space-between; align-items: center; }
+    .score { font-size: 32px; font-weight: 900; color: #ffd700; }
     .grade { font-size: 16px; font-weight: bold; color: #10b981; }
     .section { margin-top: 24px; }
-    .section-title { font-size: 12px; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; color: #fbbf24; margin-bottom: 10px; }
-    ul { margin: 0; padding-left: 20px; color: #d1d5db; }
+    .section-title { font-size: 12px; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; color: #d4af37; margin-bottom: 10px; }
+    ul { margin: 0; padding-left: 20px; color: #d4d4d8; }
     li { margin-bottom: 6px; }
     .metrics-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
     .metrics-table th, .metrics-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; }
-    .metrics-table th { color: #9ca3af; font-size: 11px; text-transform: uppercase; }
-    .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 11px; color: #6b7280; text-align: center; }
+    .metrics-table th { color: #a1a1aa; font-size: 11px; text-transform: uppercase; }
+    .footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 11px; color: #a1a1aa; text-align: center; }
     @media print { body { background: #fff; color: #000; padding: 0; } .card { border: 1px solid #ccc; box-shadow: none; background: #fff; color: #000; } h1, .meta, ul, li { color: #000; } .score { color: #000; } }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="header">
-      <div class="badge">${resolvedReport.reportType} · Verified Biometrics</div>
-      <h1>${resolvedReport.title}</h1>
-      <div class="meta"><strong>Athlete:</strong> ${resolvedReport.athleteName} · <strong>Sport:</strong> ${resolvedReport.sport}</div>
-      <div class="meta"><strong>Evaluator:</strong> ${resolvedReport.scoutName} (${resolvedReport.scoutRole})</div>
-      <div class="meta"><strong>Date:</strong> ${resolvedReport.date}</div>
+      <div class="badge">${safeReportType} · Verified Biometrics</div>
+      <h1>${safeTitle}</h1>
+      <div class="meta"><strong>Athlete:</strong> ${safeAthleteName} · <strong>Sport:</strong> ${safeSport}</div>
+      <div class="meta"><strong>Evaluator:</strong> ${safeScoutName} (${safeScoutRole})</div>
+      <div class="meta"><strong>Date:</strong> ${safeDate}</div>
     </div>
 
     <div class="score-box">
       <div>
-        <div style="font-size: 11px; color: #9ca3af; text-transform: uppercase;">Scot Performance Score</div>
-        <div class="score">${resolvedReport.overallScore}/100</div>
+        <div style="font-size: 11px; color: #a1a1aa; text-transform: uppercase;">Scot Performance Score</div>
+        <div class="score">${safeScore}/100</div>
       </div>
       <div style="text-align: right;">
-        <div style="font-size: 11px; color: #9ca3af; text-transform: uppercase;">Evaluated Grade</div>
-        <div class="grade">GRADE ${resolvedReport.overallGrade}</div>
+        <div style="font-size: 11px; color: #a1a1aa; text-transform: uppercase;">Evaluated Grade</div>
+        <div class="grade">GRADE ${safeGrade}</div>
       </div>
     </div>
 
@@ -143,7 +175,7 @@ export function ScoutReportViewerModal({
           ${resolvedReport.metrics
             .map(
               (m) =>
-                `<tr><td><strong>${m.label}</strong></td><td>${m.value}</td><td>${m.benchmark || "Verified"}</td></tr>`,
+                `<tr><td><strong>${escapeHtml(m.label)}</strong></td><td>${escapeHtml(m.value)}</td><td>${escapeHtml(m.benchmark || "Verified")}</td></tr>`,
             )
             .join("")}
         </tbody>
@@ -157,7 +189,7 @@ export function ScoutReportViewerModal({
         ? `<div class="section">
       <div class="section-title">Observed Strengths</div>
       <ul>
-        ${resolvedReport.strengths.map((s) => `<li>${s}</li>`).join("")}
+        ${resolvedReport.strengths.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
       </ul>
     </div>`
         : ""
@@ -168,7 +200,7 @@ export function ScoutReportViewerModal({
         ? `<div class="section">
       <div class="section-title">Areas for Refinement</div>
       <ul>
-        ${resolvedReport.weaknesses.map((w) => `<li>${w}</li>`).join("")}
+        ${resolvedReport.weaknesses.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}
       </ul>
     </div>`
         : ""
@@ -176,12 +208,12 @@ export function ScoutReportViewerModal({
 
     <div class="section">
       <div class="section-title">Tactical Scouting Notes</div>
-      <p style="margin: 0; line-height: 1.6; color: #d1d5db;">${resolvedReport.tacticalNotes}</p>
+      <p style="margin: 0; line-height: 1.6; color: #d4d4d8;">${safeTacticalNotes}</p>
     </div>
 
     <div class="section">
       <div class="section-title">Recruiter Recommendation</div>
-      <p style="margin: 0; line-height: 1.6; color: #d1d5db;">${resolvedReport.recommendation}</p>
+      <p style="margin: 0; line-height: 1.6; color: #d4d4d8;">${safeRecommendation}</p>
     </div>
 
     <div class="footer">
@@ -207,13 +239,14 @@ export function ScoutReportViewerModal({
       className="fixed inset-0 z-[10000] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-fadeIn"
       onClick={onClose}
       role="dialog"
+      aria-modal="true"
       aria-label="Scouting Report Dossier"
     >
       <div
-        className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#090d16] border border-amber-500/30 text-white shadow-2xl p-4 sm:p-6 flex flex-col gap-5 no-scrollbar"
+        className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#0a0a0c] border border-[#d4af37]/35 text-white shadow-2xl p-4 sm:p-6 flex flex-col gap-5 no-scrollbar"
         onClick={(e) => e.stopPropagation()}
         style={{
-          boxShadow: "0 0 40px rgba(251, 191, 36, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+          boxShadow: "0 0 40px rgba(212, 175, 55, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
         }}
       >
         {/* Top Header Bar */}

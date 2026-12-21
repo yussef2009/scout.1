@@ -445,7 +445,7 @@ export function ReelsStreamModal({
                 {/* Comments Bottom Drawer (Instagram Style) */}
                 {commentsOpenPostId === post.id && (
                   <div
-                    className="absolute inset-x-0 bottom-0 max-h-[65%] h-[65%] z-40 bg-[#0c101c]/95 border-t border-amber-500/40 rounded-t-2xl p-4 flex flex-col gap-3 backdrop-blur-xl animate-fadeIn"
+                    className="absolute inset-x-0 bottom-0 max-h-[65%] h-[65%] z-40 bg-[#0d0d10]/95 border-t border-[#d4af37]/40 rounded-t-2xl p-4 flex flex-col gap-3 backdrop-blur-xl animate-fadeIn"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="flex items-center justify-between border-b border-white/10 pb-2">
@@ -454,6 +454,7 @@ export function ReelsStreamModal({
                       </span>
                       <button
                         type="button"
+                        aria-label="Close comments"
                         onClick={() => setCommentsOpenPostId(null)}
                         className="text-neutral-400 hover:text-white text-sm cursor-pointer"
                       >

@@ -361,7 +361,7 @@ export default function SportBackground({ sport, theme }: SportBackgroundProps) 
               <rect x="340" y="190" width="520" height="420" strokeWidth="1.2" stroke={strokeSubtle} />
               {/* Ring Corner Posts (Red, Blue, Neutral) */}
               <circle cx="280" cy="130" r="14" fill="rgba(239,68,68,0.4)" stroke="#ef4444" strokeWidth="2" />
-              <circle cx="920" cy="670" r="14" fill="rgba(59,130,246,0.4)" stroke="#3b82f6" strokeWidth="2" />
+              <circle cx="920" cy="670" r="14" fill="rgba(212,175,55,0.25)" stroke={strokeAccent} strokeWidth="2" />
               <circle cx="920" cy="130" r="12" fill={strokeAccent} />
               <circle cx="280" cy="670" r="12" fill={strokeAccent} />
               {/* Canvas Center Markings */}
@@ -528,7 +528,7 @@ export default function SportBackground({ sport, theme }: SportBackgroundProps) 
               <ellipse cx="600" cy="400" rx="440" ry="220" strokeWidth="1.8" />
               <ellipse cx="600" cy="400" rx="400" ry="180" strokeWidth="1.5" strokeDasharray="8 4" />
               {/* Côte d'azur (Blue Band) */}
-              <ellipse cx="600" cy="400" rx="360" ry="140" strokeWidth="2" stroke="#38bdf8" strokeDasharray="4 4" />
+              <ellipse cx="600" cy="400" rx="360" ry="140" strokeWidth="2" stroke={strokeAccent} strokeDasharray="4 4" />
               {/* Pursuit and Finish lines */}
               <line x1="600" y1="140" x2="600" y2="40" strokeWidth="3" stroke="#ef4444" />
               <line x1="600" y1="660" x2="600" y2="760" strokeWidth="3" stroke="#ef4444" />

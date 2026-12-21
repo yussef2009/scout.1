@@ -132,9 +132,9 @@ export function DeviceConnectionCard({
                 padding: "6px 14px",
                 borderRadius: "6px",
                 border: "1px solid",
-                borderColor: transportMode === "wifi" ? "var(--color-accent, #eab308)" : "#2d3748",
-                background: transportMode === "wifi" ? "rgba(234, 179, 8, 0.12)" : "transparent",
-                color: transportMode === "wifi" ? "#eab308" : "#94a3b8",
+                borderColor: transportMode === "wifi" ? "var(--gold, #d4af37)" : "rgba(255, 255, 255, 0.14)",
+                background: transportMode === "wifi" ? "rgba(212, 175, 55, 0.12)" : "transparent",
+                color: transportMode === "wifi" ? "#ffd700" : "#a1a1aa",
                 cursor: isConnected || isConnecting ? "not-allowed" : "pointer",
                 fontWeight: 600,
                 fontSize: "12px",
@@ -151,9 +151,9 @@ export function DeviceConnectionCard({
                 padding: "6px 14px",
                 borderRadius: "6px",
                 border: "1px solid",
-                borderColor: transportMode === "serial" ? "var(--color-accent, #eab308)" : "#2d3748",
-                background: transportMode === "serial" ? "rgba(234, 179, 8, 0.12)" : "transparent",
-                color: transportMode === "serial" ? "#eab308" : "#94a3b8",
+                borderColor: transportMode === "serial" ? "var(--gold, #d4af37)" : "rgba(255, 255, 255, 0.14)",
+                background: transportMode === "serial" ? "rgba(212, 175, 55, 0.12)" : "transparent",
+                color: transportMode === "serial" ? "#ffd700" : "#a1a1aa",
                 cursor: isConnected || isConnecting ? "not-allowed" : "pointer",
                 fontWeight: 600,
                 fontSize: "12px",
@@ -245,7 +245,7 @@ export function DeviceConnectionCard({
               <span className="endpoint-label" style={{ display: "block", marginBottom: "4px" }}>
                 <span>USB SERIAL LINK (115200 BAUD)</span>
               </span>
-              <p style={{ margin: 0, fontSize: "12px", color: "#94a3b8" }}>
+              <p style={{ margin: 0, fontSize: "12px", color: "#a1a1aa" }}>
                 {isSerialSupported
                   ? "Plug your ESP32 into a USB port. Click below to select the COM port and stream real-time kinematics directly."
                   : "Web Serial is not supported in this browser. Please use Google Chrome, Microsoft Edge, or switch to Wi-Fi mode."}
@@ -321,7 +321,7 @@ export function DeviceConnectionCard({
                 <a
                   href="http://192.168.4.1/data"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                 >
                   http://192.168.4.1/data
                 </a>.

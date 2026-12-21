@@ -957,7 +957,7 @@ export function ReelCard9x16({
               border: isFollowing
                 ? "1px solid rgba(255, 255, 255, 0.3)"
                 : "1px solid #f59e0b",
-              color: isFollowing ? "#f1f5f9" : "#0f172a",
+              color: isFollowing ? "#f4f4f5" : "#0a0a0c",
               boxShadow: isFollowing
                 ? "none"
                 : "0 2px 10px rgba(251, 191, 36, 0.3)",
@@ -1308,7 +1308,7 @@ export function ReelCard9x16({
                 background: commentDraft.trim()
                   ? "linear-gradient(135deg, #fbbf24 0%, #d97706 100%)"
                   : "rgba(255, 255, 255, 0.1)",
-                color: commentDraft.trim() ? "#0f172a" : "#64748b",
+                color: commentDraft.trim() ? "#0a0a0c" : "#71717a",
                 border: "none",
                 borderRadius: "6px",
                 cursor: commentDraft.trim() ? "pointer" : "not-allowed",

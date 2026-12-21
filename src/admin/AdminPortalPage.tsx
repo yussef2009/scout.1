@@ -579,6 +579,7 @@ export default function AdminPortalPage({
   }
 
   const handleBypassAdminLogin = () => {
+    if (!import.meta.env.DEV) return
     const demoAdmin: AdminAccount = {
       id: "0b375a6c-ec66-4e0e-8027-9400fd568ae1",
       email: "yussefessam21@gmail.com",
@@ -1136,7 +1137,7 @@ export default function AdminPortalPage({
         userEmail={currentAdminUser.email}
         assignedRole={currentAdminProfile?.role}
         onSignOut={handleSignOutAdmin}
-        onBypass={handleBypassAdminLogin}
+        onBypass={import.meta.env.DEV ? handleBypassAdminLogin : undefined}
         onExit={onExitAdmin}
       />
     )
@@ -1155,7 +1156,7 @@ export default function AdminPortalPage({
         onEmailChange={setAdminAuthEmail}
         onPasswordChange={setAdminAuthPassword}
         onSubmit={handleAdminSignIn}
-        onBypass={handleBypassAdminLogin}
+        onBypass={import.meta.env.DEV ? handleBypassAdminLogin : undefined}
         onExit={onExitAdmin}
       />
     )

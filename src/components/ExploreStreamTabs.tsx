@@ -96,7 +96,7 @@ export function ExploreStreamTabs({
 
   return (
     <div
-      className="feed-stream-tabs relative inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-gradient-to-b from-white/10 to-[#0e1016]/80 p-1 w-fit shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+      className="feed-stream-tabs relative inline-flex items-center gap-1.5 rounded-xl border border-[#d4af37]/20 bg-gradient-to-b from-white/10 to-[#0d0d10]/90 p-1 w-fit shadow-[inset_0_1px_1px_rgba(255,255,255,0.14),0_8px_24px_rgba(0,0,0,0.5)] backdrop-blur-xl"
       role="tablist"
       aria-label="Feed stream filter"
       data-testid="explore-stream-tabs"

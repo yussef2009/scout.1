@@ -26,7 +26,7 @@ export function SiteFooter({
   const isArabic = lang === "ar"
 
   return (
-    <footer className="scot-footer" aria-label="Site footer">
+    <footer className="scot-footer" dir={isArabic ? "rtl" : "ltr"} aria-label="Site footer">
       <div className="scot-footer-grid">
         <div className="scot-footer-brand">
           <Logo onClick={() => onNavigate("Dashboard")} />

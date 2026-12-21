@@ -125,6 +125,10 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
     >
       <div
         className="cloud-tools-3d-card"
+        role="dialog"
+        aria-modal="true"
+        aria-label={isArabic ? "مركز ربط أدوات Scot AI" : "Scot AI Tools Connection Hub"}
+        dir={isArabic ? "rtl" : "ltr"}
         onClick={(e) => e.stopPropagation()}
         style={{
           width: "100%",
@@ -132,13 +136,13 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
           maxHeight: "90vh",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "#161618",
+          backgroundColor: "#111114",
           borderRadius: "16px",
-          border: "1px solid rgba(245, 158, 11, 0.28)",
+          border: "1px solid rgba(212, 175, 55, 0.32)",
           boxShadow:
-            "0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 40px rgba(245, 158, 11, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+            "0 25px 60px -15px rgba(0, 0, 0, 0.92), 0 0 40px rgba(212, 175, 55, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
           overflow: "hidden",
-          color: "#f3f4f6",
+          color: "#f4f4f5",
         }}
       >
         {/* Header */}
@@ -149,7 +153,9 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            background: "linear-gradient(180deg, rgba(30, 30, 34, 0.9) 0%, rgba(22, 22, 24, 0.95) 100%)",
+            flexWrap: "wrap",
+            gap: "12px",
+            background: "linear-gradient(180deg, rgba(23, 23, 28, 0.95) 0%, rgba(17, 17, 20, 0.98) 100%)",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -158,11 +164,12 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                 width: "40px",
                 height: "40px",
                 borderRadius: "10px",
-                background: "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)",
+                background: "linear-gradient(135deg, #f0d784 0%, #d4af37 55%, #b88f24 100%)",
+                color: "#0a0a0c",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                boxShadow: "0 4px 14px rgba(245, 158, 11, 0.35)",
+                boxShadow: "0 4px 14px rgba(212, 175, 55, 0.35)",
               }}
             >
               <Icon name="shield" size={20} />
@@ -173,7 +180,7 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                   fontSize: "11px",
                   fontWeight: 700,
                   letterSpacing: "0.12em",
-                  color: "#f59e0b",
+                  color: "#d4af37",
                   textTransform: "uppercase",
                 }}
               >
@@ -187,6 +194,7 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
 
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <button
+              type="button"
               onClick={runConnectionTests}
               disabled={testing}
               style={{
@@ -194,10 +202,10 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                 alignItems: "center",
                 gap: "6px",
                 padding: "8px 14px",
-                backgroundColor: "rgba(245, 158, 11, 0.15)",
-                border: "1px solid rgba(245, 158, 11, 0.4)",
+                backgroundColor: "rgba(212, 175, 55, 0.14)",
+                border: "1px solid rgba(212, 175, 55, 0.42)",
                 borderRadius: "8px",
-                color: "#fbbf24",
+                color: "#ffd700",
                 fontSize: "12px",
                 fontWeight: 600,
                 cursor: testing ? "not-allowed" : "pointer",
@@ -207,7 +215,9 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
               {testing ? (isArabic ? "جارٍ الفحص..." : "Pinging...") : (isArabic ? "فحص الاتصال" : "Test Connections")}
             </button>
             <button
+              type="button"
               onClick={onClose}
+              aria-label={isArabic ? "إغلاق نافذة أدوات Scot AI" : "Close Scot AI Tools Hub"}
               style={{
                 background: "rgba(255, 255, 255, 0.06)",
                 border: "1px solid rgba(255, 255, 255, 0.12)",
@@ -217,7 +227,7 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                color: "#9ca3af",
+                color: "#a1a1aa",
                 cursor: "pointer",
               }}
             >
@@ -232,8 +242,9 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
             display: "flex",
             padding: "0 24px",
             borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
-            backgroundColor: "rgba(20, 20, 22, 0.6)",
+            backgroundColor: "rgba(13, 13, 16, 0.85)",
             gap: "16px",
+            overflowX: "auto",
           }}
         >
           {[
@@ -243,6 +254,7 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
           ].map((tab) => (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveTab(tab.id as any)}
               style={{
                 display: "flex",
@@ -253,8 +265,9 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                 background: "none",
                 fontSize: "13px",
                 fontWeight: 600,
-                color: activeTab === tab.id ? "#f59e0b" : "#9ca3af",
-                borderBottom: activeTab === tab.id ? "2px solid #f59e0b" : "2px solid transparent",
+                color: activeTab === tab.id ? "#ffd700" : "#a1a1aa",
+                borderBottom: activeTab === tab.id ? "2px solid #d4af37" : "2px solid transparent",
+                whiteSpace: "nowrap",
                 cursor: "pointer",
               }}
             >
@@ -310,7 +323,7 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
               </div>
 
               {/* Tools Grid */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px" }}>
                 {/* MongoDB Atlas */}
                 <div
                   style={{
@@ -322,9 +335,9 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
                     <span style={{ fontSize: "12px", fontWeight: 700, color: "#10b981" }}>MongoDB Atlas</span>
-                    <span style={{ fontSize: "11px", color: "#9ca3af" }}>Async Motor Driver</span>
+                    <span style={{ fontSize: "11px", color: "#a1a1aa" }}>Async Motor Driver</span>
                   </div>
-                  <div style={{ fontSize: "11px", color: "#d1d5db" }}>
+                  <div style={{ fontSize: "11px", color: "#d4d4d8" }}>
                     Status: {engineHealth?.components?.mongodb_atlas || "Configured via MONGODB_URI"}
                   </div>
                 </div>
@@ -339,10 +352,10 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#f43f5e" }}>Appwrite Cloud</span>
-                    <span style={{ fontSize: "11px", color: "#9ca3af" }}>Video Storage</span>
+                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#ebd07a" }}>Appwrite Cloud</span>
+                    <span style={{ fontSize: "11px", color: "#a1a1aa" }}>Video Storage</span>
                   </div>
-                  <div style={{ fontSize: "11px", color: "#d1d5db" }}>
+                  <div style={{ fontSize: "11px", color: "#d4d4d8" }}>
                     Status: {engineHealth?.components?.appwrite_storage || "Configured in storage.py"}
                   </div>
                 </div>
@@ -357,10 +370,10 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#8b5cf6" }}>Sentry APM</span>
-                    <span style={{ fontSize: "11px", color: "#9ca3af" }}>Crash Diagnostics</span>
+                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#ebd07a" }}>Sentry APM</span>
+                    <span style={{ fontSize: "11px", color: "#a1a1aa" }}>Crash Diagnostics</span>
                   </div>
-                  <div style={{ fontSize: "11px", color: "#d1d5db" }}>
+                  <div style={{ fontSize: "11px", color: "#d4d4d8" }}>
                     Status: {engineHealth?.components?.sentry_apm || "Integrated with User Context"}
                   </div>
                 </div>
@@ -375,10 +388,10 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#6366f1" }}>Datadog StatsD</span>
-                    <span style={{ fontSize: "11px", color: "#9ca3af" }}>Inference FPS & APM</span>
+                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#d4af37" }}>Datadog StatsD</span>
+                    <span style={{ fontSize: "11px", color: "#a1a1aa" }}>Inference FPS & APM</span>
                   </div>
-                  <div style={{ fontSize: "11px", color: "#d1d5db" }}>
+                  <div style={{ fontSize: "11px", color: "#d4d4d8" }}>
                     Status: {engineHealth?.components?.datadog_metrics || "Custom Gauges Active"}
                   </div>
                 </div>
@@ -393,10 +406,10 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#3b82f6" }}>Supabase Client</span>
-                    <span style={{ fontSize: "11px", color: "#9ca3af" }}>Auth & RLS</span>
+                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#f3e5ab" }}>Supabase Client</span>
+                    <span style={{ fontSize: "11px", color: "#a1a1aa" }}>Auth & RLS</span>
                   </div>
-                  <div style={{ fontSize: "11px", color: "#d1d5db" }}>
+                  <div style={{ fontSize: "11px", color: "#d4d4d8" }}>
                     Status: {supabaseConnected === null ? "Testing..." : supabaseConnected ? "Connected (Live DB)" : "Check URL/Key"}
                   </div>
                 </div>
@@ -411,10 +424,10 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#0ea5e9" }}>Azure Container Apps</span>
-                    <span style={{ fontSize: "11px", color: "#9ca3af" }}>Managed Ingress & SSL</span>
+                    <span style={{ fontSize: "12px", fontWeight: 700, color: "#d4af37" }}>Azure Container Apps</span>
+                    <span style={{ fontSize: "11px", color: "#a1a1aa" }}>Managed Ingress & SSL</span>
                   </div>
-                  <div style={{ fontSize: "11px", color: "#d1d5db" }}>
+                  <div style={{ fontSize: "11px", color: "#d4d4d8" }}>
                     Domain: api.your-domain.tech
                   </div>
                 </div>
@@ -486,10 +499,10 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                   border: "1px solid rgba(255, 255, 255, 0.06)",
                 }}
               >
-                <div style={{ fontSize: "12px", fontWeight: 700, color: "#f59e0b", marginBottom: "6px" }}>
+                <div style={{ fontSize: "12px", fontWeight: 700, color: "#d4af37", marginBottom: "6px" }}>
                   2. Deploy to Azure Container Apps with Free SSL
                 </div>
-                <pre style={{ backgroundColor: "#0d0d10", padding: "10px", borderRadius: "6px", fontSize: "12px", margin: 0, color: "#38bdf8" }}>
+                <pre style={{ backgroundColor: "#0d0d10", padding: "10px", borderRadius: "6px", fontSize: "12px", margin: 0, color: "#f3e5ab", overflowX: "auto" }}>
                   chmod +x deploy_azure.sh{"\n"}./deploy_azure.sh
                 </pre>
               </div>
@@ -502,10 +515,10 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
                   border: "1px solid rgba(255, 255, 255, 0.06)",
                 }}
               >
-                <div style={{ fontSize: "12px", fontWeight: 700, color: "#f59e0b", marginBottom: "6px" }}>
+                <div style={{ fontSize: "12px", fontWeight: 700, color: "#d4af37", marginBottom: "6px" }}>
                   3. CI/CD Push to GitHub
                 </div>
-                <pre style={{ backgroundColor: "#0d0d10", padding: "10px", borderRadius: "6px", fontSize: "12px", margin: 0, color: "#a78bfa" }}>
+                <pre style={{ backgroundColor: "#0d0d10", padding: "10px", borderRadius: "6px", fontSize: "12px", margin: 0, color: "#ebd07a", overflowX: "auto" }}>
                   git add .{"\n"}git commit -m "feat: connect Scot AI production tools"{"\n"}git push origin main
                 </pre>
               </div>
@@ -521,20 +534,21 @@ ROBOFLOW_API_KEY="your_roboflow_key"`
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            backgroundColor: "rgba(20, 20, 22, 0.9)",
+            backgroundColor: "rgba(13, 13, 16, 0.92)",
             fontSize: "12px",
-            color: "#9ca3af",
+            color: "#a1a1aa",
           }}
         >
           <span>GitHub Student Developer Pack · Production Ready</span>
           <button
+            type="button"
             onClick={onClose}
             style={{
               padding: "8px 18px",
               borderRadius: "8px",
-              backgroundColor: "#f59e0b",
+              background: "linear-gradient(135deg, #f0d784 0%, #d4af37 55%, #b88f24 100%)",
               border: "none",
-              color: "#000000",
+              color: "#0a0a0c",
               fontWeight: 700,
               fontSize: "12px",
               cursor: "pointer",

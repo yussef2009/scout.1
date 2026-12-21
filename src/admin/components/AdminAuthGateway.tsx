@@ -41,7 +41,7 @@ interface AdminUnauthorizedProps {
   userEmail?: string
   assignedRole?: string
   onSignOut: () => void
-  onBypass: () => void
+  onBypass?: () => void
   onExit: () => void
 }
 
@@ -104,14 +104,16 @@ export function AdminUnauthorizedView({
             <span>{t.signOutSession}</span>
           </button>
 
-          <button
-            type="button"
-            className="admin-secondary-btn admin-btn-full"
-            onClick={onBypass}
-          >
-            <AdminIcon name="spark" size={15} />
-            <span>{t.elevateDev}</span>
-          </button>
+          {import.meta.env.DEV && onBypass && (
+            <button
+              type="button"
+              className="admin-secondary-btn admin-btn-full"
+              onClick={onBypass}
+            >
+              <AdminIcon name="spark" size={15} />
+              <span>{t.elevateDev}</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -138,7 +140,7 @@ interface AdminLoginProps {
   onEmailChange: (value: string) => void
   onPasswordChange: (value: string) => void
   onSubmit: (event: FormEvent) => void
-  onBypass: () => void
+  onBypass?: () => void
   onExit: () => void
 }
 
@@ -223,18 +225,20 @@ export function AdminLoginView({
           </button>
         </form>
 
-        <div className="admin-auth-quick-dev">
-          <span>{t.devShortcutLabel}</span>
-          <button
-            type="button"
-            className="admin-auth-quick-btn"
-            data-testid="admin-dev-bypass-btn"
-            onClick={onBypass}
-          >
-            <AdminIcon name="shield" size={14} />
-            <span>{t.devShortcutBtn}</span>
-          </button>
-        </div>
+        {import.meta.env.DEV && onBypass && (
+          <div className="admin-auth-quick-dev">
+            <span>{t.devShortcutLabel}</span>
+            <button
+              type="button"
+              className="admin-auth-quick-btn"
+              data-testid="admin-dev-bypass-btn"
+              onClick={onBypass}
+            >
+              <AdminIcon name="shield" size={14} />
+              <span>{t.devShortcutBtn}</span>
+            </button>
+          </div>
+        )}
 
         <div className="admin-auth-back-link">
           <button type="button" onClick={onExit}>

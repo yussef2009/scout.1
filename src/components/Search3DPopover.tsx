@@ -381,7 +381,7 @@ export function Search3DPopover({
                           <div className="search-3d-profile-info">
                             <div className="search-3d-name-row">
                               <strong className="search-3d-name">{dash.title}</strong>
-                              <span className="search-3d-role-tag" style={{ background: "rgba(34, 211, 238, 0.15)", color: "#22d3ee" }}>
+                              <span className="search-3d-role-tag" style={{ background: "rgba(212, 175, 55, 0.16)", color: "#f3e5ab" }}>
                                 DASHBOARD
                               </span>
                             </div>

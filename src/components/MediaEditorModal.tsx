@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react"
+import React, { useEffect, useState, useRef } from "react"
 import { type AttachedReportData } from "./ScoutReportViewerModal"
 import { calculateGrade } from "./NewsBulletinCard"
 import { ACTIVE_SPORT, isSportActive } from "../config/sports"
@@ -6,7 +6,7 @@ import { ACTIVE_SPORT, isSportActive } from "../config/sports"
 const MEDIA_FALLBACK_POSTER =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#141826"/><stop offset="100%" stop-color="#1f2740"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><rect x="36" y="36" width="728" height="528" rx="20" fill="none" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="2"/><text x="400" y="285" text-anchor="middle" fill="#fbbf24" font-family="sans-serif" font-size="28" font-weight="700">SCOT BIOMECHANICS</text><text x="400" y="325" text-anchor="middle" fill="#cbd5e1" font-family="sans-serif" font-size="16">60 FPS VOLLEYBALL ANALYSIS PREVIEW</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a0a0c"/><stop offset="100%" stop-color="#17171c"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><rect x="36" y="36" width="728" height="528" rx="20" fill="none" stroke="#d4af37" stroke-opacity="0.38" stroke-width="2"/><text x="400" y="285" text-anchor="middle" fill="#d4af37" font-family="sans-serif" font-size="28" font-weight="700">SCOT BIOMECHANICS</text><text x="400" y="325" text-anchor="middle" fill="#d4d4d8" font-family="sans-serif" font-size="16">60 FPS VOLLEYBALL ANALYSIS PREVIEW</text></svg>`,
   )
 
 const handleImageFallback = (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -149,6 +149,17 @@ export function MediaEditorModal({
   const fileInputRef = useRef<HTMLInputElement>(null)
   const reportFileInputRef = useRef<HTMLInputElement>(null)
 
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose()
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [isOpen, onClose])
+
   if (!isOpen) return null
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -228,16 +239,17 @@ export function MediaEditorModal({
       style={{ zIndex: 1200, paddingTop: "max(16px, env(safe-area-inset-top))" }}
       onClick={onClose}
       role="dialog"
+      aria-modal="true"
       aria-label="Highlight Reel Media Editor"
     >
       <div
-        className="relative w-full max-w-5xl h-full sm:h-auto sm:rounded-3xl text-slate-50 shadow-2xl flex flex-col overflow-hidden no-scrollbar border"
+        className="relative w-full max-w-5xl h-full sm:h-auto sm:rounded-3xl text-white shadow-2xl flex flex-col overflow-hidden no-scrollbar border"
         onClick={(e) => e.stopPropagation()}
         style={{
-          backgroundColor: "#121520",
-          borderColor: "rgba(255, 255, 255, 0.16)",
+          backgroundColor: "#0d0d10",
+          borderColor: "rgba(212, 175, 55, 0.24)",
           maxHeight: "calc(100dvh - 32px)",
-          boxShadow: "0 0 60px rgba(0, 0, 0, 0.85), 0 0 40px rgba(251, 191, 36, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+          boxShadow: "0 0 60px rgba(0, 0, 0, 0.88), 0 0 40px rgba(212, 175, 55, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
         }}
       >
         {/* =========================================================
@@ -246,8 +258,8 @@ export function MediaEditorModal({
         <div
           className="flex items-center justify-between px-3 sm:px-6 py-3 border-b backdrop-blur-md z-30 shrink-0"
           style={{
-            backgroundColor: "#141826",
-            borderColor: "rgba(255, 255, 255, 0.16)",
+            backgroundColor: "#111114",
+            borderColor: "rgba(212, 175, 55, 0.16)",
           }}
         >
           {/* Left: Close Button + Title */}
@@ -262,11 +274,11 @@ export function MediaEditorModal({
               ✕
             </button>
             <div className="flex flex-col">
-              <h3 className="text-xs sm:text-sm font-black tracking-wider uppercase text-slate-50 flex items-center gap-1.5">
+              <h3 className="text-xs sm:text-sm font-black tracking-wider uppercase text-white flex items-center gap-1.5">
                 <span className="text-amber-400">⚡</span>
                 <span>HIGHLIGHT REEL & POST MEDIA EDITOR</span>
               </h3>
-              <span className="text-[10px] text-slate-300 font-mono hidden sm:inline">
+              <span className="text-[10px] text-zinc-300 font-mono hidden sm:inline">
                 Instagram-Style 9:16 Creator Studio · 60 FPS Biomechanics
               </span>
             </div>
@@ -286,7 +298,7 @@ export function MediaEditorModal({
                 className={`px-3 py-1 text-[11px] font-mono font-bold rounded-full transition-all cursor-pointer ${
                   postType === t
                     ? "bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-sm shadow-amber-500/20"
-                    : "text-slate-300 hover:text-white"
+                    : "text-zinc-300 hover:text-white"
                 }`}
               >
                 {t === "reel" ? "REEL" : t === "dispatch" ? "POST" : "NEWS"}
@@ -316,8 +328,8 @@ export function MediaEditorModal({
           <div
             className="lg:col-span-5 p-3 sm:p-5 flex flex-col items-center justify-between gap-3 border-b lg:border-b-0 lg:border-r"
             style={{
-              backgroundColor: "#141826",
-              borderColor: "rgba(255, 255, 255, 0.16)",
+              backgroundColor: "#111114",
+              borderColor: "rgba(212, 175, 55, 0.14)",
             }}
           >
             {/* Phone Screen Canvas Frame */}
@@ -416,7 +428,7 @@ export function MediaEditorModal({
 
             {/* Instagram Horizontal Filter Carousel */}
             <div className="w-full flex flex-col gap-1.5 mt-2">
-              <span className="text-[10px] font-mono text-slate-300 self-start">
+              <span className="text-[10px] font-mono text-zinc-300 self-start">
                 COLOR GRADING / FILTERS:
               </span>
               <div className="flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar w-full">
@@ -446,7 +458,7 @@ export function MediaEditorModal({
                       className={`text-[9px] font-mono whitespace-nowrap transition-colors ${
                         selectedFilterIndex === idx
                           ? "text-amber-300 font-bold"
-                          : "text-slate-300 group-hover:text-white"
+                          : "text-zinc-300 group-hover:text-white"
                       }`}
                     >
                       {f.name}
@@ -464,7 +476,7 @@ export function MediaEditorModal({
           >
             {/* Aspect Ratio Options */}
             <div>
-              <label className="text-[10px] font-mono text-slate-300 block mb-1">
+              <label className="text-[10px] font-mono text-zinc-300 block mb-1">
                 ASPECT RATIO (INSTAGRAM FORMATS):
               </label>
               <div className="grid grid-cols-4 gap-2">
@@ -483,7 +495,7 @@ export function MediaEditorModal({
                     className={`py-2 px-2 rounded-xl text-xs font-mono font-bold border transition-all cursor-pointer text-center ${
                       aspectRatio === ratio
                         ? "bg-amber-400 text-black border-amber-400 shadow-md shadow-amber-400/25 font-black"
-                        : "bg-[#1f2437] text-slate-200 border-white/15 hover:border-white/35"
+                        : "bg-[#17171c] text-zinc-200 border-white/15 hover:border-white/35"
                     }`}
                   >
                     {label}
@@ -495,7 +507,7 @@ export function MediaEditorModal({
             {/* Media Footage Carousel + Upload */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-mono text-slate-300 font-bold">
+                <span className="text-[10px] font-mono text-zinc-300 font-bold">
                   FOOTAGE CLIP SOURCE:
                 </span>
                 <button
@@ -527,7 +539,7 @@ export function MediaEditorModal({
                     className={`p-1.5 rounded-xl border text-left flex flex-col gap-1 transition-all cursor-pointer ${
                       mediaUrl === clip.url
                         ? "border-amber-400 bg-amber-500/15 ring-2 ring-amber-400/30"
-                        : "border-white/15 bg-[#1f2437] hover:border-white/30"
+                        : "border-white/15 bg-[#17171c] hover:border-white/30"
                     }`}
                   >
                     <img
@@ -536,7 +548,7 @@ export function MediaEditorModal({
                       onError={handleImageFallback}
                       className="w-full h-12 object-cover rounded-lg"
                     />
-                    <span className="text-[10px] font-bold text-slate-50 truncate block">
+                    <span className="text-[10px] font-bold text-white truncate block">
                       {clip.label}
                     </span>
                     <span className="text-[8px] font-mono text-amber-300">{clip.sport}</span>
@@ -546,15 +558,15 @@ export function MediaEditorModal({
             </div>
 
             {/* Filmstrip Timeline Trimmer */}
-            <div className="p-2.5 rounded-xl bg-[#1f2437] border border-white/15">
-              <div className="flex items-center justify-between text-[10px] font-mono text-slate-300 mb-1">
+            <div className="p-2.5 rounded-xl bg-[#17171c] border border-white/15">
+              <div className="flex items-center justify-between text-[10px] font-mono text-zinc-300 mb-1">
                 <span>FILMSTRIP TIMELINE TRIMMER (START / END)</span>
                 <span className="text-amber-300 font-bold">
                   DURATION: {Math.max(1, trimEnd - trimStart)}s
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-[10px] font-mono font-bold text-slate-100">{trimStart}s</span>
+                <span className="text-[10px] font-mono font-bold text-zinc-100">{trimStart}s</span>
                 <input
                   type="range"
                   min={0}
@@ -573,20 +585,20 @@ export function MediaEditorModal({
                   className="flex-1 accent-amber-400 cursor-pointer"
                   title="Trim End"
                 />
-                <span className="text-[10px] font-mono font-bold text-slate-100">{trimEnd}s</span>
+                <span className="text-[10px] font-mono font-bold text-zinc-100">{trimEnd}s</span>
               </div>
             </div>
 
             {/* Audio Track & Mute */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] font-mono text-slate-300 block mb-1">
+                <label className="text-[10px] font-mono text-zinc-300 block mb-1">
                   SOUNDTRACK / AUDIO:
                 </label>
                 <select
                   value={selectedAudio}
                   onChange={(e) => setSelectedAudio(e.target.value)}
-                  className="w-full bg-[#1f2437] border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-slate-50 focus:outline-none focus:border-amber-400 font-mono"
+                  className="w-full bg-[#17171c] border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
                 >
                   {AUDIO_TRACKS.map((t) => (
                     <option key={t} value={t}>
@@ -613,7 +625,7 @@ export function MediaEditorModal({
 
             {/* Overlays & Vision Stickers */}
             <div>
-              <span className="text-[10px] font-mono text-slate-300 block mb-1">
+              <span className="text-[10px] font-mono text-zinc-300 block mb-1">
                 COMPUTER VISION & KINEMATICS OVERLAYS:
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -630,7 +642,7 @@ export function MediaEditorModal({
                     className={`py-1.5 px-2 rounded-xl text-[10px] font-mono font-bold border transition-all cursor-pointer flex items-center justify-between ${
                       item.state
                         ? "bg-amber-400/20 text-amber-300 border-amber-400"
-                        : "bg-[#1f2437] text-slate-300 border-white/15"
+                        : "bg-[#17171c] text-zinc-300 border-white/15"
                     }`}
                   >
                     <span>{item.label}</span>
@@ -641,9 +653,9 @@ export function MediaEditorModal({
             </div>
 
             {/* SCOT AI Rating Score */}
-            <div className="p-2.5 rounded-xl bg-[#1f2437] border border-amber-500/35">
+            <div className="p-2.5 rounded-xl bg-[#17171c] border border-amber-500/35">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-mono text-slate-300">SCOT AI RATING SCORE:</span>
+                <span className="text-[10px] font-mono text-zinc-300">SCOT AI RATING SCORE:</span>
                 <span className="text-xs font-mono font-bold text-amber-300">
                   {rating}/100 (GRADE {currentGrade})
                 </span>
@@ -659,7 +671,7 @@ export function MediaEditorModal({
             </div>
 
             {/* OPTIONAL SCOUT REPORT ATTACHMENT */}
-            <div className="p-3 rounded-2xl bg-[#1f2437] border border-amber-500/35 flex flex-col gap-2.5">
+            <div className="p-3 rounded-2xl bg-[#17171c] border border-amber-500/35 flex flex-col gap-2.5">
               <div className="flex items-center justify-between">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -694,8 +706,8 @@ export function MediaEditorModal({
 
               {attachReport && (
                 <div className="flex flex-col gap-2 pt-2 border-t border-white/15 animate-fadeIn">
-                  <div className="flex items-center justify-between text-[11px] text-slate-200">
-                    <span className="font-mono text-slate-300">Attached File:</span>
+                  <div className="flex items-center justify-between text-[11px] text-zinc-200">
+                    <span className="font-mono text-zinc-300">Attached File:</span>
                     <strong className="text-amber-300 font-mono">{reportFileName}</strong>
                   </div>
 
@@ -704,7 +716,7 @@ export function MediaEditorModal({
                     value={reportStrengths}
                     onChange={(e) => setReportStrengths(e.target.value)}
                     placeholder="Key Strengths (comma separated)..."
-                    className="bg-[#141826] border border-white/20 rounded-lg px-2.5 py-1.5 text-xs text-slate-50 focus:outline-none focus:border-amber-400"
+                    className="bg-[#111114] border border-white/20 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400"
                   />
 
                   <textarea
@@ -712,7 +724,7 @@ export function MediaEditorModal({
                     value={reportTacticalNotes}
                     onChange={(e) => setReportTacticalNotes(e.target.value)}
                     placeholder="Tactical verdict and match observations..."
-                    className="bg-[#141826] border border-white/20 rounded-lg px-2.5 py-1.5 text-xs text-slate-50 focus:outline-none focus:border-amber-400 resize-none"
+                    className="bg-[#111114] border border-white/20 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400 resize-none"
                   />
                 </div>
               )}
@@ -721,7 +733,7 @@ export function MediaEditorModal({
             {/* Caption Input */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[10px] font-mono text-slate-300">
+                <label className="text-[10px] font-mono text-zinc-300">
                   CAPTION & HASHTAGS:
                 </label>
                 <select
@@ -731,7 +743,7 @@ export function MediaEditorModal({
                     if (isSportActive(next)) setSelectedSport(next)
                   }}
                   aria-label="Select sport"
-                  className="bg-[#1f2437] border border-white/20 rounded px-2 py-0.5 text-[10px] text-amber-300"
+                  className="bg-[#17171c] border border-white/20 rounded px-2 py-0.5 text-[10px] text-amber-300"
                 >
                   {sports.map((s) => {
                     const active = isSportActive(s)
@@ -748,7 +760,7 @@ export function MediaEditorModal({
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
                 placeholder="Describe the play, match context, key takeaways or hashtags #ScotAI #Combine..."
-                className="w-full bg-[#1f2437] border border-white/20 rounded-xl p-2.5 text-xs text-slate-50 placeholder-slate-400 focus:outline-none focus:border-amber-400 resize-none font-sans"
+                className="w-full bg-[#17171c] border border-white/20 rounded-xl p-2.5 text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-amber-400 resize-none font-sans"
               />
             </div>
           </div>

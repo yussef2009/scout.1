@@ -123,18 +123,18 @@ export function SearchExpand({
         height: 36,
         overflow: "hidden",
         background: open
-          ? "linear-gradient(135deg, rgba(26, 30, 46, 0.95), rgba(13, 16, 27, 0.98))"
+          ? "linear-gradient(135deg, rgba(23, 23, 28, 0.96), rgba(10, 10, 12, 0.98))"
           : "rgba(255, 255, 255, 0.08)",
         backdropFilter: "blur(16px)",
         WebkitBackdropFilter: "blur(16px)",
         border: open
-          ? "1px solid rgba(251, 191, 36, 0.65)"
+          ? "1px solid rgba(212, 175, 55, 0.65)"
           : "1px solid rgba(255, 255, 255, 0.16)",
         borderRadius: 999,
         padding: "0 9px",
         transition: "width 260ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, box-shadow 200ms ease, background 200ms ease",
         boxShadow: open
-          ? "0 0 20px rgba(251, 191, 36, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.2)"
+          ? "0 0 20px rgba(212, 175, 55, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.16)"
           : "0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
         boxSizing: "border-box",
       }}

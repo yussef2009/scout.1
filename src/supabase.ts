@@ -432,7 +432,7 @@ export async function recordAdminAuditLog(entry: {
       admin_email: entry.admin_email,
     });
     if (error) {
-      console.error("recordAdminAuditLog failed:", error.message, error);
+      console.error("recordAdminAuditLog failed:", error.message);
     }
   } catch (err) {
     console.error("recordAdminAuditLog error:", err);

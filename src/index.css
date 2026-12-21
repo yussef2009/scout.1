@@ -77,7 +77,7 @@ body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--black);
 button, input, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { color: inherit; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
 main {
   min-height: 100vh;
   overflow-x: clip;
@@ -4557,8 +4557,8 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
 }
 
 .post-avatar-wrap.role-club {
-  border-color: #38bdf8;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+  border-color: var(--gold-champagne, #ebd07a);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.28);
 }
 
 .post-avatar-wrap.role-scout {
@@ -4608,9 +4608,9 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
 }
 
 .post-role-badge.badge-club {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.35);
-  color: #38bdf8;
+  background: rgba(212, 175, 55, 0.14);
+  border-color: rgba(212, 175, 55, 0.38);
+  color: #f3e5ab;
 }
 
 .post-role-badge.badge-scout {
@@ -4874,7 +4874,7 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
   text-transform: uppercase;
 }
 
-.comment-role-pill.role-club { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+.comment-role-pill.role-club { background: rgba(212, 175, 55, 0.16); color: #f3e5ab; }
 .comment-role-pill.role-scout { background: rgba(212, 175, 55, 0.2); color: var(--gold-bright); }
 .comment-role-pill.role-player { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
 
@@ -5530,7 +5530,7 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
   background: rgba(255, 255, 255, 0.05);
 }
 
-.axis-tag.axis-x { color: #60a5fa; border: 1px solid rgba(96, 165, 250, 0.3); }
+.axis-tag.axis-x { color: #ebd07a; border: 1px solid rgba(212, 175, 55, 0.35); }
 .axis-tag.axis-y { color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); }
 .axis-tag.axis-z { color: #a78bfa; border: 1px solid rgba(167, 139, 250, 0.3); }
 .axis-tag.axis-mag { color: var(--gold-bright); border: 1px solid var(--gold-line); background: rgba(212, 175, 55, 0.12); }
@@ -8136,9 +8136,9 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
 
 .sport-bg-volleyball .sport-bg-ambient-aura {
   background:
-    radial-gradient(ellipse 85% 55% at 50% -5%, rgba(251, 191, 36, 0.16), transparent 70%),
-    radial-gradient(circle at 80% 25%, rgba(56, 189, 248, 0.1), transparent 55%),
-    radial-gradient(circle at 20% 65%, rgba(245, 158, 11, 0.08), transparent 50%);
+    radial-gradient(ellipse 85% 55% at 50% -5%, rgba(212, 175, 55, 0.14), transparent 70%),
+    radial-gradient(circle at 80% 25%, rgba(255, 215, 0, 0.08), transparent 55%),
+    radial-gradient(circle at 20% 65%, rgba(212, 175, 55, 0.06), transparent 50%);
 }
 
 .sport-bg-basketball .sport-bg-ambient-aura {
@@ -8156,7 +8156,7 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
 .sport-bg-tennis .sport-bg-ambient-aura {
   background:
     radial-gradient(ellipse 85% 55% at 50% -5%, rgba(212, 175, 55, 0.15), transparent 70%),
-    radial-gradient(circle at 80% 25%, rgba(132, 204, 22, 0.1), transparent 50%);
+    radial-gradient(circle at 80% 25%, rgba(235, 208, 122, 0.08), transparent 50%);
 }
 
 .sport-bg-baseball .sport-bg-ambient-aura {
@@ -8173,8 +8173,8 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
 
 .sport-bg-swimming .sport-bg-ambient-aura {
   background:
-    radial-gradient(ellipse 85% 55% at 50% -5%, rgba(14, 165, 233, 0.16), transparent 70%),
-    radial-gradient(circle at 80% 25%, rgba(6, 182, 212, 0.1), transparent 50%);
+    radial-gradient(ellipse 85% 55% at 50% -5%, rgba(212, 175, 55, 0.14), transparent 70%),
+    radial-gradient(circle at 80% 25%, rgba(243, 229, 171, 0.08), transparent 50%);
 }
 
 .sport-bg-track---field .sport-bg-ambient-aura {
@@ -8185,14 +8185,14 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
 
 .sport-bg-cycling .sport-bg-ambient-aura {
   background:
-    radial-gradient(ellipse 85% 55% at 50% -5%, rgba(56, 189, 248, 0.14), transparent 70%),
-    radial-gradient(circle at 80% 25%, rgba(212, 175, 55, 0.08), transparent 50%);
+    radial-gradient(ellipse 85% 55% at 50% -5%, rgba(212, 175, 55, 0.14), transparent 70%),
+    radial-gradient(circle at 80% 25%, rgba(255, 215, 0, 0.07), transparent 50%);
 }
 
 .sport-bg-gymnastics .sport-bg-ambient-aura {
   background:
-    radial-gradient(ellipse 85% 55% at 50% -5%, rgba(168, 85, 247, 0.14), transparent 70%),
-    radial-gradient(circle at 80% 25%, rgba(212, 175, 55, 0.08), transparent 50%);
+    radial-gradient(ellipse 85% 55% at 50% -5%, rgba(212, 175, 55, 0.14), transparent 70%),
+    radial-gradient(circle at 80% 25%, rgba(235, 208, 122, 0.08), transparent 50%);
 }
 
 /* Graphics Layer & Court Geometry */
@@ -8253,8 +8253,8 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
 
 .theme-light .sport-bg-volleyball .sport-bg-ambient-aura {
   background:
-    radial-gradient(ellipse 85% 55% at 50% -5%, rgba(251, 191, 36, 0.1), transparent 70%),
-    radial-gradient(circle at 80% 25%, rgba(56, 189, 248, 0.06), transparent 55%);
+    radial-gradient(ellipse 85% 55% at 50% -5%, rgba(212, 175, 55, 0.1), transparent 70%),
+    radial-gradient(circle at 80% 25%, rgba(235, 208, 122, 0.06), transparent 55%);
 }
 
 .theme-light .sport-bg-basketball .sport-bg-ambient-aura {
@@ -8272,7 +8272,7 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
 .theme-light .sport-bg-tennis .sport-bg-ambient-aura {
   background:
     radial-gradient(ellipse 85% 55% at 50% -5%, rgba(212, 175, 55, 0.09), transparent 70%),
-    radial-gradient(circle at 80% 25%, rgba(132, 204, 22, 0.06), transparent 50%);
+    radial-gradient(circle at 80% 25%, rgba(235, 208, 122, 0.06), transparent 50%);
 }
 
 .theme-light .sport-bg-watermark {
@@ -10224,9 +10224,9 @@ footer > span { font-size: 11px; letter-spacing: .12em; }footer > small { margin
 }
 
 .notification-item.message .notification-item-icon {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
+  background: rgba(212, 175, 55, 0.14);
+  border-color: rgba(212, 175, 55, 0.34);
+  color: #ebd07a;
 }
 
 .notification-item.follower .notification-item-icon {
@@ -11850,9 +11850,9 @@ html.theme-cyber, body.theme-cyber, main.theme-cyber {
 }
 
 .admin-role-badge.scout {
-  background: rgba(56, 189, 248, 0.14);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: rgba(212, 175, 55, 0.12);
+  color: #ebd07a;
+  border: 1px solid rgba(212, 175, 55, 0.36);
 }
 
 .admin-timestamp {
@@ -12662,15 +12662,15 @@ html.theme-cyber, body.theme-cyber, main.theme-cyber {
 }
 
 .admin-role-chip.scout {
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  color: #38bdf8;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  color: #ebd07a;
 }
 
 .admin-role-chip.player {
-  background: rgba(168, 85, 247, 0.14);
-  border: 1px solid rgba(168, 85, 247, 0.4);
-  color: #c084fc;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e4e4e7;
 }
 
 /* Status Badges */
@@ -16299,8 +16299,8 @@ html[dir="rtl"] .mobile-tab-link-icon {
   width: 440px;
   max-width: min(440px, calc(100vw - 24px));
   z-index: 9999;
-  background: linear-gradient(165deg, rgba(24, 27, 40, 0.98) 0%, rgba(12, 14, 23, 0.99) 100%);
-  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: linear-gradient(165deg, rgba(20, 20, 24, 0.98) 0%, rgba(10, 10, 12, 0.99) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.36);
   border-radius: 18px;
   padding: 20px;
   box-sizing: border-box;
@@ -16338,9 +16338,9 @@ html[dir="rtl"] .mobile-tab-link-icon {
   right: 24px;
   width: 14px;
   height: 14px;
-  background: #191c2b;
-  border-top: 1px solid rgba(251, 191, 36, 0.4);
-  border-left: 1px solid rgba(251, 191, 36, 0.4);
+  background: #141418;
+  border-top: 1px solid rgba(212, 175, 55, 0.4);
+  border-left: 1px solid rgba(212, 175, 55, 0.4);
   transform: rotate(45deg);
   box-shadow: -3px -3px 8px rgba(0, 0, 0, 0.5);
   z-index: 10;
@@ -16677,8 +16677,8 @@ html[dir="rtl"] .mobile-tab-link-icon {
   width: 460px;
   max-width: min(460px, calc(100vw - 24px));
   z-index: 9999;
-  background: linear-gradient(165deg, rgba(24, 27, 40, 0.98) 0%, rgba(12, 14, 23, 0.99) 100%);
-  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: linear-gradient(165deg, rgba(20, 20, 24, 0.98) 0%, rgba(10, 10, 12, 0.99) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.36);
   border-radius: 18px;
   padding: 20px;
   box-sizing: border-box;
@@ -16715,9 +16715,9 @@ html[dir="rtl"] .mobile-tab-link-icon {
   right: 32px;
   width: 14px;
   height: 14px;
-  background: #191c2b;
-  border-top: 1px solid rgba(251, 191, 36, 0.4);
-  border-left: 1px solid rgba(251, 191, 36, 0.4);
+  background: #141418;
+  border-top: 1px solid rgba(212, 175, 55, 0.4);
+  border-left: 1px solid rgba(212, 175, 55, 0.4);
   transform: rotate(45deg);
   box-shadow: -3px -3px 8px rgba(0, 0, 0, 0.5);
   z-index: 10;
@@ -17835,7 +17835,7 @@ html[dir="rtl"] .mobile-tab-link-icon {
   padding: 30px 32px 28px;
   border-radius: 18px;
   border: 1px solid var(--gold-line);
-  background: linear-gradient(160deg, rgba(20, 21, 28, 0.98), rgba(11, 12, 16, 0.99));
+  background: linear-gradient(160deg, rgba(19, 19, 23, 0.98), rgba(10, 10, 12, 0.99));
   box-shadow: 0 32px 96px rgba(0, 0, 0, 0.8), 0 0 60px rgba(212, 175, 55, 0.1);
   animation: scotModalEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -19982,20 +19982,20 @@ bdi {
    ========================================================================== */
 .admin-portal-root,
 .admin-auth-guard-shell {
-  --admin-bg: #08090d;
-  --admin-surface: #11131a;
-  --admin-surface-2: #181b25;
+  --admin-bg: #0a0a0c;
+  --admin-surface: #111114;
+  --admin-surface-2: #17171c;
   --admin-border: rgba(255, 255, 255, 0.09);
   --admin-border-strong: rgba(212, 175, 55, 0.34);
   --admin-text: #f8fafc;
-  --admin-text-muted: #94a3b8;
+  --admin-text-muted: #a1a1aa;
   --admin-accent: #d4af37;
   --admin-accent-bright: #ffd700;
   --admin-accent-soft: rgba(212, 175, 55, 0.12);
   --admin-success: #22c55e;
   --admin-warning: #f59e0b;
   --admin-danger: #ef4444;
-  --admin-info: #38bdf8;
+  --admin-info: #ebd07a;
   background: var(--admin-bg);
   color: var(--admin-text);
   overflow-x: clip;
@@ -20018,7 +20018,7 @@ bdi {
   --admin-success: #15803d;
   --admin-warning: #b45309;
   --admin-danger: #dc2626;
-  --admin-info: #0284c7;
+  --admin-info: #9a7209;
 }
 
 .admin-portal-root.theme-midnight,
@@ -20201,8 +20201,8 @@ bdi {
 }
 
 .admin-kpi-icon-well.blue {
-  background: rgba(56, 189, 248, 0.14);
-  color: var(--admin-info);
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--admin-accent-bright);
 }
 
 .admin-panel-title-with-icon {
@@ -20384,7 +20384,7 @@ bdi {
 }
 
 .admin-latency-bar.normal {
-  background: linear-gradient(180deg, #38bdf8, rgba(56, 189, 248, 0.22));
+  background: linear-gradient(180deg, #ebd07a, rgba(212, 175, 55, 0.25));
 }
 
 .admin-latency-label {
@@ -20415,8 +20415,8 @@ bdi {
 
 .admin-audit-action-tag.tone-info {
   color: var(--admin-info);
-  border-color: rgba(56, 189, 248, 0.35);
-  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(212, 175, 55, 0.38);
+  background: rgba(212, 175, 55, 0.12);
 }
 
 .admin-audit-meta-chips {
@@ -20851,4 +20851,40 @@ main:not(.theme-light) .full-dash-compare-modal {
 main:not(.theme-light) .sport-strip {
   background: #0b0b0e;
   border-bottom-color: rgba(212, 175, 55, 0.14);
+}
+
+/* Wearable, Explore/Social/News/Reels, Media Center, Reports, Settings, Auth & Tutorial obsidian + gold layer */
+main:not(.theme-light) .wearable-connection-card,
+main:not(.theme-light) .wearable-activity-card,
+main:not(.theme-light) .device-telemetry-panel,
+main:not(.theme-light) .sensor-metric-card,
+main:not(.theme-light) .acceleration-chart-card,
+main:not(.theme-light) .explore-hero,
+main:not(.theme-light) .post-card,
+main:not(.theme-light) .spotlight-card,
+main:not(.theme-light) .feed-composer-card,
+main:not(.theme-light) .reel-card-container,
+main:not(.theme-light) .media-clip-card,
+main:not(.theme-light) .media-center-toolbar,
+main:not(.theme-light) .settings-card,
+main:not(.theme-light) .settings-save-bar {
+  background: #111114;
+  border-color: rgba(212, 175, 55, 0.18);
+  border-radius: 14px;
+}
+
+main:not(.theme-light) .media-modal-dialog,
+main:not(.theme-light) .customize-modal-dialog,
+main:not(.theme-light) .auth-modal,
+main:not(.theme-light) .notifications-dropdown-panel,
+main:not(.theme-light) .account-dropdown-panel,
+main:not(.theme-light) .tutorial-modal,
+main:not(.theme-light) .onboarding-choice-modal {
+  background: #0e0e12;
+  border-color: rgba(212, 175, 55, 0.24);
+}
+
+main:not(.theme-light) .admin-auth-guard-shell .admin-auth-card {
+  background: #111114;
+  border-color: rgba(212, 175, 55, 0.28);
 }

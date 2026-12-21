@@ -111,7 +111,7 @@ export function VolleyballHeroShowcase({
             <defs>
               <linearGradient id="arenaBgGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#080a10" />
-                <stop offset="46%" stopColor="#121622" />
+                <stop offset="46%" stopColor="#131318" />
                 <stop offset="100%" stopColor="#0b0c10" />
               </linearGradient>
               <linearGradient id="courtFloorGrad" x1="0" y1="0" x2="0.8" y2="1">
@@ -120,8 +120,8 @@ export function VolleyballHeroShowcase({
                 <stop offset="100%" stopColor="#7a371c" stopOpacity="0.92" />
               </linearGradient>
               <linearGradient id="apronGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#162b4d" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#0d182b" stopOpacity="0.96" />
+                <stop offset="0%" stopColor="#17171c" stopOpacity="0.92" />
+                <stop offset="100%" stopColor="#0a0a0c" stopOpacity="0.98" />
               </linearGradient>
               <radialGradient id="arenaSpotlight" cx="52%" cy="18%" r="60%">
                 <stop offset="0%" stopColor="rgba(255, 215, 0, 0.22)" />
