@@ -7675,3 +7675,61 @@ body { background: var(--scot-space-bg); }
     display: flex !important;
   }
 }
+
+/* ══ Rankings / Profile / Plans visual fixes (2026-12-25) ══ */
+/* Rankings: leaderboard tabs and head wrap instead of clipping on the right */
+.scot-lb-head { flex-wrap: wrap; min-width: 0; }
+.scot-lb-tabs { flex-wrap: wrap; overflow-x: visible; max-width: 100%; }
+.scot-lb-tabs button { flex: 0 1 auto; }
+.scope-switch-compact { flex-shrink: 1; min-width: 0; }
+.full-dash-sport-bar .sport-bar-chips { flex-wrap: wrap; }
+/* Rankings full table: keep ACTIONS/COMPARE reachable — sticky last column,
+   wrapping cells, and a scroll wrapper that never exceeds its card */
+.full-dash-table-card { max-width: 100%; overflow: hidden; }
+.full-dash-table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.full-dash-table { min-width: 860px; }
+.full-dash-table th,
+.full-dash-table td { white-space: normal; overflow-wrap: break-word; }
+.full-dash-table th:last-child,
+.full-dash-table td:last-child {
+  position: sticky;
+  inset-inline-end: 0;
+  background: #141109;
+  box-shadow: -14px 0 18px -12px rgba(0, 0, 0, 0.85);
+  z-index: 2;
+}
+.full-dash-table thead th:last-child { background: #0b0a07; z-index: 3; }
+.action-buttons-cell { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+@media (max-width: 1100px) {
+  .full-dash-table th,
+  .full-dash-table td { padding: 10px 8px; }
+}
+/* Profile: identity name/role/location stacked with clear spacing,
+   warm (non-blue) search surface, settings gear stays in normal flow */
+.scot-prof-identity { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.scot-prof-name-row h1 { overflow-wrap: anywhere; }
+.scot-prof-pills-row,
+.scot-prof-meta-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.scot-prof-sidebar-user-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.scot-prof-nav-item { position: static; }
+.scot-prof-top-search {
+  background: #141109;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+}
+.scot-prof-hero-left { min-width: 0; }
+/* Plans: gold pill CTAs per approved design */
+.scot-plan-btn-gold,
+.scot-plan-btn-outline,
+.scot-plan-btn-disabled,
+.scot-plan-fawry-btn { border-radius: 999px !important; }
+/* Mobile topbar: actions fit inside the viewport (no clipped TABS button) */
+@media (max-width: 640px) {
+  .topbar { padding-inline: 10px; gap: 6px; }
+  .topbar-left { min-width: 0; gap: 6px; }
+  .demo-toggle-btn { padding: 0 8px; }
+  .demo-toggle-btn > span:not(.demo-indicator-dot) { display: none; }
+  .header-actions { gap: 6px; flex-shrink: 1; min-width: 0; }
+  .header-actions .outline-button { padding-inline: 8px; }
+  .mobile-tab-btn { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+  .mobile-tab-btn-text { display: none; }
+}
