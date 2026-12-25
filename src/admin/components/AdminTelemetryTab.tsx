@@ -344,7 +344,7 @@ export function AdminTelemetryTab({
                   { label: isAr ? "اللاعبون" : "Athletes", value: roleCounts.players },
                   { label: isAr ? "الأندية" : "Clubs", value: roleCounts.clubs },
                   { label: isAr ? "الكشافون" : "Scouts", value: roleCounts.scouts },
-                  { label: isAr ? "الإدارة" : "Admins", value: roleCounts.admins },
+                  { label: isAr ? "الإدارة (يوسف فقط)" : "Admin (Yussef only)", value: roleCounts.admins },
                 ].map((item) => {
                   const total = Math.max(
                     1,

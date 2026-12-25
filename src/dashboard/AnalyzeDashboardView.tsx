@@ -328,7 +328,7 @@ export function AnalyzeDashboardView({
               </span>
               <span className="scot-az-model-copy">
                 <strong>{isAr ? "نموذج الذكاء" : "AI Model"}</strong>
-                <small dir="ltr">{model || "gemini-2.5-flash"}</small>
+                <small>{isAr ? "وكيل التحليل" : "Analysis agent"}</small>
               </span>
             </span>
             <span className="scot-az-model-sub">
@@ -1015,7 +1015,7 @@ export function AnalyzeDashboardView({
                       const mov = ath.score
                       return (
                         <div key={ath.id} className="scot-az-rating-row">
-                          <img src={ath.image} alt={ath.name} />
+                          <span className="scot-az-rating-avatar" aria-hidden="true">{getInitials(ath.name)}</span>
                           <div className="scot-az-rating-body">
                             <div className="scot-az-rating-top">
                               <strong>{ath.name}</strong>

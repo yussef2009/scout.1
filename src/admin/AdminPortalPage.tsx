@@ -768,7 +768,7 @@ export default function AdminPortalPage({
     const demoAdmin: AdminAccount = {
       id: "0b375a6c-ec66-4e0e-8027-9400fd568ae1",
       email: "yussefessam21@gmail.com",
-      name: "Yussef Essam (Primary Admin)",
+      name: "Yussef Essam (Admin — Yussef only)",
       role: "admin",
       sport: "Volleyball",
       country: "Egypt",
@@ -1818,6 +1818,7 @@ export default function AdminPortalPage({
                 ? t.sidebarStatusFallback
                 : t.sidebarStatusLive}
             </small>
+            <small>{isAr ? "الإدارة: يوسف فقط" : "Admin access: Yussef only"}</small>
             <button
               type="button"
               className="admin-primary-btn admin-btn-full"
@@ -1848,7 +1849,7 @@ export default function AdminPortalPage({
               </span>
               <div className="admin-session-info">
                 <strong>
-                  {currentAdminProfile?.full_name || "Administrator"}
+                  {currentAdminProfile?.full_name || "Yussef Essam"}
                 </strong>
                 <small dir="ltr">
                   {currentAdminProfile?.email || "admin@scot.io"}

@@ -42,7 +42,7 @@ export function AdminCodesTab({
   lang,
   codes,
   planOverrides,
-  currentUserPlan = "PRO ACADEMY",
+  currentUserPlan = "FREE",
   onChangeUserPlan,
   onSavePlanOverrides,
   onResetPlanOverrides,
@@ -91,8 +91,8 @@ export function AdminCodesTab({
           </h2>
           <p>
             {isAr
-              ? "عدّل أسعار الباقات (تُطبّق فوراً على صفحة الباقات والرئيسية) وأدر أكواد اعتماد الأندية والكشافين المخفية افتراضياً."
-              : "Override subscription plan pricing (immediately reflected on Landing & Plans pages) and manage masked Club/Scout access codes."}
+              ? "عدّل أسعار الباقات (تُطبّق فوراً في هذا المتصفح فقط على صفحة الباقات والرئيسية) وأدر أكواد اعتماد الأندية والكشافين المخفية افتراضياً."
+              : "Override subscription plan pricing (local browser override — reflected on Landing & Plans pages in this browser only) and manage masked Club/Scout access codes."}
           </p>
         </div>
 

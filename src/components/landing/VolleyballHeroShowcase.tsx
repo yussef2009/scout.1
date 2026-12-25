@@ -21,7 +21,6 @@ interface TrackedPlayerBox {
 
 const TRACKED_PLAYERS: readonly TrackedPlayerBox[] = [
   { id: "s-7", label: "#7 Setter", x: 162, y: 158, w: 66, h: 122, labelW: 68 },
-  { id: "s-7b", label: "#7 Setter", x: 52, y: 128, w: 66, h: 100, labelW: 68 },
   { id: "l-3", label: "#3 Libero", x: 46, y: 248, w: 68, h: 92, labelW: 68 },
   { id: "oh-12", label: "#12 Outside Hitter", x: 222, y: 128, w: 86, h: 170, labelW: 118 },
   { id: "mb-5", label: "#5 Middle Blocker", x: 332, y: 116, w: 72, h: 138, labelW: 114 },

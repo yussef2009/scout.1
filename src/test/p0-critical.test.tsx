@@ -55,19 +55,18 @@ describe("Group 1 P0 Critical Fixes", () => {
       // First paid plan button (index 1, since index 0 is FREE's Current Active / Select)
       fireEvent.click(activateButtons[1])
 
-      const dialog = screen.getByRole("dialog", { name: "Checkout confirmation" })
+      const dialog = screen.getByRole("dialog", { name: "Checkout required" })
       expect(dialog).toBeInTheDocument()
       expect(onSelectPlan).not.toHaveBeenCalled()
 
-      fireEvent.click(within(dialog).getByRole("button", { name: /Submit Payment Request/i }))
-      expect(screen.queryByRole("dialog", { name: "Checkout confirmation" })).not.toBeInTheDocument()
+      fireEvent.click(within(dialog).getByRole("button", { name: /I understand/i }))
+      expect(screen.queryByRole("dialog", { name: "Checkout required" })).not.toBeInTheDocument()
       expect(onSelectPlan).not.toHaveBeenCalled()
       expect(screen.getByRole("status")).toHaveTextContent(/Payment verification required/i)
     })
 
-    it("supports Close, Cancel, Escape, and backdrop dismiss on Fawry modal and never activates paid plan", () => {
+    it("shows honest Fawry notice without generating a code or activating paid plan", () => {
       const onSelectPlan = vi.fn()
-
       render(
         <PlansPage
           onBack={vi.fn()}
@@ -77,33 +76,11 @@ describe("Group 1 P0 Critical Fixes", () => {
           onRequireAuth={vi.fn()}
         />,
       )
-
-      const fawryBtn = screen.getAllByRole("button", { name: /Pay Cash via Fawry Code/i })[0]
-
-      // 1. Escape key dismiss
+      const fawryBtn = screen.getAllByRole("button", { name: /Pay cash via Fawry/i })[0]
       fireEvent.click(fawryBtn)
-      expect(screen.getByRole("dialog", { name: "Fawry payment reference" })).toBeInTheDocument()
-      fireEvent.keyDown(document, { key: "Escape" })
       expect(screen.queryByRole("dialog", { name: "Fawry payment reference" })).not.toBeInTheDocument()
-
-      // 2. Backdrop click dismiss
-      fireEvent.click(fawryBtn)
-      const dialogForBackdrop = screen.getByRole("dialog", { name: "Fawry payment reference" })
-      fireEvent.click(dialogForBackdrop.parentElement!)
-      expect(screen.queryByRole("dialog", { name: "Fawry payment reference" })).not.toBeInTheDocument()
-
-      // 3. Close (X) and Cancel buttons exist and close cleanly
-      fireEvent.click(fawryBtn)
-      expect(screen.getByRole("button", { name: "Close Fawry dialog" })).toBeInTheDocument()
-      fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
-      expect(screen.queryByRole("dialog", { name: "Fawry payment reference" })).not.toBeInTheDocument()
-
-      // 4. I Saved the Reference Code closes without activating plan
-      fireEvent.click(fawryBtn)
-      fireEvent.click(screen.getByRole("button", { name: /I Saved the Reference Code/i }))
-      expect(screen.queryByRole("dialog", { name: "Fawry payment reference" })).not.toBeInTheDocument()
+      expect(screen.getByText(/generated only at real checkout/i)).toBeInTheDocument()
       expect(onSelectPlan).not.toHaveBeenCalled()
-      expect(screen.getByRole("status")).toHaveTextContent(/remains pending until payment verification/i)
     })
   })
 

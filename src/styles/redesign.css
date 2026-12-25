@@ -7251,3 +7251,96 @@ footer.scot-footer .logo {
   --panel: #ffffff;
   --panel-raised: #f5f4ef;
 }
+
+/* ══ Space design merge (2026-12-25) — approved SCOT Design Space ══
+   Obsidian black + gold tokens from the Space; telemetry beside/inside
+   the court (never covering players), tablet nav, no clipped tabs. */
+:root {
+  --scot-space-bg: #070605;
+  --scot-space-panel: #12100b;
+  --scot-space-panel2: #17140e;
+  --scot-space-line: #2b2517;
+  --scot-space-line2: #3d341f;
+  --scot-space-gold: #d4af37;
+  --scot-space-gold2: #eccd72;
+  --scot-space-text: #f6f0dd;
+  --scot-space-muted: #b3a888;
+}
+html, body { overflow-x: hidden; }
+body { background: var(--scot-space-bg); }
+
+/* Landing: telemetry cards inside the stage, not overlapping outside */
+.scot-showcase-v2-chips {
+  right: 12px;
+  top: 56px;
+  width: 188px;
+}
+.scot-showcase-chip {
+  background: rgba(18, 16, 11, 0.94);
+  border-color: var(--scot-space-line2);
+  border-radius: 14px;
+}
+@media (max-width: 900px) {
+  .scot-showcase-v2-chips {
+    position: static;
+    width: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .scot-showcase-chip { flex: 1 1 150px; }
+}
+
+/* Dashboard rating avatar initials (was broken name image) */
+.scot-az-rating-avatar {
+  width: 36px; height: 36px; flex-shrink: 0;
+  display: inline-grid; place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid rgba(212, 175, 55, 0.5);
+  background: #221c0e; color: var(--scot-space-gold2);
+  font-size: 12px; font-weight: 800;
+}
+
+/* Rankings: sport strip wraps, hero name not clipped, ring stays round */
+.scot-athlete-sport-strip, .scot-sport-strip {
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+}
+.scot-athlete-hero, .scot-athlete-card { overflow: hidden; }
+.scot-score-ring, .score-ring, .scot-ring {
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.scot-lb-tabs, .scot-athlete-tabs { flex-wrap: wrap; }
+
+/* Profile: identity text spacing */
+.scot-prof-identity { min-width: 0; }
+.scot-prof-meta-row, .scot-prof-pills-row {
+  display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+}
+
+/* Tablet nav 1025–1200px: keep links visible, tighter */
+@media (min-width: 1025px) and (max-width: 1200px) {
+  .scot-ath-shell-links, .top-nav, .scot-topnav-links {
+    display: flex !important;
+    gap: 14px !important;
+    font-size: 13px;
+    flex-wrap: nowrap;
+  }
+  .scot-az-shell { grid-template-columns: 200px minmax(0, 1fr); }
+}
+
+/* Mobile: no horizontal overflow, cards stack */
+@media (max-width: 767px) {
+  .scot-az-shell { grid-template-columns: minmax(0, 1fr); }
+  .scot-athlete-stats-5 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  img, svg, video { max-width: 100%; }
+}
+.sport-bar-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.full-dash-sport-bar { flex-wrap: wrap; height: auto !important; }
+@media (max-width: 767px) {
+  .scot-hero-open, .scot-hero-primary { max-width: 100vw; box-sizing: border-box; }
+  .scot-hero-lead { max-width: 100%; overflow-wrap: break-word; }
+  .scot-hero-v2-title { font-size: clamp(34px, 11vw, 48px) !important; }
+}

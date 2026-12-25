@@ -59,8 +59,8 @@ describe("SCOT Admin Redesign — Black & Gold Governance Console", () => {
   })
 
   it("masks access codes and humanizes dev storage keys cleanly", () => {
-    expect(maskAccessCode("SCOT-CLUB-VIP")).toBe("SCOT-••••-VIP")
-    expect(maskAccessCode("SCOT-CLUB-4821-PRO")).toBe("SCOT-••••-PRO")
+    expect(maskAccessCode("SCOT-CLUB-VIP")).toBe("••••-VIP")
+    expect(maskAccessCode("SCOT-CLUB-4821-PRO")).toBe("••••-PRO")
     expect(humanizeStorageKey("scot_site_banner_v1", "en")).toBe(
       "Site Banner Settings",
     )
@@ -77,7 +77,7 @@ describe("SCOT Admin Redesign — Black & Gold Governance Console", () => {
     )
     expect(entries).toEqual([
       { label: "Storage", value: "Site Banner Settings" },
-      { label: "Access code", value: "SCOT-••••-VIP" },
+      { label: "Access code", value: "••••-VIP" },
     ])
   })
 
@@ -268,7 +268,7 @@ describe("SCOT Admin Redesign — Black & Gold Governance Console", () => {
 
     fireEvent.click(await screen.findByTestId("admin-nav-codes"))
     const codeSpan = screen.getByTestId("code-value-SCOT-CLUB-VIP")
-    expect(codeSpan).toHaveTextContent("SCOT-••••-VIP")
+    expect(codeSpan).toHaveTextContent("••••-VIP")
 
     // Copy button copies unmasked raw code
     fireEvent.click(screen.getByTestId("copy-code-SCOT-CLUB-VIP"))

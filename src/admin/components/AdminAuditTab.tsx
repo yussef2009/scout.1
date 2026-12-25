@@ -207,7 +207,7 @@ export function AdminAuditTab({
             {activeCodesCount} / {revokedCodesCount}
           </strong>
           <small>
-            {isAr ? "نشطة / ملغية" : "Active / revoked access keys"}
+            {isAr ? "نشطة / ملغية (تخزين محلي بالمتصفح)" : "Active / revoked (local browser store)"}
           </small>
         </article>
       </div>

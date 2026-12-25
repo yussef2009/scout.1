@@ -119,7 +119,7 @@ export function AdminWebsiteControlsTab({
       <div className="admin-pane-header">
         <div>
           <span className="admin-section-kicker">
-            {isAr ? "التحكم المباشر بالموقع" : "Live Browser Runtime Controls"}
+            {isAr ? "التحكم المحلي بالموقع" : "Local Browser Runtime Controls"}
           </span>
           <h2>
             {isAr ? "إعدادات الموقع والإشراف" : "Website Controls & Moderation"}

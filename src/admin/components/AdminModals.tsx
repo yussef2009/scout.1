@@ -461,8 +461,10 @@ export function AdminModals(props: AdminModalsProps) {
                 <option value="Scout">
                   {isAr ? "كشاف (تقييم مواهب)" : "Scout (Talent evaluator)"}
                 </option>
-                <option value="admin">
-                  {isAr ? "مدير (صلاحية كاملة)" : "admin (Full clearance)"}
+                <option value="admin" disabled>
+                  {isAr
+                    ? "مدير — يوسف فقط (غير قابل للتعيين)"
+                    : "Admin — Yussef only (not assignable)"}
                 </option>
               </select>
             </label>
@@ -1112,7 +1114,9 @@ export function AdminModals(props: AdminModalsProps) {
                   <option value="Player">Player</option>
                   <option value="Club">Club</option>
                   <option value="Scout">Scout</option>
-                  <option value="admin">admin</option>
+                  <option value="admin" disabled>
+                    {isAr ? "مدير — يوسف فقط" : "Admin — Yussef only"}
+                  </option>
                 </select>
               </label>
 

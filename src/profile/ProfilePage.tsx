@@ -860,21 +860,13 @@ export function ProfilePage({
                   </span>
                 )}
               </div>
-              {authenticated && (
-                <span className="scot-prof-avatar-badge" aria-label={copy.hero.verifiedAria}>
-                  <ProfileIcon name="verified" size={20} />
-                </span>
-              )}
+
             </div>
 
             <div className="scot-prof-identity">
               <div className="scot-prof-name-row">
                 <h1>{name}</h1>
-                {authenticated && (
-                  <span className="scot-prof-verified-inline" aria-label={copy.hero.verifiedAria}>
-                    <ProfileIcon name="verified" size={20} />
-                  </span>
-                )}
+
               </div>
 
               <div className="scot-prof-pills-row">

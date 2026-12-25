@@ -204,13 +204,13 @@ export function HomeHero({
               <span>
                 {demoPlaying
                   ? isAr
-                    ? "إيقاف العرض"
-                    : "Pause demo"
+                    ? "إيقاف العينة"
+                    : "Pause sample"
                   : isAr
-                    ? "شاهد العرض"
-                    : "Watch demo"}
+                    ? "شاهد عينة"
+                    : "See sample"}
               </span>
-              <span className="scot-demo-duration" dir="ltr">2:14</span>
+              <span className="scot-demo-duration">{isAr ? "عينة" : "Sample"}</span>
             </button>
           </div>
 
@@ -470,7 +470,7 @@ export function HomeHero({
               >
                 <span>{isAr ? "سنوي" : "Annual"}</span>
                 <span className="scot-save-pill">
-                  {isAr ? "وفّر 20%" : "Save 20%"}
+                  {isAr ? "وفّر 16.7٪" : "Save 16.7%"}
                 </span>
               </button>
             </div>

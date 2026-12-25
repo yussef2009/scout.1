@@ -36,7 +36,7 @@ interface PlanDefinition {
 
 export function PlansPage({
   onBack,
-  currentPlan = "PRO ACADEMY",
+  currentPlan = "FREE",
   onSelectPlan,
   lang = "en",
   backLabel,
@@ -48,7 +48,7 @@ export function PlansPage({
   const [currency, setCurrency] = useState<"EGP" | "USD">("EGP")
   const [cycle, setCycle] = useState<"monthly" | "annual">("monthly")
   const [activePlan, setActivePlan] = useState(currentPlan)
-  const [fawryModal, setFawryModal] = useState<{ code: string; plan: string; amount: number } | null>(null)
+  const [fawryNotice, setFawryNotice] = useState("")
   const [checkoutModal, setCheckoutModal] = useState<{ plan: PlanDefinition; amount: number } | null>(null)
   const [authError, setAuthError] = useState("")
   const [successToast, setSuccessToast] = useState("")
@@ -66,16 +66,15 @@ export function PlansPage({
   }, [currentPlan])
 
   useEffect(() => {
-    if (!fawryModal && !checkoutModal) return
+    if (!checkoutModal) return
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setFawryModal(null)
         setCheckoutModal(null)
       }
     }
     document.addEventListener("keydown", handleKey)
     return () => document.removeEventListener("keydown", handleKey)
-  }, [fawryModal, checkoutModal])
+  }, [checkoutModal])
 
   const basePlans: PlanDefinition[] = [
     {
@@ -189,6 +188,7 @@ export function PlansPage({
     })
 
   const primaryPlans = plans.slice(0, 3)
+  const popularPlanId = primaryPlans.find((p) => p.popular)?.id
   const enterprisePlan = plans.find((p) => p.id === "ENTERPRISE") || basePlans[3]
 
   const comparisonRows = [
@@ -252,8 +252,8 @@ export function PlansPage({
     {
       qEn: "How does annual billing work?",
       qAr: "إزاي الدفع السنوي بيشتغل؟",
-      aEn: "Switch to Yearly to see annual billing totals in EGP or USD (save ~20% compared to monthly billing). You can change or cancel anytime.",
-      aAr: "بدّل للاشتراك السنوي لعرض السعر السنوي بالجنيه المصري أو الدولار. يمكنك تغيير الباقة أو إلغاؤها في أي وقت.",
+      aEn: "Switch to Annual to see yearly totals. Annual EGP pricing equals 10 monthly payments (save 16.7% vs 12 monthly payments); annual USD pricing saves ~20%. You can change or cancel anytime.",
+      aAr: "بدّل للاشتراك السنوي لعرض السعر السنوي. السعر السنوي بالجنيه يساوي 10 دفعات شهرية (وفّر 16.7٪ مقارنة بـ12 دفعة شهرية)، وبالدولار التوفير حوالي 20٪. يمكنك تغيير الباقة أو إلغاؤها في أي وقت.",
     },
     {
       qEn: "Can I switch plans later?",
@@ -270,8 +270,8 @@ export function PlansPage({
     {
       qEn: "Which payment methods do you accept in Egypt?",
       qAr: "ما طرق الدفع المتاحة في مصر؟",
-      aEn: "We support Meeza, Fawry Cash (service code 788), Vodafone Cash / InstaPay, and Visa / Mastercard.",
-      aAr: "ندعم بطاقة ميزة، فوري كاش (كود الخدمة 788)، فودافون كاش / إنستاباي، وفيزا / ماستركارد.",
+      aEn: "We support Meeza, Fawry Cash, Vodafone Cash / InstaPay, and Visa / Mastercard.",
+      aAr: "ندعم بطاقة ميزة، فوري كاش، فودافون كاش / إنستاباي، وفيزا / ماستركارد.",
     },
     {
       qEn: "Can I cancel my subscription anytime?",
@@ -316,18 +316,18 @@ export function PlansPage({
     if (!authenticated) {
       setAuthError(
         isAr
-          ? "يرجى تسجيل الدخول أولاً لإنشاء كود فوري كاش."
-          : "Please sign in first to generate a Fawry payment reference.",
+          ? "يرجى تسجيل الدخول أولاً للدفع عبر فوري عند إتمام الشراء."
+          : "Please sign in first to pay via Fawry at checkout.",
       )
       onRequireAuth?.()
       return
     }
-    const code = Math.floor(1000000000 + Math.random() * 9000000000).toString()
-    setFawryModal({
-      code,
-      plan: isAr ? plan.titleAr : plan.titleEn,
-      amount: cycle === "annual" ? plan.priceEgp.annual : plan.priceEgp.monthly,
-    })
+    setFawryNotice(
+      isAr
+        ? `أكواد الدفع عبر فوري تُنشأ فقط عند إتمام الدفع فعلياً على scottech.tech — لا يتم إصدار أي كود هنا، وباقة ${plan.titleAr} غير مفعّلة. للمساعدة تواصل مع support@scottech.tech.`
+        : `Fawry payment codes are generated only at real checkout on scottech.tech — no code is issued here and ${plan.titleEn} is not activated. Contact support@scottech.tech for help.`,
+    )
+    setTimeout(() => setFawryNotice(""), 8000)
   }
 
   const sym = currency === "EGP" ? (isAr ? "ج.م" : "EGP") : "$"
@@ -407,7 +407,13 @@ export function PlansPage({
               {isAr ? "سنوي" : "Annual"}
             </button>
             <span className="scot-plans-save-badge">
-              {isAr ? "وفّر 20%" : "Save 20%"}
+              {currency === "EGP"
+                ? isAr
+                  ? "وفّر 16.7٪"
+                  : "Save 16.7%"
+                : isAr
+                  ? "وفّر 20٪"
+                  : "Save 20%"}
             </span>
           </div>
 
@@ -456,22 +462,30 @@ export function PlansPage({
         </div>
       )}
 
+      {fawryNotice && (
+        <div className="scot-plans-toast is-alert" role="status">
+          <LandingIcon name="shield" size={16} />
+          <span>{fawryNotice}</span>
+        </div>
+      )}
+
       {/* 3 Tall Luxury Cards (Free / Pro MOST POPULAR elevated gold glow / Academy) */}
       <section className="scot-plans-grid-3" aria-label={isAr ? "الباقات الأساسية" : "Primary subscription plans"}>
         {primaryPlans.map((p) => {
           const isCurrent = activePlan.toUpperCase() === p.id.toUpperCase()
           const priceObj = currency === "EGP" ? p.priceEgp : p.priceUsd
           const price = cycle === "annual" ? priceObj.annual : priceObj.monthly
+          const isPopular = p.popular && p.id === popularPlanId
 
           return (
             <article
               key={p.id}
-              className={`scot-plan-card-v2${p.popular ? " is-featured" : ""}`}
+              className={`scot-plan-card-v2${isPopular ? " is-featured" : ""}`}
             >
-              {p.popular && (
+              {isPopular && (
                 <div className="scot-plan-popular-badge">
                   <LandingIcon name="star" size={12} />
-                  <span>{isAr ? p.badgeAr : p.badgeEn}</span>
+                  <span>{isAr ? "الأكثر طلباً" : "MOST POPULAR"}</span>
                 </div>
               )}
 
@@ -545,7 +559,7 @@ export function PlansPage({
                   className={
                     isCurrent
                       ? "scot-plan-btn-disabled"
-                      : p.popular
+                      : isPopular
                         ? "scot-btn-gold-pill scot-plan-btn-gold"
                         : "scot-plan-btn-outline"
                   }
@@ -570,7 +584,7 @@ export function PlansPage({
                   >
                     <LandingIcon name="shield" size={13} />
                     <span>
-                      {isAr ? "كود فوري كاش للدفع" : "Pay Cash via Fawry Code"}
+                      {isAr ? "الدفع نقداً عبر فوري" : "Pay cash via Fawry"}
                     </span>
                   </button>
                 )}
@@ -746,7 +760,7 @@ export function PlansPage({
               >
                 <LandingIcon name="shield" size={13} />
                 <span>
-                  {isAr ? "كود فوري كاش للدفع" : "Pay Cash via Fawry Code"}
+                  {isAr ? "الدفع نقداً عبر فوري" : "Pay cash via Fawry"}
                 </span>
               </button>
             )}
@@ -761,8 +775,8 @@ export function PlansPage({
           </h2>
           <p>
             {isAr
-              ? "مش لاقي إجابة سؤالك؟ تواصل مع فريق الدعم على support@scot.app"
-              : "Can't find an answer? Talk to our team at support@scot.app"}
+              ? "مش لاقي إجابة سؤالك؟ تواصل مع فريق الدعم على support@scottech.tech"
+              : "Can't find an answer? Talk to our team at support@scottech.tech"}
           </p>
           <button
             type="button"
@@ -871,7 +885,7 @@ export function PlansPage({
             className="scot-fawry-modal"
             role="dialog"
             aria-modal="true"
-            aria-label={isAr ? "تأكيد طلب الاشتراك" : "Checkout confirmation"}
+            aria-label={isAr ? "إتمام الدفع مطلوب" : "Checkout required"}
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -886,7 +900,7 @@ export function PlansPage({
               <LandingIcon name="bolt" size={24} />
             </span>
             <h3>
-              {isAr ? "تأكيد طلب الاشتراك" : "Confirm Plan Request"}
+              {isAr ? "إتمام الدفع مطلوب" : "Checkout required"}
             </h3>
             <p className="scot-fawry-sub">
               {isAr
@@ -914,89 +928,19 @@ export function PlansPage({
                   setCheckoutModal(null)
                   setSuccessToast(
                     isAr
-                      ? `تم إرسال طلب ${chosen}. مطلوب التحقق من الدفع قبل التفعيل.`
-                      : `Payment verification required before activating ${chosen}. Request logged.`,
+                      ? `لم يتم تفعيل ${chosen} بعد — أكمل الدفع والتحقق منه أولاً.`
+                      : `${chosen} is not activated yet — complete checkout and payment verification first.`,
                   )
+                  setTimeout(() => setSuccessToast(""), 6000)
                 }}
               >
-                {isAr ? "إرسال طلب الدفع" : "Submit Payment Request"}
+                {isAr ? "فهمت" : "I understand"}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Fawry Cash Code Modal */}
-      {fawryModal && (
-        <div
-          className="scot-fawry-backdrop"
-          onClick={() => setFawryModal(null)}
-        >
-          <div
-            className="scot-fawry-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label={isAr ? "كود فوري كاش" : "Fawry payment reference"}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="scot-modal-x-btn"
-              aria-label={isAr ? "إغلاق نافذة فوري" : "Close Fawry dialog"}
-              onClick={() => setFawryModal(null)}
-            >
-              <LandingIcon name="close" size={16} />
-            </button>
-            <span className="scot-fawry-icon" aria-hidden="true">
-              <LandingIcon name="shield" size={24} />
-            </span>
-            <h3>
-              {isAr ? "كود السداد النقدي عبر فوري" : "Fawry Cash Payment Reference"}
-            </h3>
-            <p className="scot-fawry-sub">
-              {isAr
-                ? `لسداد باقة ${fawryModal.plan} بمبلغ ${fawryModal.amount.toLocaleString()} ج.م`
-                : `For ${fawryModal.plan} (${fawryModal.amount.toLocaleString()} EGP)`}
-            </p>
-
-            <div className="scot-fawry-code-box">
-              <span>{isAr ? "الرقم المرجعي للدفع:" : "Reference Code:"}</span>
-              <strong dir="ltr">{fawryModal.code}</strong>
-            </div>
-
-            <p className="scot-fawry-instructions">
-              {isAr
-                ? "توجه لأي سوبرماركت أو كشك به ماكينة فوري واطلب الدفع على كود الخدمة (788) برقم الكود أعلاه."
-                : "Present this 10-digit code at any Fawry retail kiosk or supermarket. Pay under service code 788."}
-            </p>
-
-            <div className="scot-fawry-actions">
-              <button
-                type="button"
-                className="scot-plan-btn-outline"
-                onClick={() => setFawryModal(null)}
-              >
-                {isAr ? "إلغاء" : "Cancel"}
-              </button>
-              <button
-                type="button"
-                className="scot-btn-gold-pill scot-plan-btn-gold"
-                onClick={() => {
-                  const chosen = fawryModal.plan
-                  setFawryModal(null)
-                  setSuccessToast(
-                    isAr
-                      ? `تم حفظ كود فوري لباقة ${chosen}. تظل الباقة معلّقة حتى التحقق من الدفع.`
-                      : `Fawry reference saved for ${chosen}. Plan remains pending until payment verification is confirmed.`,
-                  )
-                }}
-              >
-                {isAr ? "تم حفظ الكود المرجعي" : "I Saved the Reference Code"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

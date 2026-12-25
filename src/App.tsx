@@ -760,7 +760,7 @@ function RolePanel({
                       }}
                     >
                       <span style={{ color: "#f59e0b" }}>⚡</span>
-                      <span>{userPlan || "PRO ACADEMY"}</span>
+                      <span>{userPlan || "FREE"}</span>
                       <span style={{ fontSize: "8px", opacity: 0.7 }}>›</span>
                     </button>
                   )}
@@ -1029,7 +1029,7 @@ function WorkspaceSidebar({
               className="scot-sidebar-plan-link"
               onClick={() => (onOpenPlans ? onOpenPlans() : onNavigate("Plans"))}
             >
-              {userPlan || "PRO ACADEMY"}
+              {userPlan || "FREE"}
             </button>
           </div>
         </div>
@@ -6241,7 +6241,7 @@ function App({
   })
   const [vaultModalOpen, setVaultModalOpen] = useState(false)
   const [userPlan, setUserPlan] = useState<string>(() => {
-    return localStorage.getItem("scot_user_plan") || "PRO ACADEMY"
+    return localStorage.getItem("scot_user_plan") || "FREE"
   })
   const [siteConfig, setSiteConfig] = useState(() => getAdminSiteConfig())
   const [bannerDismissed, setBannerDismissed] = useState(false)

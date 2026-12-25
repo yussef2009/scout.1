@@ -68,7 +68,7 @@ export const ADMIN_ACCOUNTS: AdminAccount[] = [
     id: "admin-root-01",
     email: "yussefessam21@gmail.com",
     passwordHash: DEFAULT_ADMIN_HASH,
-    name: "Yussef Essam (Primary Admin)",
+    name: "Yussef Essam (Admin — Yussef only)",
     role: "admin",
     sport: "Volleyball",
     country: "Egypt",

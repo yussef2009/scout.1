@@ -1,14 +1,7 @@
 export function maskAccessCode(code: string): string {
   const clean = (code || "").trim()
-  if (!clean) return "••••"
-  const parts = clean.split("-")
-  if (parts.length >= 3) {
-    return `${parts[0]}-••••-${parts[parts.length - 1]}`
-  }
-  if (clean.length <= 4) {
-    return "••••"
-  }
-  return `••••${clean.slice(-3)}`
+  if (clean.length <= 4) return "••••"
+  return `••••${clean.slice(-4)}`
 }
 
 const STORAGE_KEY_LABELS: Record<string, { en: string; ar: string }> = {

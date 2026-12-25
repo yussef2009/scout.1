@@ -157,7 +157,7 @@ export function AdminMembersTab({
             { id: "player", label: isAr ? "اللاعبون" : "Athletes" },
             { id: "club", label: isAr ? "الأندية" : "Clubs" },
             { id: "scout", label: isAr ? "الكشافون" : "Scouts" },
-            { id: "admin", label: isAr ? "الإدارة" : "Admins" },
+            { id: "admin", label: isAr ? "الإدارة (يوسف فقط)" : "Admin (Yussef only)" },
           ].map((f) => (
             <button
               key={f.id}

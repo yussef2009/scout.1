@@ -57,7 +57,7 @@ interface AdminOverviewTabProps {
 }
 
 function MiniSparkline({ values }: { values: number[] }) {
-  const safe = values.length >= 2 ? values : [1, 2, 1.5, 3, 2.5, 4]
+  const safe = values.length >= 2 ? values : [1, 1]
   const min = Math.min(...safe)
   const max = Math.max(...safe)
   const range = Math.max(1, max - min)
@@ -139,7 +139,7 @@ export function AdminOverviewTab({
   const sourceDotClass = (mode: DataSourceMode) =>
     mode === "supabase" ? "is-ok" : "is-warn"
 
-  // Build honest cumulative growth series derived strictly from real stats & timeframe
+  // Illustrative derived trend only: interpolated from current counts, NOT historical or live series data
   const growthSeries = useMemo(() => {
     const labels =
       timeframe === "7d"
@@ -218,7 +218,7 @@ export function AdminOverviewTab({
       },
       {
         id: "admins",
-        label: isAr ? "الإدارة" : "Admins",
+        label: isAr ? "الإدارة (يوسف فقط)" : "Admin (Yussef only)",
         count: stats.admins,
         color: "#4a4232",
       },
@@ -322,7 +322,7 @@ export function AdminOverviewTab({
           <div className="admin-kpi-main-row">
             <strong className="gold-text admin-num">{stats.players}</strong>
             <MiniSparkline
-              values={growthSeries.map((p) => p.members)}
+              values={Array(5).fill(stats.players)}
             />
           </div>
           <small>
@@ -350,15 +350,7 @@ export function AdminOverviewTab({
             <strong className="gold-text admin-num" dir="ltr">
               {stats.verifiedPercent}%
             </strong>
-            <MiniSparkline
-              values={[
-                Math.max(10, stats.verifiedPercent - 18),
-                Math.max(15, stats.verifiedPercent - 12),
-                Math.max(18, stats.verifiedPercent - 9),
-                Math.max(20, stats.verifiedPercent - 4),
-                stats.verifiedPercent,
-              ]}
-            />
+            <MiniSparkline values={Array(5).fill(stats.verifiedPercent)} />
           </div>
           <small>
             {isAr
@@ -385,9 +377,7 @@ export function AdminOverviewTab({
             <strong className="gold-text admin-num" dir="ltr">
               {stats.activeSportsCount} / {stats.totalSportsCount}
             </strong>
-            <MiniSparkline
-              values={[1, 1, 2, Math.max(1, stats.activeSportsCount), Math.max(2, stats.activeSportsCount)]}
-            />
+            <MiniSparkline values={Array(5).fill(stats.activeSportsCount)} />
           </div>
           <small>
             {isAr
@@ -423,7 +413,7 @@ export function AdminOverviewTab({
                     : "CPU Fallback"}
             </strong>
             <MiniSparkline
-              values={isWebGpuBenchmarked ? [14, 12, 13, 11, webGpuInfo.latencyMs] : [8, 9, 8.5, 9, 8.8]}
+              values={Array(5).fill(isWebGpuBenchmarked ? webGpuInfo.latencyMs : 0)}
             />
           </div>
           <small>
@@ -468,8 +458,8 @@ export function AdminOverviewTab({
               </h4>
               <small className="admin-panel-subtitle">
                 {isAr
-                  ? "الأعضاء مقابل طلبات الاعتماد"
-                  : "Members vs registration queue"}
+                  ? "منحنى استرشادي مشتق من الأعداد الحالية — ليس بيانات تاريخية أو مباشرة"
+                  : "Illustrative trend derived from current counts — not historical or live data"}
               </small>
             </div>
 
@@ -641,11 +631,11 @@ export function AdminOverviewTab({
               <span>
                 {isLocalFallback
                   ? isAr
-                    ? "منحنى استرشادي مشتق من الأعداد المحلية"
-                    : "Derived trend from local fallback counts"
+                    ? "عينة محلية: منحنى استرشادي مشتق من الأعداد المحلية الحالية، ليس نمواً تاريخياً"
+                    : "Local sample: illustrative curve from current local counts, not historical growth"
                   : isAr
-                    ? "مشتق من سجلات قاعدة البيانات"
-                    : "Derived from database counts"}
+                    ? "منحنى استرشادي مشتق من أعداد قاعدة البيانات الحالية، ليس نمواً تاريخياً"
+                    : "Illustrative curve from current database counts, not historical growth"}
               </span>
             </span>
           </div>
@@ -658,7 +648,7 @@ export function AdminOverviewTab({
           <div className="admin-telemetry-panel-header">
             <div>
               <h4 className="admin-serif-title">
-                {isAr ? "توزيع الأعضاء والباقات" : "Plans & Roles Distribution"}
+                {isAr ? "توزيع أدوار الأعضاء" : "Member Roles Distribution"}
               </h4>
               <small className="admin-panel-subtitle">
                 {isAr ? "توزيع الحسابات المسجلة" : "Active accounts breakdown"}
@@ -981,7 +971,7 @@ export function AdminOverviewTab({
                   {isAr ? "حالة الأمان" : "Security Status"}
                 </h4>
                 <small className="admin-panel-subtitle">
-                  {isAr ? "فحص محلي للجلسة" : "Client session posture"}
+                  {isAr ? "جلسة وأكواد محلية بالمتصفح — ليست بيانات مباشرة" : "Local browser session & code store — not live telemetry"}
                 </small>
               </div>
               <span className="admin-kpi-icon-well" aria-hidden="true">
