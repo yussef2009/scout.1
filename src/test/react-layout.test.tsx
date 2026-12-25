@@ -60,7 +60,7 @@ describe("React Layout & Workflow Component Suite", () => {
   })
 
   describe("PlansPage Layout & Localization", () => {
-    it("renders all 3 EGP subscription plans matching SCOT — Design", () => {
+    it("renders all 4 subscription plans with default EGP pricing", () => {
       const onBack = vi.fn()
       const onSelectPlan = vi.fn()
 
@@ -68,40 +68,38 @@ describe("React Layout & Workflow Component Suite", () => {
         <PlansPage
           onBack={onBack}
           onSelectPlan={onSelectPlan}
-          currentPlan="PRO"
+          currentPlan="PRO ACADEMY"
           lang="en"
         />
       )
 
-      expect(screen.getByRole("heading", { name: "Free" })).toBeInTheDocument()
-      expect(screen.getByRole("heading", { name: "Pro" })).toBeInTheDocument()
-      expect(screen.getByRole("heading", { name: "Academy" })).toBeInTheDocument()
+      expect(screen.getAllByText("Free Scout").length).toBeGreaterThanOrEqual(2)
+      expect(screen.getAllByText("Starter Coach").length).toBeGreaterThanOrEqual(2)
+      expect(screen.getAllByText("Pro Academy").length).toBeGreaterThanOrEqual(2)
+      expect(screen.getByText("Enterprise Club")).toBeInTheDocument()
 
-      // Default monthly EGP prices
-      expect(screen.getByText("0")).toBeInTheDocument()
-      expect(screen.getByText("300")).toBeInTheDocument()
-      expect(screen.getByText("1,800")).toBeInTheDocument()
-      expect(screen.getAllByText(/EGP/i).length).toBeGreaterThan(0)
+      // Default EGP prices
+      expect(screen.getByText("499")).toBeInTheDocument()
+      expect(screen.getByText("1,999")).toBeInTheDocument()
     })
 
-    it("toggles billing cycle between Monthly and Yearly (save 16.7%)", () => {
+    it("switches currency to USD and updates displayed prices", () => {
       render(<PlansPage onBack={vi.fn()} lang="en" />)
 
-      const billingToggle = screen.getByRole("group", { name: /Billing cycle/i })
-      const yearlyButton = billingToggle.querySelectorAll("button")[1]
-      fireEvent.click(yearlyButton)
+      const usdButton = screen.getByRole("button", { name: /USD \(\$\)/i })
+      fireEvent.click(usdButton)
 
-      expect(screen.getByText("250")).toBeInTheDocument()
-      expect(screen.getByText("1,500")).toBeInTheDocument()
-      expect(screen.getAllByText(/3,000 EGP/i).length).toBeGreaterThan(0)
-      expect(screen.getAllByText(/18,000 EGP/i).length).toBeGreaterThan(0)
+      // In USD mode, prices display 15 and 49 with $
+      expect(screen.getByText("15")).toBeInTheDocument()
+      expect(screen.getByText("49")).toBeInTheDocument()
+      expect(screen.getAllByText("$").length).toBeGreaterThan(0)
     })
 
     it("triggers onBack when navigation back button is clicked", () => {
       const onBack = vi.fn()
       render(<PlansPage onBack={onBack} lang="en" />)
 
-      const backBtn = screen.getByRole("button", { name: /← Back/i })
+      const backBtn = screen.getByRole("button", { name: /Back to Profile/i })
       fireEvent.click(backBtn)
       expect(onBack).toHaveBeenCalledTimes(1)
     })
@@ -109,9 +107,10 @@ describe("React Layout & Workflow Component Suite", () => {
     it("supports Arabic layout mode (lang='ar')", () => {
       render(<PlansPage onBack={vi.fn()} lang="ar" />)
 
-      expect(screen.getByRole("heading", { name: "مجاني" })).toBeInTheDocument()
-      expect(screen.getByRole("heading", { name: "برو" })).toBeInTheDocument()
-      expect(screen.getByRole("heading", { name: "أكاديمية" })).toBeInTheDocument()
+      expect(screen.getAllByText("المستكشف المجاني").length).toBeGreaterThanOrEqual(2)
+      expect(screen.getAllByText("المدرب المستقل").length).toBeGreaterThanOrEqual(2)
+      expect(screen.getAllByText("الأكاديمية المحترفة").length).toBeGreaterThanOrEqual(2)
+      expect(screen.getByText("الأندية والاتحادات")).toBeInTheDocument()
     })
   })
 

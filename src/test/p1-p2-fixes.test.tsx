@@ -39,7 +39,7 @@ describe("Group 2 P1 Major & P2 Polish Fixes", () => {
         window.dispatchEvent(new PopStateEvent("popstate"))
       })
       expect(screen.getByText("EXPLORE ATHLETIC INTEL & SCOUT NETWORK")).toBeInTheDocument()
-    }, 30000)
+    })
 
     it("loads deep links directly and renders branded 404 on unknown paths", () => {
       window.history.replaceState(null, "", "/support")
@@ -123,9 +123,7 @@ describe("Group 2 P1 Major & P2 Polish Fixes", () => {
 
       fireEvent.click(langBtn)
       expect(document.documentElement.dir).toBe("rtl")
-      const enBtn = screen.getByRole("button", { name: /Switch to English/i })
-      expect(enBtn).toBeInTheDocument()
-      expect(enBtn).toHaveTextContent("EN")
+      expect(screen.getByRole("button", { name: /^EN$/i })).toBeInTheDocument()
     })
   })
 
@@ -134,26 +132,26 @@ describe("Group 2 P1 Major & P2 Polish Fixes", () => {
       render(<App />)
 
       const searchInput = screen.getByPlaceholderText("Name or team...")
-      fireEvent.change(searchInput, { target: { value: "  Sofia  " } })
+      fireEvent.change(searchInput, { target: { value: "  Elena  " } })
 
       const table = document.querySelector("table") as HTMLElement
-      expect(within(table).getByText("Sofia Laurent")).toBeInTheDocument()
-      expect(within(table).queryByText("Maya Torres")).not.toBeInTheDocument()
+      expect(within(table).getByText("Elena Rostova")).toBeInTheDocument()
+      expect(within(table).queryByText("Mateo Alvarez")).not.toBeInTheDocument()
 
-      // Clear search, test Mulhouse region filter
+      // Clear search, test Milan region filter
       fireEvent.change(searchInput, { target: { value: "" } })
       const regionSelect = screen.getByLabelText(/REGION/i)
-      fireEvent.change(regionSelect, { target: { value: "Mulhouse" } })
-      expect(within(table).getByText("Sofia Laurent")).toBeInTheDocument()
-      expect(within(table).queryByText("Maya Torres")).not.toBeInTheDocument()
+      fireEvent.change(regionSelect, { target: { value: "Milan" } })
+      expect(within(table).getByText("Elena Rostova")).toBeInTheDocument()
+      expect(within(table).queryByText("Mateo Alvarez")).not.toBeInTheDocument()
 
       // Combine impossible search to trigger empty state + Clear Filters button
       fireEvent.change(searchInput, { target: { value: "zzznomatch" } })
       expect(screen.getByText("NO ATHLETES MATCH THIS SIGNAL.")).toBeInTheDocument()
 
       fireEvent.click(screen.getByRole("button", { name: "Clear Filters" }))
-      expect(within(table).getByText("Sofia Laurent")).toBeInTheDocument()
-      expect(within(table).getByText("Maya Torres")).toBeInTheDocument()
+      expect(within(table).getByText("Elena Rostova")).toBeInTheDocument()
+      expect(within(table).getByText("Mateo Alvarez")).toBeInTheDocument()
     })
   })
 
@@ -161,9 +159,8 @@ describe("Group 2 P1 Major & P2 Polish Fixes", () => {
     it("shows inline field errors and focuses first invalid input on AuthModal submit", () => {
       render(<App />)
 
-      const notifBtn = screen.getByRole("button", { name: "Open notifications" })
-      fireEvent.click(notifBtn)
-      fireEvent.click(screen.getByRole("button", { name: /Sign In \/ Join SCOT/i }))
+      const hero = screen.getByRole("region", { name: "SCOT overview" })
+      fireEvent.click(within(hero).getByRole("button", { name: /Get Started/i }))
 
       const dialog = screen.getByRole("dialog")
       const submitBtn = within(dialog).getByRole("button", {
@@ -216,25 +213,22 @@ describe("Group 2 P1 Major & P2 Polish Fixes", () => {
       expect(screen.queryByText(/0\.98% CONF/)).not.toBeInTheDocument()
     })
 
-    it("renders exact 3-tier EGP monthly and yearly pricing on PlansPage", () => {
+    it("renders exact -20% annual USD pricing on PlansPage", () => {
       render(<PlansPage onBack={vi.fn()} lang="en" authenticated={true} />)
-      expect(screen.getByText("300")).toBeInTheDocument()
-      expect(screen.getByText("1,800")).toBeInTheDocument()
+      fireEvent.click(screen.getByRole("button", { name: /USD \(\$\)/i }))
+      fireEvent.click(screen.getByRole("button", { name: /^Annual$/i }))
 
-      const billingToggle = screen.getByRole("group", { name: /Billing cycle/i })
-      fireEvent.click(within(billingToggle).getByRole("button", { name: /Yearly/i }))
-      expect(screen.getByText("250")).toBeInTheDocument()
-      expect(screen.getByText("1,500")).toBeInTheDocument()
-      expect(screen.getAllByText(/3,000 EGP/i).length).toBeGreaterThan(0)
-      expect(screen.getAllByText(/18,000 EGP/i).length).toBeGreaterThan(0)
+      expect(screen.getByText("144")).toBeInTheDocument()
+      expect(screen.getByText("470")).toBeInTheDocument()
+      expect(screen.getByText("1,910")).toBeInTheDocument()
     })
 
     it("uses singular '1 athlete' grammar when filtering Dashboard to 1 athlete", () => {
       render(<App />)
       const regionSelect = screen.getByLabelText(/REGION/i)
-      fireEvent.change(regionSelect, { target: { value: "Mulhouse" } })
+      fireEvent.change(regionSelect, { target: { value: "Milan" } })
 
-      expect(screen.getByText(/Showing 1 of 8 ranked athlete$/i)).toBeInTheDocument()
+      expect(screen.getByText(/Showing 1 of 4 ranked athlete$/i)).toBeInTheDocument()
       expect(screen.queryByText(/1 athletes/i)).not.toBeInTheDocument()
     })
   })

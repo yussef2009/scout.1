@@ -1,10 +1,146 @@
-import { useEffect, useMemo, useState } from "react"
-import { Icon } from "../components/ui/Icons"
-import { SampleTag } from "../components/ui/SampleTag"
-import type { DirectoryProfile } from "../types/domain"
-import { VOLLEYBALL_ATHLETES, type MetricBreakdown, type VolleyballAthleteRecord } from "../config/athletes"
+import { useState, useMemo, useRef, useEffect } from "react"
+import {
+  Icon,
+  ScoreRing,
+  sports,
+  type DirectoryProfile,
+} from "../App"
+import { LandingIcon } from "../components/landing/LandingIcons"
+import { SCOT_LOGO_CREST } from "../logo-data"
+import { ACTIVE_SPORT, isSportActive } from "../config/sports"
+import { VOLLEYBALL_ATHLETES, computeTierDistribution } from "../config/athletes"
 
-export interface FullDashboardPageProps {
+export interface FullDashboardAthlete {
+  id: string
+  rank: number
+  name: string
+  position: string
+  age: number
+  team: string
+  town: string
+  country: string
+  flag: string
+  sport: string
+  score: number
+  trend: string
+  primaryMetric: string
+  primaryLabel: string
+  secondaryMetric: string
+  secondaryLabel: string
+  acceleration: string
+  image: string
+  verified: boolean
+  scoutAudited: boolean
+  bio: string
+  strongPoints: string[]
+  weakPoints: string[]
+}
+
+const FULL_ATHLETES_ROSTER: FullDashboardAthlete[] = [
+  {
+    id: "ath-1",
+    rank: 1,
+    name: "Omar Khalil",
+    position: "Point Guard",
+    age: 21,
+    team: "Alexandria Sporting Club",
+    town: "Alexandria",
+    country: "Egypt",
+    flag: "EG",
+    sport: "Basketball",
+    score: 94,
+    trend: "+2.4",
+    primaryMetric: "78.4 cm",
+    primaryLabel: "Vertical Jump",
+    secondaryMetric: "0.83 sec",
+    secondaryLabel: "Hang Time",
+    acceleration: "3.84 m/s²",
+    image: "https://images.unsplash.com/photo-1772480476707-cc5170235189?auto=format&fit=crop&w=160&h=160&q=80",
+    verified: true,
+    scoutAudited: true,
+    bio: "Elite transition playmaker and floor general with 78.4cm verified vertical jump and high deceleration control.",
+    strongPoints: ["Explosive vertical jump", "Rapid court vision", "Perimeter defensive spacing"],
+    weakPoints: ["Off-dribble mid-range in transition", "Defensive recovery on back screens"],
+  },
+  {
+    id: "ath-2",
+    rank: 2,
+    name: "Mateo Ruiz",
+    position: "Shooting Guard",
+    age: 23,
+    team: "Real Madrid Baloncesto",
+    town: "Madrid",
+    country: "Spain",
+    flag: "ES",
+    sport: "Basketball",
+    score: 91,
+    trend: "+1.8",
+    primaryMetric: "75.1 cm",
+    primaryLabel: "Vertical Jump",
+    secondaryMetric: "0.79 sec",
+    secondaryLabel: "Hang Time",
+    acceleration: "3.72 m/s²",
+    image: "https://images.unsplash.com/photo-1759694390162-bf13852b2650?auto=format&fit=crop&w=160&h=160&q=80",
+    verified: true,
+    scoutAudited: true,
+    bio: "Perimeter marksman with smooth high-release mechanics and consistent catch-and-shoot rhythm under contest.",
+    strongPoints: ["Catch-and-shoot release", "Off-ball movement timing", "Transition wing lane running"],
+    weakPoints: ["Contested rim finishing", "Lateral slide recovery against shifty guards"],
+  },
+  {
+    id: "ath-3",
+    rank: 3,
+    name: "Adam Hassan",
+    position: "Small Forward",
+    age: 20,
+    team: "Al Ahly Basketball",
+    town: "Cairo",
+    country: "Egypt",
+    flag: "EG",
+    sport: "Basketball",
+    score: 89,
+    trend: "+3.1",
+    primaryMetric: "72.8 cm",
+    primaryLabel: "Vertical Jump",
+    secondaryMetric: "0.76 sec",
+    secondaryLabel: "Hang Time",
+    acceleration: "3.65 m/s²",
+    image: "https://images.unsplash.com/photo-1762025858816-bb383940763a?auto=format&fit=crop&w=160&h=160&q=80",
+    verified: true,
+    scoutAudited: false,
+    bio: "Two-way wing athlete with exceptional length and rim pressure, averaging +3.1 monthly trend.",
+    strongPoints: ["Length and defensive deflections", "Slashing rim attacks", "High motor rebounding"],
+    weakPoints: ["Corner 3-point consistency", "Free throw percentage under fatigue"],
+  },
+  {
+    id: "ath-4",
+    rank: 4,
+    name: "Leo Bennett",
+    position: "Point Guard",
+    age: 22,
+    team: "London Lions Youth",
+    town: "London",
+    country: "United Kingdom",
+    flag: "GB",
+    sport: "Basketball",
+    score: 87,
+    trend: "+0.9",
+    primaryMetric: "70.6 cm",
+    primaryLabel: "Vertical Jump",
+    secondaryMetric: "0.74 sec",
+    secondaryLabel: "Hang Time",
+    acceleration: "3.58 m/s²",
+    image: "https://images.unsplash.com/photo-1762025721967-76b6280f8e04?auto=format&fit=crop&w=160&h=160&q=80",
+    verified: true,
+    scoutAudited: true,
+    bio: "Tempo orchestrator with tight pick-and-roll pocket passing and poise against aggressive traps.",
+    strongPoints: ["Pick-and-roll navigation", "Low turnover ratio", "Change-of-pace handles"],
+    weakPoints: ["Top-end open floor sprint", "Contesting taller combo guards"],
+  },
+  ...VOLLEYBALL_ATHLETES,
+]
+
+interface FullDashboardPageProps {
   sport: string
   setSport: (sport: string) => void
   theme: string
@@ -14,739 +150,1399 @@ export interface FullDashboardPageProps {
   onBackToOverview: () => void
   onOpenSearch: () => void
   onOpenSettings?: () => void
+  onNavigate?: (view: string) => void
 }
 
-type FilterTab = "overall" | "oh" | "u20" | "domestic"
-
-function toDirectoryProfile(athlete: VolleyballAthleteRecord): DirectoryProfile {
-  return {
-    id: athlete.id,
-    rank: athlete.rank,
-    name: athlete.name,
-    meta: athlete.meta,
-    town: athlete.town,
-    country: athlete.country,
-    flag: athlete.flag,
-    score: athlete.score,
-    trend: athlete.trend,
-    image: athlete.image,
-    role: "Player",
-    sport: athlete.sport,
-    followers: 0,
-    following: 0,
-    bio: athlete.bio,
-    strongPoints: athlete.strongPoints,
-    weakPoints: athlete.weakPoints,
-  }
+function parseLeadingNumber(raw: string): number {
+  const m = raw.match(/[\d.]+/)
+  return m ? parseFloat(m[0]) : 0
 }
 
-function radarPolygonPoints(
-  values: number[],
-  cx: number,
-  cy: number,
-  maxRadius: number
-): string {
-  const count = values.length
+function buildRadarPoints(values: number[], cx = 120, cy = 110, maxR = 74): string {
   return values
     .map((val, idx) => {
-      const angle = (Math.PI * 2 * idx) / count - Math.PI / 2
-      const r = (Math.max(0, Math.min(100, val)) / 100) * maxRadius
-      const x = cx + Math.cos(angle) * r
-      const y = cy + Math.sin(angle) * r
+      const angle = (Math.PI * 2 * idx) / values.length - Math.PI / 2
+      const clamped = Math.max(0.15, Math.min(1, val / 100))
+      const x = cx + Math.cos(angle) * maxR * clamped
+      const y = cy + Math.sin(angle) * maxR * clamped
       return `${x.toFixed(1)},${y.toFixed(1)}`
     })
     .join(" ")
 }
 
-export default function FullDashboardPage({
-  lang = "en",
-  onSelectProfile,
-  onBackToOverview,
-}: FullDashboardPageProps) {
-  const isAr = lang === "ar"
-  const defaultAthlete =
-    VOLLEYBALL_ATHLETES.find((a) => a.isFeaturedSample) ?? VOLLEYBALL_ATHLETES[0]
-
-  const [selectedId, setSelectedId] = useState<string>(defaultAthlete.id)
-  const [filterTab, setFilterTab] = useState<FilterTab>("overall")
-  const [searchQuery, setSearchQuery] = useState("")
-  const [watchlist, setWatchlist] = useState<Record<string, boolean>>({})
-  const [toast, setToast] = useState("")
-
-  useEffect(() => {
-    if (!toast) return
-    const timer = window.setTimeout(() => setToast(""), 4000)
-    return () => window.clearTimeout(timer)
-  }, [toast])
-
-  const selected = useMemo(
-    () => VOLLEYBALL_ATHLETES.find((a) => a.id === selectedId) ?? defaultAthlete,
-    [selectedId, defaultAthlete]
-  )
-
-  const filteredLeaderboard = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
-    return VOLLEYBALL_ATHLETES.filter((ath) => {
-      if (filterTab !== "overall" && !(ath.tags ?? []).includes(filterTab)) {
-        return false
-      }
-      if (!q) return true
-      return (
-        ath.name.toLowerCase().includes(q) ||
-        ath.team.toLowerCase().includes(q) ||
-        ath.countryCode.toLowerCase().includes(q) ||
-        ath.position.toLowerCase().includes(q) ||
-        (ath.positionShort ?? "").toLowerCase().includes(q)
-      )
-    })
-  }, [filterTab, searchQuery])
-
-  const isOnWatchlist = Boolean(watchlist[selected.id])
-
-  const toggleWatchlist = () => {
-    setWatchlist((prev) => {
-      const next = !prev[selected.id]
-      setToast(
-        next
-          ? isAr
-            ? `تمت إضافة ${selected.name} إلى قائمة المتابعة (محلياً).`
-            : `${selected.name} added to your local watchlist.`
-          : isAr
-            ? `تمت إزالة ${selected.name} من قائمة المتابعة.`
-            : `${selected.name} removed from your watchlist.`
-      )
-      return { ...prev, [selected.id]: next }
-    })
-  }
-
-  const ringRadius = 46
-  const ringCirc = 2 * Math.PI * ringRadius
-  const ringOffset = ringCirc * (1 - Math.max(0, Math.min(100, selected.score)) / 100)
-
-  const radarData = selected.radar ?? [
-    { label: "Attack", labelAr: "الهجوم", value: 85 },
-    { label: "Jump", labelAr: "القفز", value: 85 },
-    { label: "Serve", labelAr: "الإرسال", value: 80 },
-    { label: "Receive", labelAr: "الاستقبال", value: 82 },
-    { label: "Block", labelAr: "الصد", value: 78 },
-    { label: "Speed", labelAr: "السرعة", value: 86 },
-  ]
-
-  const historyData = selected.history ?? [
-    { label: "M1", score: selected.score - 4 },
-    { label: "M2", score: selected.score - 3 },
-    { label: "M3", score: selected.score - 2 },
-    { label: "M4", score: selected.score - 1 },
-    { label: "M5", score: selected.score },
-    { label: "M6", score: selected.score },
-  ]
-
-  const minScore = Math.max(60, Math.min(...historyData.map((d) => d.score)) - 4)
-  const maxScore = Math.min(100, Math.max(...historyData.map((d) => d.score)) + 3)
-  const scoreRange = Math.max(1, maxScore - minScore)
-
-  const historyPoints = historyData.map((d, idx) => {
-    const x = 22 + (idx * 256) / Math.max(1, historyData.length - 1)
-    const y = 96 - ((d.score - minScore) / scoreRange) * 74
-    return { x, y, ...d }
+function buildRadarCoords(values: number[], cx = 120, cy = 110, maxR = 74) {
+  return values.map((val, idx) => {
+    const angle = (Math.PI * 2 * idx) / values.length - Math.PI / 2
+    const clamped = Math.max(0.15, Math.min(1, val / 100))
+    return {
+      x: cx + Math.cos(angle) * maxR * clamped,
+      y: cy + Math.sin(angle) * maxR * clamped,
+    }
   })
+}
 
-  const historyPolyline = historyPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")
-  const historyArea = `${historyPoints[0].x.toFixed(1)},104 ${historyPolyline} ${historyPoints[historyPoints.length - 1].x.toFixed(1)},104`
+function getInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0] || "")
+    .join("")
+    .toUpperCase()
+}
 
-  const strengthsList: MetricBreakdown[] =
-    selected.strengthsMetrics ??
-    selected.strongPoints.map((pt, i) => ({
-      label: pt,
-      labelAr: pt,
-      value: Math.max(76, 92 - i * 4),
-    }))
+function getPositionCode(position: string): string {
+  const p = position.toLowerCase()
+  if (p.includes("outside")) return "OH"
+  if (p.includes("opposite")) return "OP"
+  if (p.includes("middle")) return "MB"
+  if (p.includes("setter")) return "S"
+  if (p.includes("libero")) return "L"
+  return "VB"
+}
 
-  const devList: MetricBreakdown[] =
-    selected.developmentMetrics ??
-    selected.weakPoints.map((pt, i) => ({
-      label: pt,
-      labelAr: pt,
-      value: Math.max(58, 74 - i * 5),
-    }))
-
-  const trendColor =
-    selected.trendDirection === "down"
-      ? "var(--bad, #e07a5f)"
-      : selected.trendDirection === "flat"
-        ? "var(--muted, #b3a888)"
-        : "var(--good, #cfe08a)"
-
-  const tabs: { id: FilterTab; label: string; labelAr: string }[] = [
-    { id: "overall", label: "Overall", labelAr: "الكل" },
-    { id: "oh", label: "OH Only", labelAr: "ضاربات طرف" },
-    { id: "u20", label: "U20", labelAr: "تحت 20" },
-    { id: "domestic", label: "Domestic", labelAr: "محلي" },
-  ]
+/** 270° Open Horseshoe Gold SVG Rating Arc matching mockup 9f4be794 */
+function RatingArcGauge({ score, trend, label }: { score: number; trend: string; label: string }) {
+  const r = 56
+  const c = 2 * Math.PI * r
+  const arcLen = c * 0.75 // 270 deg
+  const filled = arcLen * (Math.max(0, Math.min(100, score)) / 100)
 
   return (
-    <div className="page-shell subpage-shell" dir={isAr ? "rtl" : "ltr"}>
-      {/* Page Header */}
-      <header className="scot-page-head" style={{ marginBottom: 18 }}>
-        <div>
-          <div style={{ fontSize: 12, color: "var(--muted, #b3a888)", marginBottom: 6 }}>
-            <button
-              type="button"
-              onClick={onBackToOverview}
-              style={{
-                background: "transparent",
-                border: 0,
-                padding: 0,
-                color: "var(--gold2, #eccd72)",
-                cursor: "pointer",
-                font: "inherit",
-              }}
-            >
-              {isAr ? "الرياضيون" : "Athletes"}
-            </button>
-            {" / "}
-            {isAr ? "التصنيفات" : "Rankings"}
-            {" / "}
-            {selected.positionShort ?? "VB"}
-            {" / "}
-            <span style={{ color: "var(--text, #f6f0dd)" }}>{selected.name}</span>
-          </div>
+    <div className="scot-arc-gauge" dir="ltr">
+      <svg viewBox="0 0 140 140" className="scot-arc-gauge-svg" aria-label={`${label}: ${score}`}>
+        <defs>
+          <linearGradient id="athArcGold" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#B98D24" />
+            <stop offset="55%" stopColor="#DFB84B" />
+            <stop offset="100%" stopColor="#F5DD90" />
+          </linearGradient>
+        </defs>
+        <g transform="rotate(135 70 70)">
+          <circle
+            cx="70"
+            cy="70"
+            r={r}
+            fill="none"
+            stroke="rgba(255,255,255,0.1)"
+            strokeWidth="8.5"
+            strokeLinecap="round"
+            strokeDasharray={`${arcLen} ${c}`}
+          />
+          <circle
+            cx="70"
+            cy="70"
+            r={r}
+            fill="none"
+            stroke="url(#athArcGold)"
+            strokeWidth="8.5"
+            strokeLinecap="round"
+            strokeDasharray={`${filled} ${c}`}
+          />
+        </g>
+      </svg>
+      <div className="scot-arc-gauge-center">
+        <strong>{score}</strong>
+        <span>{label}</span>
+        <small>▲ {trend.replace("+", "")}</small>
+      </div>
+    </div>
+  )
+}
 
-          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-            <h1 style={{ margin: 0, fontFamily: "'Marcellus', serif", fontSize: 34, lineHeight: 1.1 }}>
-              {isAr ? "تصنيفات اللاعبين" : "Athlete Rankings"}
-            </h1>
-            <SampleTag lang={lang} />
-          </div>
+export default function FullDashboardPage({
+  sport,
+  setSport,
+  theme,
+  lang = "en",
+  demoMode,
+  onSelectProfile,
+  onBackToOverview,
+  onOpenSearch,
+  onNavigate,
+}: FullDashboardPageProps) {
+  const isAr = lang === "ar"
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [selectedSport, setSelectedSport] = useState<string>(() =>
+    isSportActive(sport) ? sport : ACTIVE_SPORT,
+  )
+  const [scope, setScope] = useState<"Town / City Level" | "Country / National Level">("Town / City Level")
+  const [searchQuery, setSearchQuery] = useState("")
+  const [regionFilter, setRegionFilter] = useState("All regions")
+  const [tierFilter, setTierFilter] = useState<"all" | "elite" | "pro" | "academy">("all")
+  const [sortBy, setSortBy] = useState<"rank" | "score" | "trend">("score")
+  const [currentPage, setCurrentPage] = useState(1)
+  const [compareList, setCompareList] = useState<FullDashboardAthlete[]>([])
+  const [isCompareModalOpen, setIsCompareModalOpen] = useState(false)
+  const [showFullTable, setShowFullTable] = useState(false)
+  const [exportNotice, setExportNotice] = useState("")
+  const [selectedAthleteId, setSelectedAthleteId] = useState<string>("")
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-          <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "var(--muted, #b3a888)" }}>
-            {isAr
-              ? "8 لاعبات عينة مدرجة بالأسفل — بيانات عينة لمعاينة التصميم وليست تصنيفات حقيقية."
-              : "8 sample athletes listed below — sample data for design preview, not real rankings."}
-          </p>
-        </div>
+  const pageSize = 8
 
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <span className="scot-pill">
-            <Icon name="calendar" size={13} />
-            <span>{isAr ? "موسم 2025–26" : "2025–26 Season"}</span>
-          </span>
+  const handleSportChange = (s: string) => {
+    if (!isSportActive(s)) {
+      setExportNotice(`${s} analytics are coming soon. Volleyball is currently active.`)
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current)
+      noticeTimerRef.current = setTimeout(() => setExportNotice(""), 4000)
+      return
+    }
+    setExportNotice("")
+    setSelectedSport(s)
+    setSport(s)
+    setCurrentPage(1)
+  }
+
+  const activeSportTotal = useMemo(
+    () =>
+      demoMode
+        ? FULL_ATHLETES_ROSTER.filter((a) => a.sport === selectedSport).length
+        : 0,
+    [demoMode, selectedSport],
+  )
+
+  const filteredAthletes = useMemo(() => {
+    if (!demoMode) return []
+
+    return FULL_ATHLETES_ROSTER.filter((athlete) => {
+      if (selectedSport && athlete.sport !== selectedSport) return false
+      if (regionFilter !== "All regions" && athlete.town !== regionFilter) return false
+      if (tierFilter === "elite" && athlete.score < 90) return false
+      if (tierFilter === "pro" && (athlete.score < 80 || athlete.score >= 90)) return false
+      if (tierFilter === "academy" && athlete.score >= 80) return false
+
+      const trimmedQuery = searchQuery.trim().toLowerCase()
+      if (trimmedQuery) {
+        const matchName = athlete.name.toLowerCase().includes(trimmedQuery)
+        const matchTeam = athlete.team.toLowerCase().includes(trimmedQuery)
+        const matchTown = athlete.town.toLowerCase().includes(trimmedQuery)
+        const matchCountry = athlete.country.toLowerCase().includes(trimmedQuery)
+        const matchPos = athlete.position.toLowerCase().includes(trimmedQuery)
+        if (!matchName && !matchTeam && !matchTown && !matchCountry && !matchPos) return false
+      }
+
+      return true
+    }).sort((a, b) => {
+      if (sortBy === "score") return b.score - a.score
+      if (sortBy === "trend") {
+        const numA = parseFloat(a.trend.replace("+", ""))
+        const numB = parseFloat(b.trend.replace("+", ""))
+        return numB - numA
+      }
+      if (scope === "Country / National Level") {
+        const countryCompare = a.country.localeCompare(b.country)
+        if (countryCompare !== 0) return countryCompare
+        return b.score - a.score
+      }
+      return a.rank - b.rank
+    })
+  }, [demoMode, selectedSport, regionFilter, tierFilter, searchQuery, sortBy, scope])
+
+  useEffect(() => {
+    if (filteredAthletes.length === 0) {
+      setSelectedAthleteId("")
+      return
+    }
+    if (!filteredAthletes.some((a) => a.id === selectedAthleteId)) {
+      setSelectedAthleteId(filteredAthletes[0].id)
+    }
+  }, [filteredAthletes, selectedAthleteId])
+
+  const activeAthlete = useMemo(
+    () =>
+      filteredAthletes.find((a) => a.id === selectedAthleteId) ??
+      filteredAthletes[0] ??
+      null,
+    [filteredAthletes, selectedAthleteId],
+  )
+
+  const vbDetail = useMemo(
+    () =>
+      activeAthlete
+        ? VOLLEYBALL_ATHLETES.find((v) => v.id === activeAthlete.id) ?? null
+        : null,
+    [activeAthlete],
+  )
+
+  const tierStats = useMemo(() => computeTierDistribution(filteredAthletes), [filteredAthletes])
+
+  const totalPages = Math.max(1, Math.ceil(filteredAthletes.length / pageSize))
+  const paginatedAthletes = useMemo(() => {
+    const start = (currentPage - 1) * pageSize
+    return filteredAthletes.slice(start, start + pageSize)
+  }, [filteredAthletes, currentPage])
+
+  const toggleCompare = (athlete: FullDashboardAthlete) => {
+    if (compareList.some((a) => a.id === athlete.id)) {
+      setCompareList((prev) => prev.filter((a) => a.id !== athlete.id))
+    } else if (compareList.length >= 2) {
+      setCompareList([compareList[1], athlete])
+    } else {
+      setCompareList((prev) => [...prev, athlete])
+    }
+  }
+
+  const handleExportCSV = () => {
+    const headers = "Rank,Name,Position,Age,Team,City,Country,Sport,Score,Trend,PrimaryMetric,Acceleration\n"
+    const rows = filteredAthletes
+      .map(
+        (a) =>
+          `"${a.rank}","${a.name}","${a.position}","${a.age}","${a.team}","${a.town}","${a.country}","${a.sport}","${a.score}","${a.trend}","${a.primaryMetric}","${a.acceleration}"`,
+      )
+      .join("\n")
+    const blob = new Blob([headers + rows], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.setAttribute("download", `scot_athletes_${selectedSport.toLowerCase()}_leaderboard.csv`)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    setExportNotice("CSV Leaderboard report exported successfully.")
+    setTimeout(() => setExportNotice(""), 3500)
+  }
+
+  const toDirectoryProfile = (ath: FullDashboardAthlete): DirectoryProfile => ({
+    id: ath.id,
+    rank: ath.rank,
+    name: ath.name,
+    meta: `${ath.position} · ${ath.age}`,
+    town: ath.town,
+    country: ath.country,
+    flag: ath.flag,
+    score: ath.score,
+    trend: ath.trend,
+    image: ath.image,
+    role: "Player",
+    sport: ath.sport,
+    followers: 0,
+    following: 0,
+    bio: ath.bio,
+    strongPoints: ath.strongPoints,
+    weakPoints: ath.weakPoints,
+  })
+
+  const radarMetrics = useMemo(() => {
+    if (!activeAthlete) return null
+    const primary = parseLeadingNumber(activeAthlete.primaryMetric)
+    const secondary = parseLeadingNumber(activeAthlete.secondaryMetric)
+    const accel = parseLeadingNumber(activeAthlete.acceleration)
+    const trendNum = parseFloat(activeAthlete.trend.replace("+", "")) || 1
+
+    const athleteVals = [
+      Math.min(99, Math.max(40, (primary / (primary > 150 ? 350 : 120)) * 100)),
+      Math.min(99, Math.max(40, (secondary / 120) * 100)),
+      Math.min(99, Math.max(40, (accel / 4.2) * 100)),
+      vbDetail ? Math.min(99, Math.round(vbDetail.hang * 106)) : activeAthlete.score - 3,
+      Math.min(99, Math.round(activeAthlete.score - 4 + trendNum * 2)),
+      activeAthlete.score,
+    ]
+    const avgVals = [78, 76, 77, 79, 74, 82]
+
+    return {
+      labels: isAr
+        ? ["الهجوم", "القفز", "التسارع", "الإرسال", "الدفاع", "التقييم"]
+        : ["Attack", "Jump", "Accel", "Control", "Form", "Overall"],
+      athletePoly: buildRadarPoints(athleteVals),
+      athleteNodes: buildRadarCoords(athleteVals),
+      avgPoly: buildRadarPoints(avgVals),
+    }
+  }, [activeAthlete, vbDetail, isAr])
+
+  const trajectorySeries = useMemo(() => {
+    if (!activeAthlete) return []
+    const current = activeAthlete.score
+    const delta = parseFloat(activeAthlete.trend.replace("+", "")) || 2
+    const start = Math.max(62, Math.round(current - delta * 2.2))
+    const offsets = [0, -2, 1.4, 0.2, 2.2, 0.8, 2.9, 0]
+    const dates = isAr
+      ? ["ج1", "ج2", "ج3", "ج4", "ج5", "ج6", "ج7", "ج8"]
+      : ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"]
+    return offsets.map((off, i) => {
+      const progress = i / (offsets.length - 1)
+      const val = i === offsets.length - 1
+        ? current
+        : Math.round((start + (current - start) * progress + off) * 10) / 10
+      return {
+        label: dates[i],
+        val: Math.max(60, Math.min(99, val)),
+      }
+    })
+  }, [activeAthlete])
+
+  const themeClass = theme === "OLED" ? "theme-oled" : ""
+
+  useEffect(() => {
+    if (!isCompareModalOpen) return
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsCompareModalOpen(false)
+    }
+    window.addEventListener("keydown", handleEsc)
+    return () => window.removeEventListener("keydown", handleEsc)
+  }, [isCompareModalOpen])
+
+  const handleOpenCompareNav = () => {
+    if (compareList.length === 0 && filteredAthletes.length >= 2) {
+      setCompareList([filteredAthletes[0], filteredAthletes[1]])
+    } else if (compareList.length === 0 && activeAthlete) {
+      setCompareList([activeAthlete])
+    }
+    setIsCompareModalOpen(true)
+  }
+
+  const isActiveCompared = activeAthlete
+    ? compareList.some((a) => a.id === activeAthlete.id)
+    : false
+
+  return (
+    <div className={`full-dashboard-shell scot-athlete-v2-shell ${themeClass}`} dir={isAr ? "rtl" : "ltr"}>
+      {/* Mockup-Matched Top Navigation Bar (9f4be794) */}
+      <nav className="scot-ath-shell-nav" aria-label={isAr ? "تنقل اللاعبين" : "Athletes workspace navigation"}>
+        <div className="scot-ath-shell-left">
           <button
             type="button"
-            className="scot-btn scot-btn-ghost"
-            onClick={() =>
-              setToast(
-                isAr
-                  ? "التصدير متاح للتقارير الحقيقية عند ربط البيانات على scottech.tech."
-                  : "Export Report activates for real verified datasets on scottech.tech."
-              )
-            }
+            className="scot-ath-shell-brand"
+            onClick={() => (onNavigate ? onNavigate("Home") : onBackToOverview())}
+            aria-label={isAr ? "SCOT – الرئيسية" : "SCOT – Home"}
           >
-            <Icon name="download" size={14} />
-            <span>{isAr ? "تصدير التقرير" : "Export Report"}</span>
+            <span className="logo-mark" aria-hidden="true">
+              <img src={SCOT_LOGO_CREST} alt="SCOT Crest" className="logo-crest-img" />
+            </span>
+            <span className="scot-ath-shell-wordmark" dir="ltr">
+              <strong>SCOT</strong>
+              <small>ATHLETIC PERFORMANCE INTELLIGENCE</small>
+            </span>
+          </button>
+
+          <div className={`scot-ath-shell-links${mobileNavOpen ? " is-open" : ""}`}>
+            <button type="button" onClick={onBackToOverview}>
+              {isAr ? "لوحة التحكم" : "Dashboard"}
+            </button>
+            <button type="button" onClick={() => setShowFullTable(false)}>
+              {isAr ? "اللاعبون" : "Athletes"}
+            </button>
+            <button type="button" className="is-active" aria-current="page">
+              {isAr ? "التصنيفات" : "Rankings"}
+            </button>
+            <button type="button" onClick={handleOpenCompareNav}>
+              {isAr ? "المقارنة" : "Compare"}
+            </button>
+            <button type="button" onClick={() => onNavigate?.("PerformanceReport")}>
+              {isAr ? "التقارير" : "Reports"}
+            </button>
+            <button type="button" onClick={() => onNavigate?.("Profile")}>
+              {isAr ? "الملف الرياضي" : "Profile"}
+            </button>
+          </div>
+        </div>
+
+        <div className="scot-ath-shell-right">
+          <button
+            type="button"
+            className="scot-mobile-drawer-btn"
+            onClick={() => setMobileNavOpen((prev) => !prev)}
+            aria-label={isAr ? "قائمة التنقل" : "Toggle navigation menu"}
+            aria-expanded={mobileNavOpen}
+          >
+            <LandingIcon name={mobileNavOpen ? "close" : "menu"} size={18} />
+          </button>
+        </div>
+      </nav>
+
+      {/* Sleek Top Breadcrumb & Filter Bar (Mockup 9f4be794) */}
+      <header className="scot-athlete-topbar">
+        <div className="scot-athlete-crumb-row">
+          <button
+            type="button"
+            className="full-dash-back-btn"
+            onClick={onBackToOverview}
+            title="Return to primary Overview dashboard"
+          >
+            <Icon name="arrow" size={14} />
+            <span>{isAr ? "العودة" : "Overview"}</span>
+          </button>
+
+          <nav className="full-dashboard-breadcrumb" aria-label="Breadcrumb">
+            <span className="crumb-root">{isAr ? "اللاعبون" : "Athletes"}</span>
+            <span className="crumb-sep">/</span>
+            <span className="crumb-root">{isAr ? "التصنيفات" : "Rankings"}</span>
+            <span className="crumb-sep">/</span>
+            <span className="crumb-root">
+              {activeAthlete ? getPositionCode(activeAthlete.position) : selectedSport}
+            </span>
+            {activeAthlete && (
+              <>
+                <span className="crumb-sep">/</span>
+                <span className="crumb-active">{activeAthlete.name}</span>
+              </>
+            )}
+          </nav>
+        </div>
+
+        <div className="scot-athlete-top-actions">
+          {demoMode && (
+            <span className="scot-sample-pill">
+              <span className="scot-eyebrow-dot" aria-hidden="true" />
+              <span>
+                {isAr
+                  ? `بيانات تجريبية • ${activeSportTotal} لاعب`
+                  : `Sample Roster • ${activeSportTotal} listed`}
+              </span>
+            </span>
+          )}
+
+          <span className="scot-athlete-season-pill">
+            {isAr ? "قائمة عينة • 2026" : "Sample Roster • 2026"}
+          </span>
+
+          <button
+            type="button"
+            className="outline-button scot-athlete-util-btn"
+            onClick={handleExportCSV}
+          >
+            <LandingIcon name="download" size={13} />
+            <span>{isAr ? "تصدير CSV" : "Export CSV"}</span>
+          </button>
+
+          <button
+            type="button"
+            className="outline-button scot-athlete-util-btn"
+            onClick={onOpenSearch}
+          >
+            <Icon name="search" size={13} />
+            <span>{isAr ? "بحث" : "Search"}</span>
           </button>
         </div>
       </header>
 
-      {toast && (
-        <div
-          role="status"
-          className="scot-card"
-          style={{
-            marginBottom: 16,
-            padding: "11px 16px",
-            borderColor: "var(--gold, #d4af37)",
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            fontSize: 13,
-          }}
-        >
-          <Icon name="shield" size={15} />
-          <span>{toast}</span>
+      {/* Compact Sport Selector Pills */}
+      <div className="full-dash-sport-bar scot-athlete-sport-bar" role="tablist" aria-label="Scot sport categories">
+        <span className="sport-bar-label">
+          {isAr ? "الرياضة:" : "SPORT:"}
+        </span>
+        <div className="sport-bar-chips">
+          {sports.map((item) => {
+            const active = isSportActive(item)
+            return (
+              <button
+                key={item}
+                type="button"
+                className={`full-dash-sport-chip ${selectedSport === item ? "active" : ""} ${!active ? "coming-soon" : ""}`}
+                onClick={() => handleSportChange(item)}
+                role="tab"
+                aria-selected={selectedSport === item}
+                aria-disabled={!active || undefined}
+                title={active ? `${item} — Active` : `${item} — Coming Soon`}
+              >
+                <span>{item}</span>
+                {selectedSport === item && active && <span className="chip-indicator" />}
+                {!active && <span className="sport-coming-soon-tag">Coming Soon</span>}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {exportNotice && (
+        <div className="full-dash-toast" role="status">
+          <Icon name="shield" size={14} />
+          <span>{exportNotice}</span>
         </div>
       )}
 
-      {/* Main Layout */}
-      <div className="scot-rank-layout">
-        {/* Left Spotlight Column */}
-        <div style={{ display: "grid", gap: 16, minWidth: 0 }}>
-          {/* Athlete Hero */}
-          <section className="scot-athlete-hero">
-            {/* Watermark jersey number */}
-            <div
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                insetInlineEnd: 18,
-                top: -6,
-                fontFamily: "'Marcellus', serif",
-                fontSize: 112,
-                lineHeight: 1,
-                color: "var(--gold, #d4af37)",
-                opacity: 0.09,
-                pointerEvents: "none",
-                userSelect: "none",
-              }}
-            >
-              #{selected.jerseyNumber ?? selected.rank}
-            </div>
-
-            <div
-              style={{
-                position: "relative",
-                zIndex: 1,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 20,
-                flexWrap: "wrap",
-              }}
-            >
-              <div style={{ flex: "1 1 280px", minWidth: 0 }}>
-                <span className="scot-eyebrow">
-                  #{selected.rank} · {selected.position} · {selected.countryCode} ·{" "}
-                  {isAr ? `${selected.age} سنة` : `Age ${selected.age}`}
-                </span>
-                <h2
-                  style={{
-                    margin: "12px 0 6px",
-                    fontFamily: "'Marcellus', serif",
-                    fontSize: 36,
-                    lineHeight: 1.08,
-                    color: "var(--text, #f6f0dd)",
-                  }}
-                >
-                  {selected.name}
-                </h2>
-                <div style={{ fontSize: 13, color: "var(--gold2, #eccd72)", marginBottom: 10 }}>
-                  {selected.flag} {selected.team} · {selected.height ?? "184 cm"} ·{" "}
-                  {selected.weight ?? "70 kg"} · {selected.hand ?? "Right"}
+      {/* Main 2-Column Layout (Mockup 9f4be794) */}
+      <div className="scot-athlete-v2-grid">
+        {/* LEFT COLUMN: Selected Athlete Hero + 5 Stats + Radar & History + Strengths/Dev */}
+        <div className="scot-athlete-dossier-col">
+          {activeAthlete ? (
+            <>
+              {/* 1. Cinematic Athlete Hero Card */}
+              <article className="scot-athlete-hero-card">
+                <div className="scot-athlete-stage-left">
+                  <img
+                    src={activeAthlete.image}
+                    alt={activeAthlete.name}
+                    className="scot-athlete-portrait"
+                  />
+                  <div className="scot-athlete-stage-vignette" aria-hidden="true" />
+                  <span className="scot-athlete-watermark" dir="ltr" aria-hidden="true">
+                    {String(activeAthlete.rank).padStart(2, "0")}
+                  </span>
                 </div>
-                <p
-                  style={{
-                    margin: "0 0 16px",
-                    fontSize: 13.5,
-                    lineHeight: 1.65,
-                    color: "var(--muted, #b3a888)",
-                    maxWidth: 520,
-                  }}
-                >
-                  {isAr ? selected.bioAr ?? selected.bio : selected.bio}
-                </p>
 
-                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                  <button
-                    type="button"
-                    className={`scot-btn ${isOnWatchlist ? "scot-btn-gold" : "scot-btn-ghost"}`}
-                    onClick={toggleWatchlist}
-                  >
-                    <Icon name="star" size={14} />
+                <div className="scot-athlete-hero-info">
+                  <span className="scot-hero-pill-eyebrow">
+                    <span className="scot-eyebrow-dot" aria-hidden="true" />
                     <span>
-                      {isOnWatchlist
-                        ? isAr
-                          ? "في قائمة المتابعة"
-                          : "On Watchlist"
-                        : isAr
-                          ? "أضف للمتابعة"
-                          : "Add to Watchlist"}
+                      {activeAthlete.sport.toUpperCase()} • SENIOR
+                      {demoMode ? (isAr ? " • عينة" : " • SAMPLE") : ""}
                     </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="scot-btn scot-btn-ghost"
-                    onClick={() =>
-                      setToast(
-                        isAr
-                          ? `تم نسخ رابط ملف العينة لـ ${selected.name} (معاينة).`
-                          : `Share link copied for ${selected.name} (sample preview).`
-                      )
-                    }
-                  >
-                    <Icon name="arrow" size={14} />
-                    <span>{isAr ? "مشاركة" : "Share"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="scot-btn scot-btn-ghost"
-                    onClick={() => onSelectProfile(toDirectoryProfile(selected))}
-                  >
-                    <Icon name="user" size={14} />
-                    <span>{isAr ? "عرض الملف" : "Full Profile"}</span>
-                  </button>
-                </div>
-              </div>
+                  </span>
 
-              {/* SVG Overall Rating Ring */}
-              <div className="scot-ring-wrap">
-                <svg width="118" height="118" viewBox="0 0 118 118" aria-label={`Overall rating ${selected.score}`}>
-                  <defs>
-                    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#f4e2a4" />
-                      <stop offset="55%" stopColor="#d4af37" />
-                      <stop offset="100%" stopColor="#8a742f" />
-                    </linearGradient>
-                  </defs>
-                  <circle
-                    cx="59"
-                    cy="59"
-                    r={ringRadius}
-                    fill="none"
-                    stroke="#2b2517"
-                    strokeWidth="9"
-                  />
-                  <circle
-                    cx="59"
-                    cy="59"
-                    r={ringRadius}
-                    fill="none"
-                    stroke="url(#goldGrad)"
-                    strokeWidth="9"
-                    strokeLinecap="round"
-                    strokeDasharray={ringCirc}
-                    strokeDashoffset={ringOffset}
-                    transform="rotate(-90 59 59)"
-                  />
-                  <text
-                    x="59"
-                    y="57"
-                    textAnchor="middle"
-                    fill="#f6f0dd"
-                    fontFamily="Marcellus, serif"
-                    fontSize="30"
-                  >
-                    {selected.score}
-                  </text>
-                  <text
-                    x="59"
-                    y="75"
-                    textAnchor="middle"
-                    fill="#b3a888"
-                    fontFamily="Manrope, sans-serif"
-                    fontSize="10"
-                    letterSpacing="1"
-                  >
-                    {isAr ? "التقييم" : "OVERALL"}
-                  </text>
-                </svg>
-
-                <div style={{ textAlign: "center", fontSize: 12, color: "var(--muted, #b3a888)", marginTop: 6 }}>
-                  <div style={{ color: trendColor, fontWeight: 700, marginBottom: 4 }}>
-                    {selected.trendLabel ?? selected.trend}
+                  <div className="scot-athlete-name-row">
+                    <h1>{activeAthlete.name}</h1>
+                    {activeAthlete.verified && (
+                      <span className="scot-verified-gold" title="Sample verified entry">
+                        <Icon name="shield" size={16} />
+                      </span>
+                    )}
                   </div>
-                  <div>
-                    {isAr ? "الترتيب:" : "Rank:"}{" "}
-                    <strong style={{ color: "var(--text, #f6f0dd)" }}>
-                      {selected.nationalRank ?? `#${selected.rank}`}
-                    </strong>{" "}
-                    · {selected.positionRank ?? selected.positionShort}
+
+                  <p className="scot-athlete-meta-line">
+                    <span>#{activeAthlete.rank}</span>
+                    <span>•</span>
+                    <span>{activeAthlete.position}</span>
+                    <span>•</span>
+                    <span>{isAr ? `${activeAthlete.age} سنة` : `${activeAthlete.age} yrs`}</span>
+                  </p>
+
+                  <div className="scot-athlete-club-row">
+                    <span className="scot-club-shield-sm" aria-hidden="true">
+                      <LandingIcon name="shield" size={14} />
+                    </span>
+                    <div>
+                      <strong>{activeAthlete.team}</strong>
+                      <span>
+                        {activeAthlete.flag} {activeAthlete.town}, {activeAthlete.country}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="scot-athlete-bio">{activeAthlete.bio}</p>
+                </div>
+
+                <div className="scot-athlete-hero-rating">
+                  <RatingArcGauge
+                    score={activeAthlete.score}
+                    trend={activeAthlete.trend}
+                    label={isAr ? "التقييم" : "OVERALL RATING"}
+                  />
+
+                  <div className="scot-rating-ranks">
+                    <div>
+                      <span>{isAr ? "الترتيب" : "List Rank"}</span>
+                      <strong dir="ltr">#{activeAthlete.rank}</strong>
+                    </div>
+                    <div>
+                      <span>{isAr ? "التدقيق" : "Status"}</span>
+                      <strong>
+                        {activeAthlete.scoutAudited
+                          ? isAr ? "مراجع" : "Audited"
+                          : isAr ? "تجريبي" : "Vision"}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="scot-athlete-hero-btns-row">
+                    <button
+                      type="button"
+                      className={`scot-btn-gold-pill scot-ath-btn-sm${isActiveCompared ? " is-active" : ""}`}
+                      onClick={() => toggleCompare(activeAthlete)}
+                    >
+                      <span>
+                        {isActiveCompared
+                          ? isAr ? "✓ للمقارنة" : "✓ Comparing"
+                          : isAr ? "+ قارن" : "+ Compare"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="outline-button scot-athlete-cta-outline"
+                      onClick={() => onSelectProfile(toDirectoryProfile(activeAthlete))}
+                    >
+                      <span>{isAr ? "الملف" : "Dossier"}</span>
+                    </button>
                   </div>
                 </div>
-              </div>
-            </div>
-          </section>
+              </article>
 
-          {/* 5-Column KPI Strip */}
-          <section className="scot-kpi5" aria-label={isAr ? "المؤشرات الأساسية" : "Key performance indicators"}>
-            {[
-              {
-                label: isAr ? "ارتفاع القفز" : "Jump Reach",
-                value: selected.jumpReach ?? selected.primaryMetric,
-              },
-              {
-                label: isAr ? "سرعة الضرب" : "Spike Speed",
-                value: selected.spikeSpeed ?? selected.secondaryMetric,
-              },
-              {
-                label: isAr ? "الاستقبال" : "Reception",
-                value: selected.reception ?? "—",
-              },
-              {
-                label: isAr ? "كفاءة الهجوم" : "Attack Efficiency",
-                value: selected.attackEff ?? "—",
-              },
-              {
-                label: isAr ? "الإرسال" : "Serve",
-                value: selected.serve ?? "—",
-              },
-            ].map((kpi) => (
-              <div key={kpi.label} className="scot-card" style={{ padding: "14px 16px" }}>
-                <small style={{ display: "block", fontSize: 11.5, color: "var(--muted, #b3a888)" }}>
-                  {kpi.label}
-                </small>
-                <strong
-                  className="num"
-                  style={{
-                    display: "block",
-                    marginTop: 6,
-                    fontFamily: "'Marcellus', serif",
-                    fontSize: 22,
-                    color: "var(--gold2, #eccd72)",
+              {/* 2. 5-Stat Horizontal Strip (no invented percentages) */}
+              <section
+                className="scot-athlete-stats-5"
+                aria-label={isAr ? "أهم المؤشرات" : "Key performance metrics"}
+              >
+                {[
+                  {
+                    icon: "vertical" as const,
+                    label: activeAthlete.primaryLabel,
+                    value: activeAthlete.primaryMetric,
+                    sub: isAr ? "بيانات عينة" : "Sample benchmark",
+                  },
+                  {
+                    icon: "zap" as const,
+                    label: activeAthlete.secondaryLabel,
+                    value: activeAthlete.secondaryMetric,
+                    sub: isAr ? "بيانات عينة" : "Sample benchmark",
+                  },
+                  {
+                    icon: "activity" as const,
+                    label: isAr ? "التسارع" : "Acceleration",
+                    value: activeAthlete.acceleration,
+                    sub: isAr ? "انطلاق تجريبي" : "Sample burst",
+                  },
+                  {
+                    icon: "clock" as const,
+                    label: vbDetail ? (isAr ? "مدة الطيران" : "Hang Time") : (isAr ? "الحالة" : "Audit Status"),
+                    value: vbDetail ? `${vbDetail.hang} s` : activeAthlete.scoutAudited ? "Audited" : "Vision",
+                    sub: vbDetail ? (isAr ? "عينة" : "Sample window") : (isAr ? "حالة العينة" : "Sample status"),
+                  },
+                  {
+                    icon: "star" as const,
+                    label: isAr ? "مؤشر SCOT" : "SCOT Rating",
+                    value: `${activeAthlete.score}/100`,
+                    sub: isAr ? `عينة • ${activeAthlete.trend}` : `Sample • ${activeAthlete.trend}`,
+                    isGold: true,
+                  },
+                ].map((tile) => (
+                  <div key={tile.label} className={`scot-stat-tile${tile.isGold ? " is-gold" : ""}`}>
+                    <span className="scot-stat-tile-label">
+                      <LandingIcon name={tile.icon} size={12} />
+                      <span>{tile.label}</span>
+                    </span>
+                    <strong dir="ltr">{tile.value}</strong>
+                    <small>{tile.sub}</small>
+                  </div>
+                ))}
+              </section>
+
+              {/* 3. Middle Row: Performance Radar (0.78fr) + Match History (1.32fr) */}
+              <section className="scot-athlete-charts-split">
+                <article className="scot-athlete-card">
+                  <div className="scot-athlete-card-head">
+                    <div>
+                      <h3>{isAr ? "رادار الأداء" : "Performance Radar"}</h3>
+                      <span className="scot-athlete-card-sub">
+                        {isAr ? "مقارنة بمتوسط القائمة" : "vs Roster Average (Sample)"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {radarMetrics && (
+                    <div className="scot-radar-wrap" dir="ltr">
+                      <svg viewBox="0 0 240 220" className="scot-radar-svg" role="img" aria-label={`${activeAthlete.name} performance radar`}>
+                        {[1, 0.72, 0.45].map((scale) => (
+                          <polygon
+                            key={scale}
+                            points={buildRadarPoints([100 * scale, 100 * scale, 100 * scale, 100 * scale, 100 * scale, 100 * scale])}
+                            fill="none"
+                            stroke="rgba(255,255,255,0.1)"
+                            strokeWidth="1"
+                          />
+                        ))}
+                        {radarMetrics.labels.map((_, idx) => {
+                          const angle = (Math.PI * 2 * idx) / 6 - Math.PI / 2
+                          return (
+                            <line
+                              key={idx}
+                              x1="120"
+                              y1="110"
+                              x2={(120 + Math.cos(angle) * 74).toFixed(1)}
+                              y2={(110 + Math.sin(angle) * 74).toFixed(1)}
+                              stroke="rgba(255,255,255,0.08)"
+                            />
+                          )
+                        })}
+                        <polygon
+                          points={radarMetrics.avgPoly}
+                          fill="rgba(255,255,255,0.03)"
+                          stroke="rgba(255,255,255,0.42)"
+                          strokeWidth="1.2"
+                          strokeDasharray="3 3"
+                        />
+                        <polygon
+                          points={radarMetrics.athletePoly}
+                          fill="rgba(223,184,75,0.22)"
+                          stroke="#F2D785"
+                          strokeWidth="2"
+                        />
+                        {radarMetrics.athleteNodes.map((pt, i) => (
+                          <circle key={i} cx={pt.x} cy={pt.y} r="3" fill="#F2D785" />
+                        ))}
+                        {radarMetrics.labels.map((label, idx) => {
+                          const angle = (Math.PI * 2 * idx) / 6 - Math.PI / 2
+                          const lx = 120 + Math.cos(angle) * 95
+                          const ly = 110 + Math.sin(angle) * 91 + 4
+                          return (
+                            <text
+                              key={label}
+                              x={lx}
+                              y={ly}
+                              textAnchor="middle"
+                              fill="#D4D4D8"
+                              fontSize="10"
+                              fontWeight="600"
+                              fontFamily="Space Grotesk, Cairo, sans-serif"
+                            >
+                              {label}
+                            </text>
+                          )
+                        })}
+                      </svg>
+                      <div className="scot-radar-legend">
+                        <span><i className="gold-line" /> {activeAthlete.name}</span>
+                        <span><i className="dashed-line" /> {isAr ? "المتوسط" : "Roster Avg"}</span>
+                      </div>
+                    </div>
+                  )}
+                </article>
+
+                <article className="scot-athlete-card">
+                  <div className="scot-athlete-card-head">
+                    <div>
+                      <h3>{isAr ? "سجل الجلسات (عينة)" : "Session Curve (Sample)"}</h3>
+                      <span className="scot-athlete-card-sub">
+                        {isAr
+                          ? "منحنى جلسات عينة استرشادي — ليس تواريخ مباريات فعلية"
+                          : "Illustrative sample session curve — not historical match dates"}
+                      </span>
+                    </div>
+                    <span className="scot-mini-tag">{isAr ? "آخر 8 جلسات" : "Last 8 Sessions"}</span>
+                  </div>
+
+                  <div className="scot-trend-chart-wrap" dir="ltr">
+                    <svg viewBox="0 0 420 144" className="scot-trend-svg" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="athHistFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="rgba(223,184,75,0.34)" />
+                          <stop offset="100%" stopColor="rgba(223,184,75,0)" />
+                        </linearGradient>
+                      </defs>
+                      {[65, 75, 85, 95].map((tick) => {
+                        const y = 114 - ((tick - 60) / 40) * 92
+                        return (
+                          <g key={tick}>
+                            <line x1="28" y1={y} x2="404" y2={y} stroke="rgba(255,255,255,0.06)" />
+                            <text x="18" y={y + 3} textAnchor="end" fill="#71717A" fontSize="9">{tick}</text>
+                          </g>
+                        )
+                      })}
+                      {trajectorySeries.length > 1 && (() => {
+                        const pts = trajectorySeries.map((pt, i) => {
+                          const x = 36 + (i * 356) / (trajectorySeries.length - 1)
+                          const y = 114 - ((pt.val - 60) / 40) * 92
+                          return { x, y, ...pt }
+                        })
+                        const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")
+                        const areaPath = `${linePath} L${pts[pts.length - 1].x.toFixed(1)},118 L${pts[0].x.toFixed(1)},118 Z`
+                        return (
+                          <>
+                            <path d={areaPath} fill="url(#athHistFill)" />
+                            <path d={linePath} fill="none" stroke="#F2D785" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                            {pts.map((p, i) => {
+                              const isLast = i === pts.length - 1
+                              return (
+                                <g key={p.label}>
+                                  <circle
+                                    cx={p.x}
+                                    cy={p.y}
+                                    r={isLast ? 4.5 : 3}
+                                    fill={isLast ? "#F2D785" : "#0A0B0F"}
+                                    stroke="#F2D785"
+                                    strokeWidth="1.8"
+                                  />
+                                  {isLast ? (
+                                    <g>
+                                      <rect x={p.x - 16} y={p.y - 24} width="32" height="17" rx="5" fill="#DFB84B" />
+                                      <text x={p.x} y={p.y - 12} textAnchor="middle" fill="#0B0C10" fontSize="10" fontWeight="800">
+                                        {Math.round(p.val)}
+                                      </text>
+                                    </g>
+                                  ) : (
+                                    <text x={p.x} y={p.y - 9} textAnchor="middle" fill="#D4D4D8" fontSize="9.5" fontWeight="700">
+                                      {Math.round(p.val)}
+                                    </text>
+                                  )}
+                                  <text x={p.x} y="132" textAnchor="middle" fill="#71717A" fontSize="8.5">
+                                    {p.label}
+                                  </text>
+                                </g>
+                              )
+                            })}
+                          </>
+                        )
+                      })()}
+                    </svg>
+                  </div>
+
+                  {/* Real dynamic tier distribution bars */}
+                  <div className="tier-breakdown-bars scot-tier-compact">
+                    <div className="tier-bar-row">
+                      <span className="tier-name">Elite (90+)</span>
+                      <div className="tier-track">
+                        <div className="tier-fill elite" style={{ width: `${tierStats.elitePct}%` }} />
+                      </div>
+                      <span className="tier-pct">{tierStats.elitePct}%</span>
+                    </div>
+                    <div className="tier-bar-row">
+                      <span className="tier-name">Pro (80-89)</span>
+                      <div className="tier-track">
+                        <div className="tier-fill pro" style={{ width: `${tierStats.proPct}%` }} />
+                      </div>
+                      <span className="tier-pct">{tierStats.proPct}%</span>
+                    </div>
+                    <div className="tier-bar-row">
+                      <span className="tier-name">Academy (&lt;80)</span>
+                      <div className="tier-track">
+                        <div className="tier-fill academy" style={{ width: `${tierStats.academyPct}%` }} />
+                      </div>
+                      <span className="tier-pct">{tierStats.academyPct}%</span>
+                    </div>
+                  </div>
+                </article>
+              </section>
+
+              {/* 4. Strengths & Development Areas (no invented numeric scores) */}
+              <section className="scot-athlete-traits-2">
+                <article className="scot-athlete-card">
+                  <div className="scot-athlete-card-head">
+                    <h3>
+                      <LandingIcon name="barChart" size={15} />{" "}
+                      {isAr ? "نقاط القوة" : "Strengths"}
+                    </h3>
+                    <span className="scot-sample-pill scot-sample-pill-xs">
+                      {isAr ? "ملاحظات عينة" : "SAMPLE NOTES"}
+                    </span>
+                  </div>
+                  <ul className="scot-trait-list">
+                    {activeAthlete.strongPoints.map((pt) => (
+                      <li key={pt} className="scot-trait-row">
+                        <div className="scot-trait-copy">
+                          <span className="scot-trait-badge is-good" aria-hidden="true">✓</span>
+                          <span>{pt}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+
+                <article className="scot-athlete-card">
+                  <div className="scot-athlete-card-head">
+                    <h3>
+                      <LandingIcon name="alert" size={15} />{" "}
+                      {isAr ? "نقاط للتطوير" : "Development Areas"}
+                    </h3>
+                    <span className="scot-sample-pill scot-sample-pill-xs">
+                      {isAr ? "ملاحظات عينة" : "SAMPLE NOTES"}
+                    </span>
+                  </div>
+                  <ul className="scot-trait-list">
+                    {activeAthlete.weakPoints.map((pt) => (
+                      <li key={pt} className="scot-trait-row">
+                        <div className="scot-trait-copy">
+                          <span className="scot-trait-badge is-warn" aria-hidden="true">
+                            <LandingIcon name="alert" size={10} />
+                          </span>
+                          <span>{pt}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              </section>
+            </>
+          ) : (
+            <div className="scot-athlete-empty">
+              <Icon name="search" size={32} />
+              <strong>
+                {!demoMode
+                  ? isAr ? "بيانات العينة متوقفة" : "Sample Data Disabled"
+                  : isAr ? "لا يوجد لاعبون مطابقون" : "No athletes match the current filter"}
+              </strong>
+              <p>
+                {!demoMode
+                  ? isAr
+                    ? "فعّل وضع البيانات التجريبية لعرض القائمة النموذجية."
+                    : "Enable Demo Info in the top bar to preview sample athlete dossiers."
+                  : isAr
+                    ? "جرّب تغيير المنطقة أو الفئة أو كلمة البحث."
+                    : "Reset filters to view available sample athletes."}
+              </p>
+              {demoMode && (
+                <button
+                  type="button"
+                  className="outline-button"
+                  onClick={() => {
+                    setSearchQuery("")
+                    setRegionFilter("All regions")
+                    setTierFilter("all")
+                    setSelectedSport(ACTIVE_SPORT)
                   }}
                 >
-                  {kpi.value}
-                </strong>
-              </div>
-            ))}
-          </section>
-
-          {/* Performance Radar + Match History */}
-          <section className="scot-two-col">
-            <article className="scot-card" style={{ padding: 18 }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
-                <strong style={{ fontSize: 15 }}>
-                  {isAr ? "رادار الأداء" : "Performance Radar"}
-                </strong>
-                <SampleTag lang={lang} />
-              </div>
-              <svg viewBox="0 0 260 210" style={{ width: "100%", height: "auto", display: "block" }} aria-label="Performance radar chart">
-                {[100, 75, 50, 25].map((pct) => (
-                  <polygon
-                    key={pct}
-                    points={radarPolygonPoints(
-                      radarData.map(() => pct),
-                      130,
-                      105,
-                      72
-                    )}
-                    fill="none"
-                    stroke="#2b2517"
-                    strokeWidth="1"
-                  />
-                ))}
-                {radarData.map((d, i) => {
-                  const angle = (Math.PI * 2 * i) / radarData.length - Math.PI / 2
-                  const lx = 130 + Math.cos(angle) * 90
-                  const ly = 105 + Math.sin(angle) * 86
-                  const ax = 130 + Math.cos(angle) * 72
-                  const ay = 105 + Math.sin(angle) * 72
-                  return (
-                    <g key={d.label}>
-                      <line x1="130" y1="105" x2={ax} y2={ay} stroke="#2b2517" strokeWidth="1" />
-                      <text
-                        x={lx}
-                        y={ly + 4}
-                        textAnchor="middle"
-                        fill="#b3a888"
-                        fontSize="11"
-                        fontFamily="Manrope, Cairo, sans-serif"
-                      >
-                        {isAr ? d.labelAr : d.label}
-                      </text>
-                    </g>
-                  )
-                })}
-                <polygon
-                  points={radarPolygonPoints(
-                    radarData.map((d) => d.value),
-                    130,
-                    105,
-                    72
-                  )}
-                  fill="#d4af37"
-                  fillOpacity="0.24"
-                  stroke="#eccd72"
-                  strokeWidth="2"
-                />
-              </svg>
-            </article>
-
-            <article className="scot-card" style={{ padding: 18 }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
-                <strong style={{ fontSize: 15 }}>
-                  {isAr ? "سجل المباريات" : "Match History"}
-                </strong>
-                <SampleTag lang={lang} />
-              </div>
-              <svg viewBox="0 0 300 130" style={{ width: "100%", height: "auto", display: "block" }} aria-label="Match history chart">
-                <defs>
-                  <linearGradient id="histGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#d4af37" stopOpacity="0.34" />
-                    <stop offset="100%" stopColor="#d4af37" stopOpacity="0.02" />
-                  </linearGradient>
-                </defs>
-                <line x1="18" y1="30" x2="282" y2="30" stroke="#2b2517" strokeDasharray="3 3" />
-                <line x1="18" y1="68" x2="282" y2="68" stroke="#2b2517" strokeDasharray="3 3" />
-                <line x1="18" y1="104" x2="282" y2="104" stroke="#2b2517" />
-                <polygon points={historyArea} fill="url(#histGrad)" />
-                <polyline
-                  points={historyPolyline}
-                  fill="none"
-                  stroke="#eccd72"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                {historyPoints.map((pt) => (
-                  <g key={pt.label}>
-                    <circle cx={pt.x} cy={pt.y} r="3.5" fill="#f4e2a4" />
-                    <text
-                      x={pt.x}
-                      y="120"
-                      textAnchor="middle"
-                      fill="#857c63"
-                      fontSize="10"
-                      fontFamily="Manrope, sans-serif"
-                    >
-                      {pt.label}
-                    </text>
-                  </g>
-                ))}
-              </svg>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--muted, #b3a888)", marginTop: 8 }}>
-                <span>{isAr ? "آخر 6 مباريات (عينة)" : "Last 6 matches (sample)"}</span>
-                <strong style={{ color: trendColor }}>{selected.trendLabel ?? selected.trend}</strong>
-              </div>
-            </article>
-          </section>
-
-          {/* Strengths + Development Areas */}
-          <section className="scot-two-col">
-            <article className="scot-card" style={{ padding: 18 }}>
-              <strong style={{ display: "block", fontSize: 15, marginBottom: 12, color: "var(--good, #cfe08a)" }}>
-                {isAr ? "نقاط القوة" : "Strengths"}
-              </strong>
-              <div style={{ display: "grid", gap: 11 }}>
-                {strengthsList.map((item) => (
-                  <div key={item.label} className="scot-strength-row">
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12.5, marginBottom: 5 }}>
-                      <span>{isAr ? item.labelAr : item.label}</span>
-                      <strong className="num" style={{ color: "var(--good, #cfe08a)" }}>
-                        {isAr ? item.noteAr ?? `${item.value}%` : item.note ?? `${item.value}%`}
-                      </strong>
-                    </div>
-                    <div className="scot-bar">
-                      <span style={{ width: `${item.value}%`, background: "var(--good, #cfe08a)" }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </article>
-
-            <article className="scot-card" style={{ padding: 18 }}>
-              <strong style={{ display: "block", fontSize: 15, marginBottom: 12, color: "var(--warn, #e8b34b)" }}>
-                {isAr ? "مجالات التطوير" : "Development Areas"}
-              </strong>
-              <div style={{ display: "grid", gap: 11 }}>
-                {devList.map((item) => (
-                  <div key={item.label} className="scot-strength-row">
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12.5, marginBottom: 5 }}>
-                      <span>{isAr ? item.labelAr : item.label}</span>
-                      <strong className="num" style={{ color: "var(--warn, #e8b34b)" }}>
-                        {isAr ? item.noteAr ?? `${item.value}%` : item.note ?? `${item.value}%`}
-                      </strong>
-                    </div>
-                    <div className="scot-bar">
-                      <span style={{ width: `${item.value}%`, background: "var(--warn, #e8b34b)" }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </article>
-          </section>
+                  {isAr ? "إعادة ضبط الفلاتر" : "Reset filters"}
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Right Leaderboard Card */}
-        <aside className="scot-card" style={{ padding: 18, alignSelf: "start" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
-            <strong style={{ fontSize: 16, fontFamily: "'Marcellus', serif" }}>
-              {isAr ? "قائمة المتصدرات" : "Leaderboard"}
-            </strong>
-            <SampleTag lang={lang} />
+        {/* RIGHT COLUMN: Dense Leaderboard Panel (Mockup 9f4be794) */}
+        <aside className="scot-leaderboard-panel-v2" aria-label={isAr ? "قائمة الترتيب" : "Leaderboard"}>
+          <div className="scot-lb-head">
+            <div>
+              <h2>{isAr ? "قائمة الترتيب" : "Leaderboard"}</h2>
+              <span className="scot-lb-sub">
+                {selectedSport} • {filteredAthletes.length}{" "}
+                {isAr ? "مدرج" : filteredAthletes.length === 1 ? "athlete" : "athletes"}
+                {demoMode ? (isAr ? " (عينة)" : " • Sample") : ""}
+              </span>
+            </div>
+            <div className="scope-switch-compact">
+              <button
+                type="button"
+                className={scope === "Town / City Level" ? "active" : ""}
+                onClick={() => setScope("Town / City Level")}
+              >
+                {isAr ? "محلي" : "City"}
+              </button>
+              <button
+                type="button"
+                className={scope === "Country / National Level" ? "active" : ""}
+                onClick={() => setScope("Country / National Level")}
+              >
+                {isAr ? "دولي" : "National"}
+              </button>
+            </div>
           </div>
 
-          <div className="scot-tabs" role="tablist" aria-label={isAr ? "تصفية التصنيف" : "Filter leaderboard"}>
-            {tabs.map((tab) => (
+          <div className="scot-lb-tabs" role="tablist">
+            {[
+              { id: "all", label: isAr ? "الكل" : "Overall" },
+              { id: "elite", label: isAr ? "نخبة 90+" : "Elite 90+" },
+              { id: "pro", label: isAr ? "محترف" : "Pro 80–89" },
+              { id: "academy", label: isAr ? "أكاديمية" : "Academy" },
+            ].map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 role="tab"
-                aria-selected={filterTab === tab.id}
-                className={filterTab === tab.id ? "active" : ""}
-                onClick={() => setFilterTab(tab.id)}
+                aria-selected={tierFilter === tab.id}
+                className={tierFilter === tab.id ? "active" : ""}
+                onClick={() => {
+                  setTierFilter(tab.id as any)
+                  setCurrentPage(1)
+                }}
               >
-                {isAr ? tab.labelAr : tab.label}
+                {tab.label}
               </button>
             ))}
           </div>
 
-          <label className="scot-searchbox" style={{ width: "100%", marginTop: 12, marginBottom: 12 }}>
-            <Icon name="search" size={14} />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isAr ? "ابحث عن لاعبة…" : "Search player…"}
-            />
-          </label>
-
-          <div style={{ display: "grid", gap: 8 }}>
-            {filteredLeaderboard.map((ath) => {
-              const active = ath.id === selected.id
-              const tColor =
-                ath.trendDirection === "down"
-                  ? "var(--bad, #e07a5f)"
-                  : ath.trendDirection === "flat"
-                    ? "var(--muted, #b3a888)"
-                    : "var(--good, #cfe08a)"
-
-              return (
+          <div className="scot-lb-filters">
+            <div className="search-filter-input">
+              <Icon name="search" size={14} />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value)
+                  setCurrentPage(1)
+                }}
+                placeholder={isAr ? "ابحث عن لاعب..." : "Search player..."}
+              />
+              {searchQuery && (
                 <button
-                  key={ath.id}
                   type="button"
-                  className={`scot-lb-row ${active ? "active" : ""}`}
-                  onClick={() => setSelectedId(ath.id)}
-                  aria-pressed={active}
+                  className="clear-search-btn"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
                 >
-                  <span
-                    className="num"
-                    style={{
-                      width: 24,
-                      fontWeight: 800,
-                      fontSize: 12.5,
-                      color: active ? "var(--gold2, #eccd72)" : "var(--muted, #b3a888)",
-                      textAlign: "start",
-                    }}
-                  >
-                    #{ath.rank}
+                  <Icon name="close" size={12} />
+                </button>
+              )}
+            </div>
+
+            <div className="scot-lb-selects">
+              <select
+                aria-label={isAr ? "تصفية حسب المدينة" : "Filter by region"}
+                value={regionFilter}
+                onChange={(e) => {
+                  setRegionFilter(e.target.value)
+                  setCurrentPage(1)
+                }}
+              >
+                <option value="All regions">{isAr ? "كل المدن" : "All regions"}</option>
+                <option value="Milan">Milan</option>
+                <option value="Madrid">Madrid</option>
+                <option value="Alexandria">Alexandria</option>
+                <option value="Cairo">Cairo</option>
+              </select>
+
+              <select
+                aria-label={isAr ? "الترتيب حسب" : "Sort leaderboard"}
+                value={sortBy}
+                onChange={(e) => {
+                  setSortBy(e.target.value as any)
+                  setCurrentPage(1)
+                }}
+              >
+                <option value="score">{isAr ? "التقييم ↓" : "Rating ↓"}</option>
+                <option value="rank">{isAr ? "الترتيب" : "Rank"}</option>
+                <option value="trend">{isAr ? "الأعلى نمواً" : "Trend ↓"}</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Column header row matching 9f4be794 */}
+          <div className="scot-lb-col-head" aria-hidden="true">
+            <span>#</span>
+            <span>{isAr ? "اللاعب" : "ATHLETE"}</span>
+            <span>{isAr ? "التقييم" : "RATING"}</span>
+            <span>{isAr ? "الفورمة" : "FORM"}</span>
+          </div>
+
+          <div className="scot-lb-list">
+            {paginatedAthletes.map((athlete) => {
+              const isSelected = activeAthlete?.id === athlete.id
+              const isCompared = compareList.some((a) => a.id === athlete.id)
+              const formDots = athlete.score >= 93 ? 4 : athlete.score >= 86 ? 3 : 2
+              return (
+                <div
+                  key={athlete.id}
+                  className={`scot-lb-row-v2${isSelected ? " is-selected" : ""}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelectedAthleteId(athlete.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault()
+                      setSelectedAthleteId(athlete.id)
+                    }
+                  }}
+                >
+                  <span className={`scot-lb-rank rank-${athlete.rank}`} dir="ltr">
+                    {athlete.rank}
                   </span>
-                  <div style={{ flex: 1, minWidth: 0, textAlign: "start" }}>
-                    <strong
-                      style={{
-                        display: "block",
-                        fontSize: 13.5,
-                        color: "var(--text, #f6f0dd)",
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
+
+                  <div className="scot-lb-athlete-cell">
+                    <span className="scot-lb-avatar-ring" aria-hidden="true">
+                      {getInitials(athlete.name)}
+                    </span>
+                    <div className="scot-lb-info">
+                      <strong>{athlete.name}</strong>
+                      <small>
+                        {athlete.flag} • {athlete.age} • {getPositionCode(athlete.position)}
+                      </small>
+                      <small className="scot-lb-team">{athlete.team}</small>
+                    </div>
+                  </div>
+
+                  <div className="scot-lb-score-col" dir="ltr">
+                    <strong>{athlete.score}</strong>
+                    <i className="scot-lb-mini-bar">
+                      <em style={{ width: `${athlete.score}%` }} />
+                    </i>
+                    <span className="scot-rating-trend">▲ {athlete.trend.replace("+", "")}</span>
+                  </div>
+
+                  <div className="scot-lb-form-col" dir="ltr">
+                    <span className="scot-form-dots" aria-label={`Form ${formDots} of 4`}>
+                      {[0, 1, 2, 3].map((dot) => (
+                        <i key={dot} className={dot < formDots ? "filled" : ""} />
+                      ))}
+                    </span>
+                    <button
+                      type="button"
+                      className={`scot-lb-cmp-pill${isCompared ? " active" : ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleCompare(athlete)
                       }}
                     >
-                      {ath.name}
-                    </strong>
-                    <small style={{ color: "var(--muted, #b3a888)", fontSize: 11.5 }}>
-                      {ath.countryCode} · {ath.positionShort ?? "VB"} · #{ath.jerseyNumber ?? ath.rank} · {ath.age}
-                    </small>
+                      {isCompared ? "✓" : "+ Cmp"}
+                    </button>
                   </div>
-                  <div style={{ textAlign: "end", flexShrink: 0 }}>
-                    <strong className="num" style={{ display: "block", fontSize: 14, color: "var(--gold2, #eccd72)" }}>
-                      {ath.score}
-                    </strong>
-                    <small className="num" style={{ fontSize: 11, color: tColor, fontWeight: 700 }}>
-                      {ath.trendLabel ?? ath.trend}
-                    </small>
-                  </div>
-                </button>
+                </div>
               )
             })}
+          </div>
 
-            {filteredLeaderboard.length === 0 && (
-              <p style={{ margin: "12px 0", fontSize: 12.5, color: "var(--muted, #b3a888)", textAlign: "center" }}>
-                {isAr ? "لا توجد لاعبات مطابقة للبحث." : "No athletes match the current filter."}
-              </p>
+          {/* Compare Quick Bar */}
+          <div className="scot-lb-footer">
+            {(compareList.length >= 2 || filteredAthletes.length >= 2) && (
+              <button
+                type="button"
+                className="scot-lb-compare-strip"
+                onClick={() => {
+                  if (compareList.length < 2 && filteredAthletes.length >= 2) {
+                    setCompareList([filteredAthletes[0], filteredAthletes[1]])
+                  }
+                  setIsCompareModalOpen(true)
+                }}
+              >
+                <span className="scot-lb-compare-label">
+                  {isAr ? "قارن:" : "Compare:"}
+                </span>
+                <span className="scot-lb-compare-avatars" aria-hidden="true">
+                  <i>{getInitials((compareList[0] || filteredAthletes[0]).name)}</i>
+                  <i>{getInitials((compareList[1] || filteredAthletes[1]).name)}</i>
+                </span>
+                <strong>
+                  {(compareList[0] || filteredAthletes[0]).name} vs{" "}
+                  {(compareList[1] || filteredAthletes[1]).name}
+                </strong>
+                <Icon name="arrow" size={13} />
+              </button>
             )}
+
+            <button
+              type="button"
+              className="scot-lb-table-toggle"
+              onClick={() => setShowFullTable((prev) => !prev)}
+            >
+              {showFullTable
+                ? isAr ? "إخفاء الجدول الكامل" : "Hide Full Rankings Table"
+                : isAr ? "عرض الجدول الكامل ←" : "View Full Rankings →"}
+            </button>
           </div>
         </aside>
       </div>
+
+      {/* Honest Micro Footer */}
+      <footer className="scot-athlete-micro-foot">
+        <span>
+          SCOT Intelligence • {isAr ? `قائمة تجريبية (${activeSportTotal} مدرج)` : `Sample Roster (${activeSportTotal} listed)`}
+        </span>
+        <span>© 2026 SCOT Analytics</span>
+      </footer>
+
+      {/* Collapsible Full Tabular View */}
+      {showFullTable && (
+        <section className="full-dash-table-card" style={{ marginTop: 12 }}>
+          <div className="table-card-topbar">
+            <div>
+              <h2>
+                {scope === "Town / City Level"
+                  ? isAr
+                    ? `قادة المدن · ${selectedSport.toUpperCase()}`
+                    : `TOWN & CITY LEADERS · ${selectedSport.toUpperCase()}`
+                  : isAr
+                    ? `القادة الوطنيون والدوليون · ${selectedSport.toUpperCase()}`
+                    : `NATIONAL & GLOBAL LEADERS · ${selectedSport.toUpperCase()}`}
+              </h2>
+              <span className="results-count">
+                {isAr
+                  ? `عرض ${filteredAthletes.length} رياضي`
+                  : `Showing ${filteredAthletes.length} ranked ${filteredAthletes.length === 1 ? "athlete" : "athletes"}`}
+              </span>
+            </div>
+          </div>
+
+          <div className="full-dash-table-scroll">
+            <table className="full-dash-table">
+              <thead>
+                <tr>
+                  <th>RANK / ATHLETE</th>
+                  <th>POSITION / TEAM</th>
+                  <th>LOCATION</th>
+                  <th>PRIMARY BIOMECHANICS</th>
+                  <th>ACCELERATION</th>
+                  <th>SCOT SCORE</th>
+                  <th>AUDIT STATUS</th>
+                  <th style={{ textAlign: "right" }}>ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedAthletes.map((athlete) => {
+                  const isCompared = compareList.some((a) => a.id === athlete.id)
+                  return (
+                    <tr key={athlete.id} className={isCompared ? "row-compared" : ""}>
+                      <td>
+                        <div className="rank-player-cell">
+                          <span className={`athlete-rank-pill rank-${athlete.rank}`}>
+                            #{String(athlete.rank).padStart(2, "0")}
+                          </span>
+                          <img src={athlete.image} alt={athlete.name} className="athlete-table-avatar" />
+                          <div className="athlete-name-block">
+                            <strong>{athlete.name}</strong>
+                            <small>Age {athlete.age} · {athlete.sport}</small>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <strong>{athlete.position}</strong>
+                        <small className="cell-sub">{athlete.team}</small>
+                      </td>
+                      <td>
+                        <strong>{athlete.flag} {athlete.town}</strong>
+                        <small className="cell-sub">{athlete.country}</small>
+                      </td>
+                      <td>
+                        <strong className="metric-highlight">{athlete.primaryMetric}</strong>
+                        <small className="cell-sub">{athlete.primaryLabel}</small>
+                      </td>
+                      <td>
+                        <strong className="metric-secondary">{athlete.acceleration}</strong>
+                        <small className="cell-sub">{athlete.secondaryLabel}: {athlete.secondaryMetric}</small>
+                      </td>
+                      <td>
+                        <div className="score-cell-wrap">
+                          <ScoreRing score={athlete.score} />
+                          <span className="trend"><Icon name="trend" size={12} /> {athlete.trend}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <span className={`audit-badge ${athlete.scoutAudited ? "audited" : "verified"}`}>
+                          <span className="dot" />
+                          {athlete.scoutAudited ? "SCOUT AUDITED" : "VISION VERIFIED"}
+                        </span>
+                      </td>
+                      <td style={{ textAlign: "right" }}>
+                        <div className="action-buttons-cell">
+                          <button
+                            type="button"
+                            className="table-profile-btn"
+                            onClick={() => onSelectProfile(toDirectoryProfile(athlete))}
+                          >
+                            <Icon name="user" size={12} />
+                            <span>PROFILE</span>
+                          </button>
+                          <button
+                            type="button"
+                            className={`table-compare-btn ${isCompared ? "active" : ""}`}
+                            onClick={() => toggleCompare(athlete)}
+                          >
+                            {isCompared ? "COMPARING" : "COMPARE"}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="full-dash-table-footer">
+            <span>
+              {isAr
+                ? `عرض ${paginatedAthletes.length} من أصل ${filteredAthletes.length}`
+                : `Showing ${paginatedAthletes.length} of ${filteredAthletes.length} (${activeSportTotal} total listed)`}
+            </span>
+            <div className="pagination-bar">
+              <button
+                type="button"
+                className="page-nav-btn"
+                disabled={currentPage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              >
+                PREV
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
+                <button
+                  key={pg}
+                  type="button"
+                  className={`page-num-btn ${currentPage === pg ? "active" : ""}`}
+                  onClick={() => setCurrentPage(pg)}
+                >
+                  {pg}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="page-nav-btn"
+                disabled={currentPage >= totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              >
+                NEXT
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Head-to-Head Comparison Modal */}
+      {isCompareModalOpen && compareList.length > 0 && (
+        <div className="modal-backdrop" onClick={() => setIsCompareModalOpen(false)}>
+          <div
+            className="full-dash-compare-modal"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-label="Athlete Comparison"
+          >
+            <div className="compare-modal-header">
+              <div className="compare-modal-title">
+                <Icon name="chart" size={16} />
+                <strong>HEAD-TO-HEAD BIOMECHANICAL AUDIT</strong>
+              </div>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setIsCompareModalOpen(false)}
+                aria-label="Close modal"
+              >
+                <Icon name="close" size={14} />
+              </button>
+            </div>
+
+            <div className="compare-athletes-grid">
+              {compareList.map((ath) => (
+                <div key={ath.id} className="compare-athlete-col">
+                  <div className="compare-ath-top">
+                    <img src={ath.image} alt={ath.name} />
+                    <div>
+                      <span className="compare-rank-badge">#{ath.rank} SEED</span>
+                      <h3>{ath.name}</h3>
+                      <small>{ath.position} · {ath.team}</small>
+                      <small className="country-sub">{ath.flag} {ath.town}, {ath.country}</small>
+                    </div>
+                    <div className="compare-score-ring">
+                      <ScoreRing score={ath.score} />
+                    </div>
+                  </div>
+
+                  <div className="compare-metrics-list">
+                    <div className="compare-metric-row">
+                      <span>Primary Benchmark ({ath.primaryLabel})</span>
+                      <strong>{ath.primaryMetric}</strong>
+                    </div>
+                    <div className="compare-metric-row">
+                      <span>Secondary ({ath.secondaryLabel})</span>
+                      <strong>{ath.secondaryMetric}</strong>
+                    </div>
+                    <div className="compare-metric-row">
+                      <span>Acceleration Dynamic</span>
+                      <strong>{ath.acceleration}</strong>
+                    </div>
+                    <div className="compare-metric-row">
+                      <span>Monthly Trajectory</span>
+                      <strong className="trend"><Icon name="trend" size={12} /> {ath.trend}</strong>
+                    </div>
+                  </div>
+
+                  <div className="compare-strengths">
+                    <span className="strength-header">KEY STRENGTHS:</span>
+                    <ul>
+                      {ath.strongPoints.map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="primary-button"
+                    style={{ width: "100%", marginTop: 14 }}
+                    onClick={() => {
+                      setIsCompareModalOpen(false)
+                      onSelectProfile(toDirectoryProfile(ath))
+                    }}
+                  >
+                    INSPECT FULL PROFILE <Icon name="arrow" size={12} />
+                  </button>
+                </div>
+              ))}
+
+              {compareList.length === 1 && (
+                <div className="compare-athlete-col empty-slot">
+                  <Icon name="user" size={32} />
+                  <strong>SELECT SECOND ATHLETE</strong>
+                  <p>Choose another athlete from the leaderboard to unlock head-to-head comparison.</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

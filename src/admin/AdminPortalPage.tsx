@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useMemo } from "react"
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import {
   type AdminRegistration,
   type SpecialCodeEntry,
   getAdminRegistrations,
-  syncRegistrationsFromSupabase,
-  verifyAndApproveRegistrationAsync,
-  rejectRegistrationAsync,
+  syncRegistrationsWithSource,
+  verifyAndApproveRegistration,
+  rejectRegistration,
   getSpecialCodes,
   addSpecialCode,
   revokeSpecialCode,
@@ -15,6 +15,7 @@ import {
   supabase,
   type ProfileRow,
   type SportSchemaRow,
+  type SportMetricDefinition,
   type AdminAuditLogRow,
   fetchAdminProfiles,
   updateAdminProfile,
@@ -25,1398 +26,2425 @@ import {
 } from "../supabase"
 import {
   type AdminAccount,
-  verifySupabaseAdminSession,
+  getActiveAdminSession,
+  isConfiguredAdminEmail,
+  verifyAdminCredentials,
+  saveAdminSession,
   clearActiveAdminSession,
 } from "./adminInfo"
-import { Icon, type IconName } from "../components/ui/Icons"
-import { SampleTag } from "../components/ui/SampleTag"
-import { Sparkline, AreaTrendChart } from "../components/ui/Charts"
+import {
+  type AdminSiteConfig,
+  type ModerationFeedPost,
+  type PlanOverride,
+  type PlanTierId,
+  DEFAULT_PLAN_OVERRIDES,
+  SUPPORT_UPDATED_EVENT,
+  appendStoredAuditLog,
+  getAdminSiteConfig,
+  getModerationFeedPosts,
+  getSecurityTelemetry,
+  getStoredAuditLogs,
+  getStoredLocalProfiles,
+  getStoredSportSchemas,
+  notifySupportInboxUpdated,
+  recordFailedAdminLogin,
+  removeModerationFeedPost,
+  resetAdminSiteConfig,
+  saveAdminSiteConfig,
+  saveStoredLocalProfiles,
+  saveStoredSportSchemas,
+} from "./adminSiteConfig"
+import { SPORTS, isSportActive } from "../config/sports"
+import { VOLLEYBALL_ATHLETES } from "../config/athletes"
+import { STORAGE_KEYS } from "../services/storageKeys"
+import { AdminIcon, type AdminIconName } from "./AdminIcons"
+import { SCOT_LOGO_CREST } from "../logo-data"
+import { ADMIN_I18N, type AdminTabId } from "./adminI18n"
+import { computeExpiryDateIso } from "./adminFormatters"
+import {
+  AdminLoadingView,
+  AdminLoginView,
+  AdminUnauthorizedView,
+} from "./components/AdminAuthGateway"
+import {
+  AdminOverviewTab,
+  type AdminTimeframe,
+  type DataSourceMode,
+  type WebGpuTelemetryInfo,
+} from "./components/AdminOverviewTab"
+import { AdminMembersTab } from "./components/AdminMembersTab"
+import { AdminApprovalsTab } from "./components/AdminApprovalsTab"
+import {
+  AdminSupportTab,
+  type AdminSupportTicket,
+} from "./components/AdminSupportTab"
+import { AdminMetricsTab } from "./components/AdminMetricsTab"
+import { AdminTelemetryTab } from "./components/AdminTelemetryTab"
+import { AdminCodesTab } from "./components/AdminCodesTab"
+import { AdminAuditTab } from "./components/AdminAuditTab"
+import { AdminWebsiteControlsTab } from "./components/AdminWebsiteControlsTab"
+import { AdminStatusLegend } from "./components/AdminStatusLegend"
+import { AdminModals, type ExpiryPreset } from "./components/AdminModals"
+import "./admin.css"
 
-export interface AdminPortalProps {
+interface AdminPortalProps {
   onExitAdmin: () => void
   currentTheme: string
   onThemeChange: (theme: string) => void
-  adminAccount?: AdminAccount | null
-  onAdminSignOut?: () => void
   lang?: "en" | "ar"
+  onToggleLang?: () => void
+  adminAccount?: AdminAccount | null
+  appAuthenticated?: boolean
+  appUserEmail?: string
+  appUserRole?: string
+  onAdminSignOut?: () => void
+  currentUserPlan?: string
+  onChangeUserPlan?: (plan: string) => void
   totalPostsCount?: number
   onModeratePost?: (postId: string) => void
 }
 
-type AdminTab = "overview" | "members" | "approvals" | "metrics" | "codes" | "audit"
+const PRIMARY_NAV_ITEMS: { id: AdminTabId; icon: AdminIconName }[] = [
+  { id: "overview", icon: "layoutGrid" },
+  { id: "telemetry", icon: "chart" },
+  { id: "members", icon: "users" },
+  { id: "approvals", icon: "clipboard" },
+  { id: "codes", icon: "layers" },
+  { id: "support", icon: "headphones" },
+  { id: "audit", icon: "shield" },
+]
 
-const SAMPLE_GROWTH_LABELS = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr"]
-const SAMPLE_TOTAL_USERS = [42, 68, 95, 134, 178, 214]
-const SAMPLE_PAID_USERS = [6, 12, 19, 28, 39, 52]
+const SYSTEM_NAV_ITEMS: { id: AdminTabId; icon: AdminIconName }[] = [
+  { id: "settings", icon: "settings" },
+  { id: "metrics", icon: "sliders" },
+]
 
-const SAMPLE_PLAN_SEGMENTS = [
-  { key: "FREE", labelEn: "Free", labelAr: "مجاني", pct: 62, color: "var(--muted)" },
-  { key: "PRO", labelEn: "Pro", labelAr: "برو", pct: 26, color: "var(--gold2)" },
-  { key: "TEAM", labelEn: "Team / Club", labelAr: "فريق / نادي", pct: 12, color: "var(--good)" },
-] as const
+function buildMetricsForSport(sportId: string): SportMetricDefinition[] {
+  switch (sportId) {
+    case "volleyball":
+      return [
+        { key: "spike_jump", label: "Approach / Spike Jump", unit: "cm", defaultValue: 81.2, minThreshold: 60.0, maxThreshold: 105.0, isVisible: true, isHighlighted: true, category: "Kinematics" },
+        { key: "hang_time", label: "Hang Time", unit: "sec", defaultValue: 0.86, minThreshold: 0.65, maxThreshold: 1.05, isVisible: true, isHighlighted: true, category: "Kinematics" },
+        { key: "ground_contact", label: "Ground Contact", unit: "ms", defaultValue: 192, minThreshold: 140, maxThreshold: 240, isVisible: true, isHighlighted: false, category: "Neuromuscular" },
+        { key: "block_reach", label: "Block Reach Height", unit: "cm", defaultValue: 315, minThreshold: 280, maxThreshold: 345, isVisible: true, isHighlighted: false, category: "Reach" },
+        { key: "arm_swing_speed", label: "Arm Swing Angular Speed", unit: "deg/s", defaultValue: 890, minThreshold: 650, maxThreshold: 1200, isVisible: true, isHighlighted: false, category: "Biomechanics" },
+      ]
+    case "basketball":
+      return [
+        { key: "vertical_jump", label: "Vertical Jump", unit: "cm", defaultValue: 78.4, minThreshold: 60.0, maxThreshold: 95.0, isVisible: true, isHighlighted: true, category: "Kinematics" },
+        { key: "hang_time", label: "Hang Time", unit: "sec", defaultValue: 0.83, minThreshold: 0.65, maxThreshold: 1.05, isVisible: true, isHighlighted: true, category: "Kinematics" },
+        { key: "takeoff_acceleration", label: "Takeoff Acceleration", unit: "m/s²", defaultValue: 3.84, minThreshold: 2.5, maxThreshold: 5.2, isVisible: true, isHighlighted: false, category: "Dynamics" },
+      ]
+    case "soccer":
+      return [
+        { key: "sprint_velocity", label: "Max Sprint Velocity", unit: "km/h", defaultValue: 34.8, minThreshold: 28.0, maxThreshold: 37.5, isVisible: true, isHighlighted: true, category: "Speed" },
+        { key: "acceleration_burst", label: "10m Burst Acceleration", unit: "m/s²", defaultValue: 4.12, minThreshold: 3.0, maxThreshold: 5.5, isVisible: true, isHighlighted: true, category: "Speed" },
+      ]
+    case "tennis":
+      return [
+        { key: "serve_speed", label: "Serve Speed", unit: "km/h", defaultValue: 192.0, minThreshold: 140.0, maxThreshold: 230.0, isVisible: true, isHighlighted: true, category: "Power" },
+        { key: "court_recovery", label: "Lateral Recovery Time", unit: "sec", defaultValue: 0.44, minThreshold: 0.35, maxThreshold: 0.7, isVisible: true, isHighlighted: true, category: "Agility" },
+      ]
+    default:
+      return [
+        { key: "peak_velocity", label: "Peak Velocity", unit: "km/h", defaultValue: 28.0, minThreshold: 18.0, maxThreshold: 40.0, isVisible: true, isHighlighted: true, category: "Speed" },
+        { key: "reaction_latency", label: "Reaction Latency", unit: "ms", defaultValue: 210, minThreshold: 140, maxThreshold: 320, isVisible: true, isHighlighted: false, category: "Neuromuscular" },
+      ]
+  }
+}
+
+export const DEFAULT_SCHEMAS: SportSchemaRow[] = SPORTS.map((sportName) => {
+  const id = sportName.toLowerCase().replace(/[^a-z0-9]+/g, "_")
+  const nowIso = new Date().toISOString()
+  return {
+    id,
+    name: sportName,
+    icon: "activity",
+    is_active: isSportActive(sportName),
+    metrics: buildMetricsForSport(id),
+    created_at: nowIso,
+    updated_at: nowIso,
+  }
+})
+
+export const FALLBACK_PROFILES: ProfileRow[] = [
+  {
+    id: "0b375a6c-ec66-4e0e-8027-9400fd568ae1",
+    email: "yussef2009vollyball@gmail.com",
+    full_name: "Yussef Essam",
+    role: "admin",
+    sport: "Volleyball",
+    country: "Egypt",
+    city: "Alexandria",
+    is_verified: true,
+    status: "active",
+    preferences: {},
+    created_at: new Date(Date.now() - 9 * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "037ab643-6188-4892-b963-8d1b73dfe928",
+    email: "mohamedahussiennn@gmail.com",
+    full_name: "Mohamed Hussein",
+    role: "Scout",
+    sport: "Volleyball",
+    country: "Egypt",
+    city: "Cairo",
+    is_verified: true,
+    status: "active",
+    preferences: {},
+    created_at: new Date(Date.now() - 3 * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "06dcfeba-526d-4082-a5b2-8079fdb142f1",
+    email: "yussef.essamabdallah@gmail.com",
+    full_name: "Alexandria Falcons Sports Club",
+    role: "Club",
+    sport: "Volleyball",
+    country: "Egypt",
+    city: "Alexandria",
+    is_verified: true,
+    status: "active",
+    preferences: {},
+    created_at: new Date(Date.now() - 8 * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  ...VOLLEYBALL_ATHLETES.map((athlete, idx) => ({
+    id: athlete.id,
+    email: `${athlete.name.toLowerCase().replace(/[^a-z0-9]+/g, ".")}@scottech.tech`,
+    full_name: athlete.name,
+    role: "Player",
+    sport: athlete.sport,
+    country: athlete.country,
+    city: athlete.town,
+    is_verified: athlete.verified,
+    status: "active",
+    preferences: {},
+    created_at: new Date(Date.now() - (12 + idx * 3) * 86400000).toISOString(),
+    updated_at: new Date().toISOString(),
+  })),
+]
+
+function loadSupportTickets(): AdminSupportTicket[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.SUPPORT_FEEDBACK)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter(
+      (item): item is AdminSupportTicket =>
+        typeof item === "object" &&
+        item !== null &&
+        typeof (item as AdminSupportTicket).id === "string" &&
+        typeof (item as AdminSupportTicket).subject === "string",
+    )
+  } catch {
+    return []
+  }
+}
+
+function saveSupportTickets(tickets: AdminSupportTicket[]): void {
+  try {
+    window.localStorage.setItem(
+      STORAGE_KEYS.SUPPORT_FEEDBACK,
+      JSON.stringify(tickets),
+    )
+    notifySupportInboxUpdated()
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function countStorageArray(key: string): number {
+  try {
+    const raw = window.localStorage.getItem(key)
+    if (!raw) return 0
+    const parsed = JSON.parse(raw)
+    if (Array.isArray(parsed)) return parsed.length
+    if (parsed && typeof parsed === "object") return Object.keys(parsed).length
+    return 0
+  } catch {
+    return 0
+  }
+}
+
+function countStoredLocalClips(): number {
+  return (
+    countStorageArray(STORAGE_KEYS.MEDIA_CLIPS) +
+    countStorageArray(STORAGE_KEYS.PLAYER_VAULT)
+  )
+}
 
 export default function AdminPortalPage({
   onExitAdmin,
   currentTheme,
-  onAdminSignOut,
+  onThemeChange,
   lang = "en",
+  onToggleLang,
+  adminAccount,
+  appAuthenticated = false,
+  appUserEmail = "",
+  appUserRole = "Player",
+  onAdminSignOut,
+  currentUserPlan,
+  onChangeUserPlan,
 }: AdminPortalProps) {
   const isAr = lang === "ar"
-  const themeClass =
-    currentTheme === "Light"
-      ? "theme-light"
-      : currentTheme === "Midnight"
-        ? "theme-midnight"
-        : currentTheme === "OLED"
-          ? "theme-oled"
-          : currentTheme === "Cyber"
-            ? "theme-cyber"
-            : ""
+  const t = ADMIN_I18N[lang]
+  const isOled = currentTheme === "OLED"
+  const adminSurfaceClass = isOled ? "admin-oled" : ""
 
-  const [activeTab, setActiveTab] = useState<AdminTab>("overview")
+  const [activeTab, setActiveTab] = useState<AdminTabId>("overview")
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [timeframe, setTimeframe] = useState<AdminTimeframe>("12m")
+  const [globalSearch, setGlobalSearch] = useState("")
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false)
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const searchInputRef = useRef<HTMLInputElement>(null)
 
-  // Strictly DB-gated authentication state
+  // Auth State
   const [authLoading, setAuthLoading] = useState(true)
-  const [verifiedAdmin, setVerifiedAdmin] = useState<AdminAccount | null>(null)
-  const [sessionEmail, setSessionEmail] = useState<string | null>(null)
-  const [sessionRole, setSessionRole] = useState<string | null>(null)
+  const [currentAdminUser, setCurrentAdminUser] = useState<any>(null)
+  const [currentAdminProfile, setCurrentAdminProfile] =
+    useState<ProfileRow | null>(null)
+  const [isAuthorizedAdmin, setIsAuthorizedAdmin] = useState(false)
+  const [adminAuthEmail, setAdminAuthEmail] = useState(
+    adminAccount?.email || "yussefessam21@gmail.com",
+  )
+  const [adminAuthPassword, setAdminAuthPassword] = useState("")
+  const [authError, setAuthError] = useState<string | null>(null)
+  const [isAuthSubmitting, setIsAuthSubmitting] = useState(false)
 
-  // Feedback toast
+  // Data Source Tracking
+  const [profilesSource, setProfilesSource] =
+    useState<DataSourceMode>("local_fallback")
+  const [schemasSource, setSchemasSource] =
+    useState<DataSourceMode>("local_fallback")
+  const [registrationsSource, setRegistrationsSource] =
+    useState<DataSourceMode>("local_fallback")
+  const [auditSource, setAuditSource] =
+    useState<DataSourceMode>("local_fallback")
+  const [isWebGpuBenchmarked, setIsWebGpuBenchmarked] = useState(false)
+  const [totalClipsStored, setTotalClipsStored] = useState<number>(() =>
+    countStoredLocalClips(),
+  )
+
+  // Site Controls & Moderation
+  const [siteConfig, setSiteConfig] = useState<AdminSiteConfig>(() =>
+    getAdminSiteConfig(),
+  )
+  const [feedPosts, setFeedPosts] = useState<ModerationFeedPost[]>(() =>
+    getModerationFeedPosts(),
+  )
+  const [securityStats, setSecurityStats] = useState(() =>
+    getSecurityTelemetry(),
+  )
+
+  // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const showToast = (msg: string) => {
     setToastMessage(msg)
     window.setTimeout(() => setToastMessage(null), 3800)
   }
 
-  // Data states
-  const [profiles, setProfiles] = useState<ProfileRow[]>([])
-  const [profilesIsSample, setProfilesIsSample] = useState(false)
-  const [registrations, setRegistrations] = useState<AdminRegistration[]>([])
-  const [registrationsIsSample, setRegistrationsIsSample] = useState(false)
-  const [codes, setCodes] = useState<SpecialCodeEntry[]>([])
-  const [sportSchemas, setSportSchemas] = useState<SportSchemaRow[]>([])
-  const [selectedSportId, setSelectedSportId] = useState<string>("volleyball")
-  const [auditLogs, setAuditLogs] = useState<AdminAuditLogRow[]>([])
-  const [auditIsSample, setAuditIsSample] = useState(false)
-
-  // Filters & search
-  const [regSearch, setRegSearch] = useState("")
+  // Data State
+  const [profiles, setProfiles] = useState<ProfileRow[]>(
+    () => getStoredLocalProfiles() || FALLBACK_PROFILES,
+  )
   const [memberSearch, setMemberSearch] = useState("")
   const [memberRoleFilter, setMemberRoleFilter] = useState<string>("all")
-  const [approvalFilter, setApprovalFilter] = useState<"all" | "pending" | "verified" | "rejected">("all")
+  const [memberStatusFilter, setMemberStatusFilter] = useState<string>("all")
+  const [memberCurrentPage, setMemberCurrentPage] = useState(1)
+  const MEMBERS_PER_PAGE = 7
 
-  // Modals / forms
-  const [rejectTarget, setRejectTarget] = useState<AdminRegistration | null>(null)
-  const [rejectReason, setRejectReason] = useState("")
-  const [newCodeRole, setNewCodeRole] = useState<"Club" | "Scout">("Club")
-  const [newCodeEntity, setNewCodeEntity] = useState("")
+  const [showAddMemberModal, setShowAddMemberModal] = useState(false)
+  const [roleChangeTarget, setRoleChangeTarget] = useState<ProfileRow | null>(
+    null,
+  )
+  const [newSelectedRole, setNewSelectedRole] = useState<string>("Player")
+  const [banModalTarget, setBanModalTarget] = useState<ProfileRow | null>(null)
+  const [banActionType, setBanActionType] = useState<"suspended" | "banned">(
+    "suspended",
+  )
+  const [banReasonText, setBanReasonText] = useState("")
+
+  const [registrations, setRegistrations] = useState<AdminRegistration[]>([])
+  const [filterRole, setFilterRole] = useState<
+    "all" | "pending" | "verified" | "Club" | "Scout"
+  >("all")
+  const [searchQuery, setSearchQuery] = useState("")
+  const [docViewerModalApp, setDocViewerModalApp] =
+    useState<AdminRegistration | null>(null)
+  const [rejectModalTarget, setRejectModalTarget] =
+    useState<AdminRegistration | null>(null)
+  const [rejectReasonInput, setRejectReasonInput] = useState("")
+
+  const [supportTickets, setSupportTickets] = useState<AdminSupportTicket[]>(
+    () => loadSupportTickets(),
+  )
+
+  const [sportSchemas, setSportSchemas] = useState<SportSchemaRow[]>(
+    () => getStoredSportSchemas() || DEFAULT_SCHEMAS,
+  )
+  const [selectedSportId, setSelectedSportId] = useState<string>("volleyball")
+  const [showAddSportModal, setShowAddSportModal] = useState(false)
+  const [newSportName, setNewSportName] = useState("")
+  const [newSportId, setNewSportId] = useState("")
+  const [showAddMetricModal, setShowAddMetricModal] = useState(false)
+  const [newMetricKey, setNewMetricKey] = useState("")
   const [newMetricLabel, setNewMetricLabel] = useState("")
   const [newMetricUnit, setNewMetricUnit] = useState("cm")
+  const [newMetricDefault, setNewMetricDefault] = useState<number>(75)
+  const [newMetricCategory, setNewMetricCategory] = useState("Kinematics")
 
-  // Verify exclusively through Supabase Auth + DB public.profiles (role='admin', status='active')
+  const [codes, setCodes] = useState<SpecialCodeEntry[]>(() =>
+    getSpecialCodes(),
+  )
+  const [showCodeModal, setShowCodeModal] = useState(false)
+  const [newCodeRole, setNewCodeRole] = useState<"Club" | "Scout">("Club")
+  const [newCodeEntity, setNewCodeEntity] = useState("")
+  const [newCodeExpiry, setNewCodeExpiry] = useState<ExpiryPreset>("90d")
+  const [generatedCodeResult, setGeneratedCodeResult] = useState<string | null>(
+    null,
+  )
+  const [revokeTargetCode, setRevokeTargetCode] = useState<string | null>(null)
+
+  const [auditLogs, setAuditLogs] = useState<AdminAuditLogRow[]>(() =>
+    getStoredAuditLogs(),
+  )
+
+  const [webGpuInfo, setWebGpuInfo] = useState<WebGpuTelemetryInfo>({
+    supported: false,
+    adapterName: "Detecting Hardware...",
+    vendor: "Generic Engine",
+    latencyMs: 0,
+    fps: 0,
+    pipelineStatus: "Idle — awaiting benchmark",
+  })
+  const [latencyHistory, setLatencyHistory] = useState<number[]>([
+    12.4, 11.8, 11.2, 12.1, 10.9, 11.4, 11.3, 11.6, 10.8, 11.4,
+  ])
+  const [isBenchmarking, setIsBenchmarking] = useState(false)
+
+  // Cmd/Ctrl+K shortcut for global search
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault()
+        searchInputRef.current?.focus()
+        setGlobalSearchOpen(true)
+      }
+      if (e.key === "Escape") {
+        setGlobalSearchOpen(false)
+        setNotificationsOpen(false)
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
+
+  // Keep Support Inbox synced when tickets arrive from SupportModal/SupportPage
+  useEffect(() => {
+    const refreshTickets = () => setSupportTickets(loadSupportTickets())
+    window.addEventListener(SUPPORT_UPDATED_EVENT, refreshTickets)
+    return () => window.removeEventListener(SUPPORT_UPDATED_EVENT, refreshTickets)
+  }, [])
+
+  const appendLocalAudit = (entry: {
+    action: string
+    target_type: string
+    target_id: string
+    details?: Record<string, any>
+  }) => {
+    const newRow: AdminAuditLogRow = {
+      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      admin_email: currentAdminProfile?.email || "admin@scottech.tech",
+      action: entry.action,
+      target_type: entry.target_type,
+      target_id: entry.target_id,
+      details: entry.details || {},
+      created_at: new Date().toISOString(),
+    }
+    const next = appendStoredAuditLog(newRow)
+    setAuditLogs((prev) => {
+      const merged = [newRow, ...prev.filter((r) => r.id !== newRow.id)]
+      return merged.length >= next.length ? merged.slice(0, 200) : next
+    })
+    void recordAdminAuditLog({
+      ...entry,
+      admin_email: newRow.admin_email || undefined,
+    })
+  }
+
+  const buildAdminProfile = (acct: AdminAccount): ProfileRow => ({
+    id: acct.id,
+    email: acct.email,
+    full_name: acct.name,
+    role: "admin",
+    sport: acct.sport || "Volleyball",
+    country: acct.country || "Egypt",
+    city: acct.city || "Alexandria",
+    is_verified: true,
+    status: "active",
+    preferences: {},
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  })
+
+  const evaluateAdminClearance = async (user: any) => {
+    const activeStoredAdmin = adminAccount || getActiveAdminSession()
+    if (activeStoredAdmin) {
+      setIsAuthorizedAdmin(true)
+      setCurrentAdminUser({
+        id: activeStoredAdmin.id,
+        email: activeStoredAdmin.email,
+        role: "admin",
+      })
+      setCurrentAdminProfile(buildAdminProfile(activeStoredAdmin))
+      setAuthLoading(false)
+      return
+    }
+
+    if (!user) {
+      setIsAuthorizedAdmin(false)
+      setCurrentAdminUser(null)
+      setCurrentAdminProfile(null)
+      setAuthLoading(false)
+      return
+    }
+
+    try {
+      const userEmail = (user.email || "").toLowerCase()
+      const isConfiguredAdmin = isConfiguredAdminEmail(userEmail)
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .maybeSingle()
+
+      if (error || !data) {
+        if (isConfiguredAdmin) {
+          setIsAuthorizedAdmin(true)
+          setCurrentAdminUser(user)
+          setCurrentAdminProfile(
+            buildAdminProfile({
+              id: user.id,
+              email: userEmail,
+              name: user.user_metadata?.full_name || "Yussef Essam",
+              role: "admin",
+            }),
+          )
+          setAuthLoading(false)
+          return
+        }
+        setIsAuthorizedAdmin(false)
+        setCurrentAdminUser(user)
+        setAuthLoading(false)
+        return
+      }
+
+      const roleLower = (data.role || "").toLowerCase()
+      const isAdmin =
+        (roleLower === "admin" || isConfiguredAdmin) &&
+        data.status !== "banned" &&
+        data.status !== "suspended"
+
+      setCurrentAdminUser(user)
+      setCurrentAdminProfile(data as ProfileRow)
+      setIsAuthorizedAdmin(isAdmin)
+    } catch {
+      setIsAuthorizedAdmin(false)
+    } finally {
+      setAuthLoading(false)
+    }
+  }
+
   useEffect(() => {
     let mounted = true
+    const initAuth = async () => {
+      const activeStoredAdmin = adminAccount || getActiveAdminSession()
+      if (activeStoredAdmin) {
+        if (mounted) {
+          setIsAuthorizedAdmin(true)
+          setCurrentAdminUser({
+            id: activeStoredAdmin.id,
+            email: activeStoredAdmin.email,
+            role: "admin",
+          })
+          setCurrentAdminProfile(buildAdminProfile(activeStoredAdmin))
+          setAuthLoading(false)
+        }
+        return
+      }
 
-    const checkSession = async () => {
       try {
-        const account = await verifySupabaseAdminSession()
-        if (!mounted) return
-        if (account) {
-          setVerifiedAdmin(account)
-          setSessionEmail(account.email)
-          setSessionRole(account.role)
-        } else {
-          setVerifiedAdmin(null)
-          if (supabase) {
-            const { data } = await supabase.auth.getSession()
-            const user = data?.session?.user
-            if (mounted && user) {
-              setSessionEmail(user.email || null)
-              const { data: prof } = await supabase
-                .from("profiles")
-                .select("role")
-                .eq("id", user.id)
-                .maybeSingle()
-              if (mounted) setSessionRole(prof?.role || "Player")
-            } else if (mounted) {
-              setSessionEmail(null)
-              setSessionRole(null)
-            }
-          }
+        const { data } = await supabase.auth.getUser()
+        if (mounted) {
+          await evaluateAdminClearance(data.user)
         }
       } catch {
-        if (mounted) {
-          setVerifiedAdmin(null)
-        }
-      } finally {
         if (mounted) setAuthLoading(false)
       }
     }
 
-    void checkSession()
-
-    const sub = supabase?.auth.onAuthStateChange(() => {
-      void checkSession()
-    })
-
+    initAuth()
+    const { data: authSub } = supabase.auth.onAuthStateChange(
+      async (_event, session) => {
+        if (mounted) {
+          await evaluateAdminClearance(session?.user || null)
+        }
+      },
+    )
     return () => {
       mounted = false
-      sub?.data.subscription.unsubscribe()
+      authSub.subscription.unsubscribe()
     }
   }, [])
 
-  // Load real Supabase admin data when verified
-  useEffect(() => {
-    if (!verifiedAdmin) return
-    let mounted = true
+  const loadAllAdminData = async () => {
+    const regResult = await syncRegistrationsWithSource()
+    setRegistrations(regResult.registrations)
+    setRegistrationsSource(regResult.source)
+    setCodes(getSpecialCodes())
+    setSupportTickets(loadSupportTickets())
+    setSiteConfig(getAdminSiteConfig())
+    setFeedPosts(getModerationFeedPosts())
+    setSecurityStats(getSecurityTelemetry())
+    setTotalClipsStored(countStoredLocalClips())
 
-    const loadData = async () => {
-      const [regs, profs, schemas, logs] = await Promise.all([
-        syncRegistrationsFromSupabase().catch(() => []),
-        fetchAdminProfiles().catch(() => []),
-        fetchAdminSportSchemas().catch(() => []),
-        fetchAdminAuditLogs().catch(() => []),
-      ])
-      if (!mounted) return
+    const profs = await fetchAdminProfiles()
+    if (profs && profs.length > 0) {
+      setProfiles(profs)
+      setProfilesSource("supabase")
+    } else {
+      setProfiles(getStoredLocalProfiles() || FALLBACK_PROFILES)
+      setProfilesSource("local_fallback")
+    }
 
-      if (regs && regs.length > 0) {
-        setRegistrations(regs)
-        setRegistrationsIsSample(false)
-      } else {
-        const localRegs = getAdminRegistrations()
-        setRegistrations(localRegs)
-        setRegistrationsIsSample(true)
+    const schemas = await fetchAdminSportSchemas()
+    if (schemas && schemas.length > 0) {
+      setSportSchemas(schemas)
+      setSchemasSource("supabase")
+      if (!schemas.some((s) => s.id === selectedSportId)) {
+        setSelectedSportId(
+          schemas.some((s) => s.id === "volleyball")
+            ? "volleyball"
+            : schemas[0].id,
+        )
       }
+    } else {
+      setSportSchemas(getStoredSportSchemas() || DEFAULT_SCHEMAS)
+      setSchemasSource("local_fallback")
+    }
 
-      setCodes(getSpecialCodes())
-
-      if (profs && profs.length > 0) {
-        setProfiles(profs)
-        setProfilesIsSample(false)
-      } else {
-        setProfiles([])
-        setProfilesIsSample(true)
+    const logs = await fetchAdminAuditLogs()
+    const localLogs = getStoredAuditLogs()
+    if (logs && logs.length > 0) {
+      setAuditSource("supabase")
+      const merged = [...logs]
+      for (const local of localLogs) {
+        if (!merged.some((m) => m.id === local.id)) merged.push(local)
       }
+      setAuditLogs(merged.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)))
+    } else {
+      setAuditSource("local_fallback")
+      setAuditLogs(localLogs)
+    }
 
-      if (schemas && schemas.length > 0) {
-        setSportSchemas(schemas)
-        if (!schemas.some((s) => s.id === selectedSportId)) {
-          setSelectedSportId(schemas[0].id)
+    if (typeof navigator !== "undefined" && "gpu" in navigator) {
+      try {
+        const adapter = await (navigator as any).gpu.requestAdapter()
+        if (adapter) {
+          const info = adapter.info || {}
+          setWebGpuInfo((prev) => ({
+            ...prev,
+            supported: true,
+            adapterName:
+              info.description ||
+              info.device ||
+              "Dedicated WebGPU Hardware Adapter",
+            vendor: info.vendor || "Hardware GPU",
+            pipelineStatus: "WebGPU adapter ready — run benchmark to measure",
+          }))
+        } else {
+          setWebGpuInfo((prev) => ({
+            ...prev,
+            supported: false,
+            adapterName: "Software Fallback (CPU / Wasm)",
+            pipelineStatus: "No hardware GPU adapter returned",
+          }))
         }
-      } else {
-        setSportSchemas([
-          {
-            id: "volleyball",
-            name: "Volleyball",
-            icon: "activity",
-            is_active: true,
-            metrics: [
-              {
-                key: "spike_jump",
-                label: "Spike Jump Peak",
-                unit: "cm",
-                defaultValue: 62,
-                minThreshold: 40,
-                maxThreshold: 110,
-                isVisible: true,
-                isHighlighted: true,
-                category: "Kinematics",
-              },
-              {
-                key: "spike_speed",
-                label: "Spike Velocity",
-                unit: "km/h",
-                defaultValue: 89,
-                minThreshold: 55,
-                maxThreshold: 130,
-                isVisible: true,
-                isHighlighted: true,
-                category: "Power",
-              },
-            ],
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          },
-        ])
+      } catch {
+        setWebGpuInfo((prev) => ({
+          ...prev,
+          supported: false,
+          adapterName: "Software Fallback (CPU / Wasm)",
+          pipelineStatus: "WebGPU adapter request unavailable",
+        }))
       }
-
-      if (logs && logs.length > 0) {
-        setAuditLogs(logs)
-        setAuditIsSample(false)
-      } else {
-        setAuditLogs([
-          {
-            id: "sample-log-1",
-            admin_email: verifiedAdmin.email,
-            action: "SESSION_VERIFIED",
-            target_type: "security",
-            target_id: verifiedAdmin.id,
-            details: { note: "Verified via Supabase Auth & public.profiles RLS." },
-            created_at: new Date().toISOString(),
-          },
-        ])
-        setAuditIsSample(true)
-      }
+    } else {
+      setWebGpuInfo((prev) => ({
+        ...prev,
+        supported: false,
+        adapterName: "Software Fallback (CPU / Wasm)",
+        pipelineStatus: "Browser does not expose WebGPU",
+      }))
     }
+  }
 
-    void loadData()
-    return () => {
-      mounted = false
+  useEffect(() => {
+    if (isAuthorizedAdmin) {
+      void loadAllAdminData()
     }
-  }, [verifiedAdmin])
+  }, [isAuthorizedAdmin])
 
-  const handleSignOut = async () => {
-    clearActiveAdminSession()
+  const handleAdminSignIn = async (e: FormEvent) => {
+    e.preventDefault()
+    setAuthError(null)
+    setIsAuthSubmitting(true)
     try {
-      await supabase?.auth.signOut()
-    } catch {
-      // ignore signOut failure
-    }
-    setVerifiedAdmin(null)
-    if (onAdminSignOut) onAdminSignOut()
-    else onExitAdmin()
-  }
+      const matched = verifyAdminCredentials(adminAuthEmail, adminAuthPassword)
+      if (matched) {
+        saveAdminSession(matched)
+        setCurrentAdminProfile(buildAdminProfile(matched))
+        setCurrentAdminUser({
+          id: matched.id,
+          email: matched.email,
+          role: "admin",
+        })
+        setIsAuthorizedAdmin(true)
+        showToast(
+          isAr
+            ? `مرحباً ${matched.name} — تم التحقق من الصلاحية`
+            : `Clearance verified: Welcome ${matched.name}`,
+        )
+        return
+      }
 
-  // Member actions
-  const handleToggleVerify = async (profile: ProfileRow) => {
-    const next = !profile.is_verified
-    const res = await updateAdminProfile(profile.id, { is_verified: next })
-    if (res.success) {
-      setProfiles((prev) =>
-        prev.map((p) => (p.id === profile.id ? { ...p, is_verified: next } : p)),
-      )
-      showToast(
-        isAr
-          ? `تم تحديث توثيق ${profile.full_name}`
-          : `${profile.full_name} marked as ${next ? "verified" : "unverified"}`,
-      )
-      await recordAdminAuditLog({
-        action: next ? "VERIFY_USER" : "UNVERIFY_USER",
-        target_type: "profile",
-        target_id: profile.id,
-        admin_email: verifiedAdmin?.email || "admin",
-        details: { target_name: profile.full_name, verified: next },
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: adminAuthEmail.trim(),
+        password: adminAuthPassword,
       })
-    } else {
-      showToast(res.error || "Unable to update profile")
-    }
-  }
 
-  const handleToggleSuspend = async (profile: ProfileRow) => {
-    const nextStatus = profile.status === "suspended" ? "active" : "suspended"
-    const res = await updateAdminProfile(profile.id, { status: nextStatus })
-    if (res.success) {
-      setProfiles((prev) =>
-        prev.map((p) => (p.id === profile.id ? { ...p, status: nextStatus } : p)),
+      if (error) {
+        recordFailedAdminLogin(adminAuthEmail)
+        setSecurityStats(getSecurityTelemetry())
+        appendStoredAuditLog({
+          id: `sec-fail-${Date.now()}`,
+          admin_email: adminAuthEmail.trim().toLowerCase(),
+          action: "ADMIN_LOGIN_FAILED",
+          target_type: "auth_gateway",
+          target_id: "login",
+          details: { email: adminAuthEmail.trim().toLowerCase(), source: "local" },
+          created_at: new Date().toISOString(),
+        })
+        setAuthError(
+          isAr
+            ? `فشل تسجيل الدخول: ${error.message}`
+            : `Authentication failed: ${error.message}`,
+        )
+        return
+      }
+      if (data.user) {
+        await evaluateAdminClearance(data.user)
+      }
+    } catch (err: any) {
+      recordFailedAdminLogin(adminAuthEmail)
+      setSecurityStats(getSecurityTelemetry())
+      setAuthError(
+        err?.message ||
+          (isAr
+            ? "حدث خطأ غير متوقع أثناء تسجيل الدخول."
+            : "An unexpected error occurred during admin sign-in."),
       )
-      showToast(`${profile.full_name}: ${nextStatus}`)
-      await recordAdminAuditLog({
-        action: nextStatus === "suspended" ? "SUSPEND_USER" : "REACTIVATE_USER",
-        target_type: "profile",
-        target_id: profile.id,
-        admin_email: verifiedAdmin?.email || "admin",
-        details: { target_name: profile.full_name, status: nextStatus },
-      })
-    } else {
-      showToast(res.error || "Unable to update status")
+    } finally {
+      setIsAuthSubmitting(false)
     }
   }
 
-  // Approval actions
-  const handleApproveReg = async (id: string) => {
-    const res = await verifyAndApproveRegistrationAsync(
-      id,
-      undefined,
-      verifiedAdmin?.email || undefined,
-    )
-    if (res.success) {
-      setRegistrations(getAdminRegistrations())
-      setCodes(getSpecialCodes())
-      showToast(
-        res.code
-          ? isAr
-            ? `تم الاعتماد وإصدار الكود: ${res.code}`
-            : `Approved and issued code: ${res.code}`
-          : isAr
-            ? "تم اعتماد الطلب"
-            : "Registration approved",
-      )
-    } else {
-      showToast(res.error || "Unable to approve registration")
+  const handleBypassAdminLogin = () => {
+    if (!import.meta.env.DEV) return
+    const demoAdmin: AdminAccount = {
+      id: "0b375a6c-ec66-4e0e-8027-9400fd568ae1",
+      email: "yussefessam21@gmail.com",
+      name: "Yussef Essam (Admin — Yussef only)",
+      role: "admin",
+      sport: "Volleyball",
+      country: "Egypt",
+      city: "Alexandria",
     }
-  }
-
-  const handleConfirmReject = async () => {
-    if (!rejectTarget) return
-    const res = await rejectRegistrationAsync(
-      rejectTarget.id,
-      rejectReason.trim() || "Credentials could not be verified.",
-      verifiedAdmin?.email || undefined,
-    )
-    setRegistrations(getAdminRegistrations())
-    showToast(
-      res.success
-        ? isAr
-          ? `تم رفض طلب ${rejectTarget.name}`
-          : `Rejected ${rejectTarget.name}`
-        : res.error || "Unable to reject request",
-    )
-    setRejectTarget(null)
-    setRejectReason("")
-  }
-
-  // Code generation
-  const handleCreateCode = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!newCodeEntity.trim()) return
-    const code = generateSpecialCode(newCodeRole, newCodeEntity.trim())
-    addSpecialCode({
-      code,
-      role: newCodeRole,
-      issuedTo: newCodeEntity.trim(),
-      issuedAt: new Date().toLocaleDateString(),
-      status: "active",
+    saveAdminSession(demoAdmin)
+    setCurrentAdminProfile(buildAdminProfile(demoAdmin))
+    setCurrentAdminUser({
+      id: demoAdmin.id,
+      email: demoAdmin.email,
+      role: "authenticated",
     })
-    setCodes(getSpecialCodes())
-    setNewCodeEntity("")
-    showToast(isAr ? `تم إنشاء الكود: ${code}` : `Generated code: ${code}`)
+    setIsAuthorizedAdmin(true)
+    showToast(
+      isAr ? "تم منح صلاحية المدير الرئيسي" : "Admin developer session active",
+    )
   }
 
-  const handleRevokeCode = (code: string) => {
-    revokeSpecialCode(code)
-    setCodes(getSpecialCodes())
-    showToast(isAr ? `تم إلغاء الكود: ${code}` : `Revoked code: ${code}`)
+  const handleSignOutAdmin = async () => {
+    clearActiveAdminSession()
+    onAdminSignOut?.()
+    try {
+      await supabase.auth.signOut()
+    } catch {}
+    setIsAuthorizedAdmin(false)
+    setCurrentAdminUser(null)
+    setCurrentAdminProfile(null)
+    showToast(
+      isAr ? "تم تسجيل الخروج من لوحة الإدارة" : "Signed out of SCOT Admin",
+    )
+    onExitAdmin()
   }
 
-  // Sport schema metric add
-  const activeSchema = sportSchemas.find((s) => s.id === selectedSportId) || sportSchemas[0]
-  const handleAddMetric = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!activeSchema || !newMetricLabel.trim()) return
-    const key = newMetricLabel
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "_")
-    const updated: SportSchemaRow = {
-      ...activeSchema,
-      metrics: [
-        ...(activeSchema.metrics || []),
-        {
-          key,
-          label: newMetricLabel.trim(),
-          unit: newMetricUnit.trim() || "pts",
-          defaultValue: 0,
-          minThreshold: 0,
-          maxThreshold: 100,
-          isVisible: true,
-          isHighlighted: false,
-          category: "Custom",
-        },
-      ],
+  const persistProfiles = (next: ProfileRow[]) => {
+    setProfiles(next)
+    saveStoredLocalProfiles(next)
+  }
+
+  // Member Actions (with durable local fallback)
+  const handleAddMember = (member: {
+    full_name: string
+    email: string
+    role: string
+    sport: string
+    city: string
+    country: string
+    is_verified: boolean
+  }) => {
+    const newProfile: ProfileRow = {
+      id: `local-member-${Date.now()}`,
+      email: member.email,
+      full_name: member.full_name,
+      role: member.role,
+      sport: member.sport,
+      country: member.country,
+      city: member.city,
+      is_verified: member.is_verified,
+      status: "active",
+      preferences: {},
+      created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     }
-    setSportSchemas((prev) => prev.map((s) => (s.id === activeSchema.id ? updated : s)))
-    await upsertAdminSportSchema(updated)
-    setNewMetricLabel("")
-    showToast(isAr ? "تمت إضافة المقياس وحفظه" : "Metric saved to sport schema")
+    const next = [newProfile, ...profiles]
+    persistProfiles(next)
+    setShowAddMemberModal(false)
+    setMemberCurrentPage(1)
+    appendLocalAudit({
+      action: "ADD_MEMBER",
+      target_type: "profile",
+      target_id: newProfile.id,
+      details: {
+        target_name: newProfile.full_name,
+        role: newProfile.role,
+        sport: newProfile.sport,
+        source: "Local Browser Store",
+      },
+    })
+    showToast(
+      isAr
+        ? `تمت إضافة ${newProfile.full_name} (محلي)`
+        : `Added ${newProfile.full_name} (Local)`,
+    )
   }
 
-  // Derived lists
-  const pendingCount = registrations.filter((r) => r.status === "pending").length
-
-  const filteredRegistrations = useMemo(() => {
-    const q = regSearch.trim().toLowerCase()
-    return registrations.filter((r) => {
-      if (approvalFilter !== "all" && r.status !== approvalFilter) return false
-      if (!q) return true
-      return (
-        r.name.toLowerCase().includes(q) ||
-        r.email.toLowerCase().includes(q) ||
-        r.city.toLowerCase().includes(q) ||
-        r.role.toLowerCase().includes(q)
-      )
+  const handleToggleMemberVerification = async (profile: ProfileRow) => {
+    const newStatus = !profile.is_verified
+    const res =
+      profilesSource === "supabase"
+        ? await updateAdminProfile(profile.id, { is_verified: newStatus })
+        : { success: false }
+    const next = profiles.map((p) =>
+      p.id === profile.id ? { ...p, is_verified: newStatus } : p,
+    )
+    persistProfiles(next)
+    const modeLabel = res.success ? "Live" : "Local"
+    showToast(
+      isAr
+        ? `${profile.full_name} أصبح ${newStatus ? "موثقاً" : "غير موثق"} (${modeLabel})`
+        : `${profile.full_name} is now ${newStatus ? "Verified" : "Unverified"} (${modeLabel})`,
+    )
+    appendLocalAudit({
+      action: newStatus ? "VERIFY_USER" : "UNVERIFY_USER",
+      target_type: "profile",
+      target_id: profile.id,
+      details: {
+        target_name: profile.full_name,
+        previous: profile.is_verified,
+        updated: newStatus,
+        source: modeLabel,
+      },
     })
-  }, [registrations, regSearch, approvalFilter])
+  }
 
+  const handleExecuteRoleChange = async () => {
+    if (!roleChangeTarget) return
+    const res =
+      profilesSource === "supabase"
+        ? await updateAdminProfile(roleChangeTarget.id, { role: newSelectedRole })
+        : { success: false }
+    const next = profiles.map((p) =>
+      p.id === roleChangeTarget.id ? { ...p, role: newSelectedRole } : p,
+    )
+    persistProfiles(next)
+    const modeLabel = res.success ? "Live" : "Local"
+    showToast(
+      isAr
+        ? `تم تحديث دور ${roleChangeTarget.full_name} إلى ${newSelectedRole} (${modeLabel})`
+        : `Updated role for ${roleChangeTarget.full_name} to ${newSelectedRole} (${modeLabel})`,
+    )
+    appendLocalAudit({
+      action: "UPDATE_ROLE",
+      target_type: "profile",
+      target_id: roleChangeTarget.id,
+      details: {
+        target_name: roleChangeTarget.full_name,
+        old_role: roleChangeTarget.role,
+        new_role: newSelectedRole,
+        source: modeLabel,
+      },
+    })
+    setRoleChangeTarget(null)
+  }
+
+  const handleExecuteBanOrSuspend = async () => {
+    if (!banModalTarget) return
+    const reason =
+      banReasonText.trim() ||
+      "Violation of athletic conduct and verification integrity policy."
+    const res =
+      profilesSource === "supabase"
+        ? await updateAdminProfile(banModalTarget.id, {
+            status: banActionType,
+            ban_reason: reason,
+          })
+        : { success: false }
+    const next = profiles.map((p) =>
+      p.id === banModalTarget.id
+        ? { ...p, status: banActionType, ban_reason: reason }
+        : p,
+    )
+    persistProfiles(next)
+    const modeLabel = res.success ? "Live" : "Local"
+    showToast(
+      isAr
+        ? `تم تطبيق ${banActionType === "banned" ? "الحظر" : "التعليق"} على ${banModalTarget.full_name} (${modeLabel})`
+        : `${banModalTarget.full_name} is now ${banActionType.toUpperCase()} (${modeLabel})`,
+    )
+    appendLocalAudit({
+      action: banActionType === "banned" ? "BAN_USER" : "SUSPEND_USER",
+      target_type: "profile",
+      target_id: banModalTarget.id,
+      details: {
+        target_name: banModalTarget.full_name,
+        action: banActionType,
+        reason,
+        source: modeLabel,
+      },
+    })
+    setBanModalTarget(null)
+    setBanReasonText("")
+  }
+
+  const handleReactivateUser = async (profile: ProfileRow) => {
+    const res =
+      profilesSource === "supabase"
+        ? await updateAdminProfile(profile.id, {
+            status: "active",
+            ban_reason: null,
+          })
+        : { success: false }
+    const next = profiles.map((p) =>
+      p.id === profile.id ? { ...p, status: "active", ban_reason: null } : p,
+    )
+    persistProfiles(next)
+    const modeLabel = res.success ? "Live" : "Local"
+    showToast(
+      isAr
+        ? `تمت استعادة حساب ${profile.full_name} (${modeLabel})`
+        : `${profile.full_name} reactivated to Active (${modeLabel})`,
+    )
+    appendLocalAudit({
+      action: "REACTIVATE_USER",
+      target_type: "profile",
+      target_id: profile.id,
+      details: { target_name: profile.full_name, source: modeLabel },
+    })
+  }
+
+  // Support Inbox Actions
+  const handleToggleSupportTicketStatus = (ticketId: string) => {
+    let updatedTicket: AdminSupportTicket | undefined
+    setSupportTickets((prev) => {
+      const next = prev.map((ticket) => {
+        if (ticket.id !== ticketId) return ticket
+        const nextStatus: "Open" | "Reviewed" =
+          ticket.status === "Open" ? "Reviewed" : "Open"
+        updatedTicket = { ...ticket, status: nextStatus }
+        return updatedTicket
+      })
+      saveSupportTickets(next)
+      return next
+    })
+    if (updatedTicket) {
+      appendLocalAudit({
+        action: "RESOLVE_SUPPORT_TICKET",
+        target_type: "support_ticket",
+        target_id: ticketId,
+        details: {
+          subject: updatedTicket.subject,
+          status: updatedTicket.status,
+          source: "Local",
+        },
+      })
+      showToast(
+        isAr
+          ? `تم تحديث حالة التذكرة إلى ${updatedTicket.status === "Reviewed" ? "تمت المراجعة" : "مفتوح"}`
+          : `Ticket marked as ${updatedTicket.status}`,
+      )
+    }
+  }
+
+  const handleReplySupportTicket = (ticketId: string, reply: string) => {
+    let subject = ""
+    setSupportTickets((prev) => {
+      const next = prev.map((ticket) => {
+        if (ticket.id !== ticketId) return ticket
+        subject = ticket.subject
+        return {
+          ...ticket,
+          status: "Reviewed" as const,
+          adminReply: reply,
+          repliedAt: new Date().toISOString(),
+        }
+      })
+      saveSupportTickets(next)
+      return next
+    })
+    appendLocalAudit({
+      action: "REPLY_SUPPORT_TICKET",
+      target_type: "support_ticket",
+      target_id: ticketId,
+      details: { subject, reply, source: "Local" },
+    })
+    showToast(
+      isAr ? "تم حفظ رد الإدارة محلياً" : "Admin reply saved (Local)",
+    )
+  }
+
+  const handleDeleteSupportTicket = (ticketId: string) => {
+    setSupportTickets((prev) => {
+      const next = prev.filter((tk) => tk.id !== ticketId)
+      saveSupportTickets(next)
+      return next
+    })
+    appendLocalAudit({
+      action: "DELETE_SUPPORT_TICKET",
+      target_type: "support_ticket",
+      target_id: ticketId,
+      details: { source: "Local" },
+    })
+    showToast(isAr ? "تم حذف التذكرة" : "Support ticket deleted")
+  }
+
+  // Accreditation Actions
+  const pendingCount = registrations.filter((r) => r.status === "pending").length
+  const verifiedCount = registrations.filter(
+    (r) => r.status === "verified",
+  ).length
+  const openTicketsCount = supportTickets.filter(
+    (tk) => tk.status === "Open",
+  ).length
+
+  const handleApprove = (id: string) => {
+    const res = verifyAndApproveRegistration(
+      id,
+      undefined,
+      currentAdminProfile?.email || undefined,
+    )
+    if (res.success && res.code) {
+      setRegistrations(getAdminRegistrations())
+      setCodes(getSpecialCodes())
+      // Sync approved organization into local profiles if not already present
+      if (res.reg) {
+        const exists = profiles.some(
+          (p) => (p.email || "").toLowerCase() === res.reg!.email.toLowerCase(),
+        )
+        if (!exists) {
+          const added: ProfileRow = {
+            id: `reg-approved-${Date.now()}`,
+            email: res.reg.email,
+            full_name: res.reg.name,
+            role: res.reg.role,
+            sport: res.reg.sport,
+            country: res.reg.country,
+            city: res.reg.city,
+            is_verified: true,
+            status: "active",
+            preferences: {},
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          }
+          persistProfiles([added, ...profiles])
+        }
+      }
+      appendLocalAudit({
+        action: "APPROVE_ACCREDITATION",
+        target_type: "verification_request",
+        target_id: id,
+        details: {
+          organization: res.reg?.name,
+          role: res.reg?.role,
+          issuedCode: res.code,
+        },
+      })
+      showToast(
+        isAr
+          ? "تم الاعتماد وإصدار كود الدخول"
+          : "Accreditation approved and access code issued.",
+      )
+    }
+  }
+
+  const handleConfirmReject = () => {
+    if (!rejectModalTarget) return
+    rejectRegistration(
+      rejectModalTarget.id,
+      rejectReasonInput,
+      currentAdminProfile?.email || undefined,
+    )
+    setRegistrations(getAdminRegistrations())
+    appendLocalAudit({
+      action: "REJECT_ACCREDITATION",
+      target_type: "verification_request",
+      target_id: rejectModalTarget.id,
+      details: {
+        organization: rejectModalTarget.name,
+        reason: rejectReasonInput,
+      },
+    })
+    showToast(
+      isAr
+        ? `تم رفض طلب ${rejectModalTarget.name}`
+        : `Accreditation declined for ${rejectModalTarget.name}`,
+    )
+    setRejectModalTarget(null)
+  }
+
+  const handleCopyCode = (code: string) => {
+    navigator.clipboard?.writeText(code)
+    showToast(isAr ? "تم نسخ الكود إلى الحافظة" : "Access code copied to clipboard")
+  }
+
+  const handleGenerateManualCode = () => {
+    if (!newCodeEntity.trim()) return false
+    const generated = generateSpecialCode(newCodeRole, newCodeEntity.trim())
+    const expiresAt = computeExpiryDateIso(newCodeExpiry)
+    addSpecialCode({
+      code: generated,
+      role: newCodeRole,
+      issuedTo: newCodeEntity.trim(),
+      issuedAt: "Just now",
+      status: "active",
+      expiryPreset: newCodeExpiry,
+      expiresAt,
+    })
+    setGeneratedCodeResult(generated)
+    setCodes(getSpecialCodes())
+    showToast(
+      isAr
+        ? `تم إصدار كود جديد للجهة ${newCodeEntity.trim()}`
+        : `Access code issued for ${newCodeEntity.trim()}`,
+    )
+    appendLocalAudit({
+      action: "GENERATE_SPECIAL_CODE",
+      target_type: "special_code",
+      target_id: "key-issued",
+      details: {
+        role: newCodeRole,
+        issuedTo: newCodeEntity.trim(),
+        issuedCode: generated,
+        expiresAt: expiresAt || "No expiry",
+      },
+    })
+    return true
+  }
+
+  const handleConfirmRevokeCode = (code: string) => {
+    revokeSpecialCode(code)
+    setCodes(getSpecialCodes())
+    setRevokeTargetCode(null)
+    showToast(isAr ? "تم إلغاء الكود بنجاح" : "Access code revoked")
+    appendLocalAudit({
+      action: "REVOKE_SPECIAL_CODE",
+      target_type: "special_code",
+      target_id: "key-revoked",
+      details: { issuedCode: code },
+    })
+  }
+
+  // Site Config & Plan Overrides
+  const handleSaveSiteConfig = (next: AdminSiteConfig) => {
+    const saved = saveAdminSiteConfig(
+      next,
+      currentAdminProfile?.email || "admin@scottech.tech",
+    )
+    setSiteConfig(saved)
+    appendLocalAudit({
+      action: "UPDATE_SITE_CONFIG",
+      target_type: "site_config",
+      target_id: "scot_site_config_v1",
+      details: {
+        bannerEnabled: saved.banner.enabled,
+        maintenanceMode: saved.maintenanceMode,
+        registrationsOpen: saved.registrationsOpen,
+        storage_key: STORAGE_KEYS.SITE_CONFIG,
+      },
+    })
+    showToast(
+      isAr
+        ? "تم حفظ وتطبيق إعدادات الموقع فوراً (محلي)"
+        : "Website controls applied immediately (Local)",
+    )
+  }
+
+  const handleResetSiteConfig = () => {
+    const reset = resetAdminSiteConfig()
+    setSiteConfig(reset)
+    appendLocalAudit({
+      action: "UPDATE_SITE_CONFIG",
+      target_type: "site_config",
+      target_id: "reset",
+      details: { message: "Restored default website controls", source: "Local" },
+    })
+    showToast(isAr ? "تمت استعادة الإعدادات الافتراضية" : "Website controls reset to defaults")
+  }
+
+  const handleSavePlanOverrides = (
+    overrides: Record<PlanTierId, PlanOverride>,
+  ) => {
+    const saved = saveAdminSiteConfig(
+      { ...siteConfig, planOverrides: overrides },
+      currentAdminProfile?.email || "admin@scottech.tech",
+    )
+    setSiteConfig(saved)
+    appendLocalAudit({
+      action: "UPDATE_PLAN_CONFIG",
+      target_type: "plan_config",
+      target_id: "pricing",
+      details: { message: "Updated subscription plan pricing", source: "Local" },
+    })
+    showToast(
+      isAr
+        ? "تم حفظ أسعار الباقات وتطبيقها على الموقع (محلي)"
+        : "Plan pricing updated across Landing & Plans (Local)",
+    )
+  }
+
+  const handleResetPlanOverrides = () => {
+    const saved = saveAdminSiteConfig(
+      { ...siteConfig, planOverrides: DEFAULT_PLAN_OVERRIDES },
+      currentAdminProfile?.email || "admin@scottech.tech",
+    )
+    setSiteConfig(saved)
+    showToast(isAr ? "تمت استعادة أسعار الباقات الافتراضية" : "Plan pricing reset to defaults")
+  }
+
+  const handleModeratePost = (postId: string) => {
+    const next = removeModerationFeedPost(postId)
+    setFeedPosts(next)
+    appendLocalAudit({
+      action: "MODERATE_POST",
+      target_type: "feed_post",
+      target_id: postId,
+      details: { post_id: postId, source: "Local" },
+    })
+    showToast(isAr ? "تمت إزالة المنشور من المجتمع" : "Post removed from community feed")
+  }
+
+  // Sport Schema Actions (immediately persist locally so isSportActive() reflects changes site-wide)
+  const activeSportSchema = useMemo(
+    () =>
+      sportSchemas.find((s) => s.id === selectedSportId) || sportSchemas[0],
+    [sportSchemas, selectedSportId],
+  )
+
+  const handleToggleSportActive = (sportId: string) => {
+    setSportSchemas((prev) =>
+      prev.map((s) => (s.id === sportId ? { ...s, is_active: !s.is_active } : s)),
+    )
+  }
+
+  const handleToggleSportAndPersist = (sportId: string) => {
+    const next = sportSchemas.map((s) =>
+      s.id === sportId ? { ...s, is_active: !s.is_active } : s,
+    )
+    setSportSchemas(next)
+    saveStoredSportSchemas(next)
+    const changed = next.find((s) => s.id === sportId)
+    if (changed) {
+      void upsertAdminSportSchema(changed)
+      appendLocalAudit({
+        action: "UPDATE_METRIC_SCHEMA",
+        target_type: "sport_schema",
+        target_id: changed.id,
+        details: { sport: changed.name, updated: changed.is_active, source: "Local" },
+      })
+      showToast(
+        isAr
+          ? `${changed.name}: ${changed.is_active ? "نشطة الآن" : "قريباً"}`
+          : `${changed.name} set to ${changed.is_active ? "Active" : "Coming Soon"} (Applied to site)`,
+      )
+    }
+  }
+
+  const handleToggleMetricVisibility = (metricKey: string) => {
+    if (!activeSportSchema) return
+    const updated = {
+      ...activeSportSchema,
+      metrics: activeSportSchema.metrics.map((m) =>
+        m.key === metricKey ? { ...m, isVisible: !m.isVisible } : m,
+      ),
+    }
+    setSportSchemas((prev) =>
+      prev.map((s) => (s.id === updated.id ? updated : s)),
+    )
+  }
+
+  const handleToggleMetricHighlight = (metricKey: string) => {
+    if (!activeSportSchema) return
+    const updated = {
+      ...activeSportSchema,
+      metrics: activeSportSchema.metrics.map((m) =>
+        m.key === metricKey ? { ...m, isHighlighted: !m.isHighlighted } : m,
+      ),
+    }
+    setSportSchemas((prev) =>
+      prev.map((s) => (s.id === updated.id ? updated : s)),
+    )
+  }
+
+  const handleThresholdChange = (
+    metricKey: string,
+    field: "minThreshold" | "maxThreshold" | "defaultValue",
+    value: number,
+  ) => {
+    if (!activeSportSchema) return
+    const updated = {
+      ...activeSportSchema,
+      metrics: activeSportSchema.metrics.map((m) =>
+        m.key === metricKey ? { ...m, [field]: value } : m,
+      ),
+    }
+    setSportSchemas((prev) =>
+      prev.map((s) => (s.id === updated.id ? updated : s)),
+    )
+  }
+
+  const handleSaveActiveSportSchema = async () => {
+    if (!activeSportSchema) return
+    saveStoredSportSchemas(sportSchemas)
+    const res =
+      schemasSource === "supabase"
+        ? await upsertAdminSportSchema(activeSportSchema)
+        : { success: false }
+    const modeLabel = res.success ? "Live" : "Local"
+    showToast(
+      isAr
+        ? `تم حفظ إعدادات ${activeSportSchema.name} وتطبيقها على الموقع (${modeLabel})`
+        : `Saved schema for ${activeSportSchema.name} (${modeLabel} — active sports updated)`,
+    )
+    appendLocalAudit({
+      action: "UPDATE_METRIC_SCHEMA",
+      target_type: "sport_schema",
+      target_id: activeSportSchema.id,
+      details: {
+        sport: activeSportSchema.name,
+        metricCount: activeSportSchema.metrics.length,
+        source: modeLabel,
+      },
+    })
+  }
+
+  const handleAddNewSport = () => {
+    if (!newSportName.trim()) return false
+    const cleanId =
+      newSportId.trim() ||
+      newSportName.trim().toLowerCase().replace(/\s+/g, "_")
+    const newSchema: SportSchemaRow = {
+      id: cleanId,
+      name: newSportName.trim(),
+      icon: "activity",
+      is_active: true,
+      metrics: buildMetricsForSport(cleanId),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }
+    const next = [...sportSchemas.filter((s) => s.id !== cleanId), newSchema]
+    setSportSchemas(next)
+    saveStoredSportSchemas(next)
+    void upsertAdminSportSchema(newSchema)
+    setSelectedSportId(cleanId)
+    setShowAddSportModal(false)
+    setNewSportName("")
+    setNewSportId("")
+    showToast(
+      isAr
+        ? `تمت إضافة رياضة ${newSchema.name}`
+        : `Sport "${newSchema.name}" added`,
+    )
+    return true
+  }
+
+  const handleAddNewMetricToSport = () => {
+    if (!newMetricLabel.trim() || !activeSportSchema) return false
+    const key =
+      newMetricKey.trim() ||
+      newMetricLabel
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+    const newMetric: SportMetricDefinition = {
+      key,
+      label: newMetricLabel.trim(),
+      unit: newMetricUnit.trim(),
+      defaultValue: newMetricDefault,
+      minThreshold: Number((newMetricDefault * 0.75).toFixed(1)),
+      maxThreshold: Number((newMetricDefault * 1.35).toFixed(1)),
+      isVisible: true,
+      isHighlighted: false,
+      category: newMetricCategory,
+    }
+    const updated = {
+      ...activeSportSchema,
+      metrics: [
+        ...activeSportSchema.metrics.filter((m) => m.key !== key),
+        newMetric,
+      ],
+    }
+    const next = sportSchemas.map((s) => (s.id === updated.id ? updated : s))
+    setSportSchemas(next)
+    saveStoredSportSchemas(next)
+    setShowAddMetricModal(false)
+    setNewMetricLabel("")
+    setNewMetricKey("")
+    showToast(
+      isAr
+        ? `تمت إضافة المؤشر "${newMetric.label}"`
+        : `Added metric "${newMetric.label}" to ${activeSportSchema.name}`,
+    )
+    return true
+  }
+
+  // Real deterministic browser compute pass benchmark using performance.now()
+  const runGpuBenchmark = () => {
+    setIsBenchmarking(true)
+    const buffer = new Float32Array(250000)
+    for (let i = 0; i < buffer.length; i++) buffer[i] = (i % 127) * 0.013
+    const samples: number[] = []
+    let pass = 0
+    const step = () => {
+      const start = performance.now()
+      let acc = 0
+      for (let i = 0; i < buffer.length; i++) {
+        acc += Math.sqrt(buffer[i] * buffer[i] + 1.0)
+      }
+      if (acc < 0) buffer[0] = acc
+      const elapsed = Number(Math.max(0.4, performance.now() - start).toFixed(2))
+      samples.push(elapsed)
+      pass++
+      setLatencyHistory((prev) => [...prev.slice(1), elapsed])
+      setWebGpuInfo((prev) => ({
+        ...prev,
+        latencyMs: elapsed,
+        fps: Number(Math.min(240, 1000 / Math.max(4.16, elapsed)).toFixed(1)),
+      }))
+      if (pass < 10) {
+        window.setTimeout(step, 50)
+      } else {
+        setIsBenchmarking(false)
+        setIsWebGpuBenchmarked(true)
+        const avg = (
+          samples.reduce((sum, n) => sum + n, 0) / Math.max(1, samples.length)
+        ).toFixed(2)
+        showToast(
+          isAr
+            ? `اكتمل اختبار الأداء المحلي (متوسط ${avg} م.ث)`
+            : `Local compute benchmark completed (avg ${avg} ms)`,
+        )
+      }
+    }
+    window.setTimeout(step, 30)
+  }
+
+  // Filters & Aggregations
   const filteredProfiles = useMemo(() => {
-    const q = memberSearch.trim().toLowerCase()
     return profiles.filter((p) => {
-      if (memberRoleFilter !== "all" && (p.role || "").toLowerCase() !== memberRoleFilter.toLowerCase()) {
+      if (
+        memberRoleFilter !== "all" &&
+        p.role?.toLowerCase() !== memberRoleFilter.toLowerCase()
+      ) {
         return false
       }
-      if (!q) return true
-      return (
-        (p.full_name || "").toLowerCase().includes(q) ||
-        (p.email || "").toLowerCase().includes(q) ||
-        (p.city || "").toLowerCase().includes(q)
-      )
+      if (memberStatusFilter === "verified" && !p.is_verified) return false
+      if (memberStatusFilter === "suspended" && p.status !== "suspended")
+        return false
+      if (memberStatusFilter === "banned" && p.status !== "banned") return false
+      if (memberSearch.trim()) {
+        const q = memberSearch.toLowerCase()
+        return (
+          (p.full_name || "").toLowerCase().includes(q) ||
+          (p.email || "").toLowerCase().includes(q) ||
+          (p.city || "").toLowerCase().includes(q) ||
+          (p.sport || "").toLowerCase().includes(q)
+        )
+      }
+      return true
     })
-  }, [profiles, memberSearch, memberRoleFilter])
+  }, [profiles, memberSearch, memberRoleFilter, memberStatusFilter])
 
-  // Donut ring geometry
-  const donutSize = 148
-  const donutRadius = 56
-  const donutCircumference = 2 * Math.PI * donutRadius
-  let cumulativeOffset = 0
-  const donutArcs = SAMPLE_PLAN_SEGMENTS.map((seg) => {
-    const len = (seg.pct / 100) * donutCircumference
-    const offset = -cumulativeOffset
-    cumulativeOffset += len
-    return { ...seg, len, offset }
-  })
+  const totalMemberPages = Math.max(
+    1,
+    Math.ceil(filteredProfiles.length / MEMBERS_PER_PAGE),
+  )
+  const paginatedProfiles = useMemo(() => {
+    const start = (memberCurrentPage - 1) * MEMBERS_PER_PAGE
+    return filteredProfiles.slice(start, start + MEMBERS_PER_PAGE)
+  }, [filteredProfiles, memberCurrentPage])
 
-  // -------------------------------------------------------------
-  // Gate 1: Checking DB session
-  // -------------------------------------------------------------
+  const filteredRegistrations = useMemo(() => {
+    return registrations.filter((reg) => {
+      if (filterRole === "pending" && reg.status !== "pending") return false
+      if (filterRole === "verified" && reg.status !== "verified") return false
+      if (filterRole === "Club" && reg.role !== "Club") return false
+      if (filterRole === "Scout" && reg.role !== "Scout") return false
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase()
+        return (
+          reg.name.toLowerCase().includes(q) ||
+          reg.email.toLowerCase().includes(q) ||
+          reg.country.toLowerCase().includes(q) ||
+          reg.sport.toLowerCase().includes(q)
+        )
+      }
+      return true
+    })
+  }, [registrations, filterRole, searchQuery])
+
+  const globalSearchResults = useMemo(() => {
+    const q = globalSearch.trim().toLowerCase()
+    if (!q) return []
+    const hits: Array<{
+      id: string
+      type: string
+      title: string
+      sub: string
+      tab: AdminTabId
+    }> = []
+    profiles.forEach((p) => {
+      if (
+        (p.full_name || "").toLowerCase().includes(q) ||
+        (p.email || "").toLowerCase().includes(q)
+      ) {
+        hits.push({
+          id: `m-${p.id}`,
+          type: isAr ? "عضو" : "Member",
+          title: p.full_name || p.email || "Member",
+          sub: p.role,
+          tab: "members",
+        })
+      }
+    })
+    registrations.forEach((r) => {
+      if (r.name.toLowerCase().includes(q) || r.email.toLowerCase().includes(q)) {
+        hits.push({
+          id: `r-${r.id}`,
+          type: isAr ? "طلب" : "Registration",
+          title: r.name,
+          sub: r.status,
+          tab: "approvals",
+        })
+      }
+    })
+    supportTickets.forEach((tk) => {
+      if (
+        tk.subject.toLowerCase().includes(q) ||
+        tk.message.toLowerCase().includes(q)
+      ) {
+        hits.push({
+          id: `t-${tk.id}`,
+          type: isAr ? "دعم" : "Ticket",
+          title: tk.subject,
+          sub: tk.status,
+          tab: "support",
+        })
+      }
+    })
+    return hits.slice(0, 6)
+  }, [globalSearch, profiles, registrations, supportTickets, isAr])
+
+  const telemetryStats = useMemo(() => {
+    const total = profiles.length
+    const players = profiles.filter(
+      (p) => (p.role || "").toLowerCase() === "player",
+    ).length
+    const clubs = profiles.filter(
+      (p) => (p.role || "").toLowerCase() === "club",
+    ).length
+    const scouts = profiles.filter(
+      (p) => (p.role || "").toLowerCase() === "scout",
+    ).length
+    const admins = profiles.filter(
+      (p) => (p.role || "").toLowerCase() === "admin",
+    ).length
+    const verified = profiles.filter((p) => p.is_verified).length
+
+    const citiesMap: Record<string, number> = {}
+    profiles.forEach((p) => {
+      const c = (p.city || "").trim()
+      if (!c) return
+      const capitalized = c.charAt(0).toUpperCase() + c.slice(1).toLowerCase()
+      citiesMap[capitalized] = (citiesMap[capitalized] || 0) + 1
+    })
+
+    const topCities = Object.entries(citiesMap)
+      .map(([name, count]) => ({
+        name,
+        count,
+        percent: Math.round((count / Math.max(1, total)) * 100),
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5)
+
+    const activeSportsCount = sportSchemas.filter((s) => s.is_active).length
+    const totalSportsCount = sportSchemas.length
+
+    return {
+      total,
+      players,
+      clubs,
+      scouts,
+      admins,
+      verified,
+      verifiedPercent: total > 0 ? Math.round((verified / total) * 100) : 0,
+      activeSportsCount,
+      totalSportsCount,
+      topCities,
+      totalAnalyses: totalClipsStored,
+    }
+  }, [profiles, sportSchemas, totalClipsStored])
+
+  const activeCodesCount = codes.filter((c) => c.status === "active").length
+  const revokedCodesCount = codes.filter((c) => c.status === "revoked").length
+  const isLocalFallback =
+    profilesSource === "local_fallback" || schemasSource === "local_fallback"
+  const notificationCount = pendingCount + openTicketsCount
+  const sessionSignatureValid = Boolean(
+    adminAccount || getActiveAdminSession() || currentAdminUser,
+  )
+
+  const storageSummary = useMemo(
+    () => ({
+      clips: countStorageArray(STORAGE_KEYS.MEDIA_CLIPS),
+      vault: countStorageArray(STORAGE_KEYS.PLAYER_VAULT),
+      posts: feedPosts.length,
+      tickets: supportTickets.length,
+      codes: codes.length,
+      auditLogs: auditLogs.length,
+    }),
+    [feedPosts.length, supportTickets.length, codes.length, auditLogs.length],
+  )
+
+  const adminInitials = (currentAdminProfile?.full_name || "AD")
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase()
+
+  const adminFirstName =
+    (currentAdminProfile?.full_name || "Admin").split(" ")[0] || "Admin"
+
   if (authLoading) {
+    return <AdminLoadingView currentTheme={currentTheme} lang={lang} />
+  }
+
+  if (currentAdminUser && !isAuthorizedAdmin) {
     return (
-      <div
-        className={`page-shell ${themeClass}`}
-        dir={isAr ? "rtl" : "ltr"}
-        style={{ minHeight: "65vh", display: "grid", placeItems: "center" }}
-      >
-        <div
-          className="scot-card"
-          style={{ maxWidth: 460, width: "100%", padding: 32, textAlign: "center", display: "grid", gap: 12 }}
-        >
-          <span className="scot-pill is-gold" style={{ justifySelf: "center" }}>
-            <Icon name="shield" size={13} />
-            <span>{isAr ? "التحقق من الصلاحيات" : "VERIFYING CLEARANCE"}</span>
-          </span>
-          <h2 style={{ margin: 0, color: "var(--text)", fontSize: 20 }}>
-            {isAr ? "جارٍ فحص جلسة Supabase..." : "Checking Supabase admin session..."}
-          </h2>
-          <p style={{ margin: 0, color: "var(--muted)", fontSize: 13 }}>
-            {isAr
-              ? "يتم التحقق من دور admin وحالة active في قاعدة البيانات."
-              : "Validating role = 'admin' and status = 'active' under database RLS."}
-          </p>
-        </div>
-      </div>
+      <AdminUnauthorizedView
+        currentTheme={currentTheme}
+        lang={lang}
+        userEmail={currentAdminUser.email}
+        assignedRole={currentAdminProfile?.role}
+        onSignOut={handleSignOutAdmin}
+        onBypass={import.meta.env.DEV ? handleBypassAdminLogin : undefined}
+        onExit={onExitAdmin}
+      />
     )
   }
 
-  // -------------------------------------------------------------
-  // Gate 2: Unauthorized / Signed out (NO password backdoor!)
-  // -------------------------------------------------------------
-  if (!verifiedAdmin) {
+  if (!isAuthorizedAdmin && appAuthenticated) {
     return (
-      <div
-        className={`page-shell ${themeClass}`}
-        dir={isAr ? "rtl" : "ltr"}
-        style={{ minHeight: "70vh", display: "grid", placeItems: "center" }}
-      >
-        <section
-          className="scot-card"
-          aria-label={isAr ? "صلاحيات المشرف مقيدة" : "Admin access restricted"}
-          style={{
-            maxWidth: 520,
-            width: "100%",
-            padding: 32,
-            borderColor: "var(--border-gold)",
-            background:
-              "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(212, 175, 55, 0.14), transparent 70%), var(--panel)",
-            display: "grid",
-            gap: 18,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: 14,
-                border: "1px solid var(--border-gold)",
-                background: "var(--panel2)",
-                color: "var(--gold2)",
-                display: "grid",
-                placeItems: "center",
-                flexShrink: 0,
-              }}
-            >
-              <Icon name="lock" size={22} />
-            </div>
-            <div>
-              <span className="scot-eyebrow" style={{ marginBottom: 4 }}>
-                {isAr ? "بوابة الحماية" : "SECURITY GATEWAY"}
-              </span>
-              <h1 style={{ margin: 0, fontSize: 24, color: "var(--text)" }}>
-                {isAr ? "صلاحيات المشرف مقيدة" : "Admin access restricted"}
-              </h1>
-            </div>
-          </div>
-
-          <p style={{ margin: 0, color: "var(--muted)", fontSize: 13.5, lineHeight: 1.6 }}>
-            {isAr ? (
-              <>
-                الدخول إلى لوحة الإدارة يتطلب حساب <strong>Supabase</strong> موثق يحمل{" "}
-                <code>role = 'admin'</code> وحالة <code>status = 'active'</code> داخل جدول{" "}
-                <code>profiles</code> في قاعدة البيانات. تم إلغاء تسجيل الدخول بكلمة مرور من جهة العميل بالكامل.
-              </>
-            ) : (
-              <>
-                Access to the SCOT Admin Console requires a verified{" "}
-                <strong>Supabase Auth</strong> account with <code>role = 'admin'</code> and{" "}
-                <code>status = 'active'</code> in the database <code>profiles</code> table, enforced by Row Level Security. Client-side password login has been removed.
-              </>
-            )}
-          </p>
-
-          <div
-            style={{
-              borderRadius: 12,
-              border: "1px solid var(--line)",
-              background: "var(--bg2)",
-              padding: 14,
-              display: "grid",
-              gap: 8,
-              fontSize: 12.5,
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-              <span style={{ color: "var(--muted)" }}>{isAr ? "الجلسة الحالية" : "Current Session"}</span>
-              <strong style={{ color: "var(--text)" }}>
-                {sessionEmail || (isAr ? "غير مسجل الدخول" : "Not signed in")}
-              </strong>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-              <span style={{ color: "var(--muted)" }}>{isAr ? "الدور المسجل" : "Database Role"}</span>
-              <span className="scot-pill is-warn">{sessionRole || (isAr ? "زائر" : "guest")}</span>
-            </div>
-          </div>
-
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-            <button type="button" className="scot-btn scot-btn-gold" onClick={onExitAdmin}>
-              <Icon name="home" size={14} />
-              <span>{isAr ? "العودة للرئيسية" : "Back to Home"}</span>
-            </button>
-            {sessionEmail && (
-              <button type="button" className="scot-btn scot-btn-ghost" onClick={() => void handleSignOut()}>
-                <Icon name="logOut" size={14} />
-                <span>{isAr ? "تسجيل الخروج" : "Sign Out"}</span>
-              </button>
-            )}
-          </div>
-        </section>
-      </div>
+      <AdminUnauthorizedView
+        currentTheme={currentTheme}
+        lang={lang}
+        userEmail={appUserEmail || (lang === "ar" ? "حساب مستخدم عادي" : "Signed-in Member")}
+        assignedRole={appUserRole || "Player"}
+        onSignOut={onExitAdmin}
+        onBypass={import.meta.env.DEV ? handleBypassAdminLogin : undefined}
+        onExit={onExitAdmin}
+      />
     )
   }
 
-  // -------------------------------------------------------------
-  // Authorized Admin Console — SCOT Design
-  // -------------------------------------------------------------
-  const navItems: Array<{ id: AdminTab; label: string; icon: IconName; badge?: number }> = [
-    { id: "overview", label: isAr ? "نظرة عامة" : "Overview", icon: "chart" },
-    { id: "members", label: isAr ? "الأعضاء" : "Members", icon: "users" },
-    {
-      id: "approvals",
-      label: isAr ? "طلبات الاعتماد" : "Approvals",
-      icon: "shield",
-      badge: pendingCount > 0 ? pendingCount : undefined,
-    },
-    { id: "metrics", label: isAr ? "مخططات الرياضات" : "Sport Schemas", icon: "activity" },
-    { id: "codes", label: isAr ? "أكواد الاعتماد" : "Special Codes", icon: "lock" },
-    { id: "audit", label: isAr ? "سجل التدقيق" : "Audit Logs", icon: "file" },
-  ]
+  if (!isAuthorizedAdmin) {
+    return (
+      <AdminLoginView
+        currentTheme={currentTheme}
+        lang={lang}
+        email={adminAuthEmail}
+        password={adminAuthPassword}
+        error={authError}
+        isSubmitting={isAuthSubmitting}
+        onEmailChange={setAdminAuthEmail}
+        onPasswordChange={setAdminAuthPassword}
+        onSubmit={handleAdminSignIn}
+        onBypass={import.meta.env.DEV ? handleBypassAdminLogin : undefined}
+        onExit={onExitAdmin}
+      />
+    )
+  }
 
-  const kpiCards = [
-    {
-      label: isAr ? "إجمالي المستخدمين" : "Total Users",
-      value: profilesIsSample ? "214" : String(profiles.length),
-      delta: "+18%",
-      data: [120, 142, 155, 178, 196, 214],
-      sample: profilesIsSample,
-    },
-    {
-      label: isAr ? "الاشتراكات المدفوعة" : "Paid Subscriptions",
-      value: "52",
-      delta: "+11%",
-      data: [18, 22, 29, 34, 44, 52],
-      sample: true,
-    },
-    {
-      label: isAr ? "طلبات قيد المراجعة" : "Pending Approvals",
-      value: String(pendingCount),
-      delta: registrationsIsSample ? (isAr ? "عينة" : "Sample") : isAr ? "مباشر" : "Live",
-      data: [3, 4, 2, 5, 3, Math.max(1, pendingCount)],
-      sample: registrationsIsSample,
-    },
-    {
-      label: isAr ? "أحداث التدقيق" : "Audit Events",
-      value: String(auditLogs.length),
-      delta: auditIsSample ? (isAr ? "عينة" : "Sample") : isAr ? "موثق" : "Audited",
-      data: [8, 12, 15, 14, 19, Math.max(1, auditLogs.length)],
-      sample: auditIsSample,
-    },
-  ]
+  const getTabBadge = (tabId: AdminTabId) => {
+    if (tabId === "approvals" && pendingCount > 0)
+      return (
+        <span className="admin-count-pill alert admin-num">{pendingCount}</span>
+      )
+    if (tabId === "support" && openTicketsCount > 0)
+      return (
+        <span className="admin-count-pill alert admin-num">
+          {openTicketsCount}
+        </span>
+      )
+    return null
+  }
 
-  const securityChecks = [
-    {
-      title: isAr ? "حماية RLS في قاعدة البيانات" : "Database RLS Policies",
-      sub: isAr ? "منع ترقية الدور أو الخطة ذاتياً" : "Blocks self-admin escalation & public PII reads",
-      status: isAr ? "مفعّل" : "Active",
-      tone: "is-good",
-    },
-    {
-      title: isAr ? "إلغاء كلمات مرور العميل" : "Client-Side Passwords Removed",
-      sub: isAr ? "لا توجد حسابات أو تجزئات في الكود" : "Zero embedded admin accounts or hashes",
-      status: isAr ? "مؤمّن" : "Hardened",
-      tone: "is-good",
-    },
-    {
-      title: isAr ? "جلسة Supabase Auth" : "Supabase Auth Session",
-      sub: verifiedAdmin.email,
-      status: isAr ? "موثق" : "Verified",
-      tone: "is-gold",
-    },
-    {
-      title: isAr ? "سجل التدقيق الإداري" : "Admin Audit Logging",
-      sub: isAr ? "تسجيل تعديلات الأعضاء والاعتمادات" : "Tracks verification & role updates",
-      status: auditIsSample ? (isAr ? "معاينة" : "Preview") : isAr ? "مباشر" : "Live",
-      tone: auditIsSample ? "is-warn" : "is-good",
-    },
-  ]
+  const renderNavButton = (item: { id: AdminTabId; icon: AdminIconName }) => {
+    const isActive = activeTab === item.id
+    return (
+      <button
+        key={item.id}
+        type="button"
+        className={`admin-nav-item ${isActive ? "active" : ""}`}
+        data-testid={`admin-nav-${item.id}`}
+        onClick={() => {
+          setActiveTab(item.id)
+          setSidebarOpen(false)
+        }}
+      >
+        <span className="admin-nav-icon">
+          <AdminIcon name={item.icon} size={17} />
+        </span>
+        <span className="admin-nav-title">{t.tabs[item.id].title}</span>
+        {getTabBadge(item.id)}
+        {isActive && !getTabBadge(item.id) && (
+          <span className="admin-nav-active-dot" aria-hidden="true" />
+        )}
+      </button>
+    )
+  }
 
   return (
-    <div className={`page-shell ${themeClass}`} dir={isAr ? "rtl" : "ltr"}>
+    <div
+      className={`admin-portal-root ${adminSurfaceClass}`}
+      data-theme={isOled ? "oled" : "obsidian"}
+      dir={isAr ? "rtl" : "ltr"}
+      data-testid="admin-portal-root"
+    >
       {toastMessage && (
-        <div
-          role="status"
-          style={{
-            position: "fixed",
-            bottom: 24,
-            insetInlineEnd: 24,
-            zIndex: 1200,
-            padding: "12px 18px",
-            borderRadius: 12,
-            border: "1px solid var(--border-gold)",
-            background: "var(--panel)",
-            color: "var(--gold2)",
-            fontSize: 13,
-            fontWeight: 600,
-            boxShadow: "0 12px 32px rgba(0,0,0,0.45)",
-          }}
-        >
-          {toastMessage}
+        <div className="admin-toast-banner" role="alert">
+          <span className="admin-toast-dot" aria-hidden="true" />
+          <span>{toastMessage}</span>
         </div>
       )}
 
-      <div className="scot-app-grid">
-        {/* Sidebar */}
-        <aside className="scot-sidebar" aria-label="SCOT Admin navigation">
-          <div style={{ padding: "4px 8px" }}>
-            <div className="scot-logo-wordmark" style={{ fontSize: 18 }}>
-              SC<span>O</span>T <small style={{ fontSize: 11, color: "var(--gold2)", fontWeight: 700 }}>ADMIN</small>
-            </div>
-            <div className="scot-logo-sub">
-              {isAr ? "بوابة الإدارة الموثقة" : "Verified Governance Console"}
+      <div className="admin-shell">
+        {sidebarOpen && (
+          <div
+            className="admin-sidebar-backdrop"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
+        {/* Full-Height Left Sidebar matching Black & Gold Mockup */}
+        <aside
+          className={`admin-sidebar ${sidebarOpen ? "is-open" : ""}`}
+          aria-label="Admin Navigation"
+        >
+          <div className="admin-sidebar-brand">
+            <img
+              src={SCOT_LOGO_CREST}
+              alt=""
+              className="admin-sidebar-crest"
+            />
+            <div className="admin-sidebar-brand-text">
+              <strong>{t.brandTitle}</strong>
+              <span className="admin-sidebar-brand-sub">— {t.brandBadge} —</span>
             </div>
           </div>
 
-          <nav className="scot-side-nav">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={activeTab === item.id ? "active" : ""}
-                onClick={() => setActiveTab(item.id)}
-                aria-current={activeTab === item.id ? "page" : undefined}
-              >
-                <Icon name={item.icon} size={16} />
-                <span style={{ flex: 1 }}>{item.label}</span>
-                {item.badge !== undefined && (
-                  <span className="scot-pill is-warn num" style={{ padding: "2px 8px", fontSize: 11 }}>
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            ))}
+          <nav className="admin-nav-list">
+            <div className="admin-nav-group-label">{t.sidebarHeading}</div>
+            {PRIMARY_NAV_ITEMS.map(renderNavButton)}
+
+            <div className="admin-nav-divider" />
+            <div className="admin-nav-group-label">{t.systemHeading}</div>
+            {SYSTEM_NAV_ITEMS.map(renderNavButton)}
           </nav>
 
-          <div className="scot-user-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <div className="scot-big-avatar" style={{ width: 36, height: 36, fontSize: 13, borderWidth: 1.5 }}>
-                {(verifiedAdmin.name || "AD").slice(0, 2).toUpperCase()}
-              </div>
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ color: "var(--text)", fontSize: 12.5, fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {verifiedAdmin.name}
-                </div>
-                <div style={{ color: "var(--gold2)", fontSize: 10.5, fontWeight: 700 }}>
-                  DB ADMIN · ACTIVE
-                </div>
-              </div>
+          {/* Bottom Control Center Card (matching mockup Premium Access box) */}
+          <div className="admin-sidebar-status-card">
+            <span className="admin-status-crown" aria-hidden="true">
+              <AdminIcon name="crown" size={18} />
+            </span>
+            <strong>{t.sidebarStatusTitle}</strong>
+            <small>
+              {isLocalFallback
+                ? t.sidebarStatusFallback
+                : t.sidebarStatusLive}
+            </small>
+            <small>{isAr ? "الإدارة: يوسف فقط" : "Admin access: Yussef only"}</small>
+            <button
+              type="button"
+              className="admin-primary-btn admin-btn-full"
+              onClick={() => setActiveTab("telemetry")}
+            >
+              <span>{t.sidebarStatusBtn}</span>
+              <AdminIcon name={isAr ? "arrowLeft" : "arrowRight"} size={14} />
+            </button>
+            <div className="admin-sidebar-status-line">
+              <i
+                className={`admin-sem-dot ${isLocalFallback ? "is-warn" : "is-ok"}`}
+                aria-hidden="true"
+              />
+              <span data-testid="admin-topbar-source">
+                {isLocalFallback ? t.sourceFallback : t.sourceLive}
+              </span>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+          </div>
+
+          {/* Admin Profile Footer */}
+          <div
+            className="admin-sidebar-footer"
+            data-testid="admin-sidebar-account"
+          >
+            <div className="admin-session-box">
+              <span className="admin-session-avatar" aria-hidden="true">
+                {adminInitials}
+              </span>
+              <div className="admin-session-info">
+                <strong>
+                  {currentAdminProfile?.full_name || "Yussef Essam"}
+                </strong>
+                <small dir="ltr">
+                  {currentAdminProfile?.email || "admin@scottech.tech"}
+                </small>
+              </div>
               <button
                 type="button"
-                className="scot-btn scot-btn-ghost"
-                style={{ minHeight: 32, padding: "0 8px", fontSize: 11.5 }}
-                onClick={onExitAdmin}
+                className="admin-icon-inline-btn"
+                onClick={handleSignOutAdmin}
+                title={t.signOut}
+                aria-label={t.signOut}
               >
-                {isAr ? "التطبيق" : "Exit"}
-              </button>
-              <button
-                type="button"
-                className="scot-btn scot-btn-ghost"
-                style={{ minHeight: 32, padding: "0 8px", fontSize: 11.5 }}
-                onClick={() => void handleSignOut()}
-              >
-                {isAr ? "خروج" : "Sign Out"}
+                <AdminIcon name="logOut" size={15} />
               </button>
             </div>
           </div>
         </aside>
 
-        {/* Main Workspace */}
-        <div style={{ display: "grid", gap: 18, minWidth: 0 }}>
-          {/* Banner */}
-          <section className="scot-admin-banner">
-            <div style={{ display: "grid", gap: 4 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <span className="scot-eyebrow" style={{ marginBottom: 0 }}>
-                  {isAr ? "إشراف المنصة" : "PLATFORM GOVERNANCE"}
-                </span>
-                <SampleTag
-                  lang={lang}
-                  label={isAr ? "بيانات عينة للرسوم البيانية" : "Sample data (charts)"}
-                />
-              </div>
-              <h1 style={{ margin: 0, fontSize: 26, color: "var(--text)" }}>
-                {isAr ? "لوحة الإدارة والمراقبة" : "Admin Overview"}
-              </h1>
-              <p style={{ margin: 0, color: "var(--muted)", fontSize: 12.5 }}>
-                {isAr
-                  ? "الأعضاء والاعتمادات تتصل مباشرة بقاعدة بيانات Supabase. رسوم النمو والتوزيع تمثل بيانات معاينة توضيحية."
-                  : "Members and accreditation queues query Supabase directly. Growth and plan distribution charts display clearly labelled sample figures."}
-              </p>
-            </div>
-            <button type="button" className="scot-btn scot-btn-ghost" onClick={onExitAdmin}>
-              <Icon name="arrow" size={14} className={isAr ? undefined : "scot-arrow-flip"} />
-              <span>{isAr ? "العودة للتطبيق" : "Back to App"}</span>
-            </button>
-          </section>
+        {/* Right Main Column */}
+        <div className="admin-main-column">
+          <header className="admin-topbar">
+            <div className="admin-topbar-left">
+              <button
+                type="button"
+                className="admin-mobile-menu-btn"
+                aria-label={sidebarOpen ? t.closeMenu : t.openMenu}
+                aria-expanded={sidebarOpen}
+                onClick={() => setSidebarOpen((prev) => !prev)}
+              >
+                <AdminIcon name={sidebarOpen ? "x" : "menu"} size={18} />
+              </button>
 
-          {/* OVERVIEW TAB */}
-          {activeTab === "overview" && (
-            <>
-              <section className="scot-kpi4">
-                {kpiCards.map((kpi) => (
-                  <div key={kpi.label} className="scot-card" style={{ padding: 16, display: "grid", gap: 10 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                      <small style={{ color: "var(--muted)", fontSize: 12, fontWeight: 600 }}>
-                        {kpi.label}
-                      </small>
-                      {kpi.sample && <SampleTag lang={lang} label={isAr ? "عينة" : "Sample"} />}
-                    </div>
-                    <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 8 }}>
-                      <div>
-                        <strong className="num" style={{ fontSize: 26, color: "var(--text)", display: "block", lineHeight: 1.1 }}>
-                          {kpi.value}
-                        </strong>
-                        <small className="num" style={{ color: "var(--gold2)", fontSize: 11.5, fontWeight: 700 }}>
-                          {kpi.delta}
-                        </small>
-                      </div>
-                      <Sparkline data={kpi.data} width={84} height={30} label={kpi.label} />
-                    </div>
-                  </div>
-                ))}
-              </section>
-
-              <div className="scot-admin-grid">
-                {/* Membership Growth Dual Area Chart */}
-                <section className="scot-card" style={{ padding: 20, display: "grid", gap: 12 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <div>
-                      <h3 style={{ margin: 0, fontSize: 16, color: "var(--text)" }}>
-                        {isAr ? "نمو العضوية" : "Membership Growth"}
-                      </h3>
-                      <small style={{ color: "var(--muted)", fontSize: 12 }}>
-                        {isAr ? "إجمالي المستخدمين مقابل الخطط المدفوعة" : "Total accounts vs paid plans"}
-                      </small>
-                    </div>
-                    <SampleTag lang={lang} />
-                  </div>
-                  <AreaTrendChart
-                    labels={SAMPLE_GROWTH_LABELS}
-                    primary={SAMPLE_TOTAL_USERS}
-                    secondary={SAMPLE_PAID_USERS}
-                    primaryLabel={isAr ? "إجمالي المستخدمين" : "Total users"}
-                    secondaryLabel={isAr ? "مدفوع" : "Paid"}
-                  />
-                </section>
-
-                {/* Plans Distribution Donut Ring */}
-                <section className="scot-card" style={{ padding: 20, display: "grid", gap: 14 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <div>
-                      <h3 style={{ margin: 0, fontSize: 16, color: "var(--text)" }}>
-                        {isAr ? "توزيع الخطط" : "Plans Distribution"}
-                      </h3>
-                      <small style={{ color: "var(--muted)", fontSize: 12 }}>
-                        {isAr ? "تقدير توضيحي للباقات" : "Illustrative tier breakdown"}
-                      </small>
-                    </div>
-                    <SampleTag lang={lang} />
-                  </div>
-
-                  <div style={{ display: "flex", alignItems: "center", gap: 22, flexWrap: "wrap" }}>
-                    <div className="scot-donut" style={{ width: donutSize, height: donutSize }}>
-                      <svg width={donutSize} height={donutSize} viewBox={`0 0 ${donutSize} ${donutSize}`}>
-                        <circle
-                          cx={donutSize / 2}
-                          cy={donutSize / 2}
-                          r={donutRadius}
-                          fill="none"
-                          stroke="var(--line)"
-                          strokeWidth={14}
-                        />
-                        {donutArcs.map((arc) => (
-                          <circle
-                            key={arc.key}
-                            cx={donutSize / 2}
-                            cy={donutSize / 2}
-                            r={donutRadius}
-                            fill="none"
-                            stroke={arc.color}
-                            strokeWidth={14}
-                            strokeDasharray={`${arc.len} ${donutCircumference - arc.len}`}
-                            strokeDashoffset={arc.offset}
-                            transform={`rotate(-90 ${donutSize / 2} ${donutSize / 2})`}
-                          />
-                        ))}
-                      </svg>
-                      <div style={{ position: "absolute", textAlign: "center" }}>
-                        <strong className="num" style={{ fontSize: 20, color: "var(--text)", display: "block" }}>
-                          214
-                        </strong>
-                        <small style={{ fontSize: 10.5, color: "var(--muted)" }}>
-                          {isAr ? "حساب" : "Accounts"}
-                        </small>
-                      </div>
-                    </div>
-
-                    <div style={{ flex: 1, minWidth: 150, display: "grid", gap: 10 }}>
-                      {SAMPLE_PLAN_SEGMENTS.map((seg) => (
-                        <div key={seg.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--text)" }}>
-                            <span style={{ width: 10, height: 10, borderRadius: 3, background: seg.color }} />
-                            {isAr ? seg.labelAr : seg.labelEn}
-                          </span>
-                          <strong className="num" style={{ fontSize: 13, color: "var(--text)" }}>
-                            {seg.pct}%
-                          </strong>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </section>
-              </div>
-
-              {/* Recent Registrations */}
-              <section className="scot-card" style={{ padding: 20, display: "grid", gap: 12 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                    <h3 style={{ margin: 0, fontSize: 16, color: "var(--text)" }}>
-                      {isAr ? "أحدث طلبات الاعتماد والتسجيل" : "Recent Registrations"}
-                    </h3>
-                    {registrationsIsSample && <SampleTag lang={lang} label={isAr ? "بيانات عينة" : "Sample"} />}
-                  </div>
-                  <div className="scot-searchbox">
-                    <Icon name="search" size={14} />
-                    <input
-                      value={regSearch}
-                      onChange={(e) => setRegSearch(e.target.value)}
-                      placeholder={isAr ? "ابحث في الطلبات..." : "Search registrations..."}
-                      aria-label={isAr ? "بحث في الطلبات" : "Search registrations"}
-                    />
-                  </div>
-                </div>
-                <div>
-                  {filteredRegistrations.length === 0 ? (
-                    <p style={{ margin: "12px 0", color: "var(--muted)", fontSize: 13 }}>
-                      {isAr ? "لا توجد طلبات مطابقة." : "No matching registration requests."}
-                    </p>
-                  ) : (
-                    filteredRegistrations.slice(0, 6).map((reg) => (
-                      <div key={reg.id} className="scot-reg-row">
-                        <div style={{ minWidth: 0 }}>
-                          <strong style={{ display: "block", fontSize: 13.5, color: "var(--text)" }}>
-                            {reg.name}
-                          </strong>
-                          <small style={{ color: "var(--muted)", fontSize: 12 }}>
-                            {reg.role} · {reg.city}, {reg.country} · {reg.sport}
-                          </small>
-                        </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                          <span
-                            className={`scot-pill ${
-                              reg.status === "verified"
-                                ? "is-good"
-                                : reg.status === "rejected"
-                                  ? "is-bad"
-                                  : "is-warn"
-                            }`}
-                          >
-                            {reg.status}
-                          </span>
-                          {reg.status === "pending" && (
-                            <button
-                              type="button"
-                              className="scot-btn scot-btn-gold"
-                              style={{ minHeight: 30, padding: "0 10px", fontSize: 11.5 }}
-                              onClick={() => void handleApproveReg(reg.id)}
-                            >
-                              {isAr ? "اعتماد" : "Approve"}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </section>
-
-              {/* Bottom 2-col: Support Overview & Security Status */}
-              <div className="scot-admin-grid">
-                <section className="scot-card" style={{ padding: 20, display: "grid", gap: 12 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <h3 style={{ margin: 0, fontSize: 16, color: "var(--text)" }}>
-                      {isAr ? "ملخص الدعم" : "Support Overview"}
-                    </h3>
-                    <SampleTag lang={lang} label={isAr ? "عينة" : "Sample"} />
-                  </div>
-                  {[
-                    { label: isAr ? "التذاكر المفتوحة" : "Open tickets", value: "4" },
-                    { label: isAr ? "طلبات توثيق أندية" : "Club accreditations", value: String(pendingCount) },
-                    { label: isAr ? "متوسط وقت الاستجابة" : "Median response time", value: "2.4 h" },
-                  ].map((item) => (
-                    <div key={item.label} className="scot-secure-row">
-                      <span style={{ fontSize: 13, color: "var(--muted)" }}>{item.label}</span>
-                      <strong className="num" style={{ fontSize: 14, color: "var(--text)" }}>
-                        {item.value}
-                      </strong>
-                    </div>
-                  ))}
-                </section>
-
-                <section className="scot-card" style={{ padding: 20, display: "grid", gap: 10 }}>
-                  <h3 style={{ margin: 0, fontSize: 16, color: "var(--text)" }}>
-                    {isAr ? "حالة الأمان" : "Security Status"}
-                  </h3>
-                  {securityChecks.map((check) => (
-                    <div key={check.title} className="scot-secure-row">
-                      <div style={{ minWidth: 0 }}>
-                        <strong style={{ display: "block", fontSize: 13, color: "var(--text)" }}>
-                          {check.title}
-                        </strong>
-                        <small style={{ color: "var(--muted)", fontSize: 11.5 }}>
-                          {check.sub}
-                        </small>
-                      </div>
-                      <span className={`scot-pill ${check.tone}`}>{check.status}</span>
-                    </div>
-                  ))}
-                </section>
-              </div>
-            </>
-          )}
-
-          {/* MEMBERS TAB */}
-          {activeTab === "members" && (
-            <section className="scot-card" style={{ padding: 20, display: "grid", gap: 14 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <h3 style={{ margin: 0, fontSize: 17, color: "var(--text)" }}>
-                    {isAr ? "الأعضاء المسجلون" : "Registered Members"} ({filteredProfiles.length})
-                  </h3>
-                  {profilesIsSample && <SampleTag lang={lang} label={isAr ? "غير متصل" : "No rows"} />}
-                </div>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  <div className="scot-searchbox">
-                    <Icon name="search" size={14} />
-                    <input
-                      value={memberSearch}
-                      onChange={(e) => setMemberSearch(e.target.value)}
-                      placeholder={isAr ? "بحث بالاسم أو البريد..." : "Search name or email..."}
-                    />
-                  </div>
-                  <select
-                    value={memberRoleFilter}
-                    onChange={(e) => setMemberRoleFilter(e.target.value)}
-                    style={{
-                      minHeight: 40,
-                      borderRadius: 10,
-                      border: "1px solid var(--line2)",
-                      background: "var(--bg2)",
-                      color: "var(--text)",
-                      padding: "0 10px",
-                      fontSize: 13,
-                    }}
-                  >
-                    <option value="all">{isAr ? "كل الأدوار" : "All roles"}</option>
-                    <option value="player">Player</option>
-                    <option value="coach">Coach</option>
-                    <option value="club">Club</option>
-                    <option value="scout">Scout</option>
-                    <option value="admin">Admin</option>
-                  </select>
-                </div>
-              </div>
-
-              {filteredProfiles.length === 0 ? (
-                <p style={{ color: "var(--muted)", fontSize: 13 }}>
-                  {isAr
-                    ? "لم يتم العثور على أعضاء في قاعدة البيانات."
-                    : "No matching member profiles returned from Supabase."}
+              <div className="admin-topbar-heading">
+                <h1>{t.tabs[activeTab].title}</h1>
+                <p>
+                  {t.welcomePrefix} {adminFirstName} {t.welcomeSuffix}
                 </p>
-              ) : (
-                <div>
-                  {filteredProfiles.map((p) => (
-                    <div key={p.id} className="scot-reg-row" style={{ flexWrap: "wrap" }}>
-                      <div>
-                        <strong style={{ display: "block", color: "var(--text)", fontSize: 13.5 }}>
-                          {p.full_name || "Unnamed"}
-                        </strong>
-                        <small style={{ color: "var(--muted)", fontSize: 12 }}>
-                          {p.email || "—"} · {p.role} · {p.sport || "Volleyball"}
-                        </small>
-                      </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                        <span className={`scot-pill ${p.is_verified ? "is-good" : ""}`}>
-                          {p.is_verified ? (isAr ? "موثق" : "Verified") : isAr ? "غير موثق" : "Unverified"}
-                        </span>
-                        <span className={`scot-pill ${p.status === "active" ? "is-good" : "is-bad"}`}>
-                          {p.status}
-                        </span>
-                        <button
-                          type="button"
-                          className="scot-btn scot-btn-ghost"
-                          style={{ minHeight: 30, padding: "0 10px", fontSize: 11.5 }}
-                          onClick={() => void handleToggleVerify(p)}
-                        >
-                          {p.is_verified ? (isAr ? "إلغاء التوثيق" : "Unverify") : isAr ? "توثيق" : "Verify"}
-                        </button>
-                        <button
-                          type="button"
-                          className="scot-btn scot-btn-ghost"
-                          style={{ minHeight: 30, padding: "0 10px", fontSize: 11.5 }}
-                          onClick={() => void handleToggleSuspend(p)}
-                        >
-                          {p.status === "suspended" ? (isAr ? "تفعيل" : "Activate") : isAr ? "إيقاف" : "Suspend"}
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* APPROVALS TAB */}
-          {activeTab === "approvals" && (
-            <section className="scot-card" style={{ padding: 20, display: "grid", gap: 14 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <h3 style={{ margin: 0, fontSize: 17, color: "var(--text)" }}>
-                    {isAr ? "طابور اعتماد الأندية والكشافين" : "Accreditation Queue"}
-                  </h3>
-                  {registrationsIsSample && <SampleTag lang={lang} label={isAr ? "عينة" : "Sample"} />}
-                </div>
-                <div className="scot-tabs">
-                  {(["all", "pending", "verified", "rejected"] as const).map((status) => (
-                    <button
-                      key={status}
-                      type="button"
-                      className={approvalFilter === status ? "active" : ""}
-                      onClick={() => setApprovalFilter(status)}
-                    >
-                      {status}
-                    </button>
-                  ))}
-                </div>
               </div>
+            </div>
 
-              {filteredRegistrations.map((reg) => (
-                <div key={reg.id} className="scot-reg-row" style={{ flexWrap: "wrap" }}>
-                  <div style={{ display: "grid", gap: 3 }}>
-                    <strong style={{ color: "var(--text)", fontSize: 14 }}>{reg.name}</strong>
-                    <small style={{ color: "var(--muted)", fontSize: 12 }}>
-                      {reg.role} · {reg.email} · {reg.city}, {reg.country}
-                    </small>
-                    {reg.specialCode && (
-                      <small style={{ color: "var(--gold2)", fontFamily: "monospace" }}>
-                        Code: {reg.specialCode}
-                      </small>
-                    )}
-                  </div>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <span
-                      className={`scot-pill ${
-                        reg.status === "verified"
-                          ? "is-good"
-                          : reg.status === "rejected"
-                            ? "is-bad"
-                            : "is-warn"
-                      }`}
-                    >
-                      {reg.status}
-                    </span>
-                    {reg.status === "pending" && (
-                      <>
+            <div className="admin-topbar-right">
+              {/* Global Search (Cmd+K) */}
+              <div className="admin-global-search-wrap">
+                <AdminIcon name="search" size={14} />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={globalSearch}
+                  placeholder={t.globalSearchPlaceholder}
+                  aria-label={t.globalSearchPlaceholder}
+                  onFocus={() => setGlobalSearchOpen(true)}
+                  onChange={(e) => {
+                    setGlobalSearch(e.target.value)
+                    setGlobalSearchOpen(true)
+                  }}
+                />
+                <kbd className="admin-kbd">⌘K</kbd>
+                {globalSearchOpen && globalSearch.trim() && (
+                  <div className="admin-global-search-popover" role="listbox">
+                    {globalSearchResults.length === 0 ? (
+                      <div className="admin-popover-empty">
+                        {isAr ? "لا توجد نتائج" : "No matches found"}
+                      </div>
+                    ) : (
+                      globalSearchResults.map((hit) => (
                         <button
+                          key={hit.id}
                           type="button"
-                          className="scot-btn scot-btn-gold"
-                          style={{ minHeight: 32, padding: "0 12px", fontSize: 12 }}
-                          onClick={() => void handleApproveReg(reg.id)}
-                        >
-                          {isAr ? "موافقة" : "Approve"}
-                        </button>
-                        <button
-                          type="button"
-                          className="scot-btn scot-btn-ghost"
-                          style={{ minHeight: 32, padding: "0 12px", fontSize: 12 }}
+                          className="admin-popover-item"
                           onClick={() => {
-                            setRejectTarget(reg)
-                            setRejectReason("Federation credentials could not be verified.")
+                            setActiveTab(hit.tab)
+                            setGlobalSearchOpen(false)
+                            setGlobalSearch("")
                           }}
                         >
-                          {isAr ? "رفض" : "Reject"}
+                          <span className="admin-gold-chip">{hit.type}</span>
+                          <div>
+                            <strong>{hit.title}</strong>
+                            <small>{hit.sub}</small>
+                          </div>
                         </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <select
+                className="admin-compact-select desktop-only"
+                aria-label={isAr ? "الفترة الزمنية" : "Timeframe"}
+                value={timeframe}
+                onChange={(e) => setTimeframe(e.target.value as AdminTimeframe)}
+              >
+                <option value="7d">{t.timeframeLabels["7d"]}</option>
+                <option value="30d">{t.timeframeLabels["30d"]}</option>
+                <option value="12m">{t.timeframeLabels["12m"]}</option>
+              </select>
+
+              <button
+                type="button"
+                className="admin-primary-btn"
+                data-testid="admin-topbar-add-member-btn"
+                onClick={() => setShowAddMemberModal(true)}
+              >
+                <AdminIcon name="plus" size={14} />
+                <span>{t.addMemberBtn}</span>
+              </button>
+
+              {/* Notification Bell */}
+              <div className="admin-notif-wrap">
+                <button
+                  type="button"
+                  className="admin-icon-chip-btn"
+                  aria-label={t.notificationsLabel}
+                  aria-expanded={notificationsOpen}
+                  onClick={() => setNotificationsOpen((prev) => !prev)}
+                >
+                  <AdminIcon name="bell" size={15} />
+                  {notificationCount > 0 && (
+                    <span className="admin-notif-badge admin-num">
+                      {notificationCount}
+                    </span>
+                  )}
+                </button>
+                {notificationsOpen && (
+                  <div className="admin-notif-popover" role="menu">
+                    <div className="admin-notif-head">
+                      <strong>{t.notificationsLabel}</strong>
+                    </div>
+                    {notificationCount === 0 ? (
+                      <div className="admin-popover-empty">
+                        {t.noNotifications}
+                      </div>
+                    ) : (
+                      <>
+                        {pendingCount > 0 && (
+                          <button
+                            type="button"
+                            className="admin-popover-item"
+                            onClick={() => {
+                              setActiveTab("approvals")
+                              setNotificationsOpen(false)
+                            }}
+                          >
+                            <i className="admin-sem-dot is-warn" aria-hidden="true" />
+                            <div>
+                              <strong>
+                                {pendingCount}{" "}
+                                {isAr
+                                  ? "طلبات اعتماد بانتظار المراجعة"
+                                  : "pending registrations"}
+                              </strong>
+                              <small>
+                                {isAr ? "اضغط للمراجعة" : "Click to review"}
+                              </small>
+                            </div>
+                          </button>
+                        )}
+                        {openTicketsCount > 0 && (
+                          <button
+                            type="button"
+                            className="admin-popover-item"
+                            onClick={() => {
+                              setActiveTab("support")
+                              setNotificationsOpen(false)
+                            }}
+                          >
+                            <i className="admin-sem-dot is-warn" aria-hidden="true" />
+                            <div>
+                              <strong>
+                                {openTicketsCount}{" "}
+                                {isAr ? "تذاكر دعم مفتوحة" : "open support tickets"}
+                              </strong>
+                              <small>
+                                {isAr ? "اضغط للفتح" : "Click to open inbox"}
+                              </small>
+                            </div>
+                          </button>
+                        )}
                       </>
                     )}
                   </div>
-                </div>
-              ))}
-            </section>
-          )}
-
-          {/* SPORT SCHEMAS TAB */}
-          {activeTab === "metrics" && (
-            <section className="scot-card" style={{ padding: 20, display: "grid", gap: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-                <h3 style={{ margin: 0, fontSize: 17, color: "var(--text)" }}>
-                  {isAr ? "مخططات مقاييس الرياضات" : "Sport Metric Schemas"}
-                </h3>
-                <div className="scot-tabs">
-                  {sportSchemas.map((schema) => (
-                    <button
-                      key={schema.id}
-                      type="button"
-                      className={schema.id === activeSchema?.id ? "active" : ""}
-                      onClick={() => setSelectedSportId(schema.id)}
-                    >
-                      {schema.name}
-                    </button>
-                  ))}
-                </div>
+                )}
               </div>
 
-              {activeSchema && (
-                <>
-                  <div style={{ display: "grid", gap: 8 }}>
-                    {(activeSchema.metrics || []).map((m) => (
-                      <div key={m.key} className="scot-secure-row">
-                        <div>
-                          <strong style={{ display: "block", fontSize: 13.5, color: "var(--text)" }}>
-                            {m.label}
-                          </strong>
-                          <small style={{ color: "var(--muted)", fontSize: 12 }}>
-                            {m.key} · {m.category}
-                          </small>
-                        </div>
-                        <span className="scot-pill is-gold">{m.unit}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <form
-                    onSubmit={(e) => void handleAddMetric(e)}
-                    style={{ display: "flex", gap: 8, flexWrap: "wrap" }}
-                  >
-                    <input
-                      value={newMetricLabel}
-                      onChange={(e) => setNewMetricLabel(e.target.value)}
-                      placeholder={isAr ? "اسم المقياس الجديد" : "New metric label"}
-                      style={{
-                        flex: "1 1 200px",
-                        minHeight: 38,
-                        borderRadius: 10,
-                        border: "1px solid var(--line2)",
-                        background: "var(--bg2)",
-                        color: "var(--text)",
-                        padding: "0 12px",
-                        fontSize: 13,
-                      }}
-                    />
-                    <input
-                      value={newMetricUnit}
-                      onChange={(e) => setNewMetricUnit(e.target.value)}
-                      placeholder="cm / km/h"
-                      style={{
-                        width: 110,
-                        minHeight: 38,
-                        borderRadius: 10,
-                        border: "1px solid var(--line2)",
-                        background: "var(--bg2)",
-                        color: "var(--text)",
-                        padding: "0 12px",
-                        fontSize: 13,
-                      }}
-                    />
-                    <button type="submit" className="scot-btn scot-btn-gold">
-                      {isAr ? "إضافة مقياس" : "Add Metric"}
-                    </button>
-                  </form>
-                </>
+              {onToggleLang && (
+                <button
+                  type="button"
+                  className="admin-icon-chip-btn"
+                  data-testid="admin-lang-toggle"
+                  onClick={onToggleLang}
+                  title={isAr ? "Switch to English" : "التبديل إلى العربية"}
+                >
+                  <AdminIcon name="globe" size={14} />
+                  <span>{isAr ? "عربي" : "EN"}</span>
+                </button>
               )}
-            </section>
-          )}
 
-          {/* SPECIAL CODES TAB */}
-          {activeTab === "codes" && (
-            <section className="scot-card" style={{ padding: 20, display: "grid", gap: 16 }}>
-              <h3 style={{ margin: 0, fontSize: 17, color: "var(--text)" }}>
-                {isAr ? "أكواد اعتماد الأندية والكشافين" : "Special Accreditation Codes"}
-              </h3>
-              <form onSubmit={handleCreateCode} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <select
-                  value={newCodeRole}
-                  onChange={(e) => setNewCodeRole(e.target.value as "Club" | "Scout")}
-                  style={{
-                    minHeight: 38,
-                    borderRadius: 10,
-                    border: "1px solid var(--line2)",
-                    background: "var(--bg2)",
-                    color: "var(--text)",
-                    padding: "0 12px",
-                    fontSize: 13,
+              <button
+                type="button"
+                className="admin-icon-chip-btn"
+                data-testid="admin-theme-toggle"
+                aria-pressed={isOled}
+                onClick={() => onThemeChange(isOled ? "Dark" : "OLED")}
+                title={
+                  isAr
+                    ? "تبديل سطح الأسود (أوبسيديان / OLED)"
+                    : "Toggle black surface (Obsidian / OLED Black)"
+                }
+              >
+                <AdminIcon name="moon" size={14} />
+                <span>{isOled ? t.oledMode : t.obsidianMode}</span>
+              </button>
+
+              <button
+                type="button"
+                className="admin-exit-btn"
+                onClick={onExitAdmin}
+              >
+                <AdminIcon name="arrowLeft" size={14} />
+                <span>{t.returnToApp}</span>
+              </button>
+            </div>
+          </header>
+
+          <main className="admin-content-view">
+            {isLocalFallback && (
+              <div
+                className="admin-fallback-banner"
+                role="status"
+                data-testid="admin-fallback-banner"
+              >
+                <div className="admin-fallback-banner-body">
+                  <span className="admin-kpi-icon-well" aria-hidden="true">
+                    <AdminIcon name="database" size={16} />
+                  </span>
+                  <div>
+                    <div className="admin-fallback-banner-title">
+                      <i className="admin-sem-dot is-warn" aria-hidden="true" />
+                      <strong>{t.fallbackBannerTitle}</strong>
+                    </div>
+                    <p>{t.fallbackBannerDesc}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="admin-secondary-btn"
+                  onClick={() => {
+                    void loadAllAdminData()
+                    showToast(
+                      isAr
+                        ? "تمت إعادة محاولة الاتصال بقاعدة البيانات"
+                        : "Retried database connection",
+                    )
                   }}
                 >
-                  <option value="Club">Club</option>
-                  <option value="Scout">Scout</option>
-                </select>
-                <input
-                  value={newCodeEntity}
-                  onChange={(e) => setNewCodeEntity(e.target.value)}
-                  placeholder={isAr ? "اسم النادي أو الكشاف" : "Club or Scout entity name"}
-                  style={{
-                    flex: "1 1 220px",
-                    minHeight: 38,
-                    borderRadius: 10,
-                    border: "1px solid var(--line2)",
-                    background: "var(--bg2)",
-                    color: "var(--text)",
-                    padding: "0 12px",
-                    fontSize: 13,
-                  }}
-                />
-                <button type="submit" className="scot-btn scot-btn-gold">
-                  {isAr ? "إصدار كود" : "Generate Code"}
+                  <AdminIcon name="refresh" size={14} />
+                  <span>{t.retrySync}</span>
                 </button>
-              </form>
-              <div style={{ display: "grid", gap: 8 }}>
-                {codes.map((entry) => (
-                  <div key={entry.code} className="scot-secure-row" style={{ flexWrap: "wrap" }}>
-                    <div>
-                      <strong style={{ fontFamily: "monospace", color: "var(--gold2)", fontSize: 13.5 }}>
-                        {entry.code}
-                      </strong>
-                      <small style={{ display: "block", color: "var(--muted)", fontSize: 12 }}>
-                        {entry.role} · {entry.issuedTo} · {entry.issuedAt}
-                      </small>
-                    </div>
-                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                      <span className={`scot-pill ${entry.status === "active" ? "is-good" : "is-bad"}`}>
-                        {entry.status}
-                      </span>
-                      {entry.status === "active" && (
-                        <button
-                          type="button"
-                          className="scot-btn scot-btn-ghost"
-                          style={{ minHeight: 30, padding: "0 10px", fontSize: 11.5 }}
-                          onClick={() => handleRevokeCode(entry.code)}
-                        >
-                          {isAr ? "إلغاء" : "Revoke"}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
               </div>
-            </section>
-          )}
+            )}
 
-          {/* AUDIT LOGS TAB */}
-          {activeTab === "audit" && (
-            <section className="scot-card" style={{ padding: 20, display: "grid", gap: 12 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <h3 style={{ margin: 0, fontSize: 17, color: "var(--text)" }}>
-                  {isAr ? "سجل التدقيق الإداري" : "Admin Audit Logs"}
-                </h3>
-                {auditIsSample && <SampleTag lang={lang} label={isAr ? "عينة" : "Sample"} />}
-              </div>
-              {auditLogs.map((log) => (
-                <div key={log.id} className="scot-secure-row" style={{ flexWrap: "wrap" }}>
-                  <div>
-                    <strong style={{ display: "block", fontSize: 13, color: "var(--text)" }}>
-                      {log.action}
-                    </strong>
-                    <small style={{ color: "var(--muted)", fontSize: 11.5 }}>
-                      {log.admin_email} · {log.target_type} ({log.target_id})
-                    </small>
-                  </div>
-                  <span className="scot-pill">{new Date(log.created_at).toLocaleString()}</span>
-                </div>
-              ))}
-            </section>
-          )}
+            <AdminStatusLegend lang={lang} />
+
+            {activeTab === "overview" && (
+              <AdminOverviewTab
+                lang={lang}
+                stats={telemetryStats}
+                webGpuInfo={webGpuInfo}
+                isBenchmarking={isBenchmarking}
+                isLocalFallback={isLocalFallback}
+                profilesSource={profilesSource}
+                schemasSource={schemasSource}
+                registrationsSource={registrationsSource}
+                isWebGpuBenchmarked={isWebGpuBenchmarked}
+                timeframe={timeframe}
+                onTimeframeChange={setTimeframe}
+                registrations={registrations}
+                supportTickets={supportTickets}
+                failedLoginsToday={securityStats.failedToday}
+                activeCodesCount={activeCodesCount}
+                revokedCodesCount={revokedCodesCount}
+                sessionSignatureValid={sessionSignatureValid}
+                onRefresh={() => {
+                  void loadAllAdminData()
+                  showToast(
+                    isLocalFallback
+                      ? isAr
+                        ? "تمت إعادة قراءة البيانات المحلية"
+                        : "Retried sync — still using local fallback data"
+                      : isAr
+                        ? "تم تحديث بيانات قاعدة البيانات"
+                        : "Database records refreshed",
+                  )
+                }}
+                onRunBenchmark={runGpuBenchmark}
+                onNavigateTab={setActiveTab}
+                onInspectRegistration={setDocViewerModalApp}
+                onApproveRegistration={handleApprove}
+              />
+            )}
+
+            {activeTab === "members" && (
+              <AdminMembersTab
+                lang={lang}
+                paginatedProfiles={paginatedProfiles}
+                filteredCount={filteredProfiles.length}
+                currentPage={memberCurrentPage}
+                totalPages={totalMemberPages}
+                pageSize={MEMBERS_PER_PAGE}
+                memberSearch={memberSearch}
+                memberRoleFilter={memberRoleFilter}
+                memberStatusFilter={memberStatusFilter}
+                isLocalFallback={isLocalFallback}
+                onSearchChange={(val) => {
+                  setMemberSearch(val)
+                  setMemberCurrentPage(1)
+                }}
+                onRoleFilterChange={(val) => {
+                  setMemberRoleFilter(val)
+                  setMemberCurrentPage(1)
+                }}
+                onStatusFilterChange={(val) => {
+                  setMemberStatusFilter(val)
+                  setMemberCurrentPage(1)
+                }}
+                onPageChange={setMemberCurrentPage}
+                onOpenAddMember={() => setShowAddMemberModal(true)}
+                onSyncRoster={async () => {
+                  const p = await fetchAdminProfiles()
+                  if (p && p.length > 0) {
+                    setProfiles(p)
+                    setProfilesSource("supabase")
+                    showToast(
+                      isAr ? "تم تحديث قائمة الأعضاء" : "Member roster refreshed",
+                    )
+                  } else {
+                    setProfiles(getStoredLocalProfiles() || FALLBACK_PROFILES)
+                    setProfilesSource("local_fallback")
+                    showToast(
+                      isAr
+                        ? "تعذر الاتصال — تم عرض القائمة المحلية"
+                        : "Database unreachable — keeping local fallback roster",
+                    )
+                  }
+                }}
+                onToggleVerification={handleToggleMemberVerification}
+                onOpenRoleModal={(p) => {
+                  setRoleChangeTarget(p)
+                  setNewSelectedRole(p.role || "Player")
+                }}
+                onRestoreUser={handleReactivateUser}
+                onOpenBanModal={(p) => {
+                  setBanModalTarget(p)
+                  setBanActionType("suspended")
+                  setBanReasonText("")
+                }}
+              />
+            )}
+
+            {activeTab === "approvals" && (
+              <AdminApprovalsTab
+                lang={lang}
+                registrations={registrations}
+                filteredRegistrations={filteredRegistrations}
+                pendingCount={pendingCount}
+                verifiedCount={verifiedCount}
+                filterRole={filterRole}
+                searchQuery={searchQuery}
+                registrationsSource={registrationsSource}
+                onFilterChange={setFilterRole}
+                onSearchChange={setSearchQuery}
+                onOpenCodeModal={() => {
+                  setNewCodeEntity("")
+                  setNewCodeExpiry("90d")
+                  setGeneratedCodeResult(null)
+                  setShowCodeModal(true)
+                }}
+                onInspectDoc={setDocViewerModalApp}
+                onCopyCode={handleCopyCode}
+                onApprove={handleApprove}
+                onReject={(app) => {
+                  setRejectModalTarget(app)
+                  setRejectReasonInput(
+                    "Federation credentials could not be verified with sporting regulatory body.",
+                  )
+                }}
+                onReissue={(app) => {
+                  const newCode = generateSpecialCode(app.role, app.name)
+                  verifyAndApproveRegistration(
+                    app.id,
+                    `Re-issued new special access credentials: ${newCode}`,
+                    currentAdminProfile?.email || undefined,
+                  )
+                  setRegistrations(getAdminRegistrations())
+                  setCodes(getSpecialCodes())
+                  showToast(
+                    isAr
+                      ? "تم إصدار كود دخول جديد"
+                      : `New access code issued for ${app.name}`,
+                  )
+                }}
+              />
+            )}
+
+            {activeTab === "support" && (
+              <AdminSupportTab
+                lang={lang}
+                tickets={supportTickets}
+                onRefresh={() => {
+                  setSupportTickets(loadSupportTickets())
+                  showToast(
+                    isAr ? "تم تحديث صندوق الدعم" : "Support inbox refreshed",
+                  )
+                }}
+                onToggleStatus={handleToggleSupportTicketStatus}
+                onReplyTicket={handleReplySupportTicket}
+                onDeleteTicket={handleDeleteSupportTicket}
+                onOpenMembers={() => setActiveTab("members")}
+              />
+            )}
+
+            {activeTab === "settings" && (
+              <AdminWebsiteControlsTab
+                lang={lang}
+                siteConfig={siteConfig}
+                sportSchemas={sportSchemas}
+                feedPosts={feedPosts}
+                onSaveSiteConfig={handleSaveSiteConfig}
+                onResetSiteConfig={handleResetSiteConfig}
+                onToggleSportAndPersist={handleToggleSportAndPersist}
+                onModeratePost={handleModeratePost}
+                onRefreshPosts={() => {
+                  setFeedPosts(getModerationFeedPosts())
+                  showToast(
+                    isAr ? "تم تحديث المنشورات" : "Community posts refreshed",
+                  )
+                }}
+              />
+            )}
+
+            {activeTab === "metrics" && (
+              <AdminMetricsTab
+                lang={lang}
+                sportSchemas={sportSchemas}
+                selectedSportId={selectedSportId}
+                activeSportSchema={activeSportSchema}
+                schemasSource={schemasSource}
+                onSelectSport={setSelectedSportId}
+                onToggleSportActive={handleToggleSportActive}
+                onOpenAddSport={() => setShowAddSportModal(true)}
+                onOpenAddMetric={() => setShowAddMetricModal(true)}
+                onSaveSchema={handleSaveActiveSportSchema}
+                onToggleVisibility={handleToggleMetricVisibility}
+                onToggleHighlight={handleToggleMetricHighlight}
+                onThresholdChange={handleThresholdChange}
+              />
+            )}
+
+            {activeTab === "telemetry" && (
+              <AdminTelemetryTab
+                lang={lang}
+                webGpuInfo={webGpuInfo}
+                latencyHistory={latencyHistory}
+                isBenchmarking={isBenchmarking}
+                isLocalFallback={isLocalFallback}
+                isWebGpuBenchmarked={isWebGpuBenchmarked}
+                totalClipsStored={totalClipsStored}
+                roleCounts={{
+                  players: telemetryStats.players,
+                  clubs: telemetryStats.clubs,
+                  scouts: telemetryStats.scouts,
+                  admins: telemetryStats.admins,
+                }}
+                storageSummary={storageSummary}
+                onRunBenchmark={runGpuBenchmark}
+              />
+            )}
+
+            {activeTab === "codes" && (
+              <AdminCodesTab
+                lang={lang}
+                codes={codes}
+                planOverrides={siteConfig.planOverrides}
+                currentUserPlan={currentUserPlan}
+                onChangeUserPlan={onChangeUserPlan}
+                onSavePlanOverrides={handleSavePlanOverrides}
+                onResetPlanOverrides={handleResetPlanOverrides}
+                onOpenCodeModal={() => {
+                  setNewCodeEntity("")
+                  setNewCodeExpiry("90d")
+                  setGeneratedCodeResult(null)
+                  setShowCodeModal(true)
+                }}
+                onCopyCode={handleCopyCode}
+                onRequestRevoke={setRevokeTargetCode}
+              />
+            )}
+
+            {activeTab === "audit" && (
+              <AdminAuditTab
+                lang={lang}
+                auditLogs={auditLogs}
+                auditSource={auditSource}
+                failedLoginsToday={securityStats.failedToday}
+                activeCodesCount={activeCodesCount}
+                revokedCodesCount={revokedCodesCount}
+                sessionSignatureValid={sessionSignatureValid}
+                onRefresh={async () => {
+                  const logs = await fetchAdminAuditLogs()
+                  const localLogs = getStoredAuditLogs()
+                  if (logs && logs.length > 0) {
+                    setAuditSource("supabase")
+                    const merged = [...logs]
+                    for (const l of localLogs) {
+                      if (!merged.some((m) => m.id === l.id)) merged.push(l)
+                    }
+                    setAuditLogs(merged)
+                  } else {
+                    setAuditSource("local_fallback")
+                    setAuditLogs(localLogs)
+                  }
+                  setSecurityStats(getSecurityTelemetry())
+                  showToast(
+                    isAr
+                      ? "تم تحديث سجل الأمان"
+                      : "Security & audit log refreshed",
+                  )
+                }}
+                onOpenApprovals={() => setActiveTab("approvals")}
+              />
+            )}
+          </main>
         </div>
       </div>
 
-      {/* Reject Modal */}
-      {rejectTarget && (
-        <div
-          className="modal-backdrop"
-          role="presentation"
-          onMouseDown={() => setRejectTarget(null)}
-        >
-          <section
-            className="scot-card"
-            role="dialog"
-            aria-modal="true"
-            onMouseDown={(e) => e.stopPropagation()}
-            style={{ maxWidth: 460, width: "100%", padding: 24, display: "grid", gap: 14 }}
-          >
-            <h3 style={{ margin: 0, color: "var(--text)" }}>
-              {isAr ? `رفض طلب ${rejectTarget.name}` : `Reject ${rejectTarget.name}`}
-            </h3>
-            <textarea
-              rows={3}
-              value={rejectReason}
-              onChange={(e) => setRejectReason(e.target.value)}
-              style={{
-                width: "100%",
-                borderRadius: 10,
-                border: "1px solid var(--line2)",
-                background: "var(--bg2)",
-                color: "var(--text)",
-                padding: 10,
-                fontSize: 13,
-              }}
-            />
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-              <button type="button" className="scot-btn scot-btn-ghost" onClick={() => setRejectTarget(null)}>
-                {isAr ? "إلغاء" : "Cancel"}
-              </button>
-              <button type="button" className="scot-btn scot-btn-gold" onClick={() => void handleConfirmReject()}>
-                {isAr ? "تأكيد الرفض" : "Confirm Reject"}
-              </button>
-            </div>
-          </section>
-        </div>
-      )}
+      <AdminModals
+        lang={lang}
+        docViewerModalApp={docViewerModalApp}
+        onCloseDocViewer={() => setDocViewerModalApp(null)}
+        onApproveFromDoc={handleApprove}
+        rejectModalTarget={rejectModalTarget}
+        rejectReasonInput={rejectReasonInput}
+        onRejectReasonChange={setRejectReasonInput}
+        onCloseReject={() => setRejectModalTarget(null)}
+        onConfirmReject={handleConfirmReject}
+        roleChangeTarget={roleChangeTarget}
+        newSelectedRole={newSelectedRole}
+        onNewRoleChange={setNewSelectedRole}
+        onCloseRoleModal={() => setRoleChangeTarget(null)}
+        onConfirmRoleChange={handleExecuteRoleChange}
+        banModalTarget={banModalTarget}
+        banActionType={banActionType}
+        banReasonText={banReasonText}
+        onBanActionTypeChange={setBanActionType}
+        onBanReasonChange={setBanReasonText}
+        onCloseBanModal={() => setBanModalTarget(null)}
+        onConfirmBan={handleExecuteBanOrSuspend}
+        showAddSportModal={showAddSportModal}
+        newSportName={newSportName}
+        newSportId={newSportId}
+        onNewSportNameChange={setNewSportName}
+        onNewSportIdChange={setNewSportId}
+        onCloseAddSport={() => setShowAddSportModal(false)}
+        onConfirmAddSport={handleAddNewSport}
+        showAddMetricModal={showAddMetricModal}
+        activeSportSchema={activeSportSchema}
+        newMetricLabel={newMetricLabel}
+        newMetricCategory={newMetricCategory}
+        newMetricUnit={newMetricUnit}
+        newMetricDefault={newMetricDefault}
+        onNewMetricLabelChange={setNewMetricLabel}
+        onNewMetricCategoryChange={setNewMetricCategory}
+        onNewMetricUnitChange={setNewMetricUnit}
+        onNewMetricDefaultChange={setNewMetricDefault}
+        onCloseAddMetric={() => setShowAddMetricModal(false)}
+        onConfirmAddMetric={handleAddNewMetricToSport}
+        showCodeModal={showCodeModal}
+        newCodeEntity={newCodeEntity}
+        newCodeRole={newCodeRole}
+        newCodeExpiry={newCodeExpiry}
+        generatedCodeResult={generatedCodeResult}
+        onNewCodeEntityChange={setNewCodeEntity}
+        onNewCodeRoleChange={setNewCodeRole}
+        onNewCodeExpiryChange={setNewCodeExpiry}
+        onCloseCodeModal={() => setShowCodeModal(false)}
+        onConfirmGenerateCode={handleGenerateManualCode}
+        onCopyCode={handleCopyCode}
+        revokeTargetCode={revokeTargetCode}
+        onCloseRevokeModal={() => setRevokeTargetCode(null)}
+        onConfirmRevokeCode={handleConfirmRevokeCode}
+        showAddMemberModal={showAddMemberModal}
+        onCloseAddMemberModal={() => setShowAddMemberModal(false)}
+        onConfirmAddMember={handleAddMember}
+      />
     </div>
   )
 }

@@ -1,669 +1,936 @@
 import { useEffect, useState } from "react"
-import { Icon } from "../components/ui/Icons"
-import { Accordion } from "../components/ui/Accordion"
+import { LandingIcon, type LandingIconName } from "../components/landing/LandingIcons"
+import {
+  getAdminSiteConfig,
+  subscribeSiteConfig,
+  type PlanTierId,
+} from "../admin/adminSiteConfig"
 
 export interface PlansPageProps {
   onBack: () => void
   currentPlan?: string
   onSelectPlan?: (planId: string) => void
   lang?: "en" | "ar"
+  backLabel?: string
   authenticated?: boolean
   onRequireAuth?: () => void
+  onOpenSupport?: () => void
 }
 
-type BillingCycle = "monthly" | "yearly"
+interface PlanDefinition {
+  id: string
+  icon: LandingIconName
+  titleEn: string
+  titleAr: string
+  taglineEn: string
+  taglineAr: string
+  priceEgp: { monthly: number; annual: number }
+  priceUsd: { monthly: number; annual: number }
+  badgeEn: string
+  badgeAr: string
+  footnoteEn: string
+  footnoteAr: string
+  limits: string[]
+  popular: boolean
+}
 
 export function PlansPage({
   onBack,
   currentPlan = "FREE",
+  onSelectPlan,
   lang = "en",
-  authenticated = false,
+  backLabel,
+  authenticated = true,
   onRequireAuth,
+  onOpenSupport,
 }: PlansPageProps) {
   const isAr = lang === "ar"
-  const [billing, setBilling] = useState<BillingCycle>("monthly")
-  const [notice, setNotice] = useState<string>("")
+  const [currency, setCurrency] = useState<"EGP" | "USD">("EGP")
+  const [cycle, setCycle] = useState<"monthly" | "annual">("monthly")
+  const [activePlan, setActivePlan] = useState(currentPlan)
+  const [fawryNotice, setFawryNotice] = useState("")
+  const [checkoutModal, setCheckoutModal] = useState<{ plan: PlanDefinition; amount: number } | null>(null)
+  const [authError, setAuthError] = useState("")
+  const [successToast, setSuccessToast] = useState("")
+  const [openFaqIndex, setOpenFaqIndex] = useState<number>(0)
+  const [siteConfig, setSiteConfig] = useState(() => getAdminSiteConfig())
 
   useEffect(() => {
-    if (!notice) return
-    const timer = window.setTimeout(() => setNotice(""), 5500)
-    return () => window.clearTimeout(timer)
-  }, [notice])
+    return subscribeSiteConfig(() => {
+      setSiteConfig(getAdminSiteConfig())
+    })
+  }, [])
 
-  const normalizedCurrent = (authenticated ? currentPlan : "FREE").trim().toUpperCase()
+  useEffect(() => {
+    setActivePlan(currentPlan)
+  }, [currentPlan])
 
-  const plans = [
+  useEffect(() => {
+    if (!checkoutModal) return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setCheckoutModal(null)
+      }
+    }
+    document.addEventListener("keydown", handleKey)
+    return () => document.removeEventListener("keydown", handleKey)
+  }, [checkoutModal])
+
+  const basePlans: PlanDefinition[] = [
     {
       id: "FREE",
-      name: isAr ? "مجاني" : "Free",
-      tagline: isAr
-        ? "للاعبين والمستكشفين اللي بيجربوا SCOT لأول مرة"
-        : "For athletes and scouts trying SCOT for the first time",
-      monthlyEgp: 0,
-      yearlyTotalEgp: 0,
-      yearlyPerMonthEgp: 0,
-      badge: isAr ? "مجاني دائماً" : "Free forever",
+      icon: "user",
+      titleEn: "Free Scout",
+      titleAr: "المستكشف المجاني",
+      taglineEn: "For players and scouts getting started",
+      taglineAr: "للاعبين والمستكشفين المبتدئين وتجربة التحليل الذكي",
+      priceEgp: { monthly: 0, annual: 0 },
+      priceUsd: { monthly: 0, annual: 0 },
+      badgeEn: "Free Forever",
+      badgeAr: "مجاني دائماً",
+      footnoteEn: "For individual athletes",
+      footnoteAr: "للاعب الفردي",
+      limits: [
+        isAr ? "3 مباريات شهرياً" : "3 match uploads / month",
+        isAr ? "15 دقيقة فيديو كحد أقصى" : "15 mins video max",
+        isAr ? "3 تقارير بالذكاء الاصطناعي" : "3 AI scouting reports",
+        isAr ? "حتى 5 ملفات لاعبين" : "5 athlete profiles",
+        isAr ? "مراجعة أساسية للملعب" : "Basic 6-zone overview",
+      ],
       popular: false,
-      ctaLabel: isAr ? "ابدأ مجاناً" : "Start Free",
-      features: isAr
-        ? [
-            "تحليل 3 فيديوهات شهرياً",
-            "اكتشاف اللاعبين والقفز والسرعة",
-            "خريطة حركة الملعب الأساسية",
-            "الوصول لعينة التصنيفات",
-            "دعم عبر المجتمع",
-          ]
-        : [
-            "3 match video analyses / month",
-            "Player detection, jump & speed metrics",
-            "Basic court movement heatmap",
-            "Sample rankings preview",
-            "Community support",
-          ],
     },
     {
-      id: "PRO",
-      name: isAr ? "برو" : "Pro",
-      tagline: isAr
-        ? "للمدربين واللاعبين اللي عايزين تحليل متقدم وتقارير جاهزة"
-        : "For serious athletes, analysts and independent coaches",
-      monthlyEgp: 300,
-      yearlyTotalEgp: 3000,
-      yearlyPerMonthEgp: 250,
-      badge: isAr ? "الأكثر طلباً" : "Most Popular",
+      id: "STARTER",
+      icon: "barChart",
+      titleEn: "Starter Coach",
+      titleAr: "المدرب المستقل",
+      taglineEn: "For serious players, trainers & coaches",
+      taglineAr: "للمدربين الخصوصيين ومحللي الأداء ومستكشفي المواهب",
+      priceEgp: { monthly: 499, annual: 4990 },
+      priceUsd: { monthly: 15, annual: 144 },
+      badgeEn: "MOST POPULAR",
+      badgeAr: "الأكثر طلباً",
+      footnoteEn: "No hidden fees • Cancel anytime",
+      footnoteAr: "إلغاء أو تغيير في أي وقت",
+      limits: [
+        isAr ? "15 مباراة شهرياً" : "15 matches / month",
+        isAr ? "90 دقيقة تحليل فيديو" : "90 mins video processing",
+        isAr ? "15 تقرير تكتيكي متعمق" : "15 deep AI reports",
+        isAr ? "حتى 25 ملف لاعب" : "25 athlete profiles",
+        isAr ? "خرائط 6 مناطق والسرعة" : "6-zone maps & speed review",
+        isAr ? "تقارير ثنائية اللغة (عربي / إنجليزي)" : "Bilingual EN / AR dossiers",
+        isAr ? "دعم الدفع عبر ميزة وفوري كاش" : "Meeza & Fawry cash supported",
+      ],
       popular: true,
-      ctaLabel: isAr ? "الترقية إلى برو" : "Choose Pro",
-      features: isAr
-        ? [
-            "تحليل 30 فيديو مباراة شهرياً",
-            "تتبع كامل للقفز والسرعة ومناطق الملعب",
-            "تقارير أداء ثنائية اللغة (عربي / إنجليزي)",
-            "مقارنة اللاعبين وقائمة المتابعة",
-            "تصدير تقارير PDF و CSV",
-            "أولوية في معالجة الفيديو",
-          ]
-        : [
-            "30 match video analyses / month",
-            "Full jump, speed & 6-zone tracking",
-            "Bilingual scouting reports (EN / AR)",
-            "Player comparisons & watchlist",
-            "Export PDF & CSV reports",
-            "Priority processing queue",
-          ],
     },
     {
-      id: "ACADEMY",
-      name: isAr ? "أكاديمية" : "Academy",
-      tagline: isAr
-        ? "للأندية والأكاديميات والاتحادات بفرق متعددة"
-        : "For clubs, academies and multi-squad federations",
-      monthlyEgp: 1800,
-      yearlyTotalEgp: 18000,
-      yearlyPerMonthEgp: 1500,
-      badge: isAr ? "للفرق والأندية" : "Multi-squad",
+      id: "PRO ACADEMY",
+      icon: "users",
+      titleEn: "Pro Academy",
+      titleAr: "الأكاديمية المحترفة",
+      taglineEn: "Tailored for teams, clubs & academies",
+      taglineAr: "مصمم لأكاديميات الكرة الطائرة والأندية التنافسية",
+      priceEgp: { monthly: 1999, annual: 19990 },
+      priceUsd: { monthly: 49, annual: 470 },
+      badgeEn: "ACADEMY",
+      badgeAr: "للأكاديميات",
+      footnoteEn: "For clubs & academies",
+      footnoteAr: "للأندية والأكاديميات",
+      limits: [
+        isAr ? "60 مباراة شهرياً لتغطية المسابقات" : "60 match uploads / month",
+        isAr ? "مسح فوري للاعبي الفريق والقمصان" : "Multi-player CV court scanning",
+        isAr ? "60 ملف تكتيكي موثق" : "60 verified tactical dossiers",
+        isAr ? "إدارة حتى 100 لاعب" : "100 athlete profiles",
+        isAr ? "تقارير ثنائية اللغة (عربي / إنجليزي)" : "Bilingual dossiers (Arabic & English)",
+        isAr ? "تتبع جماعي للأشواط والمناطق" : "Squad-wide ratings & trends",
+        isAr ? "أولوية في الدعم الفني" : "Priority academy support",
+      ],
       popular: false,
-      ctaLabel: isAr ? "تواصل للمبيعات" : "Contact Academy Sales",
-      features: isAr
-        ? [
-            "تحليل 200+ مباراة شهرياً لجميع الفرق",
-            "حتى 150 ملف لاعب عبر الفئات العمرية",
-            "حسابات مدربين ومحللين متعددة",
-            "مقارنات موسمية ولوحة إدارة موحدة",
-            "دعم فني مباشر بالعربي والإنجليزي",
-            "إعداد وتدريب الفريق على المنصة",
-          ]
-        : [
-            "200+ match analyses / month across squads",
-            "Up to 150 athlete profiles across age groups",
-            "Multi-coach & analyst workspace seats",
-            "Season comparisons & unified admin panel",
-            "Direct support in Arabic & English",
-            "Onboarding & team training session",
-          ],
+    },
+    {
+      id: "ENTERPRISE",
+      icon: "shield",
+      titleEn: "Enterprise Club",
+      titleAr: "الأندية والاتحادات",
+      taglineEn: "Complete infrastructure for premier clubs & national federations",
+      taglineAr: "بنية تحتية متكاملة لأندية الدوري الممتاز والاتحادات الرياضية",
+      priceEgp: { monthly: 6999, annual: 69990 },
+      priceUsd: { monthly: 199, annual: 1910 },
+      badgeEn: "Premier League Tier",
+      badgeAr: "للأندية الكبرى",
+      footnoteEn: "Custom federation SLA",
+      footnoteAr: "دعم فني مخصص",
+      limits: [
+        isAr ? "500+ مباراة شهرياً (تغطية كامل القطاع)" : "500+ matches / month",
+        isAr ? "تقارير ذكاء اصطناعي غير محدودة" : "Unlimited AI scouting reports",
+        isAr ? "إدارة كامل قطاع النادي (1,000+)" : "Full club roster (1,000+ athletes)",
+        isAr ? "خادم GPU مخصص + ربط مستشعرات ESP32" : "Dedicated GPU queue + ESP32 IoT API",
+        isAr ? "مدير حسابات ودعم فني بالقاهرة" : "Dedicated Cairo account manager",
+      ],
+      popular: false,
     },
   ]
 
+  const plans: PlanDefinition[] = basePlans
+    .map((p) => {
+      const ov = siteConfig.planOverrides[p.id as PlanTierId]
+      if (!ov) return p
+      return {
+        ...p,
+        priceEgp: { monthly: ov.egpMonthly, annual: ov.egpAnnual },
+        priceUsd: { monthly: ov.usdMonthly, annual: ov.usdAnnual },
+        popular: ov.popular,
+      }
+    })
+    .filter((p) => {
+      const ov = siteConfig.planOverrides[p.id as PlanTierId]
+      return ov ? ov.enabled : true
+    })
+
+  const primaryPlans = plans.slice(0, 3)
+  const popularPlanId = primaryPlans.find((p) => p.popular)?.id
+  const enterprisePlan = plans.find((p) => p.id === "ENTERPRISE") || basePlans[3]
+
   const comparisonRows = [
     {
-      feature: isAr ? "تحليل الفيديوهات شهرياً" : "Match analyses / month",
-      free: "3",
-      pro: "30",
-      academy: "200+",
+      label: isAr ? "تحليل الفيديو الشهري" : "Video analysis",
+      free: isAr ? "3 / شهر" : "3 / month",
+      starter: isAr ? "15 / شهر" : "15 / month",
+      academy: isAr ? "60 / شهر" : "60 / month",
     },
     {
-      feature: isAr ? "تتبع القفز والسرعة" : "Jump & speed telemetry",
-      free: "✓",
-      pro: "✓",
-      academy: "✓",
+      label: isAr ? "المدة المتاحة للفيديو" : "Video duration quota",
+      free: isAr ? "15 دقيقة" : "15 mins",
+      starter: isAr ? "90 دقيقة" : "90 mins",
+      academy: isAr ? "متعدد المباريات" : "Multi-match",
     },
     {
-      feature: isAr ? "تحليل 6 مناطق في الملعب" : "6-zone court analytics",
+      label: isAr ? "تقييمات اللاعبين" : "Player ratings",
       free: isAr ? "أساسي" : "Basic",
-      pro: isAr ? "كامل" : "Full",
-      academy: isAr ? "كامل" : "Full",
+      starter: isAr ? "مفصّل + اتجاهات" : "Detailed + Trends",
+      academy: isAr ? "للفريق كامل + اتجاهات" : "Squad-wide + Trends",
     },
     {
-      feature: isAr ? "تقارير عربي / إنجليزي" : "Bilingual EN / AR reports",
-      free: "—",
-      pro: "✓",
-      academy: "✓",
+      label: isAr ? "خريطة 6 مناطق الملعب" : "6-Zone court mapping",
+      free: isAr ? "أساسي" : "Basic",
+      starter: "check",
+      academy: "check",
     },
     {
-      feature: isAr ? "تصدير التقارير (PDF / CSV)" : "Export reports (PDF / CSV)",
-      free: "—",
-      pro: "✓",
-      academy: "✓",
+      label: isAr ? "التقارير الذكية" : "AI scouting reports",
+      free: isAr ? "3 تقارير" : "3 reports",
+      starter: isAr ? "15 تقريراً" : "15 reports",
+      academy: isAr ? "60 تقريراً" : "60 reports",
     },
     {
-      feature: isAr ? "ملفات اللاعبين والفرق" : "Athlete roster profiles",
+      label: isAr ? "ملفات اللاعبين" : "Player profiles",
       free: "5",
-      pro: "25",
-      academy: "150",
+      starter: "25",
+      academy: "100",
     },
     {
-      feature: isAr ? "حسابات المدربين" : "Coach & analyst seats",
-      free: "1",
-      pro: "1",
-      academy: isAr ? "متعدد" : "Multi-seat",
+      label: isAr ? "مسح متعدد للاعبين" : "Multi-player CV scanning",
+      free: "—",
+      starter: "—",
+      academy: "check",
     },
     {
-      feature: isAr ? "الدعم الفني" : "Support channel",
-      free: isAr ? "المجتمع" : "Community",
-      pro: isAr ? "أولوية" : "Priority",
-      academy: isAr ? "مباشر مخصص" : "Dedicated",
+      label: isAr ? "تقارير عربي / إنجليزي" : "Bilingual EN / AR dossiers",
+      free: "—",
+      starter: "check",
+      academy: "check",
+    },
+    {
+      label: isAr ? "الدعم الفني" : "Support",
+      free: isAr ? "مجتمعي" : "Community",
+      starter: isAr ? "أولوية" : "Priority",
+      academy: isAr ? "مدير حساب" : "Dedicated manager",
     },
   ]
 
   const faqItems = [
     {
-      id: "yearly-billing",
-      question: isAr ? "إزاي بيشتغل الدفع السنوي؟" : "How does yearly billing work?",
-      answer: isAr
-        ? "في الباقة السنوية بتدفع قيمة 10 شهور فقط مقابل 12 شهر كامل (توفير 16.7%). باقة برو تساوي 250 ج.م/شهر تُدفع 3,000 ج.م سنوياً، وباقة الأكاديمية 1,500 ج.م/شهر تُدفع 18,000 ج.م سنوياً."
-        : "Yearly billing charges 10 months for 12 full months of access — saving 16.7%. Pro works out to 250 EGP/mo billed 3,000 EGP/yr, and Academy is 1,500 EGP/mo billed 18,000 EGP/yr.",
+      qEn: "How does annual billing work?",
+      qAr: "إزاي الدفع السنوي بيشتغل؟",
+      aEn: "Switch to Annual to see yearly totals. Annual EGP pricing equals 10 monthly payments (save 16.7% vs 12 monthly payments); annual USD pricing saves ~20%. You can change or cancel anytime.",
+      aAr: "بدّل للاشتراك السنوي لعرض السعر السنوي. السعر السنوي بالجنيه يساوي 10 دفعات شهرية (وفّر 16.7٪ مقارنة بـ12 دفعة شهرية)، وبالدولار التوفير حوالي 20٪. يمكنك تغيير الباقة أو إلغاؤها في أي وقت.",
     },
     {
-      id: "checkout-live",
-      question: isAr ? "هل الدفع مفعّل داخل الصفحة دي؟" : "Is payment processed on this preview page?",
-      answer: isAr
-        ? "لأ — مفيش أي خصم أو كود دفع بيتولد هنا. الدفع الموثق من السيرفر بيشتغل فقط على scottech.tech بعد مراجعة الطلب وتأكيده."
-        : "No — no payment is taken and no payment codes are generated here. Server-verified checkout launches on scottech.tech so every transaction is verified before activation.",
+      qEn: "Can I switch plans later?",
+      qAr: "هل أقدر أغير باقتي بعدين؟",
+      aEn: "Yes. Start on the Free Scout tier with 3 match uploads per month, then upgrade or downgrade as your season needs change.",
+      aAr: "أيوه، ابدأ بالباقة المجانية (3 مباريات شهرياً) وغيّر باقتك في أي وقت حسب احتياج الموسم.",
     },
     {
-      id: "payment-methods",
-      question: isAr ? "إيه طرق الدفع المتاحة بالجنيه المصري؟" : "Which EGP payment methods are supported?",
-      answer: isAr
-        ? "عند فتح الدفع على scottech.tech: فيزا وماستركارد وفوري وإنستاباي بالجنيه المصري، وأكواد الدفع بتتولد وقت الدفع فقط."
-        : "At checkout on scottech.tech, Visa, Mastercard, Fawry, and InstaPay are supported in EGP. Payment codes are generated at checkout — never shared in advance.",
+      qEn: "Is Pro Academy suitable for multiple squads?",
+      qAr: "هل باقة الأكاديمية مناسبة لأكثر من فريق؟",
+      aEn: "Yes. Pro Academy supports up to 100 athlete profiles and 60 match uploads per month with bilingual EN/AR scouting dossiers.",
+      aAr: "أيوه، باقة الأكاديمية المحترفة تدعم حتى 100 لاعب و60 مباراة شهرياً مع تقارير بالعربي والإنجليزي.",
     },
     {
-      id: "cancel",
-      question: isAr ? "أقدر أغير أو ألغي الباقة في أي وقت؟" : "Can I change or cancel my plan anytime?",
-      answer: isAr
-        ? "أكيد. تقدر تترقى أو ترجع للباقة المجانية في أي وقت من إعدادات الحساب بدون أي التزام."
-        : "Yes. You can switch tiers or cancel anytime from your account settings with zero lock-in.",
+      qEn: "Which payment methods do you accept in Egypt?",
+      qAr: "ما طرق الدفع المتاحة في مصر؟",
+      aEn: "We support Meeza, Fawry Cash, Vodafone Cash / InstaPay, and Visa / Mastercard.",
+      aAr: "ندعم بطاقة ميزة، فوري كاش، فودافون كاش / إنستاباي، وفيزا / ماستركارد.",
+    },
+    {
+      qEn: "Can I cancel my subscription anytime?",
+      qAr: "هل يمكن إلغاء الاشتراك في أي وقت؟",
+      aEn: "Yes — switch plans or cancel anytime directly from your workspace without hidden fees.",
+      aAr: "أيوه، يمكنك تغيير باقتك أو الإلغاء في أي وقت بدون أي رسوم خفية.",
     },
   ]
 
-  const handleFreeClick = () => {
+  const handleSelect = (plan: PlanDefinition) => {
+    setAuthError("")
     if (!authenticated) {
-      onRequireAuth?.()
-      setNotice(
+      setAuthError(
         isAr
-          ? "سجّل دخول أو اعمل حساب مجاني عشان تبدأ بالباقة المجانية."
-          : "Sign in or create a free account to get started on the Free plan."
+          ? "يرجى تسجيل الدخول أولاً لاختيار الباقة أو ترقيتها."
+          : "Please sign in first to select or upgrade a plan.",
       )
+      onRequireAuth?.()
       return
     }
-    setNotice(
+
+    const priceObj = currency === "EGP" ? plan.priceEgp : plan.priceUsd
+    const amount = cycle === "annual" ? priceObj.annual : priceObj.monthly
+    if (amount > 0) {
+      setCheckoutModal({ plan, amount })
+      return
+    }
+
+    setActivePlan(plan.id)
+    if (onSelectPlan) onSelectPlan(plan.id)
+
+    setSuccessToast(
       isAr
-        ? "أنت بالفعل على المساحة المجانية — تقدر تبدأ تحليل فيديو دلوقتي."
-        : "You are ready on the Free tier — head to Analyze to inspect your match footage."
+        ? `تم تحديث الباقة بنجاح إلى: ${plan.titleAr}`
+        : `Subscription successfully updated to: ${plan.titleEn}`,
     )
+    setTimeout(() => setSuccessToast(""), 4000)
   }
 
-  const handleProClick = () => {
-    setNotice(
+  const handleFawryCheckout = (plan: PlanDefinition) => {
+    setAuthError("")
+    if (!authenticated) {
+      setAuthError(
+        isAr
+          ? "يرجى تسجيل الدخول أولاً للدفع عبر فوري عند إتمام الشراء."
+          : "Please sign in first to pay via Fawry at checkout.",
+      )
+      onRequireAuth?.()
+      return
+    }
+    setFawryNotice(
       isAr
-        ? "الدفع الموثق من السيرفر هيتاح على scottech.tech — لم يتم تحصيل أي مبلغ هنا."
-        : "Server-verified checkout launches on scottech.tech — no payment is taken here yet."
+        ? `أكواد الدفع عبر فوري تُنشأ فقط عند إتمام الدفع فعلياً على scottech.tech — لا يتم إصدار أي كود هنا، وباقة ${plan.titleAr} غير مفعّلة. للمساعدة تواصل مع support@scottech.tech.`
+        : `Fawry payment codes are generated only at real checkout on scottech.tech — no code is issued here and ${plan.titleEn} is not activated. Contact support@scottech.tech for help.`,
     )
+    setTimeout(() => setFawryNotice(""), 8000)
   }
 
-  const handleAcademyClick = () => {
-    setNotice(
-      isAr
-        ? "تواصل مع فريق الأكاديميات عبر support@scottech.tech لتفعيل باقة النادي."
-        : "Reach out to support@scottech.tech to set up an Academy workspace for your club."
-    )
-  }
+  const sym = currency === "EGP" ? (isAr ? "ج.م" : "EGP") : "$"
 
   return (
-    <div className="page-shell subpage-shell" dir={isAr ? "rtl" : "ltr"}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-          flexWrap: "wrap",
-          marginBottom: 18,
-        }}
-      >
-        <button type="button" className="scot-btn scot-btn-ghost" onClick={onBack}>
-          {isAr ? "→ العودة" : "← Back"}
+    <div className="page-shell subpage-shell scot-plans-v2" dir={isAr ? "rtl" : "ltr"}>
+      {/* Decorative Golden Dot-Arc Glow behind pricing hero */}
+      <div className="scot-plans-bg-arc" aria-hidden="true" />
+
+      {/* Top Utility Bar */}
+      <div className="scot-plans-v2-topbar">
+        <button
+          type="button"
+          onClick={onBack}
+          className="scot-plans-back-btn"
+        >
+          <span>{backLabel ?? (isAr ? "→ العودة للملف الشخصي" : "← Back to Profile")}</span>
         </button>
 
-        <span className="scot-pill">
-          <Icon name="bolt" size={13} />
-          <span>{isAr ? "الباقة الحالية:" : "Current plan:"}</span>
-          <strong className="num">{normalizedCurrent}</strong>
-        </span>
+        <div className="scot-plans-active-pill">
+          <LandingIcon name="bolt" size={14} />
+          <div>
+            <span className="scot-plans-active-kicker">
+              {isAr ? "باقتك النشطة حالياً" : "Current Active Plan"}
+            </span>
+            <strong>{activePlan}</strong>
+          </div>
+        </div>
       </div>
 
-      {/* Centered Hero */}
-      <section className="scot-plans-hero">
-        <span className="scot-eyebrow">
-          {isAr ? "أسعار واضحة وشفافة" : "Simple, transparent pricing"}
-        </span>
-        <h1>
+      {/* Centered Hero Header (Mockup b941b3ed) */}
+      <header className="scot-plans-v2-hero">
+        <p className="scot-hero-pill-eyebrow">
+          <span className="scot-eyebrow-dot" aria-hidden="true" />
+          <span>{isAr ? "أسعار واضحة وشفافة" : "SIMPLE, TRANSPARENT PRICING"}</span>
+        </p>
+
+        <h1 className="scot-plans-v2-title">
           {isAr ? (
             <>
-              باقات للاعبين والمدربين{" "}
-              <em style={{ fontFamily: "'Marcellus', serif", fontStyle: "normal" }}>
-                والأكاديميات
-              </em>
+              باقات للاعبين والمدربين
+              <br />
+              <em className="scot-gold-text">والأكاديميات</em>
             </>
           ) : (
             <>
-              Plans for athletes, coaches{" "}
-              <em style={{ fontFamily: "'Marcellus', serif", fontStyle: "normal" }}>
-                and academies
-              </em>
+              Plans for players, coaches
+              <br />
+              <em className="scot-gold-text">and academies</em>
             </>
           )}
         </h1>
-        <p>
+
+        <p className="scot-plans-v2-subtitle">
           {isAr
-            ? "ابدأ مجاناً بالجنيه المصري وتوسع مع فريقك لما تحتاج تحليلات وتقارير أكتر."
-            : "Start free in EGP and scale only when your squad needs deeper video scouting and exports."}
+            ? "ابدأ مجاناً وكبّر باقتك مع تطور فريقك. تحليل فيديو متقدم للكرة الطائرة بالجنيه المصري أو الدولار — تقدر تغيّر أو تلغي في أي وقت."
+            : "Start free and scale as you grow. Advanced video analysis, player ratings and movement intelligence — in EGP or USD, cancel anytime."}
         </p>
 
-        {/* Billing Toggle */}
-        <div
-          className="scot-billing-toggle"
-          role="group"
-          aria-label={isAr ? "دورة الفوترة" : "Billing cycle"}
-        >
-          <button
-            type="button"
-            className={billing === "monthly" ? "active" : ""}
-            aria-pressed={billing === "monthly"}
-            onClick={() => setBilling("monthly")}
-          >
-            {isAr ? "شهري" : "Monthly"}
-          </button>
-          <button
-            type="button"
-            className={billing === "yearly" ? "active" : ""}
-            aria-pressed={billing === "yearly"}
-            onClick={() => setBilling("yearly")}
-          >
-            <span>{isAr ? "سنوي" : "Yearly"}</span>
-            <span className="scot-sample-tag" style={{ fontSize: 10 }}>
-              {isAr ? "وفّر 16.7%" : "Save 16.7%"}
+        {/* Unified Billing Toggle Pill + Currency Toggle */}
+        <div className="scot-plans-v2-controls">
+          <div className="scot-plans-cycle-pill" role="group" aria-label={isAr ? "دورة الفوترة" : "Billing cycle"}>
+            <button
+              type="button"
+              className={cycle === "monthly" ? "active" : ""}
+              aria-pressed={cycle === "monthly"}
+              onClick={() => setCycle("monthly")}
+            >
+              {isAr ? "شهري" : "Monthly"}
+            </button>
+            <button
+              type="button"
+              className={cycle === "annual" ? "active" : ""}
+              aria-pressed={cycle === "annual"}
+              onClick={() => setCycle("annual")}
+            >
+              {isAr ? "سنوي" : "Annual"}
+            </button>
+            <span className="scot-plans-save-badge">
+              {currency === "EGP"
+                ? isAr
+                  ? "وفّر 16.7٪"
+                  : "Save 16.7%"
+                : isAr
+                  ? "وفّر 20٪"
+                  : "Save 20%"}
             </span>
-          </button>
-        </div>
-      </section>
+          </div>
 
-      {/* Honest status banner */}
-      {notice && (
-        <div
-          role="status"
-          className="scot-card"
-          style={{
-            marginTop: 18,
-            padding: "13px 18px",
-            borderColor: "var(--gold, #d4af37)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-            flexWrap: "wrap",
-          }}
-        >
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13 }}>
-            <Icon name="shield" size={16} />
-            <span>{notice}</span>
-          </span>
-          <button
-            type="button"
-            className="scot-btn scot-btn-ghost"
-            style={{ padding: "4px 10px", minHeight: 30, fontSize: 12 }}
-            onClick={() => setNotice("")}
-            aria-label={isAr ? "إغلاق التنبيه" : "Dismiss notice"}
-          >
-            <Icon name="close" size={14} />
-          </button>
+          <div className="scot-segmented-toggle" role="group" aria-label={isAr ? "العملة" : "Currency"}>
+            <button
+              type="button"
+              className={currency === "EGP" ? "active" : ""}
+              aria-pressed={currency === "EGP"}
+              onClick={() => setCurrency("EGP")}
+            >
+              {isAr ? "جنيه مصري (EGP)" : "EGP (ج.م)"}
+            </button>
+            <button
+              type="button"
+              className={currency === "USD" ? "active" : ""}
+              aria-pressed={currency === "USD"}
+              onClick={() => setCurrency("USD")}
+            >
+              {isAr ? "دولار أمريكي (USD)" : "USD ($)"}
+            </button>
+          </div>
+        </div>
+
+        <p className="scot-plans-v2-note">
+          {cycle === "annual"
+            ? isAr
+              ? "يُعرض السعر السنوي بالجنيه المصري أو الدولار. يمكنك التبديل في أي وقت."
+              : "Showing annual billing totals in EGP or USD. Switch anytime."
+            : isAr
+              ? "أسعار شهرية واضحة بالجنيه المصري (EGP) أو الدولار (USD)."
+              : "Billed monthly in Egyptian Pounds (EGP) or USD. Switch anytime."}
+        </p>
+      </header>
+
+      {authError && (
+        <div className="scot-plans-toast is-alert" role="alert">
+          <LandingIcon name="shield" size={16} />
+          <span>{authError}</span>
         </div>
       )}
 
-      {/* 3-Tier EGP Pricing Grid */}
-      <section className="scot-plans-grid" aria-label={isAr ? "باقات الاشتراك" : "Subscription plans"}>
-        {plans.map((plan) => {
-          const isCurrent = normalizedCurrent === plan.id
-          const displayPrice =
-            billing === "yearly" ? plan.yearlyPerMonthEgp : plan.monthlyEgp
+      {successToast && (
+        <div className="scot-plans-toast" role="status">
+          <LandingIcon name="check" size={16} />
+          <span>{successToast}</span>
+        </div>
+      )}
+
+      {fawryNotice && (
+        <div className="scot-plans-toast is-alert" role="status">
+          <LandingIcon name="shield" size={16} />
+          <span>{fawryNotice}</span>
+        </div>
+      )}
+
+      {/* 3 Tall Luxury Cards (Free / Pro MOST POPULAR elevated gold glow / Academy) */}
+      <section className="scot-plans-grid-3" aria-label={isAr ? "الباقات الأساسية" : "Primary subscription plans"}>
+        {primaryPlans.map((p) => {
+          const isCurrent = activePlan.toUpperCase() === p.id.toUpperCase()
+          const priceObj = currency === "EGP" ? p.priceEgp : p.priceUsd
+          const price = cycle === "annual" ? priceObj.annual : priceObj.monthly
+          const isPopular = p.popular && p.id === popularPlanId
 
           return (
             <article
-              key={plan.id}
-              className={`scot-plan ${plan.popular ? "featured is-popular" : ""}`}
+              key={p.id}
+              className={`scot-plan-card-v2${isPopular ? " is-featured" : ""}`}
             >
-              {plan.popular && (
-                <div className="scot-pop-tag">
-                  ★ {isAr ? "الأكثر طلباً" : "MOST POPULAR"}
+              {isPopular && (
+                <div className="scot-plan-popular-badge">
+                  <LandingIcon name="star" size={12} />
+                  <span>{isAr ? "الأكثر طلباً" : "MOST POPULAR"}</span>
                 </div>
               )}
 
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 8,
-                }}
-              >
-                <h2
-                  style={{
-                    margin: 0,
-                    fontFamily: "'Marcellus', serif",
-                    fontSize: 26,
-                    color: "var(--text, #f6f0dd)",
-                  }}
-                >
-                  {plan.name}
-                </h2>
-                {isCurrent ? (
-                  <span className="scot-pill">{isAr ? "نشطة" : "Active"}</span>
-                ) : (
-                  <span className="scot-pill" style={{ opacity: 0.85 }}>
-                    {plan.badge}
-                  </span>
-                )}
-              </div>
+              <div className="scot-plan-card-head">
+                <span className="scot-plan-icon-box" aria-hidden="true">
+                  <LandingIcon name={p.icon} size={22} />
+                </span>
 
-              <p style={{ margin: 0, color: "var(--muted, #b3a888)", fontSize: 13.5, lineHeight: 1.55 }}>
-                {plan.tagline}
-              </p>
+                <div className="scot-plan-title-row">
+                  <h3>{isAr ? p.titleAr : p.titleEn}</h3>
+                  {isCurrent && (
+                    <span className="scot-plan-current-chip">
+                      {isAr ? "نشطة" : "Active"}
+                    </span>
+                  )}
+                </div>
 
-              <div style={{ padding: "14px 0", borderTop: "1px solid var(--line, #2b2517)", borderBottom: "1px solid var(--line, #2b2517)" }}>
-                <div style={{ display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" }}>
-                  <strong
-                    className="num"
-                    style={{
-                      fontFamily: "'Marcellus', serif",
-                      fontSize: 40,
-                      lineHeight: 1,
-                      color: plan.popular ? "var(--gold2, #eccd72)" : "var(--text, #f6f0dd)",
-                    }}
-                  >
-                    {displayPrice.toLocaleString()}
+                <p className="scot-plan-tagline">
+                  {isAr ? p.taglineAr : p.taglineEn}
+                </p>
+
+                <div className="scot-plan-price-block" dir="ltr">
+                  <strong className="scot-plan-price-num">
+                    {price.toLocaleString()}
                   </strong>
-                  <span style={{ fontSize: 14, color: "var(--muted, #b3a888)", fontWeight: 600 }}>
-                    {isAr ? "ج.م" : "EGP"}
-                  </span>
-                  <span style={{ fontSize: 13, color: "var(--muted, #b3a888)" }}>
-                    {plan.monthlyEgp === 0
+                  <span className="scot-plan-price-sym">{sym}</span>
+                  <span className="scot-plan-price-period">
+                    {price === 0
                       ? isAr
-                        ? "/ للأبد"
+                        ? "/ دائم"
                         : "/ forever"
-                      : isAr
-                        ? "/ شهر"
-                        : "/ mo"}
+                      : cycle === "annual"
+                        ? isAr
+                          ? "/ سنة"
+                          : "/ yr"
+                        : isAr
+                          ? "/ شهر"
+                          : "/ mo"}
                   </span>
                 </div>
 
-                {plan.monthlyEgp > 0 && billing === "yearly" ? (
-                  <div style={{ marginTop: 6, fontSize: 12, color: "var(--good, #cfe08a)" }}>
-                    {isAr
-                      ? `تُدفع ${plan.yearlyTotalEgp.toLocaleString()} ج.م / سنة (وفّر 16.7%)`
-                      : `Billed ${plan.yearlyTotalEgp.toLocaleString()} EGP/yr (save 16.7%)`}
-                  </div>
-                ) : plan.monthlyEgp > 0 ? (
-                  <div style={{ marginTop: 6, fontSize: 12, color: "var(--faint, #857c63)" }}>
-                    {isAr
-                      ? `أو ${plan.yearlyPerMonthEgp.toLocaleString()} ج.م/شهر سنوياً`
-                      : `Or ${plan.yearlyPerMonthEgp.toLocaleString()} EGP/mo billed yearly`}
-                  </div>
-                ) : (
-                  <div style={{ marginTop: 6, fontSize: 12, color: "var(--faint, #857c63)" }}>
-                    {isAr ? "بدون بطاقة بنكية" : "No credit card required"}
-                  </div>
-                )}
+                <span className="scot-plan-billing-sub">
+                  {price === 0
+                    ? isAr
+                      ? "بدون بطاقة بنكية"
+                      : "No credit card required"
+                    : cycle === "annual"
+                      ? isAr
+                        ? `أو ${priceObj.monthly.toLocaleString()} ${sym} شهرياً`
+                        : `or ${priceObj.monthly.toLocaleString()} ${sym} monthly`
+                      : isAr
+                        ? `${priceObj.annual.toLocaleString()} ${sym} سنوياً`
+                        : `${priceObj.annual.toLocaleString()} ${sym} billed yearly`}
+                </span>
               </div>
 
-              <ul
-                style={{
-                  listStyle: "none",
-                  margin: 0,
-                  padding: 0,
-                  display: "grid",
-                  gap: 10,
-                  flex: 1,
-                }}
-              >
-                {plan.features.map((feat) => (
-                  <li
-                    key={feat}
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 8,
-                      fontSize: 13.5,
-                      lineHeight: 1.5,
-                      color: "var(--text, #f6f0dd)",
-                    }}
-                  >
-                    <span style={{ color: "var(--gold, #d4af37)", flexShrink: 0, marginTop: 2 }}>
-                      <Icon name="check" size={15} />
-                    </span>
-                    <span>{feat}</span>
+              <ul className="scot-plan-feature-list">
+                {p.limits.map((lim) => (
+                  <li key={lim}>
+                    <LandingIcon name="check" size={14} />
+                    <span>{lim}</span>
                   </li>
                 ))}
               </ul>
 
-              <div style={{ marginTop: "auto", paddingTop: 10 }}>
-                {plan.id === "FREE" && (
+              <div className="scot-plan-card-actions">
+                <button
+                  type="button"
+                  disabled={isCurrent}
+                  onClick={() => handleSelect(p)}
+                  className={
+                    isCurrent
+                      ? "scot-plan-btn-disabled"
+                      : isPopular
+                        ? "scot-btn-gold-pill scot-plan-btn-gold"
+                        : "scot-plan-btn-outline"
+                  }
+                >
+                  <span>
+                    {isCurrent
+                      ? isAr
+                        ? "باقتك الحالية"
+                        : "Current Plan"
+                      : isAr
+                        ? "تفعيل الباقة الآن"
+                        : "Select & Activate"}
+                  </span>
+                  {!isCurrent && <LandingIcon name="arrow" size={14} />}
+                </button>
+
+                {currency === "EGP" && price > 0 && !isCurrent && (
                   <button
                     type="button"
-                    className="scot-btn scot-btn-ghost"
-                    style={{ width: "100%" }}
-                    onClick={handleFreeClick}
+                    onClick={() => handleFawryCheckout(p)}
+                    className="scot-plan-fawry-btn"
                   >
-                    {plan.ctaLabel}
-                    <Icon name="arrow" size={14} />
+                    <LandingIcon name="shield" size={13} />
+                    <span>
+                      {isAr ? "الدفع نقداً عبر فوري" : "Pay cash via Fawry"}
+                    </span>
                   </button>
                 )}
-                {plan.id === "PRO" && (
-                  <button
-                    type="button"
-                    className="scot-btn scot-btn-gold"
-                    style={{ width: "100%" }}
-                    onClick={handleProClick}
-                  >
-                    {plan.ctaLabel}
-                    <Icon name="arrow" size={14} />
-                  </button>
-                )}
-                {plan.id === "ACADEMY" && (
-                  <a
-                    href="mailto:support@scottech.tech?subject=SCOT%20Academy%20Plan"
-                    className="scot-btn scot-btn-ghost"
-                    style={{ width: "100%", textDecoration: "none" }}
-                    onClick={handleAcademyClick}
-                  >
-                    <Icon name="mail" size={14} />
-                    <span>{plan.ctaLabel}</span>
-                  </a>
-                )}
+
+                <span className="scot-plan-footnote">
+                  {isAr ? p.footnoteAr : p.footnoteEn}
+                </span>
               </div>
             </article>
           )
         })}
       </section>
 
-      {/* Honest Payment Strip */}
-      <div className="scot-pay-strip">
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px 18px",
-            fontSize: 13,
-          }}
-        >
-          <strong style={{ color: "var(--text, #f6f0dd)" }}>
-            {isAr ? "دفع آمن بالجنيه المصري" : "Secure payment in EGP"}
-          </strong>
-          <span>·</span>
-          <span>Visa</span>
-          <span>·</span>
-          <span>Mastercard</span>
-          <span>·</span>
-          <span>Fawry</span>
-          <span>·</span>
-          <span>InstaPay</span>
-          <span>·</span>
-          <span>{isAr ? "إلغاء أو تغيير في أي وقت" : "Cancel or change anytime"}</span>
-          <span>·</span>
-          <span>{isAr ? "دعم عربي وإنجليزي" : "Support in Arabic & English"}</span>
+      {/* Payment Trust Row directly beneath the 3 cards (Mockup b941b3ed) */}
+      <section className="scot-plans-trust-strip" aria-label={isAr ? "طرق الدفع" : "Payment methods"}>
+        <div className="scot-plans-trust-item">
+          <LandingIcon name="shield" size={16} />
+          <span>{isAr ? "دفع آمن بالجنيه المصري (EGP)" : "Secure payment in EGP"}</span>
         </div>
-        <p
-          style={{
-            margin: "8px 0 0",
-            fontSize: 12,
-            color: "var(--muted, #b3a888)",
-            textAlign: "center",
-          }}
-        >
-          {isAr
-            ? "أكواد الدفع بتتولد وقت إتمام الشراء على scottech.tech — عمرنا ما بنبعتها مسبقاً."
-            : "Payment codes are generated at checkout on scottech.tech — never shared in advance."}
-        </p>
-      </div>
+        <span className="scot-plans-trust-dot" aria-hidden="true">•</span>
+        <div className="scot-plans-trust-item">
+          <LandingIcon name="layers" size={16} />
+          <span>{isAr ? "Visa · Mastercard · ميزة · فوري · InstaPay" : "Visa · Mastercard · Meeza · Fawry · InstaPay"}</span>
+        </div>
+        <span className="scot-plans-trust-dot" aria-hidden="true">•</span>
+        <div className="scot-plans-trust-item">
+          <LandingIcon name="clock" size={16} />
+          <span>{isAr ? "تغيير أو إلغاء في أي وقت" : "Cancel or change anytime"}</span>
+        </div>
+        <span className="scot-plans-trust-dot" aria-hidden="true">•</span>
+        <div className="scot-plans-trust-item">
+          <LandingIcon name="globe" size={16} />
+          <span>{isAr ? "دعم بالعربي والإنجليزي" : "Support in Arabic & English"}</span>
+        </div>
+      </section>
 
-      {/* Compare all features 4-column matrix */}
-      <section className="scot-compare" aria-label={isAr ? "مقارنة جميع الميزات" : "Compare all features"}>
-        <div style={{ marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontFamily: "'Marcellus', serif", fontSize: 28 }}>
-            {isAr ? "قارن جميع الميزات" : "Compare all features"}
+      {/* Compare All Features Table with continuous Pro gold column tint */}
+      <section className="scot-plans-compare-section" aria-labelledby="compare-features-heading">
+        <div className="scot-plans-section-head">
+          <h2 id="compare-features-heading">
+            {isAr ? "مقارنة جميع المميزات" : "Compare all features"}
           </h2>
-          <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "var(--muted, #b3a888)" }}>
+          <p>
             {isAr
-              ? "مقارنة واضحة بين الباقة المجانية وبرو والأكاديمية."
-              : "A clear breakdown across Free, Pro, and Academy plans."}
+              ? "كل التفاصيل اللي تحتاجها لاختيار الباقة المناسبة."
+              : "Everything you need to choose the right plan."}
           </p>
         </div>
 
-        <div className="scot-card" style={{ overflowX: "auto", padding: 0 }}>
-          <div style={{ minWidth: 620 }}>
-            <div
-              className="scot-cmp-row is-head"
-              style={{
-                background: "var(--panel2, #17140e)",
-                fontWeight: 700,
-                fontSize: 12,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                color: "var(--muted, #b3a888)",
-              }}
-            >
-              <div>{isAr ? "الميزة" : "Feature"}</div>
-              <div style={{ textAlign: "center" }}>{isAr ? "مجاني" : "Free"}</div>
-              <div
-                className="is-pro"
-                style={{
-                  textAlign: "center",
-                  color: "var(--gold2, #eccd72)",
-                  background: "rgba(212, 175, 55, 0.10)",
-                }}
-              >
-                ★ {isAr ? "برو" : "Pro"}
-              </div>
-              <div style={{ textAlign: "center" }}>{isAr ? "أكاديمية" : "Academy"}</div>
+        <div className="scot-plans-compare-scroll">
+          <table className="scot-plans-compare-table">
+            <thead>
+              <tr>
+                <th>{isAr ? "الميزة" : "FEATURE"}</th>
+                <th>
+                  <span className="scot-compare-col-head">
+                    <LandingIcon name="user" size={14} />
+                    {isAr ? "المستكشف المجاني" : "Free Scout"}
+                  </span>
+                </th>
+                <th className="is-featured-col is-featured-head">
+                  <span className="scot-compare-col-head is-gold">
+                    <LandingIcon name="barChart" size={14} />
+                    {isAr ? "المدرب المستقل" : "Starter Coach"}
+                  </span>
+                </th>
+                <th>
+                  <span className="scot-compare-col-head">
+                    <LandingIcon name="users" size={14} />
+                    {isAr ? "الأكاديمية المحترفة" : "Pro Academy"}
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {comparisonRows.map((row) => {
+                const renderCell = (val: string) => {
+                  if (val === "check") {
+                    return (
+                      <span className="scot-compare-check" aria-label={isAr ? "متوفر" : "Included"}>
+                        <LandingIcon name="check" size={15} />
+                      </span>
+                    )
+                  }
+                  return <span>{val}</span>
+                }
+
+                return (
+                  <tr key={row.label}>
+                    <td>{row.label}</td>
+                    <td>{renderCell(row.free)}</td>
+                    <td className="is-featured-col">{renderCell(row.starter)}</td>
+                    <td>{renderCell(row.academy)}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Compact Enterprise Club Strip tucked under comparison table (keeps 3-card flow) */}
+      <div className="scot-plans-enterprise-strip" aria-label={isAr ? "الأندية والاتحادات" : "Enterprise Club plan"}>
+        <div className="scot-enterprise-strip-info">
+          <span className="scot-plan-icon-box scot-enterprise-strip-icon" aria-hidden="true">
+            <LandingIcon name={enterprisePlan.icon} size={18} />
+          </span>
+          <div>
+            <div className="scot-plan-title-row">
+              <h3>{isAr ? enterprisePlan.titleAr : enterprisePlan.titleEn}</h3>
+              <span className="scot-pricing-badge">
+                {isAr ? enterprisePlan.badgeAr : enterprisePlan.badgeEn}
+              </span>
             </div>
-            {comparisonRows.map((row) => (
-              <div key={row.feature} className="scot-cmp-row">
-                <div style={{ color: "var(--text, #f6f0dd)", fontWeight: 500 }}>{row.feature}</div>
-                <div className="num" style={{ textAlign: "center", color: "var(--muted, #b3a888)" }}>
-                  {row.free}
-                </div>
-                <div
-                  className="num is-pro"
-                  style={{
-                    textAlign: "center",
-                    color: "var(--gold2, #eccd72)",
-                    fontWeight: 700,
-                    background: "rgba(212, 175, 55, 0.08)",
-                  }}
-                >
-                  {row.pro}
-                </div>
-                <div className="num" style={{ textAlign: "center", color: "var(--text, #f6f0dd)" }}>
-                  {row.academy}
-                </div>
-              </div>
-            ))}
+            <p>{isAr ? enterprisePlan.taglineAr : enterprisePlan.taglineEn}</p>
           </div>
         </div>
-      </section>
 
-      {/* 2-Column FAQ using Animate UI Accordion */}
-      <section className="scot-faq-grid" aria-label={isAr ? "الأسئلة الشائعة" : "Frequently asked questions"}>
-        <div>
-          <span className="scot-eyebrow">{isAr ? "أسئلة شائعة" : "FAQ"}</span>
-          <h2 style={{ margin: "12px 0 8px", fontFamily: "'Marcellus', serif", fontSize: 28 }}>
+        <div className="scot-enterprise-strip-actions">
+          <div className="scot-enterprise-strip-price" dir="ltr">
+            <strong>
+              {(cycle === "annual"
+                ? currency === "EGP"
+                  ? enterprisePlan.priceEgp.annual
+                  : enterprisePlan.priceUsd.annual
+                : currency === "EGP"
+                  ? enterprisePlan.priceEgp.monthly
+                  : enterprisePlan.priceUsd.monthly
+              ).toLocaleString()}
+            </strong>
+            <span>{sym}</span>
+            <small>{cycle === "annual" ? (isAr ? "/ سنة" : "/ yr") : (isAr ? "/ شهر" : "/ mo")}</small>
+          </div>
+
+          <button
+            type="button"
+            disabled={activePlan.toUpperCase() === enterprisePlan.id.toUpperCase()}
+            onClick={() => handleSelect(enterprisePlan)}
+            className={
+              activePlan.toUpperCase() === enterprisePlan.id.toUpperCase()
+                ? "scot-plan-btn-disabled"
+                : "scot-plan-btn-outline"
+            }
+          >
+            <span>
+              {activePlan.toUpperCase() === enterprisePlan.id.toUpperCase()
+                ? isAr
+                  ? "باقتك الحالية"
+                  : "Current Plan"
+                : isAr
+                  ? "تفعيل الباقة الآن"
+                  : "Select & Activate"}
+            </span>
+            <LandingIcon name="arrow" size={14} />
+          </button>
+
+          {currency === "EGP" &&
+            activePlan.toUpperCase() !== enterprisePlan.id.toUpperCase() && (
+              <button
+                type="button"
+                onClick={() => handleFawryCheckout(enterprisePlan)}
+                className="scot-plan-fawry-btn"
+              >
+                <LandingIcon name="shield" size={13} />
+                <span>
+                  {isAr ? "الدفع نقداً عبر فوري" : "Pay cash via Fawry"}
+                </span>
+              </button>
+            )}
+        </div>
+      </div>
+
+      {/* 2-Column FAQ Section */}
+      <section className="scot-plans-faq-section" aria-labelledby="plans-faq-heading">
+        <div className="scot-plans-faq-intro">
+          <h2 id="plans-faq-heading">
             {isAr ? "الأسئلة الشائعة" : "Frequently asked questions"}
           </h2>
-          <p style={{ margin: "0 0 18px", fontSize: 14, color: "var(--muted, #b3a888)", lineHeight: 1.65 }}>
+          <p>
             {isAr
-              ? "عندك سؤال تاني؟ ابعتلنا على support@scottech.tech وهنرد عليك بالعربي أو الإنجليزي."
-              : "Have another question? Reach us at support@scottech.tech in Arabic or English."}
+              ? "مش لاقي إجابة سؤالك؟ تواصل مع فريق الدعم على support@scottech.tech"
+              : "Can't find an answer? Talk to our team at support@scottech.tech"}
           </p>
-          <a
-            href="mailto:support@scottech.tech"
-            className="scot-btn scot-btn-ghost"
-            style={{ textDecoration: "none" }}
+          <button
+            type="button"
+            className="scot-plan-btn-outline"
+            onClick={() => (onOpenSupport ? onOpenSupport() : onBack())}
           >
-            <Icon name="mail" size={14} />
-            <span>support@scottech.tech</span>
-          </a>
+            <span>{isAr ? "تواصل مع الدعم" : "Contact Support"}</span>
+            <LandingIcon name="arrow" size={14} />
+          </button>
         </div>
 
-        <Accordion items={faqItems} defaultOpenId="yearly-billing" />
+        <div className="scot-plans-faq-list">
+          {faqItems.map((item, idx) => {
+            const isOpen = openFaqIndex === idx
+            return (
+              <div
+                key={item.qEn}
+                className={`scot-plans-faq-item${isOpen ? " is-open" : ""}`}
+              >
+                <button
+                  type="button"
+                  className="scot-plans-faq-trigger"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
+                >
+                  <span>{isAr ? item.qAr : item.qEn}</span>
+                  <span className="scot-plans-faq-toggle" aria-hidden="true">
+                    {isOpen ? "−" : "+"}
+                  </span>
+                </button>
+                {isOpen && (
+                  <p className="scot-plans-faq-answer">
+                    {isAr ? item.aAr : item.aEn}
+                  </p>
+                )}
+              </div>
+            )
+          })}
+        </div>
       </section>
 
-      {/* Bottom CTA Band */}
-      <section className="scot-cta-band">
-        <div>
-          <h2 style={{ margin: 0, fontFamily: "'Marcellus', serif", fontSize: 28 }}>
-            {isAr ? "جاهز تطور أداء فريقك؟" : "Ready to elevate your performance?"}
-          </h2>
-          <p style={{ margin: "8px 0 0", fontSize: 14, color: "var(--muted, #b3a888)" }}>
+      {/* Final CTA Banner with warm right golden spotlight & subtle silhouette */}
+      <section className="scot-plans-cta-banner">
+        <svg
+          className="scot-plans-cta-art"
+          viewBox="0 0 380 180"
+          preserveAspectRatio="xMaxYMid slice"
+          aria-hidden="true"
+        >
+          <defs>
+            <radialGradient id="ctaGoldAura" cx="72%" cy="55%" r="60%">
+              <stop offset="0%" stopColor="rgba(242,215,133,0.42)" />
+              <stop offset="50%" stopColor="rgba(223,184,75,0.12)" />
+              <stop offset="100%" stopColor="transparent" />
+            </radialGradient>
+          </defs>
+          <rect width="380" height="180" fill="url(#ctaGoldAura)" />
+          <g fill="rgba(242,215,133,0.22)" stroke="rgba(242,215,133,0.45)" strokeWidth="1.2">
+            <circle cx="268" cy="52" r="14" />
+            <path d="M242,74 L294,74 L302,126 L236,126 Z" />
+            <path d="M242,76 L204,104 L196,96 L234,68 Z" />
+            <path d="M294,76 L332,96 L326,106 L288,88 Z" />
+            <path d="M248,126 L232,178 L252,178 L266,136 Z" />
+            <path d="M284,126 L306,178 L286,178 L272,136 Z" />
+          </g>
+          <g stroke="rgba(242,215,133,0.18)" strokeDasharray="3 5">
+            <path d="M120,170 Q240,80 370,110" fill="none" />
+            <path d="M160,180 Q270,110 380,140" fill="none" />
+          </g>
+        </svg>
+
+        <div className="scot-plans-cta-copy">
+          <h2>
             {isAr
-              ? "ابدأ مجاناً النهارده بدون بطاقة بنكية."
-              : "Start free today with no credit card required."}
+              ? "جاهز ترفع مستوى أدائك؟"
+              : "Ready to elevate your performance?"}
+          </h2>
+          <p>
+            {isAr
+              ? "ابدأ بالباقة المجانية وجرّب تحليل 3 فيديوهات كرة طائرة."
+              : "Start free with 3 volleyball match uploads on SCOT intelligence."}
           </p>
+          <button
+            type="button"
+            className="scot-btn-gold-pill scot-plan-btn-gold-auto"
+            onClick={() => {
+              if (activePlan.toUpperCase() !== "FREE") {
+                handleSelect(primaryPlans[0])
+              }
+              onBack()
+            }}
+          >
+            <span>{isAr ? "ابدأ مجاناً اليوم" : "Start Free Today"}</span>
+            <LandingIcon name="arrow" size={14} />
+          </button>
         </div>
-        <button type="button" className="scot-btn scot-btn-gold" onClick={handleFreeClick}>
-          {isAr ? "ابدأ مجاناً النهارده" : "Start Free Today"}
-          <Icon name="arrow" size={15} />
-        </button>
       </section>
+
+      {/* Checkout Confirmation Modal (paid plans require verification) */}
+      {checkoutModal && (
+        <div
+          className="scot-fawry-backdrop"
+          onClick={() => setCheckoutModal(null)}
+        >
+          <div
+            className="scot-fawry-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={isAr ? "إتمام الدفع مطلوب" : "Checkout required"}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="scot-modal-x-btn"
+              aria-label={isAr ? "إغلاق نافذة التأكيد" : "Close checkout dialog"}
+              onClick={() => setCheckoutModal(null)}
+            >
+              <LandingIcon name="close" size={16} />
+            </button>
+            <span className="scot-fawry-icon" aria-hidden="true">
+              <LandingIcon name="bolt" size={24} />
+            </span>
+            <h3>
+              {isAr ? "إتمام الدفع مطلوب" : "Checkout required"}
+            </h3>
+            <p className="scot-fawry-sub">
+              {isAr
+                ? `${checkoutModal.plan.titleAr} — ${checkoutModal.amount.toLocaleString()} ${sym} / ${cycle === "annual" ? "سنة" : "شهر"}`
+                : `${checkoutModal.plan.titleEn} — ${checkoutModal.amount.toLocaleString()} ${sym} / ${cycle === "annual" ? "yr" : "mo"}`}
+            </p>
+            <p className="scot-fawry-instructions">
+              {isAr
+                ? "لن يتم تفعيل الباقة المدفوعة تلقائياً إلا بعد تأكيد التحقق من الدفع."
+                : "Paid plans are not activated until payment verification is confirmed by our billing team."}
+            </p>
+            <div className="scot-fawry-actions">
+              <button
+                type="button"
+                className="scot-plan-btn-outline"
+                onClick={() => setCheckoutModal(null)}
+              >
+                {isAr ? "إلغاء" : "Cancel"}
+              </button>
+              <button
+                type="button"
+                className="scot-btn-gold-pill scot-plan-btn-gold"
+                onClick={() => {
+                  const chosen = isAr ? checkoutModal.plan.titleAr : checkoutModal.plan.titleEn
+                  setCheckoutModal(null)
+                  setSuccessToast(
+                    isAr
+                      ? `مطلوب التحقق من الدفع — لن يتم تفعيل ${chosen} حتى إتمام الدفع والتحقق منه.`
+                      : `Payment verification required — ${chosen} is not activated until checkout is completed.`,
+                  )
+                  setTimeout(() => setSuccessToast(""), 6000)
+                }}
+              >
+                {isAr ? "فهمت" : "I understand"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   )
 }
