@@ -6867,10 +6867,13 @@ footer.scot-footer .logo {
 /* ── V3 Responsive Rules ─────────────────────────────────────────────────── */
 @media (max-width: 1200px) {
   .scot-az-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: 200px minmax(0, 1fr);
   }
-  .scot-az-sidebar {
-    display: none;
+}
+
+@media (max-width: 1024px) {
+  .scot-az-shell {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -7343,4 +7346,332 @@ body { background: var(--scot-space-bg); }
   .scot-hero-open, .scot-hero-primary { max-width: 100vw; box-sizing: border-box; }
   .scot-hero-lead { max-width: 100%; overflow-wrap: break-word; }
   .scot-hero-v2-title { font-size: clamp(34px, 11vw, 48px) !important; }
+}
+
+/* ══ SCOT Design Space Unified Obsidian + Gold Finish (2026-12-25) ══ */
+/* Warm obsidian & champagne gold tokens applied uniformly across all 6 pages */
+.scot-landing-v2,
+.scot-az-shell,
+.scot-plans-v2,
+.scot-athlete-v2-shell,
+.scot-prof-shell {
+  --black: var(--scot-space-bg);
+  --surface-obsidian: var(--scot-space-bg);
+  --panel: var(--scot-space-panel);
+  --panel-raised: var(--scot-space-panel2);
+  --gold: var(--scot-space-gold);
+  --gold-bright: var(--scot-space-gold2);
+  --line: var(--scot-space-line);
+  background-color: var(--scot-space-bg);
+  color: var(--scot-space-text);
+}
+
+/* 1. Landing: side-by-side court + telemetry chips inside stage (zero overlap) */
+.scot-showcase-v2-stage {
+  background: var(--scot-space-panel) !important;
+  border-color: var(--scot-space-line2) !important;
+}
+.scot-showcase-v2-stage-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 186px;
+  gap: 10px;
+  padding: 52px 12px 10px;
+  align-items: center;
+}
+.scot-showcase-v2-stage-body .scot-showcase-v2-canvas {
+  border-radius: 12px;
+  background: #070605 !important;
+  border: 1px solid var(--scot-space-line);
+  overflow: hidden;
+}
+.scot-showcase-v2-stage-body .scot-showcase-v2-chips {
+  position: static !important;
+  right: auto !important;
+  top: auto !important;
+  width: 100% !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.scot-showcase-chip {
+  background: var(--scot-space-panel2) !important;
+  border-color: var(--scot-space-line2) !important;
+  border-radius: 12px;
+}
+.scot-showcase-v2-controls {
+  background: #0c0a07 !important;
+  border-top-color: var(--scot-space-line) !important;
+}
+.scot-pillar-visual {
+  position: relative;
+}
+.scot-pillar-sample-tag {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  z-index: 2;
+  padding: 2px 7px;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .scot-showcase-v2-stage-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 52px 10px 10px;
+  }
+  .scot-showcase-v2-stage-body .scot-showcase-v2-chips {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .scot-showcase-chip {
+    flex: 1 1 150px;
+  }
+}
+
+/* 2. Dashboard / Analyze: Space obsidian+gold surfaces & honest blocked state */
+.scot-az-sidebar {
+  background: var(--scot-space-panel) !important;
+  border-inline-end-color: var(--scot-space-line) !important;
+}
+.scot-az-header {
+  border-bottom-color: var(--scot-space-line) !important;
+}
+.scot-az-team-btn,
+.scot-az-file-chip,
+.scot-az-chart-card,
+.scot-az-panel,
+.scot-az-dropzone,
+.scot-az-stage-card,
+.scot-az-kpi-strip,
+.scot-az-model-card,
+.scot-az-search,
+.scot-az-icon-btn,
+.scot-az-outline-btn {
+  background: var(--scot-space-panel) !important;
+  border-color: var(--scot-space-line) !important;
+  color: var(--scot-space-text);
+}
+.scot-az-dropzone {
+  background: #0c0a07 !important;
+  border-color: var(--scot-space-line2) !important;
+}
+.scot-az-rating-row,
+.scot-az-timeline-bar {
+  background: var(--scot-space-panel2) !important;
+  border-color: var(--scot-space-line) !important;
+}
+.scot-az-blocked-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: start;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px dashed var(--scot-space-line2);
+  background: #0c0a07;
+}
+.scot-az-blocked-box strong {
+  color: var(--scot-space-gold2);
+  font-size: 13px;
+}
+.scot-az-blocked-box p {
+  margin: 0;
+  color: var(--scot-space-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.scot-az-mini-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--scot-space-muted);
+}
+.scot-az-mini-stats strong {
+  color: var(--scot-space-text);
+  font-weight: 600;
+}
+
+/* 3. Plans: Space obsidian+gold surfaces & compact Enterprise strip */
+.scot-plan-card-v2,
+.scot-plans-cycle-pill,
+.scot-plans-trust-strip,
+.scot-plans-compare-scroll,
+.scot-plans-faq-item,
+.scot-plans-cta-banner,
+.scot-fawry-modal,
+.scot-plans-active-pill {
+  background: var(--scot-space-panel) !important;
+  border-color: var(--scot-space-line) !important;
+}
+.scot-plan-card-v2.is-featured {
+  background: linear-gradient(170deg, #1a150b 0%, #12100b 100%) !important;
+  border-color: var(--scot-space-gold) !important;
+}
+.scot-plans-enterprise-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 14px auto 40px;
+  max-width: 1140px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--scot-space-line2);
+  background: var(--scot-space-panel);
+}
+.scot-enterprise-strip-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+.scot-enterprise-strip-icon {
+  width: 38px !important;
+  height: 38px !important;
+  flex-shrink: 0;
+}
+.scot-enterprise-strip-info h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--scot-space-text);
+}
+.scot-enterprise-strip-info p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--scot-space-muted);
+}
+.scot-enterprise-strip-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.scot-enterprise-strip-price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--scot-space-text);
+}
+.scot-enterprise-strip-price strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--scot-space-gold2);
+}
+.scot-enterprise-strip-price span,
+.scot-enterprise-strip-price small {
+  font-size: 12px;
+  color: var(--scot-space-muted);
+}
+
+/* 4. Rankings / Athlete: Space obsidian+gold, circular rings, gold tiers, no clipped actions */
+.scot-ath-shell-nav {
+  background: var(--scot-space-panel) !important;
+  border-bottom-color: var(--scot-space-line) !important;
+}
+.scot-athlete-season-pill,
+.scot-athlete-hero-card,
+.scot-stat-tile,
+.scot-athlete-card,
+.scot-leaderboard-panel-v2,
+.scot-leaderboard-panel,
+.full-dash-table-card {
+  background: var(--scot-space-panel) !important;
+  border-color: var(--scot-space-line) !important;
+}
+.scot-athlete-hero-card {
+  background:
+    radial-gradient(50% 90% at 24% 35%, rgba(212, 175, 55, 0.16), transparent 65%),
+    linear-gradient(145deg, #17140e, #0c0a07) !important;
+  border-color: var(--scot-space-line2) !important;
+}
+.scot-athlete-stage-vignette {
+  background: linear-gradient(90deg, rgba(7, 6, 5, 0.12) 0%, rgba(18, 16, 11, 0.96) 100%) !important;
+}
+[dir="rtl"] .scot-athlete-stage-vignette {
+  background: linear-gradient(270deg, rgba(7, 6, 5, 0.12) 0%, rgba(18, 16, 11, 0.96) 100%) !important;
+}
+.scot-lb-row-v2,
+.scot-lb-compare-strip {
+  background: var(--scot-space-panel2) !important;
+  border-color: var(--scot-space-line) !important;
+}
+.scot-lb-row-v2.is-selected {
+  border-color: var(--scot-space-gold) !important;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.16), rgba(18, 16, 11, 0.96)) !important;
+}
+.scot-lb-col-head,
+.scot-lb-row-v2 {
+  grid-template-columns: 24px minmax(0, 1fr) 54px 76px;
+}
+.scot-lb-cmp-pill {
+  white-space: nowrap;
+}
+.full-dash-sport-bar {
+  flex-wrap: wrap !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+.full-dash-sport-bar .sport-bar-chips {
+  flex-wrap: wrap !important;
+  overflow: visible !important;
+  gap: 8px;
+}
+.full-dash-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.full-dash-table {
+  min-width: 900px;
+}
+.action-buttons-cell,
+.table-profile-btn,
+.table-compare-btn {
+  white-space: nowrap;
+}
+.score-ring {
+  width: 49px;
+  height: 49px;
+  min-width: 49px;
+  max-width: 49px;
+  min-height: 49px;
+  max-height: 49px;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 50% !important;
+  flex-shrink: 0 !important;
+}
+.scot-arc-gauge {
+  width: 126px;
+  height: 126px;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+}
+.tier-fill.elite {
+  background: linear-gradient(90deg, #d4af37, #eccd72) !important;
+}
+.tier-fill.pro {
+  background: linear-gradient(90deg, #a68224, #d4af37) !important;
+}
+.tier-fill.academy {
+  background: linear-gradient(90deg, #5c4b23, #8f773d) !important;
+}
+.scot-athlete-micro-foot {
+  border-top-color: var(--scot-space-line) !important;
+  color: var(--scot-space-muted) !important;
+}
+
+/* Tablet nav gap 1025–1200px: ensure sidebar stays accessible */
+@media (min-width: 1025px) and (max-width: 1200px) {
+  .scot-az-shell {
+    grid-template-columns: 200px minmax(0, 1fr) !important;
+  }
+  .scot-az-sidebar {
+    display: flex !important;
+  }
 }

@@ -424,7 +424,7 @@ export function PlansPage({
               aria-pressed={currency === "EGP"}
               onClick={() => setCurrency("EGP")}
             >
-              {isAr ? "الجنيه المصري (EGP)" : "EGP (Egypt PPP)"}
+              {isAr ? "جنيه مصري (EGP)" : "EGP (ج.م)"}
             </button>
             <button
               type="button"
@@ -432,7 +432,7 @@ export function PlansPage({
               aria-pressed={currency === "USD"}
               onClick={() => setCurrency("USD")}
             >
-              {isAr ? "دولار أمريكي (USD)" : "USD (Global)"}
+              {isAr ? "دولار أمريكي (USD)" : "USD ($)"}
             </button>
           </div>
         </div>
@@ -642,19 +642,19 @@ export function PlansPage({
                 <th>
                   <span className="scot-compare-col-head">
                     <LandingIcon name="user" size={14} />
-                    {isAr ? "المجانية" : "Free"}
+                    {isAr ? "المستكشف المجاني" : "Free Scout"}
                   </span>
                 </th>
                 <th className="is-featured-col is-featured-head">
                   <span className="scot-compare-col-head is-gold">
                     <LandingIcon name="barChart" size={14} />
-                    {isAr ? "المدرب" : "Pro"}
+                    {isAr ? "المدرب المستقل" : "Starter Coach"}
                   </span>
                 </th>
                 <th>
                   <span className="scot-compare-col-head">
                     <LandingIcon name="users" size={14} />
-                    {isAr ? "الأكاديمية" : "Academy"}
+                    {isAr ? "الأكاديمية المحترفة" : "Pro Academy"}
                   </span>
                 </th>
               </tr>
@@ -686,11 +686,11 @@ export function PlansPage({
         </div>
       </section>
 
-      {/* Enterprise Club Horizontal Card (preserves existing 4th plan & tests) */}
-      <section className="scot-plans-enterprise-banner" aria-label={isAr ? "الأندية والاتحادات" : "Enterprise Club plan"}>
-        <div className="scot-enterprise-left">
-          <span className="scot-plan-icon-box" aria-hidden="true">
-            <LandingIcon name={enterprisePlan.icon} size={22} />
+      {/* Compact Enterprise Club Strip tucked under comparison table (keeps 3-card flow) */}
+      <div className="scot-plans-enterprise-strip" aria-label={isAr ? "الأندية والاتحادات" : "Enterprise Club plan"}>
+        <div className="scot-enterprise-strip-info">
+          <span className="scot-plan-icon-box scot-enterprise-strip-icon" aria-hidden="true">
+            <LandingIcon name={enterprisePlan.icon} size={18} />
           </span>
           <div>
             <div className="scot-plan-title-row">
@@ -700,20 +700,12 @@ export function PlansPage({
               </span>
             </div>
             <p>{isAr ? enterprisePlan.taglineAr : enterprisePlan.taglineEn}</p>
-            <ul className="scot-enterprise-features">
-              {enterprisePlan.limits.map((lim) => (
-                <li key={lim}>
-                  <LandingIcon name="check" size={13} />
-                  <span>{lim}</span>
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
 
-        <div className="scot-enterprise-right">
-          <div className="scot-plan-price-block" dir="ltr">
-            <strong className="scot-plan-price-num">
+        <div className="scot-enterprise-strip-actions">
+          <div className="scot-enterprise-strip-price" dir="ltr">
+            <strong>
               {(cycle === "annual"
                 ? currency === "EGP"
                   ? enterprisePlan.priceEgp.annual
@@ -723,10 +715,8 @@ export function PlansPage({
                   : enterprisePlan.priceUsd.monthly
               ).toLocaleString()}
             </strong>
-            <span className="scot-plan-price-sym">{sym}</span>
-            <span className="scot-plan-price-period">
-              {cycle === "annual" ? (isAr ? "/ سنة" : "/ yr") : (isAr ? "/ شهر" : "/ mo")}
-            </span>
+            <span>{sym}</span>
+            <small>{cycle === "annual" ? (isAr ? "/ سنة" : "/ yr") : (isAr ? "/ شهر" : "/ mo")}</small>
           </div>
 
           <button
@@ -765,7 +755,7 @@ export function PlansPage({
               </button>
             )}
         </div>
-      </section>
+      </div>
 
       {/* 2-Column FAQ Section */}
       <section className="scot-plans-faq-section" aria-labelledby="plans-faq-heading">
@@ -928,8 +918,8 @@ export function PlansPage({
                   setCheckoutModal(null)
                   setSuccessToast(
                     isAr
-                      ? `لم يتم تفعيل ${chosen} بعد — أكمل الدفع والتحقق منه أولاً.`
-                      : `${chosen} is not activated yet — complete checkout and payment verification first.`,
+                      ? `مطلوب التحقق من الدفع — لن يتم تفعيل ${chosen} حتى إتمام الدفع والتحقق منه.`
+                      : `Payment verification required — ${chosen} is not activated until checkout is completed.`,
                   )
                   setTimeout(() => setSuccessToast(""), 6000)
                 }}

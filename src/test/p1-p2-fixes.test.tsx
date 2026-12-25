@@ -215,8 +215,8 @@ describe("Group 2 P1 Major & P2 Polish Fixes", () => {
 
     it("renders exact -20% annual USD pricing on PlansPage", () => {
       render(<PlansPage onBack={vi.fn()} lang="en" authenticated={true} />)
-      fireEvent.click(screen.getByRole("button", { name: /USD \(Global\)/i }))
-      fireEvent.click(screen.getByRole("button", { name: /Annual/i }))
+      fireEvent.click(screen.getByRole("button", { name: /USD \(\$\)/i }))
+      fireEvent.click(screen.getByRole("button", { name: /^Annual$/i }))
 
       expect(screen.getByText("144")).toBeInTheDocument()
       expect(screen.getByText("470")).toBeInTheDocument()

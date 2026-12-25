@@ -12,8 +12,8 @@
   background:
     radial-gradient(ellipse 65% 42% at 72% 4%, rgba(212, 175, 55, 0.085), transparent 62%),
     radial-gradient(ellipse 40% 30% at 15% 2%, rgba(212, 175, 55, 0.045), transparent 60%),
-    #060607;
-  color: #f4f4f5;
+    #070605;
+  color: #f6f0dd;
   position: relative;
 }
 
@@ -23,8 +23,8 @@
   flex-direction: column;
   gap: 14px;
   padding: 20px 14px 18px;
-  border-inline-end: 1px solid rgba(255, 255, 255, 0.07);
-  background: #0A0A0B;
+  border-inline-end: 1px solid #2b2517;
+  background: #12100b;
 }
 
 .scot-prof-sidebar-brand {
@@ -1629,16 +1629,19 @@
 /* ── Responsive Breakpoints ──────────────────────────────────────────────── */
 @media (max-width: 1180px) {
   .scot-prof-shell {
-    grid-template-columns: 1fr;
-  }
-  .scot-prof-sidebar {
-    display: none;
+    grid-template-columns: 208px minmax(0, 1fr);
   }
   .scot-prof-hero {
     grid-template-columns: 1fr;
   }
   .scot-prof-hero-actions {
     justify-content: flex-start;
+  }
+}
+
+@media (max-width: 1024px) {
+  .scot-prof-shell {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1775,4 +1778,89 @@
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ── SCOT Design Space Obsidian + Gold Overrides & Popover ───────────────── */
+.scot-prof-card,
+.scot-prof-stat-card,
+.scot-prof-hero,
+.scot-prof-strength-card,
+.scot-prof-modal {
+  background: #12100b !important;
+  border-color: #2b2517 !important;
+}
+.scot-prof-plan-card,
+.scot-prof-promo-card {
+  background: linear-gradient(155deg, #1b160c 0%, #12100b 100%) !important;
+  border-color: #3d341f !important;
+}
+.scot-prof-top-search,
+.scot-prof-setting-row,
+.scot-prof-security-row,
+.scot-prof-report-row,
+.scot-prof-usage-tile {
+  background: #0c0a07;
+  border-color: #2b2517;
+}
+.scot-prof-studio-wrap {
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid #2b2517;
+  background: #12100b;
+}
+.scot-prof-studio-wrap .upload-card,
+.scot-prof-studio-wrap .scot-analyze-upload-card {
+  background: #0c0a07 !important;
+  border-color: #2b2517 !important;
+  border-radius: 14px;
+}
+.scot-prof-studio-wrap .dropzone {
+  background: #12100b !important;
+  border-color: #3d341f !important;
+  border-radius: 12px;
+}
+.scot-prof-studio-wrap .profile-tabs {
+  background: #0c0a07;
+  border: 1px solid #2b2517;
+  border-radius: 12px;
+  padding: 4px;
+}
+.scot-prof-studio-wrap .profile-tabs button.active {
+  background: linear-gradient(135deg, #d4af37, #eccd72);
+  color: #070605;
+}
+.scot-prof-switch.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.scot-prof-notif-anchor {
+  position: relative;
+}
+.scot-prof-notif-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  width: min(280px, 82vw);
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #3d341f;
+  background: #12100b;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
+  z-index: 260;
+}
+.scot-prof-notif-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.scot-prof-notif-head strong {
+  font-size: 13px;
+  color: #f6f0dd;
+}
+.scot-prof-notif-popover p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #b3a888;
+  line-height: 1.45;
 }

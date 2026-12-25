@@ -430,7 +430,7 @@ export default function FullDashboardPage({
     const trendNum = parseFloat(activeAthlete.trend.replace("+", "")) || 1
 
     const athleteVals = [
-      Math.min(99, Math.max(40, (primary / 120) * 100)),
+      Math.min(99, Math.max(40, (primary / (primary > 150 ? 350 : 120)) * 100)),
       Math.min(99, Math.max(40, (secondary / 120) * 100)),
       Math.min(99, Math.max(40, (accel / 4.2) * 100)),
       vbDetail ? Math.min(99, Math.round(vbDetail.hang * 106)) : activeAthlete.score - 3,
@@ -455,7 +455,9 @@ export default function FullDashboardPage({
     const delta = parseFloat(activeAthlete.trend.replace("+", "")) || 2
     const start = Math.max(62, Math.round(current - delta * 2.2))
     const offsets = [0, -2, 1.4, 0.2, 2.2, 0.8, 2.9, 0]
-    const dates = ["Oct 12", "Oct 26", "Nov 09", "Nov 23", "Dec 07", "Jan 11", "Feb 22", "Mar 29"]
+    const dates = isAr
+      ? ["ج1", "ج2", "ج3", "ج4", "ج5", "ج6", "ج7", "ج8"]
+      : ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"]
     return offsets.map((off, i) => {
       const progress = i / (offsets.length - 1)
       const val = i === offsets.length - 1
@@ -589,7 +591,9 @@ export default function FullDashboardPage({
             </span>
           )}
 
-          <span className="scot-athlete-season-pill">2025-26 Season</span>
+          <span className="scot-athlete-season-pill">
+            {isAr ? "قائمة عينة • 2026" : "Sample Roster • 2026"}
+          </span>
 
           <button
             type="button"
@@ -752,7 +756,7 @@ export default function FullDashboardPage({
                 </div>
               </article>
 
-              {/* 2. 5-Stat Horizontal Strip */}
+              {/* 2. 5-Stat Horizontal Strip (no invented percentages) */}
               <section
                 className="scot-athlete-stats-5"
                 aria-label={isAr ? "أهم المؤشرات" : "Key performance metrics"}
@@ -762,36 +766,31 @@ export default function FullDashboardPage({
                     icon: "vertical" as const,
                     label: activeAthlete.primaryLabel,
                     value: activeAthlete.primaryMetric,
-                    sub: isAr ? "أعلى وصول" : "Primary benchmark",
-                    pct: Math.min(98, Math.max(48, activeAthlete.score - 2)),
+                    sub: isAr ? "بيانات عينة" : "Sample benchmark",
                   },
                   {
                     icon: "zap" as const,
                     label: activeAthlete.secondaryLabel,
                     value: activeAthlete.secondaryMetric,
-                    sub: isAr ? "سرعة الضرب" : "Secondary benchmark",
-                    pct: Math.min(96, Math.max(45, activeAthlete.score - 6)),
+                    sub: isAr ? "بيانات عينة" : "Sample benchmark",
                   },
                   {
                     icon: "activity" as const,
                     label: isAr ? "التسارع" : "Acceleration",
                     value: activeAthlete.acceleration,
-                    sub: isAr ? "الانطلاق الأولي" : "Takeoff burst",
-                    pct: Math.min(95, Math.max(48, Math.round(parseLeadingNumber(activeAthlete.acceleration) * 23))),
+                    sub: isAr ? "انطلاق تجريبي" : "Sample burst",
                   },
                   {
                     icon: "clock" as const,
                     label: vbDetail ? (isAr ? "مدة الطيران" : "Hang Time") : (isAr ? "الحالة" : "Audit Status"),
                     value: vbDetail ? `${vbDetail.hang} s` : activeAthlete.scoutAudited ? "Audited" : "Vision",
-                    sub: vbDetail ? (isAr ? "زمن الهواء" : "Airborne window") : (isAr ? "حالة العينة" : "Sample status"),
-                    pct: vbDetail ? Math.round(vbDetail.hang * 96) : 78,
+                    sub: vbDetail ? (isAr ? "عينة" : "Sample window") : (isAr ? "حالة العينة" : "Sample status"),
                   },
                   {
                     icon: "star" as const,
                     label: isAr ? "مؤشر SCOT" : "SCOT Rating",
                     value: `${activeAthlete.score}/100`,
-                    sub: `▲ ${activeAthlete.trend} trend`,
-                    pct: activeAthlete.score,
+                    sub: isAr ? `عينة • ${activeAthlete.trend}` : `Sample • ${activeAthlete.trend}`,
                     isGold: true,
                   },
                 ].map((tile) => (
@@ -802,12 +801,6 @@ export default function FullDashboardPage({
                     </span>
                     <strong dir="ltr">{tile.value}</strong>
                     <small>{tile.sub}</small>
-                    <div className="scot-stat-bar-row" dir="ltr">
-                      <i className="scot-stat-bar">
-                        <em style={{ width: `${tile.pct}%` }} />
-                      </i>
-                      <span>{tile.pct}%</span>
-                    </div>
                   </div>
                 ))}
               </section>
@@ -896,9 +889,11 @@ export default function FullDashboardPage({
                 <article className="scot-athlete-card">
                   <div className="scot-athlete-card-head">
                     <div>
-                      <h3>{isAr ? "سجل المباريات" : "Match History"}</h3>
+                      <h3>{isAr ? "سجل الجلسات (عينة)" : "Session Curve (Sample)"}</h3>
                       <span className="scot-athlete-card-sub">
-                        {isAr ? "التقييم التقديري لكل جلسة (عينة)" : "Overall Rating per Session • Sample Trend"}
+                        {isAr
+                          ? "منحنى جلسات عينة استرشادي — ليس تواريخ مباريات فعلية"
+                          : "Illustrative sample session curve — not historical match dates"}
                       </span>
                     </div>
                     <span className="scot-mini-tag">{isAr ? "آخر 8 جلسات" : "Last 8 Sessions"}</span>
@@ -996,7 +991,7 @@ export default function FullDashboardPage({
                 </article>
               </section>
 
-              {/* 4. Strengths & Development Areas */}
+              {/* 4. Strengths & Development Areas (no invented numeric scores) */}
               <section className="scot-athlete-traits-2">
                 <article className="scot-athlete-card">
                   <div className="scot-athlete-card-head">
@@ -1004,25 +999,19 @@ export default function FullDashboardPage({
                       <LandingIcon name="barChart" size={15} />{" "}
                       {isAr ? "نقاط القوة" : "Strengths"}
                     </h3>
+                    <span className="scot-sample-pill scot-sample-pill-xs">
+                      {isAr ? "ملاحظات عينة" : "SAMPLE NOTES"}
+                    </span>
                   </div>
                   <ul className="scot-trait-list">
-                    {activeAthlete.strongPoints.map((pt, i) => {
-                      const pct = Math.max(76, Math.min(96, activeAthlete.score - i * 4))
-                      return (
-                        <li key={pt} className="scot-trait-row">
-                          <div className="scot-trait-copy">
-                            <span className="scot-trait-badge is-good" aria-hidden="true">✓</span>
-                            <span>{pt}</span>
-                          </div>
-                          <div className="scot-trait-bar-wrap">
-                            <i className="scot-stat-bar">
-                              <em style={{ width: `${pct}%` }} />
-                            </i>
-                            <strong dir="ltr">{pct}</strong>
-                          </div>
-                        </li>
-                      )
-                    })}
+                    {activeAthlete.strongPoints.map((pt) => (
+                      <li key={pt} className="scot-trait-row">
+                        <div className="scot-trait-copy">
+                          <span className="scot-trait-badge is-good" aria-hidden="true">✓</span>
+                          <span>{pt}</span>
+                        </div>
+                      </li>
+                    ))}
                   </ul>
                 </article>
 
@@ -1032,27 +1021,21 @@ export default function FullDashboardPage({
                       <LandingIcon name="alert" size={15} />{" "}
                       {isAr ? "نقاط للتطوير" : "Development Areas"}
                     </h3>
+                    <span className="scot-sample-pill scot-sample-pill-xs">
+                      {isAr ? "ملاحظات عينة" : "SAMPLE NOTES"}
+                    </span>
                   </div>
                   <ul className="scot-trait-list">
-                    {activeAthlete.weakPoints.map((pt, i) => {
-                      const pct = Math.max(58, Math.min(76, 72 - i * 5))
-                      return (
-                        <li key={pt} className="scot-trait-row">
-                          <div className="scot-trait-copy">
-                            <span className="scot-trait-badge is-warn" aria-hidden="true">
-                              <LandingIcon name="alert" size={10} />
-                            </span>
-                            <span>{pt}</span>
-                          </div>
-                          <div className="scot-trait-bar-wrap">
-                            <i className="scot-stat-bar is-warn">
-                              <em style={{ width: `${pct}%` }} />
-                            </i>
-                            <strong dir="ltr">{pct}</strong>
-                          </div>
-                        </li>
-                      )
-                    })}
+                    {activeAthlete.weakPoints.map((pt) => (
+                      <li key={pt} className="scot-trait-row">
+                        <div className="scot-trait-copy">
+                          <span className="scot-trait-badge is-warn" aria-hidden="true">
+                            <LandingIcon name="alert" size={10} />
+                          </span>
+                          <span>{pt}</span>
+                        </div>
+                      </li>
+                    ))}
                   </ul>
                 </article>
               </section>

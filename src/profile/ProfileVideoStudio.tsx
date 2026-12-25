@@ -762,8 +762,6 @@ useEffect(() => {
   }
 
   const isAr = lang === "ar"
-  const [previewTrackingOn, setPreviewTrackingOn] = useState(true)
-  const [previewBallTrailOn, setPreviewBallTrailOn] = useState(true)
 
   const ratingsPanelRows = useMemo(() => {
     if (reports.length > 0) {
@@ -908,7 +906,7 @@ useEffect(() => {
                       onClick={onOpenSettings}
                       title="Active AI Vision Model · Click to change in Settings"
                     >
-                      <Icon name="bolt" size={13} /> {model}
+                      <Icon name="bolt" size={13} /> {isAr ? "وكيل SCOT للرؤية" : "SCOT Vision"}
                     </span>
                     <span className="secure-label">
                       <Icon name="shield" size={13} /> GEMINI · DIRECT API
@@ -945,103 +943,6 @@ useEffect(() => {
                   </span>
                 </label>
 
-                {!videoUrl && (
-                  <div className="scot-analyze-stage" dir="ltr">
-                    <div className="scot-analyze-stage-hud">
-                      <span className="scot-showcase-live-pill">
-                        <span className="scot-showcase-live-dot" aria-hidden="true" />
-                        <span>
-                          {demoMode
-                            ? isAr
-                              ? "معاينة تتبع تجريبية"
-                              : "Sample Tracking Preview"
-                            : isAr
-                              ? "في انتظار الفيديو"
-                              : "Awaiting Video Upload"}
-                        </span>
-                      </span>
-                      <span className="scot-mini-tag">{model}</span>
-                    </div>
-
-                    <svg
-                      viewBox="0 0 640 310"
-                      className="scot-analyze-stage-svg"
-                      role="img"
-                      aria-label={isAr ? "معاينة ملعب الطائرة" : "Volleyball court analysis preview"}
-                    >
-                      <defs>
-                        <linearGradient id="azCourt" x1="0" y1="0" x2="0.8" y2="1">
-                          <stop offset="0%" stopColor="#4F3124" stopOpacity="0.92" />
-                          <stop offset="100%" stopColor="#261710" stopOpacity="0.96" />
-                        </linearGradient>
-                        <linearGradient id="azBg" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#070708" />
-                          <stop offset="100%" stopColor="#0E0E0F" />
-                        </linearGradient>
-                      </defs>
-                      <rect width="640" height="310" fill="url(#azBg)" />
-                      <polygon points="74,126 566,126 626,294 14,294" fill="url(#azCourt)" stroke="rgba(255,255,255,0.78)" strokeWidth="1.8" />
-                      <line x1="42" y1="196" x2="598" y2="196" stroke="rgba(255,255,255,0.45)" strokeWidth="1.3" />
-                      <line x1="320" y1="126" x2="320" y2="294" stroke="rgba(255,255,255,0.2)" strokeDasharray="5 5" />
-                      {/* Center net */}
-                      <rect x="132" y="64" width="376" height="54" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.42)" />
-                      <line x1="132" y1="64" x2="508" y2="64" stroke="#f8fafc" strokeWidth="3" />
-                      <line x1="132" y1="54" x2="132" y2="148" stroke="#a8a8b3" strokeWidth="3" />
-                      <line x1="508" y1="54" x2="508" y2="148" stroke="#a8a8b3" strokeWidth="3" />
-
-                      {/* Ball trail arc */}
-                      {demoMode && previewBallTrailOn && (
-                        <g>
-                          <path d="M180,150 Q310,14 452,140" fill="none" stroke="#ffd700" strokeWidth="2.8" strokeDasharray="4 6" />
-                          <circle cx="310" cy="70" r="9" fill="#f8fafc" stroke="#d4af37" strokeWidth="1.8" />
-                        </g>
-                      )}
-
-                      {/* Player tracking boxes */}
-                      {demoMode && previewTrackingOn && [
-                        { id: "#7 OH", x: 112, y: 120, w: 54, h: 96 },
-                        { id: "#4 MB", x: 204, y: 162, w: 54, h: 102 },
-                        { id: "#12 MB", x: 288, y: 152, w: 56, h: 108 },
-                        { id: "#3 L", x: 374, y: 158, w: 50, h: 94 },
-                        { id: "#8 OH", x: 454, y: 116, w: 56, h: 100 },
-                      ].map((box) => (
-                        <g key={box.id}>
-                          <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="rgba(212,175,55,0.06)" stroke="#d4af37" strokeWidth="1.4" />
-                          <rect x={box.x} y={box.y - 18} width="46" height="16" rx="3" fill="rgba(10,10,12,0.9)" stroke="#d4af37" strokeWidth="0.9" />
-                          <text x={box.x + 6} y={box.y - 7} fill="#ffd700" fontSize="9.5" fontWeight="700">{box.id}</text>
-                        </g>
-                      ))}
-                    </svg>
-
-                    <div className="scot-analyze-stage-bar">
-                      <div className="scot-stage-phases">
-                        <span>Serve</span>
-                        <span>Receive</span>
-                        <span className="is-active">Set</span>
-                        <span>Attack</span>
-                        <span>Recovery</span>
-                      </div>
-                      <div className="scot-stage-toggles">
-                        <button
-                          type="button"
-                          className={previewTrackingOn ? "is-on" : ""}
-                          aria-pressed={previewTrackingOn}
-                          onClick={() => setPreviewTrackingOn((p) => !p)}
-                        >
-                          {isAr ? "التتبع" : "Tracking"}
-                        </button>
-                        <button
-                          type="button"
-                          className={previewBallTrailOn ? "is-on" : ""}
-                          aria-pressed={previewBallTrailOn}
-                          onClick={() => setPreviewBallTrailOn((p) => !p)}
-                        >
-                          {isAr ? "مسار الكرة" : "Ball Trail"}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
               {videoUrl && (
                 <div
                   className="video-detection-suite"

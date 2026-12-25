@@ -212,7 +212,7 @@ export const FALLBACK_PROFILES: ProfileRow[] = [
   },
   ...VOLLEYBALL_ATHLETES.map((athlete, idx) => ({
     id: athlete.id,
-    email: `${athlete.name.toLowerCase().replace(/[^a-z0-9]+/g, ".")}@scot.io`,
+    email: `${athlete.name.toLowerCase().replace(/[^a-z0-9]+/g, ".")}@scottech.tech`,
     full_name: athlete.name,
     role: "Player",
     sport: athlete.sport,
@@ -459,7 +459,7 @@ export default function AdminPortalPage({
   }) => {
     const newRow: AdminAuditLogRow = {
       id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      admin_email: currentAdminProfile?.email || "admin@scot.io",
+      admin_email: currentAdminProfile?.email || "admin@scottech.tech",
       action: entry.action,
       target_type: entry.target_type,
       target_id: entry.target_id,
@@ -1192,7 +1192,7 @@ export default function AdminPortalPage({
   const handleSaveSiteConfig = (next: AdminSiteConfig) => {
     const saved = saveAdminSiteConfig(
       next,
-      currentAdminProfile?.email || "admin@scot.io",
+      currentAdminProfile?.email || "admin@scottech.tech",
     )
     setSiteConfig(saved)
     appendLocalAudit({
@@ -1230,7 +1230,7 @@ export default function AdminPortalPage({
   ) => {
     const saved = saveAdminSiteConfig(
       { ...siteConfig, planOverrides: overrides },
-      currentAdminProfile?.email || "admin@scot.io",
+      currentAdminProfile?.email || "admin@scottech.tech",
     )
     setSiteConfig(saved)
     appendLocalAudit({
@@ -1249,7 +1249,7 @@ export default function AdminPortalPage({
   const handleResetPlanOverrides = () => {
     const saved = saveAdminSiteConfig(
       { ...siteConfig, planOverrides: DEFAULT_PLAN_OVERRIDES },
-      currentAdminProfile?.email || "admin@scot.io",
+      currentAdminProfile?.email || "admin@scottech.tech",
     )
     setSiteConfig(saved)
     showToast(isAr ? "تمت استعادة أسعار الباقات الافتراضية" : "Plan pricing reset to defaults")
@@ -1852,7 +1852,7 @@ export default function AdminPortalPage({
                   {currentAdminProfile?.full_name || "Yussef Essam"}
                 </strong>
                 <small dir="ltr">
-                  {currentAdminProfile?.email || "admin@scot.io"}
+                  {currentAdminProfile?.email || "admin@scottech.tech"}
                 </small>
               </div>
               <button

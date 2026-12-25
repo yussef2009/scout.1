@@ -74,8 +74,8 @@ export function AdminWebsiteControlsTab({
       key: "maintenanceMode",
       titleEn: "Maintenance Notice Mode",
       titleAr: "وضع إشعار الصيانة",
-      descEn: "Displays a site-wide maintenance notice bar and pauses new community posts.",
-      descAr: "يعرض شريط صيانة على مستوى الموقع ويوقف النشر المؤقت في المجتمع.",
+      descEn: "Displays a local maintenance notice bar in this browser only (localStorage) and pauses new community posts locally.",
+      descAr: "يعرض شريط صيانة محلي في هذا المتصفح فقط (localStorage) ويوقف النشر المؤقت محلياً.",
     },
     {
       key: "registrationsOpen",
@@ -165,7 +165,7 @@ export function AdminWebsiteControlsTab({
         <div className="admin-telemetry-panel-header">
           <div className="admin-panel-title-with-icon">
             <AdminIcon name="megaphone" size={16} />
-            <h4>{isAr ? "شريط الإعلانات العام" : "Global Announcement Banner"}</h4>
+            <h4>{isAr ? "شريط الإعلانات (محلي بهذا المتصفح فقط)" : "Browser Announcement Banner (Local Only)"}</h4>
           </div>
           <button
             type="button"
@@ -344,8 +344,8 @@ export function AdminWebsiteControlsTab({
           </div>
           <small className="admin-panel-subtitle">
             {isAr
-              ? "يؤثر فوراً على محدد الرياضات في التطبيق"
-              : "Immediately updates sport selectors across the site"}
+              ? "يحدّث محدد الرياضات في هذا المتصفح فقط (تخزين محلي)"
+              : "Updates sport selectors in this browser only (stored locally)"}
           </small>
         </div>
 

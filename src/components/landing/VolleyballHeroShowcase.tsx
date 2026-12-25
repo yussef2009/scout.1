@@ -96,8 +96,10 @@ export function VolleyballHeroShowcase({
           </label>
         </div>
 
-        {/* Rich Indoor Volleyball Arena SVG with Blue Apron, Terracotta Court, Tracking & Gold Ball Arc */}
-        <div className="scot-showcase-v2-canvas" dir="ltr">
+        {/* Court Canvas + 3 Translucent Right Stat Cards (never overlapping players) */}
+        <div className="scot-showcase-v2-stage-body">
+          {/* Rich Indoor Volleyball Arena SVG with Blue Apron, Terracotta Court, Tracking & Gold Ball Arc */}
+          <div className="scot-showcase-v2-canvas" dir="ltr">
           <svg
             className="scot-showcase-v2-svg"
             viewBox="0 0 600 365"
@@ -255,16 +257,8 @@ export function VolleyballHeroShowcase({
               <ellipse cx="440" cy="316" rx="24" ry="7" />
             </g>
 
-            {/* Player Silhouettes (Realistic dynamic volleyball poses) */}
+            {/* Player Silhouettes (Realistic dynamic volleyball poses — matching 5 unique TRACKED_PLAYERS) */}
             <g>
-              {/* Back-left defender #7 */}
-              <g transform="translate(86, 184)">
-                <circle cx="0" cy="-34" r="9" fill="#E5E7EB" />
-                <path d="M-12,-22 L12,-22 L15,12 L-15,12 Z" fill="#F8FAFC" />
-                <path d="M-10,12 L-14,42 M10,12 L14,42" stroke="#17171c" strokeWidth="8.5" strokeLinecap="round" />
-                <path d="M-12,-18 L-24,-2 M12,-18 L24,-10" stroke="#E5E7EB" strokeWidth="5" strokeLinecap="round" />
-              </g>
-
               {/* Back-left libero #3 */}
               <g transform="translate(80, 296)">
                 <circle cx="0" cy="-28" r="8.5" fill="#d4d4d8" />
@@ -466,6 +460,7 @@ export function VolleyballHeroShowcase({
               </div>
             </div>
           </div>
+        </div>
         </div>
 
         {/* Bottom Interactive Playback & Tracking Control Bar */}

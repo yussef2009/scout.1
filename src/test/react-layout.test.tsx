@@ -73,9 +73,9 @@ describe("React Layout & Workflow Component Suite", () => {
         />
       )
 
-      expect(screen.getByText("Free Scout")).toBeInTheDocument()
-      expect(screen.getByText("Starter Coach")).toBeInTheDocument()
-      expect(screen.getByText("Pro Academy")).toBeInTheDocument()
+      expect(screen.getAllByText("Free Scout").length).toBeGreaterThanOrEqual(2)
+      expect(screen.getAllByText("Starter Coach").length).toBeGreaterThanOrEqual(2)
+      expect(screen.getAllByText("Pro Academy").length).toBeGreaterThanOrEqual(2)
       expect(screen.getByText("Enterprise Club")).toBeInTheDocument()
 
       // Default EGP prices
@@ -86,7 +86,7 @@ describe("React Layout & Workflow Component Suite", () => {
     it("switches currency to USD and updates displayed prices", () => {
       render(<PlansPage onBack={vi.fn()} lang="en" />)
 
-      const usdButton = screen.getByRole("button", { name: /USD \(Global\)/i })
+      const usdButton = screen.getByRole("button", { name: /USD \(\$\)/i })
       fireEvent.click(usdButton)
 
       // In USD mode, prices display 15 and 49 with $
@@ -107,9 +107,9 @@ describe("React Layout & Workflow Component Suite", () => {
     it("supports Arabic layout mode (lang='ar')", () => {
       render(<PlansPage onBack={vi.fn()} lang="ar" />)
 
-      expect(screen.getByText("المستكشف المجاني")).toBeInTheDocument()
-      expect(screen.getByText("المدرب المستقل")).toBeInTheDocument()
-      expect(screen.getByText("الأكاديمية المحترفة")).toBeInTheDocument()
+      expect(screen.getAllByText("المستكشف المجاني").length).toBeGreaterThanOrEqual(2)
+      expect(screen.getAllByText("المدرب المستقل").length).toBeGreaterThanOrEqual(2)
+      expect(screen.getAllByText("الأكاديمية المحترفة").length).toBeGreaterThanOrEqual(2)
       expect(screen.getByText("الأندية والاتحادات")).toBeInTheDocument()
     })
   })

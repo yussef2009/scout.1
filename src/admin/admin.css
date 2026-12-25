@@ -7,20 +7,20 @@
 
 .admin-portal-root,
 .admin-auth-guard-shell {
-  --admin-bg: #0a0a0c;
-  --admin-surface: #111114;
-  --admin-surface-2: #18181c;
-  --admin-input-bg: #0d0d10;
-  --admin-border: rgba(212, 175, 55, 0.16);
-  --admin-border-subtle: rgba(255, 255, 255, 0.1);
-  --admin-border-strong: rgba(212, 175, 55, 0.42);
-  --admin-text: #f5f5f7;
-  --admin-text-secondary: #c8c8cf;
-  --admin-text-muted: #a8a8b3;
+  --admin-bg: #070605;
+  --admin-surface: #12100b;
+  --admin-surface-2: #17140e;
+  --admin-input-bg: #0c0a07;
+  --admin-border: #2b2517;
+  --admin-border-subtle: rgba(236, 205, 114, 0.12);
+  --admin-border-strong: #3d341f;
+  --admin-text: #f6f0dd;
+  --admin-text-secondary: #d8cfa8;
+  --admin-text-muted: #b3a888;
   --admin-gold: #d4af37;
-  --admin-gold-bright: #ffd700;
-  --admin-gold-soft: rgba(212, 175, 55, 0.12);
-  --admin-on-gold: #0a0a0c;
+  --admin-gold-bright: #eccd72;
+  --admin-gold-soft: rgba(212, 175, 55, 0.14);
+  --admin-on-gold: #070605;
   --admin-dot-ok: #22c55e;
   --admin-dot-warn: #eab308;
   --admin-dot-err: #ef4444;

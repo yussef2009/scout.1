@@ -24,6 +24,7 @@ export interface ProfilePageProps {
   role: string
   name: string
   email?: string
+  emailVerified?: boolean
   authenticated?: boolean
   country?: string
   city?: string
@@ -146,6 +147,7 @@ export function ProfilePage({
   role,
   name,
   email = "",
+  emailVerified = false,
   authenticated = false,
   country = "",
   city = "",
@@ -184,10 +186,25 @@ export function ProfilePage({
 }: ProfilePageProps) {
   const isAr = lang === "ar"
   const copy = useMemo(() => getProfileCopy(lang), [lang])
-  const planMeta = useMemo(() => getPlanMeta(userPlan, lang), [userPlan, lang])
+  const effectivePlan = authenticated ? (userPlan || "FREE") : "FREE"
+  const planMeta = useMemo(() => getPlanMeta(effectivePlan, lang), [effectivePlan, lang])
+
+  const formatReportCount = (count: number) => {
+    if (isAr) {
+      if (count === 1) return copy.reports.reportCountSingular
+      if (count === 2) return copy.reports.reportCountDual
+      return copy.reports.reportCountLabel
+    }
+    return count === 1 ? copy.reports.reportCountSingular : copy.reports.reportCountLabel
+  }
+  const formatClipCount = (count: number) =>
+    count === 1 ? copy.stats.clipSingular : copy.stats.clipsSuffix
+  const formatFromReports = (count: number) =>
+    count === 1 ? copy.stats.fromReportSingular : copy.stats.fromReportsSuffix
 
   const [activeTab, setActiveTab] = useState<ProfileTabId>("overview")
   const [extras, setExtras] = useState<ProfileExtras>(() => loadProfileExtras())
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [sessionReports, setSessionReports] = useState<
     { player?: DetectedPlayer; report: VideoAnalysisReport }[]
   >([])
@@ -230,18 +247,19 @@ export function ProfilePage({
     }
   }, [])
 
-  // Escape closes modals
+  // Escape closes modals & notifications popover
   useEffect(() => {
-    if (!editModalOpen && !followModal) return
+    if (!editModalOpen && !followModal && !notificationsOpen) return
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setEditModalOpen(false)
         setFollowModal(null)
+        setNotificationsOpen(false)
       }
     }
     document.addEventListener("keydown", handleKey)
     return () => document.removeEventListener("keydown", handleKey)
-  }, [editModalOpen, followModal])
+  }, [editModalOpen, followModal, notificationsOpen])
 
   const showToast = (message: string) => {
     setToast(message)
@@ -285,10 +303,7 @@ export function ProfilePage({
   }
 
   const handleToggleTwoFactor = () => {
-    const next = { ...extras, twoFactorEnabled: !extras.twoFactorEnabled }
-    setExtras(next)
-    saveProfileExtras(next)
-    showToast(next.twoFactorEnabled ? copy.security.twoFactorOn : copy.security.twoFactorOff)
+    showToast(copy.security.twoFactorOff)
   }
 
   const handleShareProfile = async () => {
@@ -747,14 +762,45 @@ export function ProfilePage({
               />
             </form>
 
-            <button
-              type="button"
-              className="scot-prof-icon-btn"
-              aria-label={isAr ? "الإشعارات" : "Notifications"}
-              onClick={() => (onOpenSupport ? onOpenSupport() : setActiveTab("reports"))}
-            >
-              <ProfileIcon name="bell" size={16} />
-            </button>
+            <div className="scot-prof-notif-anchor">
+              <button
+                type="button"
+                className="scot-prof-icon-btn"
+                aria-label={isAr ? "الإشعارات" : "Notifications"}
+                aria-expanded={notificationsOpen}
+                onClick={() => setNotificationsOpen((prev) => !prev)}
+              >
+                <ProfileIcon name="bell" size={16} />
+              </button>
+              {notificationsOpen && (
+                <div
+                  className="scot-prof-notif-popover"
+                  role="region"
+                  aria-label={isAr ? "لوحة الإشعارات" : "Notifications"}
+                >
+                  <div className="scot-prof-notif-head">
+                    <strong>{isAr ? "الإشعارات" : "Notifications"}</strong>
+                    <button
+                      type="button"
+                      className="scot-prof-icon-btn"
+                      aria-label={isAr ? "إغلاق الإشعارات" : "Close notifications"}
+                      onClick={() => setNotificationsOpen(false)}
+                    >
+                      <ProfileIcon name="close" size={14} />
+                    </button>
+                  </div>
+                  <p>
+                    {authenticated
+                      ? isAr
+                        ? "لا توجد إشعارات جديدة في هذه الجلسة."
+                        : "No notifications yet."
+                      : isAr
+                        ? "سجّل الدخول لعرض إشعارات حسابك."
+                        : "Sign in to view account notifications."}
+                  </p>
+                </div>
+              )}
+            </div>
 
             {onToggleLang && (
               <div className="scot-prof-lang-pill" role="group" aria-label={isAr ? "اختيار اللغة" : "Language switch"}>
@@ -1016,7 +1062,7 @@ export function ProfilePage({
                 <span className="scot-prof-stat-delta">
                   {sessionReports.length > 0
                     ? `+${sessionReports.length}`
-                    : copy.stats.clipsSuffix}
+                    : formatClipCount(analyzedVideosCount)}
                 </span>
               </div>
               <svg
@@ -1081,7 +1127,7 @@ export function ProfilePage({
                 ))}
                 <span className="scot-prof-stat-sub" style={{ marginInlineStart: 6 }}>
                   {scoredReports.length > 0
-                    ? `${scoredReports.length} ${copy.stats.fromReportsSuffix}`
+                    ? `${scoredReports.length} ${formatFromReports(scoredReports.length)}`
                     : copy.stats.awaitingData}
                 </span>
               </div>
@@ -1215,7 +1261,11 @@ export function ProfilePage({
                         {authenticated && email ? email : copy.accountSettings.notSignedIn}
                       </span>
                       {authenticated && email && (
-                        <span className="scot-prof-verified-pill">{copy.accountSettings.verified}</span>
+                        emailVerified ? (
+                          <span className="scot-prof-verified-pill">{copy.accountSettings.verified}</span>
+                        ) : (
+                          <span className="scot-prof-sample-pill">{copy.accountSettings.emailLinked}</span>
+                        )
                       )}
                       <span className="scot-prof-row-chevron">
                         <ProfileIcon name="chevronRight" size={15} className="scot-prof-flip-rtl" />
@@ -1317,12 +1367,17 @@ export function ProfilePage({
                         <strong>{copy.security.twoFactor}</strong>
                         <small>{copy.security.twoFactorHint}</small>
                       </div>
+                      <span className="scot-prof-sample-pill">
+                        {copy.security.twoFactorBadge}
+                      </span>
                       <button
                         type="button"
                         role="switch"
-                        aria-checked={extras.twoFactorEnabled}
+                        aria-checked={false}
+                        aria-disabled={true}
+                        disabled
                         aria-label={copy.security.twoFactor}
-                        className={`scot-prof-switch${extras.twoFactorEnabled ? " is-on" : ""}`}
+                        className="scot-prof-switch is-disabled"
                         onClick={handleToggleTwoFactor}
                       >
                         <span className="scot-prof-switch-thumb" />
@@ -1370,7 +1425,7 @@ export function ProfilePage({
                     <ProfileIcon name="bookmark" size={19} />
                     <h2>{copy.reports.title}</h2>
                     <span className="scot-prof-count-meta">
-                      {totalReportsCount} {copy.reports.reportCountLabel}
+                      {totalReportsCount} {formatReportCount(totalReportsCount)}
                     </span>
                   </div>
                   <button
@@ -1433,7 +1488,7 @@ export function ProfilePage({
                 onOpenPerformanceReport={onOpenPerformanceReport}
                 profileRecords={profileRecords}
                 onSaveProfileRecord={onSaveProfileRecord}
-                userPlan={userPlan}
+                userPlan={effectivePlan}
                 onOpenPlans={onOpenPlans}
                 lang={lang}
                 onNavigate={onNavigate}
@@ -1703,12 +1758,17 @@ export function ProfilePage({
                     <strong>{copy.security.twoFactor}</strong>
                     <small>{copy.security.twoFactorHint}</small>
                   </div>
+                  <span className="scot-prof-sample-pill">
+                    {copy.security.twoFactorBadge}
+                  </span>
                   <button
                     type="button"
                     role="switch"
-                    aria-checked={extras.twoFactorEnabled}
+                    aria-checked={false}
+                    aria-disabled={true}
+                    disabled
                     aria-label={copy.security.twoFactor}
-                    className={`scot-prof-switch${extras.twoFactorEnabled ? " is-on" : ""}`}
+                    className="scot-prof-switch is-disabled"
                     onClick={handleToggleTwoFactor}
                   >
                     <span className="scot-prof-switch-thumb" />
@@ -1793,7 +1853,7 @@ export function ProfilePage({
                     <strong>{copy.preferences.theme}</strong>
                     <small>{copy.preferences.themeHint}</small>
                   </div>
-                  <select
+                    <select
                     aria-label={copy.preferences.theme}
                     value={theme}
                     onChange={(e) => setTheme(e.target.value)}
@@ -1801,9 +1861,9 @@ export function ProfilePage({
                       minHeight: 34,
                       padding: "0 10px",
                       borderRadius: 8,
-                      border: "1px solid rgba(255,255,255,0.16)",
-                      background: "#0b0c0f",
-                      color: "#f4f4f5",
+                      border: "1px solid #3d341f",
+                      background: "#0c0a07",
+                      color: "#f6f0dd",
                       fontSize: 12.5,
                     }}
                   >
@@ -1841,7 +1901,7 @@ export function ProfilePage({
                 </span>
                 <div className="scot-prof-security-info">
                   <strong>{copy.preferences.aiModel}</strong>
-                  <small dir="ltr">{model}</small>
+                  <small>{isAr ? "وكيل SCOT للرؤية" : "SCOT Vision Agent"}</small>
                 </div>
                 <button type="button" className="scot-prof-mini-btn" onClick={onOpenSettings}>
                   {copy.security.change}

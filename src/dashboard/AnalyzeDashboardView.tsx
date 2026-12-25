@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState, type ReactNode } from "react"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { SCOT_LOGO_CREST } from "../logo-data"
 import { ACTIVE_SPORT, isSportActive } from "../config/sports"
 import { VOLLEYBALL_ATHLETES } from "../config/athletes"
 import { LandingIcon } from "../components/landing/LandingIcons"
+import { usePrefersReducedMotion } from "../hooks/useScrollMotion"
 import { sports } from "../App"
 import type { MediaClip } from "../media/MediaCenterPage"
 
@@ -32,12 +33,23 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
 }
 
-function shortModelName(model: string): string {
-  if (!model) return "AI Vision"
-  return model.replace(/^gemini-/i, "AI ").slice(0, 14)
+function formatTimecode(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "00:00"
+  const total = Math.floor(seconds)
+  const mins = Math.floor(total / 60)
+  const secs = total % 60
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`
 }
 
 const TIMELINE_PHASES = ["Serve", "Receive", "Set", "Attack", "Recovery"] as const
+const PHASE_POSITIONS: Record<(typeof TIMELINE_PHASES)[number], number> = {
+  Serve: 8,
+  Receive: 26,
+  Set: 46,
+  Attack: 70,
+  Recovery: 90,
+}
+const SAMPLE_DURATION_SECONDS = 32
 
 const ZONE_COVERAGE = [
   { zone: 1, pct: 68 },
@@ -51,7 +63,6 @@ const ZONE_COVERAGE = [
 export function AnalyzeDashboardView({
   sport,
   setSport,
-  model,
   userName,
   role,
   avatarUrl,
@@ -66,6 +77,7 @@ export function AnalyzeDashboardView({
   overviewPanel,
 }: AnalyzeDashboardViewProps) {
   const isAr = lang === "ar"
+  const reducedMotion = usePrefersReducedMotion()
   const [subMode, setSubMode] = useState<"analyze" | "overview">("analyze")
   const [teamMenuOpen, setTeamMenuOpen] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
@@ -73,12 +85,71 @@ export function AnalyzeDashboardView({
   const [trackingOn, setTrackingOn] = useState(true)
   const [ballTrailOn, setBallTrailOn] = useState(true)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [timelinePct, setTimelinePct] = useState(42)
+  const [timelinePct, setTimelinePct] = useState(46)
+  const [videoCurrentTime, setVideoCurrentTime] = useState(0)
+  const [videoDuration, setVideoDuration] = useState(0)
   const [activePhase, setActivePhase] = useState<(typeof TIMELINE_PHASES)[number]>("Set")
   const [notice, setNotice] = useState("")
   const [videoFile, setVideoFile] = useState<File | null>(null)
   const [videoUrl, setVideoUrl] = useState("")
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+
+  const hasUploadedVideo = Boolean(videoFile)
+
+  useEffect(() => {
+    if (videoUrl || !isPlaying || reducedMotion) return
+    const timer = window.setInterval(() => {
+      setTimelinePct((prev) => {
+        const next = prev + 2 > 100 ? 0 : prev + 2
+        if (next < 18) setActivePhase("Serve")
+        else if (next < 36) setActivePhase("Receive")
+        else if (next < 58) setActivePhase("Set")
+        else if (next < 82) setActivePhase("Attack")
+        else setActivePhase("Recovery")
+        return next
+      })
+    }, 280)
+    return () => window.clearInterval(timer)
+  }, [videoUrl, isPlaying, reducedMotion])
+
+  const handleTogglePlay = () => {
+    if (videoUrl && videoRef.current) {
+      if (videoRef.current.paused) {
+        void videoRef.current.play().catch(() => {})
+      } else {
+        videoRef.current.pause()
+      }
+      return
+    }
+    setIsPlaying((prev) => !prev)
+  }
+
+  const handleScrub = (nextPct: number) => {
+    setTimelinePct(nextPct)
+    if (nextPct < 18) setActivePhase("Serve")
+    else if (nextPct < 36) setActivePhase("Receive")
+    else if (nextPct < 58) setActivePhase("Set")
+    else if (nextPct < 82) setActivePhase("Attack")
+    else setActivePhase("Recovery")
+    if (videoUrl && videoRef.current && videoDuration > 0) {
+      videoRef.current.currentTime = (nextPct / 100) * videoDuration
+    }
+  }
+
+  const handleSelectPhase = (phase: (typeof TIMELINE_PHASES)[number]) => {
+    setActivePhase(phase)
+    const pct = PHASE_POSITIONS[phase]
+    setTimelinePct(pct)
+    if (videoUrl && videoRef.current && videoDuration > 0) {
+      videoRef.current.currentTime = (pct / 100) * videoDuration
+    }
+  }
+
+  const showSampleTelemetry = demoMode && !hasUploadedVideo
+  const displayTimecode = videoUrl
+    ? `${formatTimecode(videoCurrentTime)} / ${formatTimecode(videoDuration)}`
+    : `${formatTimecode((timelinePct / 100) * SAMPLE_DURATION_SECONDS)} / ${formatTimecode(SAMPLE_DURATION_SECONDS)}`
 
   const showNotice = (msg: string) => {
     setNotice(msg)
@@ -99,7 +170,15 @@ export function AnalyzeDashboardView({
     const url = URL.createObjectURL(file)
     setVideoFile(file)
     setVideoUrl(url)
-    showNotice(isAr ? `تم تحميل الفيديو: ${file.name}` : `Loaded video: ${file.name}`)
+    setVideoCurrentTime(0)
+    setVideoDuration(0)
+    setTimelinePct(0)
+    setIsPlaying(false)
+    showNotice(
+      isAr
+        ? `تم تحميل الفيديو: ${file.name} — ابدأ تحديد اللمسات في الاستوديو لحساب التقييمات.`
+        : `Loaded video: ${file.name} — label contacts in AI Studio to compute ratings.`,
+    )
 
     if (onAddMediaClip) {
       onAddMediaClip({
@@ -413,7 +492,13 @@ export function AnalyzeDashboardView({
               type="button"
               className="scot-az-icon-btn"
               aria-label={isAr ? "التنبيهات" : "Notifications"}
-              onClick={onOpenSupport}
+              onClick={() =>
+                showNotice(
+                  isAr
+                    ? "لا توجد تنبيهات جديدة في هذه الجلسة."
+                    : "No new notifications in this session.",
+                )
+              }
             >
               <LandingIcon name="bolt" size={15} />
             </button>
@@ -577,7 +662,7 @@ export function AnalyzeDashboardView({
                     <div className="scot-az-hud-group">
                       <span className="scot-az-hud-ai-badge">
                         <LandingIcon name="bolt" size={11} />
-                        <span>{shortModelName(model)}</span>
+                        <span>{isAr ? "وكيل SCOT للرؤية" : "SCOT Vision"}</span>
                       </span>
                       <button
                         type="button"
@@ -592,11 +677,24 @@ export function AnalyzeDashboardView({
 
                   {videoUrl ? (
                     <video
+                      ref={videoRef}
                       src={videoUrl}
                       controls
                       playsInline
                       className="scot-az-video-el"
                       aria-label="Uploaded match video preview"
+                      onLoadedMetadata={(e) => {
+                        setVideoDuration(e.currentTarget.duration || 0)
+                      }}
+                      onTimeUpdate={(e) => {
+                        const t = e.currentTarget.currentTime
+                        const d = e.currentTarget.duration || 0
+                        setVideoCurrentTime(t)
+                        if (d > 0) setTimelinePct(Math.round((t / d) * 100))
+                      }}
+                      onPlay={() => setIsPlaying(true)}
+                      onPause={() => setIsPlaying(false)}
+                      onEnded={() => setIsPlaying(false)}
                     />
                   ) : (
                     <svg
@@ -754,9 +852,15 @@ export function AnalyzeDashboardView({
 
                   <div className="scot-az-stage-hud-bottom">
                     <span className="scot-az-hud-pill">
-                      {videoFile ? "UPLOADED CLIP" : "SET 3 • 18 : 16 • RALLY 14 • 00:07:42 (Sample)"}
+                      {videoFile
+                        ? isAr
+                          ? "فيديو مرفوع • بانتظار تحديد اللمسات"
+                          : "UPLOADED CLIP • AWAITING CONTACT LABELS"
+                        : `SET 3 • SAMPLE • ${activePhase.toUpperCase()} • ${formatTimecode((timelinePct / 100) * SAMPLE_DURATION_SECONDS)}`}
                     </span>
-                    <span className="scot-az-hud-pill">CAM 1 • 1080p • 60fps</span>
+                    <span className="scot-az-hud-pill">
+                      {videoFile ? "LOCAL FILE" : "SAMPLE PREVIEW"}
+                    </span>
                   </div>
                 </div>
 
@@ -766,18 +870,21 @@ export function AnalyzeDashboardView({
                     <button
                       type="button"
                       className="scot-az-play-btn"
-                      onClick={() => setIsPlaying((p) => !p)}
+                      onClick={handleTogglePlay}
                       aria-label={isPlaying ? "Pause timeline" : "Play timeline"}
                     >
                       <LandingIcon name={isPlaying ? "pause" : "play"} size={12} />
                     </button>
 
-                    <span className="scot-az-timecode">00:07:42 / 01:47:00</span>
+                    <span className="scot-az-timecode">
+                      {displayTimecode}
+                      {!videoUrl ? " (Sample)" : ""}
+                    </span>
 
                     <div className="scot-az-scrubber-wrap">
                       <div className="scot-az-ticks" aria-hidden="true">
-                        {[12, 24, 34, 42, 48, 55, 68, 76, 86].map((pos) => (
-                          <i key={pos} style={{ left: `${pos}%` }} className={pos === 42 ? "hot" : ""} />
+                        {[8, 26, 46, 70, 90].map((pos) => (
+                          <i key={pos} style={{ left: `${pos}%` }} className={Math.abs(timelinePct - pos) < 8 ? "hot" : ""} />
                         ))}
                       </div>
                       <input
@@ -785,7 +892,7 @@ export function AnalyzeDashboardView({
                         min={0}
                         max={100}
                         value={timelinePct}
-                        onChange={(e) => setTimelinePct(Number(e.target.value))}
+                        onChange={(e) => handleScrub(Number(e.target.value))}
                         className="scot-az-range"
                         aria-label="Match timeline scrubber"
                       />
@@ -818,7 +925,7 @@ export function AnalyzeDashboardView({
                         key={phase}
                         type="button"
                         className={activePhase === phase ? "is-active" : ""}
-                        onClick={() => setActivePhase(phase)}
+                        onClick={() => handleSelectPhase(phase)}
                       >
                         {phase}
                       </button>
@@ -838,7 +945,7 @@ export function AnalyzeDashboardView({
                     </div>
                     <span className="scot-mini-tag">{isAr ? "الكل ⌄" : "All players"}</span>
                   </div>
-                  {demoMode ? (
+                  {showSampleTelemetry ? (
                     <>
                       <svg viewBox="0 0 280 132" className="scot-mini-svg-chart" aria-hidden="true">
                         {[24, 52, 80, 108].map((gy) => (
@@ -850,12 +957,12 @@ export function AnalyzeDashboardView({
                           const h2 = (b.secondary / 80) * 82
                           return (
                             <g key={b.tag}>
-                              <rect x={x} y={108 - h1} width="12" height={h1} rx="2" fill="#DFB84B" />
-                              <rect x={x + 13} y={108 - h2} width="10" height={h2} rx="2" fill="#F2E4BA" opacity="0.82" />
-                              <text x={x + 10} y={102 - h1} textAnchor="middle" fill="#F2D785" fontSize="8.5" fontWeight="700">
+                              <rect x={x} y={108 - h1} width="12" height={h1} rx="2" fill="#d4af37" />
+                              <rect x={x + 13} y={108 - h2} width="10" height={h2} rx="2" fill="#f6f0dd" opacity="0.72" />
+                              <text x={x + 10} y={102 - h1} textAnchor="middle" fill="#eccd72" fontSize="8.5" fontWeight="700">
                                 {b.val.toFixed(0)}
                               </text>
-                              <text x={x + 11} y="122" textAnchor="middle" fill="#a8a8b3" fontSize="8.5">
+                              <text x={x + 11} y="122" textAnchor="middle" fill="#b3a888" fontSize="8.5">
                                 {b.tag}
                               </text>
                             </g>
@@ -864,17 +971,25 @@ export function AnalyzeDashboardView({
                         <polyline
                           points={jumpBars.map((b, i) => `${38 + i * 40},${108 - (b.avg / 80) * 82}`).join(" ")}
                           fill="none"
-                          stroke="#F5DD90"
+                          stroke="#eccd72"
                           strokeWidth="1.6"
                         />
                       </svg>
                       <div className="scot-az-chart-legend">
-                        <span><i className="gold-dot" /> Jump height (cm)</span>
-                        <span><i className="line-dot" /> Team avg 59.2 cm</span>
+                        <span><i className="gold-dot" /> Jump height (cm) · Sample</span>
+                        <span><i className="line-dot" /> Sample avg 59.2 cm</span>
                       </div>
                     </>
                   ) : (
-                    <div className="scot-chart-empty">{isAr ? "ارفع فيديو لعرض القفز" : "Upload clip to plot jump heights"}</div>
+                    <div className="scot-chart-empty">
+                      {hasUploadedVideo
+                        ? isAr
+                          ? "بانتظار تحليل اللمسات لحساب ارتفاع القفز الفعلي."
+                          : "Run contact analysis on uploaded clip to plot real jump telemetry."
+                        : isAr
+                          ? "ارفع فيديو لعرض القفز"
+                          : "Upload clip to plot jump heights"}
+                    </div>
                   )}
                 </article>
 
@@ -887,27 +1002,27 @@ export function AnalyzeDashboardView({
                     </div>
                     <span className="scot-mini-tag">Rally 14</span>
                   </div>
-                  {demoMode ? (
+                  {showSampleTelemetry ? (
                     <>
                       <svg viewBox="0 0 280 132" className="scot-mini-svg-chart" aria-hidden="true">
                         <defs>
                           <linearGradient id="azSpeedFill" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="rgba(223,184,75,0.34)" />
-                            <stop offset="100%" stopColor="rgba(223,184,75,0)" />
+                            <stop offset="0%" stopColor="rgba(212,175,55,0.34)" />
+                            <stop offset="100%" stopColor="rgba(212,175,55,0)" />
                           </linearGradient>
                         </defs>
                         {[24, 52, 80, 108].map((gy) => (
                           <line key={gy} x1="16" y1={gy} x2="268" y2={gy} stroke="rgba(255,255,255,0.06)" />
                         ))}
                         <path d="M18,92 L58,64 L98,48 L138,34 L178,66 L218,56 L262,48 L262,108 L18,108 Z" fill="url(#azSpeedFill)" />
-                        <path d="M18,92 L58,64 L98,48 L138,34 L178,66 L218,56 L262,48" fill="none" stroke="#F2D785" strokeWidth="2" />
-                        <path d="M18,102 L58,86 L98,74 L138,60 L178,80 L218,76 L262,72" fill="none" stroke="#D4C7A3" strokeWidth="1.4" strokeDasharray="3 2" />
-                        <circle cx="138" cy="34" r="4" fill="#F2D785" />
-                        <rect x="148" y="12" width="76" height="36" rx="6" fill="rgba(12,14,19,0.92)" stroke="rgba(223,184,75,0.38)" />
-                        <text x="156" y="25" fill="#F2D785" fontSize="8" fontWeight="700">#7 OH</text>
-                        <text x="156" y="35" fill="#FFFFFF" fontSize="8.5" fontWeight="700">7.2 km/h</text>
-                        <text x="156" y="44" fill="#A1A1AA" fontSize="7.5">12.4 m</text>
-                        <g fill="#a8a8b3" fontSize="8.5" textAnchor="middle">
+                        <path d="M18,92 L58,64 L98,48 L138,34 L178,66 L218,56 L262,48" fill="none" stroke="#eccd72" strokeWidth="2" />
+                        <path d="M18,102 L58,86 L98,74 L138,60 L178,80 L218,76 L262,72" fill="none" stroke="#b3a888" strokeWidth="1.4" strokeDasharray="3 2" />
+                        <circle cx="138" cy="34" r="4" fill="#eccd72" />
+                        <rect x="148" y="12" width="76" height="36" rx="6" fill="rgba(18,16,11,0.94)" stroke="rgba(212,175,55,0.38)" />
+                        <text x="156" y="25" fill="#eccd72" fontSize="8" fontWeight="700">#7 OH</text>
+                        <text x="156" y="35" fill="#f6f0dd" fontSize="8.5" fontWeight="700">7.2 km/h</text>
+                        <text x="156" y="44" fill="#b3a888" fontSize="7.5">12.4 m (Sample)</text>
+                        <g fill="#b3a888" fontSize="8.5" textAnchor="middle">
                           <text x="20" y="122">0s</text>
                           <text x="100" y="122">2s</text>
                           <text x="180" y="122">4s</text>
@@ -915,12 +1030,20 @@ export function AnalyzeDashboardView({
                         </g>
                       </svg>
                       <div className="scot-az-chart-legend">
-                        <span><i className="gold-dot" /> Top speed (km/h)</span>
+                        <span><i className="gold-dot" /> Top speed (Sample)</span>
                         <span><i className="line-dot" /> Distance (m)</span>
                       </div>
                     </>
                   ) : (
-                    <div className="scot-chart-empty">{isAr ? "في انتظار بيانات السرعة" : "Awaiting speed telemetry"}</div>
+                    <div className="scot-chart-empty">
+                      {hasUploadedVideo
+                        ? isAr
+                          ? "بانتظار تحليل اللمسات لحساب السرعة الفعلية."
+                          : "Run contact analysis on uploaded clip to plot speed telemetry."
+                        : isAr
+                          ? "في انتظار بيانات السرعة"
+                          : "Awaiting speed telemetry"}
+                    </div>
                   )}
                 </article>
 
@@ -957,18 +1080,26 @@ export function AnalyzeDashboardView({
                     <line x1="88" y1="10" x2="88" y2="116" stroke="rgba(255,255,255,0.14)" />
                     <line x1="192" y1="10" x2="192" y2="116" stroke="rgba(255,255,255,0.14)" />
                     <line x1="14" y1="63" x2="266" y2="63" stroke="rgba(255,255,255,0.12)" />
-                    {demoMode && (
+                    {showSampleTelemetry && (
                       <>
                         <circle cx="136" cy="56" r="34" fill="url(#azHmRed)" />
                         <circle cx="88" cy="76" r="24" fill="url(#azHmGold)" />
                         <circle cx="204" cy="48" r="26" fill="url(#azHmGold)" opacity="0.82" />
-                        <text x="64" y="72" fill="#E5E7EB" fontSize="8.5" fontWeight="700">#4</text>
-                        <text x="108" y="72" fill="#E5E7EB" fontSize="8.5" fontWeight="700">#5</text>
+                        <text x="64" y="72" fill="#f6f0dd" fontSize="8.5" fontWeight="700">#4</text>
+                        <text x="108" y="72" fill="#f6f0dd" fontSize="8.5" fontWeight="700">#5</text>
                       </>
                     )}
                   </svg>
                   <div className="scot-az-chart-legend">
-                    <span>{demoMode ? "Total distance: 184 m • Avg 13.1 m / player (Sample)" : "Pending video analysis"}</span>
+                    <span>
+                      {showSampleTelemetry
+                        ? "Sample total distance: 184 m • Avg 13.1 m / player"
+                        : hasUploadedVideo
+                          ? isAr
+                            ? "بانتظار تحليل اللمسات لرسم الخريطة الحرارية"
+                            : "Label contacts in AI Studio to plot movement heatmap"
+                          : "Pending video analysis"}
+                    </span>
                   </div>
                 </article>
               </div>
@@ -982,20 +1113,28 @@ export function AnalyzeDashboardView({
                   <div>
                     <div className="scot-az-title-pill-row">
                       <h2>{isAr ? "تقييمات اللاعبين" : "Player Ratings"}</h2>
-                      {demoMode && !videoFile && (
+                      {hasUploadedVideo ? (
                         <span className="scot-sample-pill scot-sample-pill-xs">
-                          {isAr ? "بيانات تجريبية" : "SAMPLE DATA"}
+                          {isAr ? "بانتظار تحديد اللمسات" : "AWAITING LABELS"}
                         </span>
-                      )}
+                      ) : demoMode ? (
+                        <span className="scot-sample-pill scot-sample-pill-xs">
+                          {isAr ? "بيانات عينة" : "SAMPLE DATA"}
+                        </span>
+                      ) : null}
                     </div>
                     <span>
-                      {demoMode && !videoFile
+                      {hasUploadedVideo
                         ? isAr
-                          ? "قائمة طائرة تجريبية — ارفع الفيديو للتحليل المباشر"
-                          : "Sample Volleyball Roster — Upload video for live telemetry"
-                        : isAr
-                          ? "الشوط 3 • النقطة 14"
-                          : "Set 3 • Rally 14"}
+                          ? "تم تحميل الفيديو — التقييمات تتطلب تحديد اللمسات أولاً"
+                          : "Video loaded — ratings require labelled contacts in AI Studio."
+                        : demoMode
+                          ? isAr
+                            ? "قائمة طائرة تجريبية — ارفع الفيديو للتحليل المباشر"
+                            : "Sample Volleyball Roster — Upload video for live telemetry"
+                          : isAr
+                            ? "ارفع فيديو لعرض التقييمات"
+                            : "Upload footage to generate ratings"}
                     </span>
                   </div>
                   <button
@@ -1007,35 +1146,47 @@ export function AnalyzeDashboardView({
                   </button>
                 </div>
 
-                {filteredRatings.length > 0 ? (
+                {hasUploadedVideo ? (
+                  <div className="scot-chart-empty scot-az-blocked-box">
+                    <strong>
+                      {isAr ? "التقييمات متوقفة حتى تحديد اللمسات" : "Ratings locked until contacts are labelled"}
+                    </strong>
+                    <p>
+                      {isAr
+                        ? "لن يعرض SCOT نسباً مشتقة أو تقييمات تجريبية فوق الفيديو الذي رفعته."
+                        : "SCOT never shows fabricated JMP/SPD/MOV percentages or sample scores over your uploaded clip."}
+                    </p>
+                    <button
+                      type="button"
+                      className="scot-az-gold-btn"
+                      onClick={() => onNavigate("Profile")}
+                    >
+                      <span>{isAr ? "فتح الاستوديو الكامل ←" : "Open AI Studio →"}</span>
+                    </button>
+                  </div>
+                ) : filteredRatings.length > 0 ? (
                   <div className="scot-az-ratings-list">
-                    {filteredRatings.map((ath) => {
-                      const jmp = Math.min(98, Math.round((ath.vertical / 120) * 100))
-                      const spd = Math.min(98, Math.max(58, ath.score - 4))
-                      const mov = ath.score
-                      return (
-                        <div key={ath.id} className="scot-az-rating-row">
-                          <span className="scot-az-rating-avatar" aria-hidden="true">{getInitials(ath.name)}</span>
-                          <div className="scot-az-rating-body">
-                            <div className="scot-az-rating-top">
-                              <strong>{ath.name}</strong>
-                              <span className="scot-az-score" dir="ltr">
-                                {(ath.score / 10).toFixed(1)}
-                                <small>▲ {ath.trend.replace("+", "")}</small>
-                              </span>
-                            </div>
-                            <span className="scot-az-rating-meta">
-                              #{ath.rank} • {ath.position}
+                    {filteredRatings.map((ath) => (
+                      <div key={ath.id} className="scot-az-rating-row">
+                        <span className="scot-az-rating-avatar" aria-hidden="true">{getInitials(ath.name)}</span>
+                        <div className="scot-az-rating-body">
+                          <div className="scot-az-rating-top">
+                            <strong>{ath.name}</strong>
+                            <span className="scot-az-score" dir="ltr">
+                              {ath.score}/100
+                              <small>{isAr ? "عينة" : "Sample"}</small>
                             </span>
-                            <div className="scot-az-mini-bars" dir="ltr">
-                              <span>JMP <i><em style={{ width: `${jmp}%` }} /></i></span>
-                              <span>SPD <i><em style={{ width: `${spd}%` }} /></i></span>
-                              <span>MOV <i><em style={{ width: `${mov}%` }} /></i></span>
-                            </div>
+                          </div>
+                          <span className="scot-az-rating-meta">
+                            #{ath.rank} • {ath.position}
+                          </span>
+                          <div className="scot-az-mini-stats" dir="ltr">
+                            <span>{ath.primaryLabel}: <strong>{ath.primaryMetric}</strong></span>
+                            <span>{ath.secondaryLabel}: <strong>{ath.secondaryMetric}</strong></span>
                           </div>
                         </div>
-                      )
-                    })}
+                      </div>
+                    ))}
                   </div>
                 ) : (
                   <div className="scot-chart-empty">
@@ -1057,8 +1208,23 @@ export function AnalyzeDashboardView({
               <section className="scot-az-panel">
                 <div className="scot-az-panel-head">
                   <div>
-                    <h2>{isAr ? "مناطق الملعب" : "Position Zones"}</h2>
-                    <span>{isAr ? "التغطية • الشوط 3 (1 = خلف يمين)" : "Coverage • Set 3 (1 = Back Right)"}</span>
+                    <div className="scot-az-title-pill-row">
+                      <h2>{isAr ? "مناطق الملعب" : "Position Zones"}</h2>
+                      {showSampleTelemetry && (
+                        <span className="scot-sample-pill scot-sample-pill-xs">
+                          {isAr ? "عينة" : "SAMPLE"}
+                        </span>
+                      )}
+                    </div>
+                    <span>
+                      {hasUploadedVideo
+                        ? isAr
+                          ? "بانتظار تحديد اللمسات"
+                          : "Pending contact labels"
+                        : isAr
+                          ? "التغطية • الشوط 3 (1 = خلف يمين) · عينة"
+                          : "Coverage • Set 3 (1 = Back Right) · Sample"}
+                    </span>
                   </div>
                 </div>
 
@@ -1066,33 +1232,33 @@ export function AnalyzeDashboardView({
                   <svg viewBox="0 0 180 206" className="scot-mini-court-svg" role="img" aria-label="Position Zones 1 to 6">
                     <defs>
                       <radialGradient id="azZone1Glow">
-                        <stop offset="0%" stopColor="rgba(242,215,133,0.88)" />
-                        <stop offset="55%" stopColor="rgba(223,184,75,0.3)" />
-                        <stop offset="100%" stopColor="rgba(223,184,75,0)" />
+                        <stop offset="0%" stopColor="rgba(236,205,114,0.88)" />
+                        <stop offset="55%" stopColor="rgba(212,175,55,0.3)" />
+                        <stop offset="100%" stopColor="rgba(212,175,55,0)" />
                       </radialGradient>
                     </defs>
-                    <rect x="8" y="8" width="164" height="190" rx="8" fill="#0B0B0C" stroke="rgba(212,175,55,0.34)" strokeWidth="1.4" />
-                    {demoMode && (
+                    <rect x="8" y="8" width="164" height="190" rx="8" fill="#0c0a07" stroke="rgba(212,175,55,0.34)" strokeWidth="1.4" />
+                    {showSampleTelemetry && (
                       <>
                         <circle cx="144" cy="164" r="38" fill="url(#azZone1Glow)" />
                         <circle cx="90" cy="52" r="24" fill="url(#azZone1Glow)" opacity="0.45" />
                       </>
                     )}
-                    <line x1="6" y1="103" x2="174" y2="103" stroke="#F2D785" strokeWidth="2.4" strokeDasharray="4 3" />
+                    <line x1="6" y1="103" x2="174" y2="103" stroke="#eccd72" strokeWidth="2.4" strokeDasharray="4 3" />
                     <line x1="62" y1="8" x2="62" y2="198" stroke="rgba(255,255,255,0.16)" />
                     <line x1="118" y1="8" x2="118" y2="198" stroke="rgba(255,255,255,0.16)" />
                     <line x1="8" y1="62" x2="172" y2="62" stroke="rgba(255,255,255,0.12)" />
                     <line x1="8" y1="144" x2="172" y2="144" stroke="rgba(255,255,255,0.12)" />
                     <g textAnchor="middle" fontFamily="Space Grotesk, sans-serif">
-                      <text x="35" y="42" fill="#E5E7EB" fontSize="14" fontWeight="700">4</text>
-                      <text x="35" y="55" fill="#a8a8b3" fontSize="9">#7</text>
-                      <text x="90" y="42" fill="#E5E7EB" fontSize="14" fontWeight="700">3</text>
-                      <text x="90" y="55" fill="#a8a8b3" fontSize="9">#12</text>
-                      <text x="145" y="42" fill="#E5E7EB" fontSize="14" fontWeight="700">2</text>
-                      <text x="145" y="55" fill="#a8a8b3" fontSize="9">#9</text>
-                      <text x="35" y="170" fill="#E5E7EB" fontSize="14" fontWeight="700">5</text>
-                      <text x="90" y="170" fill="#E5E7EB" fontSize="14" fontWeight="700">6</text>
-                      <text x="145" y="170" fill="#0B0C10" fontSize="15" fontWeight="800">1</text>
+                      <text x="35" y="42" fill="#f6f0dd" fontSize="14" fontWeight="700">4</text>
+                      <text x="35" y="55" fill="#b3a888" fontSize="9">#7</text>
+                      <text x="90" y="42" fill="#f6f0dd" fontSize="14" fontWeight="700">3</text>
+                      <text x="90" y="55" fill="#b3a888" fontSize="9">#12</text>
+                      <text x="145" y="42" fill="#f6f0dd" fontSize="14" fontWeight="700">2</text>
+                      <text x="145" y="55" fill="#b3a888" fontSize="9">#9</text>
+                      <text x="35" y="170" fill="#f6f0dd" fontSize="14" fontWeight="700">5</text>
+                      <text x="90" y="170" fill="#f6f0dd" fontSize="14" fontWeight="700">6</text>
+                      <text x="145" y="170" fill={showSampleTelemetry ? "#070605" : "#f6f0dd"} fontSize="15" fontWeight="800">1</text>
                     </g>
                   </svg>
 
@@ -1100,18 +1266,22 @@ export function AnalyzeDashboardView({
                     {ZONE_COVERAGE.map((z) => (
                       <div key={z.zone} className="scot-az-zone-row">
                         <span>{isAr ? `منطقة ${z.zone}` : `Zone ${z.zone}`}</span>
-                        <i><em style={{ width: `${demoMode ? z.pct : 0}%` }} /></i>
-                        <strong dir="ltr">{demoMode ? `${z.pct}%` : "—"}</strong>
+                        <i><em style={{ width: `${showSampleTelemetry ? z.pct : 0}%` }} /></i>
+                        <strong dir="ltr">{showSampleTelemetry ? `${z.pct}%` : "—"}</strong>
                       </div>
                     ))}
                     <p className="scot-az-zone-note">
-                      {demoMode
+                      {showSampleTelemetry
                         ? isAr
-                          ? "تغطية قوية في المنطقة 1 — دفاع الخط الخلفي."
-                          : "Strong coverage in Zone 1 — back row defense."
-                        : isAr
-                          ? "في انتظار تحليل الفيديو."
-                          : "Upload footage to compute coverage."}
+                          ? "مثال تجريبي: تغطية عالية في المنطقة 1 — دفاع الخط الخلفي."
+                          : "Sample note: strong coverage in Zone 1 — back row defense."
+                        : hasUploadedVideo
+                          ? isAr
+                            ? "بانتظار تحديد اللمسات لحساب التغطية."
+                            : "Pending contact labels to compute coverage."
+                          : isAr
+                            ? "في انتظار تحليل الفيديو."
+                            : "Upload footage to compute coverage."}
                     </p>
                   </div>
                 </div>
@@ -1120,19 +1290,19 @@ export function AnalyzeDashboardView({
               {/* 3. Bottom 3-Metric KPI Strip */}
               <div className="scot-az-kpi-strip" dir="ltr">
                 <div>
-                  <span>Jump Avg</span>
-                  <strong>{demoMode ? "59.2 cm" : "—"}</strong>
-                  <small>{demoMode ? "▲ 4.1%" : "Pending"}</small>
+                  <span>{showSampleTelemetry ? "Jump Avg (Sample)" : "Jump Avg"}</span>
+                  <strong>{showSampleTelemetry ? "59.2 cm" : "—"}</strong>
+                  <small>{showSampleTelemetry ? "Sample data" : "Pending contact labels"}</small>
                 </div>
                 <div>
-                  <span>Top Speed</span>
-                  <strong>{demoMode ? "7.2 km/h" : "—"}</strong>
-                  <small>{demoMode ? "▲ 6.3%" : "Pending"}</small>
+                  <span>{showSampleTelemetry ? "Top Speed (Sample)" : "Top Speed"}</span>
+                  <strong>{showSampleTelemetry ? "7.2 km/h" : "—"}</strong>
+                  <small>{showSampleTelemetry ? "Sample data" : "Pending contact labels"}</small>
                 </div>
                 <div>
-                  <span>Movement</span>
-                  <strong>{demoMode ? "92 / 100" : "—"}</strong>
-                  <small>{demoMode ? "▲ 3.8%" : "Pending"}</small>
+                  <span>{showSampleTelemetry ? "Movement (Sample)" : "Movement"}</span>
+                  <strong>{showSampleTelemetry ? "92 / 100" : "—"}</strong>
+                  <small>{showSampleTelemetry ? "Sample data" : "Pending contact labels"}</small>
                 </div>
               </div>
             </aside>

@@ -82,7 +82,8 @@ describe("SCOT ProfilePage", () => {
     expect(screen.getAllByText("Nadia Samir").length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText("nadia@example.org")).toBeInTheDocument()
     expect(screen.getAllByText("Cairo, Egypt").length).toBeGreaterThanOrEqual(1)
-    expect(screen.getByText("Verified")).toBeInTheDocument()
+    expect(screen.getByText("Email linked")).toBeInTheDocument()
+    expect(screen.queryByText("Verified")).not.toBeInTheDocument()
 
     // Ensure zero fake mockup values leak into the DOM
     expect(screen.queryByText(/Youssef Al-Rashid/i)).not.toBeInTheDocument()
@@ -229,8 +230,10 @@ describe("SCOT ProfilePage", () => {
 
     const switchEl = screen.getByRole("switch", { name: /المصادقة الثنائية/i })
     expect(switchEl).toHaveAttribute("aria-checked", "false")
+    expect(switchEl).toBeDisabled()
+    expect(screen.getByText(/معطّل · معاينة/i)).toBeInTheDocument()
     fireEvent.click(switchEl)
-    expect(switchEl).toHaveAttribute("aria-checked", "true")
+    expect(switchEl).toHaveAttribute("aria-checked", "false")
   })
 
   it("preserves Video Analysis Studio upload, Media Center, and Export Report controls", () => {
@@ -257,7 +260,8 @@ describe("SCOT ProfilePage", () => {
     expect(screen.getByText("VIDEO INPUT")).toBeInTheDocument()
     expect(screen.getByText("DROP PERFORMANCE FOOTAGE")).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole("button", { name: /^Media Center$/i }))
+    const mediaButtons = screen.getAllByRole("button", { name: /^Media Center$/i })
+    fireEvent.click(mediaButtons[mediaButtons.length - 1])
     expect(onOpenMediaCenter).toHaveBeenCalledTimes(1)
   })
 })

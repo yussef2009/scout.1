@@ -6111,7 +6111,9 @@ function App({
     setMenuOpen(false)
     setAccountMenuOpen(false)
     if (authenticated) {
-      handleUpdateUserPlan(planId)
+      if (planId === "FREE") {
+        handleUpdateUserPlan("FREE")
+      }
       openPlans("Home")
       return
     }
@@ -7107,6 +7109,7 @@ function App({
   }, [view])
 
   const isPublicLanding = !authenticated && !isAdminLoggedIn && view === "Home"
+  const effectiveUserPlan = authenticated ? (userPlan || "FREE") : "FREE"
   const hasSelfContainedShell =
     view === "Admin" ||
     view === "Dashboard" ||
@@ -8185,7 +8188,7 @@ function App({
           model={model}
           userName={userName}
           role={role}
-          userPlan={userPlan}
+          userPlan={effectiveUserPlan}
           avatarUrl={
             typeof supabaseUser?.user_metadata?.avatar_url === "string"
               ? supabaseUser.user_metadata.avatar_url
@@ -8445,7 +8448,7 @@ function App({
               demoMode={demoMode}
               userName={userName}
               onToggleDemo={toggleDemoMode}
-              userPlan={userPlan}
+              userPlan={effectiveUserPlan}
               onOpenPlans={() => openPlans("Dashboard")}
             />
           </div>
@@ -8480,6 +8483,7 @@ function App({
           role={role}
           name={userName}
           email={userEmail}
+          emailVerified={Boolean(supabaseUser?.email_confirmed_at)}
           authenticated={authenticated}
           country={country}
           city={city}
@@ -8505,7 +8509,7 @@ function App({
           }}
           profileRecords={profileRecords}
           onSaveProfileRecord={handleSaveProfileRecord}
-          userPlan={userPlan}
+          userPlan={effectiveUserPlan}
           onOpenPlans={() => openPlans("Profile")}
           lang={lang}
           theme={theme}
@@ -8554,7 +8558,7 @@ function App({
                   ? "→ العودة للرئيسية"
                   : "← Back to Home"
           }
-          currentPlan={userPlan}
+          currentPlan={effectiveUserPlan}
           onSelectPlan={handleUpdateUserPlan}
           lang={lang}
           authenticated={authenticated}
@@ -8710,7 +8714,7 @@ function App({
           appAuthenticated={authenticated}
           appUserEmail={userEmail}
           appUserRole={role}
-          currentUserPlan={userPlan}
+          currentUserPlan={effectiveUserPlan}
           onChangeUserPlan={handleUpdateUserPlan}
           onAdminSignOut={() => {
             clearActiveAdminSession()

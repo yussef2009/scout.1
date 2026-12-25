@@ -114,6 +114,11 @@ export function HomeHero({
     return override ? override.enabled : true
   })
 
+  const popularPlanId = previewPlans.find((p) => {
+    const override = siteConfig.planOverrides[p.id as PlanTierId]
+    return override ? override.popular : Boolean(p.popular)
+  })?.id
+
   return (
     <div
       className="scot-landing scot-landing-v2"
@@ -295,6 +300,9 @@ export function HomeHero({
               </div>
 
               <div className="scot-pillar-visual" dir="ltr">
+                <span className="scot-sample-pill scot-pillar-sample-tag">
+                  {isAr ? "عينة" : "SAMPLE"}
+                </span>
                 {pillar.id === "positions" && (
                   <svg
                     viewBox="0 0 320 156"
@@ -470,7 +478,13 @@ export function HomeHero({
               >
                 <span>{isAr ? "سنوي" : "Annual"}</span>
                 <span className="scot-save-pill">
-                  {isAr ? "وفّر 16.7٪" : "Save 16.7%"}
+                  {currency === "EGP"
+                    ? isAr
+                      ? "وفّر 16.7٪"
+                      : "Save 16.7%"
+                    : isAr
+                      ? "وفّر 20٪"
+                      : "Save 20%"}
                 </span>
               </button>
             </div>
@@ -505,7 +519,7 @@ export function HomeHero({
         <div className="scot-pricing-grid scot-pricing-grid-3">
           {previewPlans.map((plan, idx) => {
             const override = siteConfig.planOverrides[plan.id as PlanTierId]
-            const isHighlighted = override ? override.popular : plan.id === "STARTER"
+            const isHighlighted = plan.id === popularPlanId
             const amount = override
               ? currency === "USD"
                 ? billingCycle === "monthly"
@@ -541,7 +555,7 @@ export function HomeHero({
                   <span className="scot-pricing-badge">
                     {isHighlighted
                       ? isAr
-                        ? "الأكثر اختياراً"
+                        ? "الأكثر طلباً"
                         : "Most Popular"
                       : isAr
                         ? plan.badgeAr
