@@ -3,7 +3,7 @@ import {
   type FeedPost,
   type PostComment,
   isVideoMediaUrl,
-} from "../features/explore/ExploreView"
+} from "../features/explore/types"
 
 export interface ReelsStreamModalProps {
   isOpen: boolean

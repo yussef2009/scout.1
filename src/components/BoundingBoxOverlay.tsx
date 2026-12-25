@@ -50,8 +50,8 @@ export const BoundingBoxOverlay: React.FC<BoundingBoxOverlayProps> = ({
 
         const isSelected = selectedPlayerId === p.id
         const strokeColor = isSelected
-          ? "#fbbf24"
-          : p.teamColorHex || (idx % 2 === 0 ? "#22d3ee" : "#818cf8")
+          ? "#e8c16e"
+          : p.teamColorHex || (idx % 2 === 0 ? "#d9a84e" : "#beb6a6")
 
         return (
           <g
@@ -68,7 +68,7 @@ export const BoundingBoxOverlay: React.FC<BoundingBoxOverlayProps> = ({
               y={ymin}
               width={w}
               height={h}
-              fill={isSelected ? "rgba(251, 191, 36, 0.18)" : "rgba(34, 211, 238, 0.08)"}
+              fill={isSelected ? "rgba(232, 193, 110, 0.18)" : "rgba(217, 168, 78, 0.08)"}
               stroke={strokeColor}
               strokeWidth={isSelected ? 5 : 3}
               strokeDasharray={isSelected ? "none" : "8 4"}
@@ -108,7 +108,7 @@ export const BoundingBoxOverlay: React.FC<BoundingBoxOverlayProps> = ({
               y={Math.max(8, ymin - 46)}
               width={Math.min(320, Math.max(140, p.label.length * 16 + 80))}
               height={42}
-              fill="rgba(7, 11, 24, 0.92)"
+              fill="rgba(14, 13, 10, 0.92)"
               stroke={strokeColor}
               strokeWidth={2}
               rx={6}

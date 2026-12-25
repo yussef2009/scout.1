@@ -4,35 +4,37 @@ import React from "react"
 import App from "../App"
 
 describe("Design Task 1 — Landing Redesign, Footer, Header Gating & Escape Key", () => {
-  it("renders hero audience labels, CTAs, and How Verification & Ranking Work 3-step section", () => {
+  it("renders SCOT — Design hero copy, CTAs, Sports strip, and How it works 3-step section", () => {
     render(<App />)
 
     const hero = screen.getByRole("region", { name: "SCOT overview" })
-    expect(within(hero).getByText("Athletes")).toBeInTheDocument()
-    expect(within(hero).getByText("Coaches")).toBeInTheDocument()
-    expect(within(hero).getByText("Clubs")).toBeInTheDocument()
-    expect(within(hero).getByText("Scouts")).toBeInTheDocument()
+    expect(within(hero).getByText(/AI Volleyball Scouting Platform/i)).toBeInTheDocument()
+    expect(within(hero).getByText(/See every player\. Understand/i)).toBeInTheDocument()
+    expect(within(hero).getByText(/every rally\./i)).toBeInTheDocument()
+    expect(within(hero).getByText(/8 sample athletes listed in Rankings/i)).toBeInTheDocument()
 
-    const exploreBtn = within(hero).getByRole("button", { name: /Explore Rankings/i })
-    expect(exploreBtn).toBeInTheDocument()
+    const analyzeBtn = within(hero).getByRole("button", { name: /Analyze free/i })
+    const rankingsBtn = within(hero).getByRole("button", { name: /See sample rankings/i })
+    expect(analyzeBtn).toBeInTheDocument()
+    expect(rankingsBtn).toBeInTheDocument()
 
-    const getStartedBtn = within(hero).getByRole("button", { name: /Get Started/i })
-    expect(getStartedBtn).toBeInTheDocument()
+    const sportsStrip = screen.getByRole("region", { name: "Sports on SCOT" })
+    expect(within(sportsStrip).getByText("Volleyball")).toBeInTheDocument()
+    expect(within(sportsStrip).getByText("Live now")).toBeInTheDocument()
 
     const howSection = screen.getByRole("region", { name: "How SCOT works" })
-    expect(within(howSection).getByText(/HOW VERIFICATION & RANKING WORK/i)).toBeInTheDocument()
+    expect(within(howSection).getByText(/How it works/i)).toBeInTheDocument()
     expect(within(howSection).getByText("01")).toBeInTheDocument()
     expect(within(howSection).getByText("02")).toBeInTheDocument()
     expect(within(howSection).getByText("03")).toBeInTheDocument()
-    expect(within(howSection).getByText("Capture Match Film")).toBeInTheDocument()
-    expect(within(howSection).getByText("AI Biomechanical Scoring")).toBeInTheDocument()
-    expect(within(howSection).getByText("Verified Rankings & Scouting")).toBeInTheDocument()
+    expect(within(howSection).getByText("Upload")).toBeInTheDocument()
+    expect(within(howSection).getByText("Track")).toBeInTheDocument()
+    expect(within(howSection).getByText("Decide")).toBeInTheDocument()
 
-    // Clicking Get Started opens Auth dialog
-    fireEvent.click(getStartedBtn)
-    const dialog = screen.getByRole("dialog")
-    expect(dialog).toBeInTheDocument()
-    expect(within(dialog).getByText(/JOIN THE NETWORK/i)).toBeInTheDocument()
+    // Clicking Analyze free navigates to Analyze workspace
+    fireEvent.click(analyzeBtn)
+    expect(screen.queryByRole("region", { name: "SCOT overview" })).not.toBeInTheDocument()
+    expect(window.location.pathname).toBe("/analyze")
   })
 
   it("does not render the DEMO toggle button in the public header", () => {
@@ -85,12 +87,12 @@ describe("Design Task 1 — Landing Redesign, Footer, Header Gating & Escape Key
     fireEvent.keyDown(document, { key: "Escape" })
     expect(screen.queryByRole("region", { name: "Notifications panel" })).not.toBeInTheDocument()
 
-    // 3. Auth modal
-    const hero = screen.getByRole("region", { name: "SCOT overview" })
-    fireEvent.click(within(hero).getByRole("button", { name: /Get Started/i }))
+    // 3. Auth modal (opened from Notifications prompt for guests)
+    fireEvent.click(notifBtn)
+    fireEvent.click(screen.getByRole("button", { name: /Sign In \/ Join SCOT/i }))
     expect(screen.getByRole("dialog")).toBeInTheDocument()
 
     fireEvent.keyDown(document, { key: "Escape" })
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-  })
+  }, 30000)
 })

@@ -30,7 +30,22 @@ function loadEnv() {
 loadEnv();
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || '';
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+const PROXY_AUTH_TOKEN = process.env.SCOT_PROXY_TOKEN || '';
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQ = 30;
+const ipBuckets = new Map();
+
+function isRateLimited(ip) {
+  const now = Date.now();
+  const entry = ipBuckets.get(ip);
+  if (!entry || now > entry.resetAt) {
+    ipBuckets.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > RATE_LIMIT_MAX_REQ;
+}
 
 // Security: Maximum request body size (10 MB)
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
@@ -88,16 +103,21 @@ function isPathForbidden(pathname) {
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin;
 
+  // Security: Baseline hardening headers on every response
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+
   // Security: Restrict allowed CORS origins strictly against allowlist
   const isAllowedOrigin = !origin ||
     /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
-    /^https?:\/\/([a-z0-9-]+\.)*scot\.ai(:\d+)?$/.test(origin);
+    /^https?:\/\/([a-z0-9-]+\.)*(scot\.ai|scottech\.tech)(:\d+)?$/.test(origin);
 
   if (origin && isAllowedOrigin) {
     res.setHeader('Access-Control-Allow-Origin', origin);
-  } else if (!origin) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-  } else {
+    res.setHeader('Vary', 'Origin');
+  } else if (origin) {
     res.setHeader('Access-Control-Allow-Origin', 'null');
   }
 
@@ -118,7 +138,14 @@ const server = http.createServer(async (req, res) => {
   }
 
   const reqUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  const pathname = decodeURIComponent(reqUrl.pathname);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(reqUrl.pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: { message: 'Malformed URL encoding' } }));
+    return;
+  }
 
   // ── Route: /api/gemini/health ───────────────────────
   if (pathname === '/api/gemini/health' && req.method === 'GET') {
@@ -134,6 +161,26 @@ const server = http.createServer(async (req, res) => {
 
   // ── Route: /api/gemini (POST Proxy) ─────────────────
   if (pathname === '/api/gemini' && req.method === 'POST') {
+    const clientIp = req.socket?.remoteAddress || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: { message: 'Too many requests' } }));
+      return;
+    }
+
+    if (PROXY_AUTH_TOKEN) {
+      const authHeader = req.headers.authorization || '';
+      if (authHeader !== `Bearer ${PROXY_AUTH_TOKEN}`) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: { message: 'Unauthorized proxy request' } }));
+        return;
+      }
+    } else if (process.env.NODE_ENV === 'production') {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: { message: 'SCOT_PROXY_TOKEN must be configured in production' } }));
+      return;
+    }
+
     if (!GEMINI_API_KEY) {
       res.writeHead(400, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: { message: 'Server-side GEMINI_API_KEY is not configured in .env' } }));

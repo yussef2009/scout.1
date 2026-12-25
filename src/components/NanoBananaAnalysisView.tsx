@@ -1,5 +1,8 @@
 import React, { useState, useMemo } from "react"
-import { Icon, ScoreRing, type ProfileRecord } from "../App"
+import { Icon } from "./ui/Icons"
+import { ScoreRing } from "./ui/ScoreRing"
+import type { ProfileRecord } from "../types/domain"
+import { SPORT_ACCREDITATIONS } from "../config/sports"
 import type {
   VideoAnalysisReport,
   DetectedPlayer,
@@ -7,25 +10,10 @@ import type {
 } from "../video-analysis"
 import { PitchHeatmap2D } from "./PitchHeatmap2D"
 
-export interface AccreditationMetadata {
-  label: string
-  authority: string
-  codePrefix: string
-  tier: string
-}
+import type { AccreditationMetadata } from "../config/sports"
+export type { AccreditationMetadata }
 
-export const SPORT_ACCREDITATIONS_EXTENDED: Record<string, AccreditationMetadata> = {
-  Soccer: { label: "FIFA SOTA LAB ACCREDITED", authority: "FIFA Innovation Biomechanics Standard v4.2", codePrefix: "FIFA-ST", tier: "TIER 1 ELITE" },
-  Basketball: { label: "FIBA / NBA COMBINE CERTIFIED", authority: "FIBA Technical Biomechanics Protocol 2026", codePrefix: "FIBA-COMB", tier: "NBA COMBINE D1" },
-  Volleyball: { label: "FIVB PRO KINEMATICS", authority: "FIVB High Performance Olympic Verification", codePrefix: "FIVB-KIN", tier: "FIVB WORLD CLASS" },
-  Tennis: { label: "ITF / ATP KINEMATICS LAB", authority: "ITF Biomechanical Grand Slam Standard", codePrefix: "ITF-ATP", tier: "ATP TOUR READY" },
-  "Track & Field": { label: "WORLD ATHLETICS BIO-TRACK", authority: "World Athletics Biomechanics & Kinetic Protocol", codePrefix: "WA-OLY", tier: "OLYMPIC STANDARD" },
-  Boxing: { label: "AIBA / COMBAT METRICS CERTIFIED", authority: "AIBA & Olympic Boxing Kinematic Lab", codePrefix: "AIBA-COMB", tier: "CHAMPIONSHIP TIER" },
-  Swimming: { label: "WORLD AQUATICS / FINA COMPLIANT", authority: "World Aquatics Hydrodynamic Biomechanics", codePrefix: "FINA-HYD", tier: "OLYMPIC PROSPECT" },
-  Baseball: { label: "MLB STATCAST VALIDATED", authority: "MLB Official Statcast Biomechanical Engine", codePrefix: "MLB-SC", tier: "MLB D1 PROSPECT" },
-  Cycling: { label: "UCI AERODYNAMICS & POWER LAB", authority: "UCI World Cycling Center Technical Biometrics", codePrefix: "UCI-AERO", tier: "WORLD TOUR CALIBER" },
-  Gymnastics: { label: "FIG BIOMECHANICS PROTOCOL", authority: "Fédération Internationale de Gymnastique Lab", codePrefix: "FIG-ART", tier: "FIG ELITE STANDARD" },
-}
+export const SPORT_ACCREDITATIONS_EXTENDED: Record<string, AccreditationMetadata> = SPORT_ACCREDITATIONS
 
 export interface NanoBananaAnalysisViewProps {
   reports: {
@@ -416,7 +404,7 @@ export function NanoBananaAnalysisView({
                         style={{
                           backgroundColor: `${p.teamColor}25`,
                           borderColor: p.teamColor,
-                          color: p.teamColor === "#ffffff" ? "#FFE100" : p.teamColor,
+                          color: p.teamColor === "#ffffff" ? "#e8c16e" : p.teamColor,
                         }}
                       >
                         #{p.jerseyNumber || "?"}

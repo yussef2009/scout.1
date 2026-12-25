@@ -1,0 +1,190 @@
+/* ==========================================================================
+   SCOT — Design System Tokens (Obsidian & Champagne Gold)
+   Single source of truth for palette, typography, elevation, shape & motion
+   ========================================================================== */
+
+:root {
+  /* Core SCOT — Design Blueprint Palette */
+  --bg: #070605;
+  --bg2: #0c0a07;
+  --panel: #12100b;
+  --panel2: #17140e;
+  --panel3: #1d1910;
+  --line: #2b2517;
+  --line2: #3d341f;
+  --gold: #d4af37;
+  --gold2: #eccd72;
+  --gold3: #f4e2a4;
+  --gold-dim: #8a742f;
+  --text: #f6f0dd;
+  --muted: #b3a888;
+  --faint: #857c63;
+  --good: #cfe08a;
+  --warn: #e8b34b;
+  --bad: #e07a5f;
+  --radius: 16px;
+
+  /* Surfaces (legacy aliases harmonized with blueprint) */
+  --surface-void: #050403;
+  --surface-bg: var(--bg);
+  --surface-card: var(--panel);
+  --surface-card-alpha: rgba(18, 16, 11, 0.90);
+  --surface-elevated: var(--panel2);
+  --surface-inset: var(--bg2);
+  --surface-hover: rgba(212, 175, 55, 0.06);
+
+  --black: var(--bg);
+  --panel-raised: var(--panel2);
+  --scot-bg: var(--bg);
+  --scot-surface: var(--panel);
+  --scot-surface-2: var(--panel2);
+
+  /* Gold Derivations */
+  --gold-bright: var(--gold2);
+  --gold-deep: var(--gold-dim);
+  --gold-pale: var(--gold3);
+  --gold-text: var(--gold2);
+  --gold-muted: var(--gold-dim);
+  --gold-gradient: linear-gradient(135deg, #f4e2a4 0%, #eccd72 38%, #d4af37 78%, #a78424 100%);
+  --gold-gradient-soft: linear-gradient(90deg, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0.03) 100%);
+  --gold-tint: rgba(212, 175, 55, 0.12);
+  --gold-glow-shadow: 0 0 36px -10px rgba(212, 175, 55, 0.34);
+
+  /* Borders */
+  --border-subtle: var(--line);
+  --border-soft: rgba(246, 240, 221, 0.07);
+  --border-gold: rgba(212, 175, 55, 0.46);
+  --gold-line: var(--border-gold);
+  --scot-border: var(--line);
+  --scot-border-strong: var(--line2);
+
+  /* Typography colors */
+  --text-primary: var(--text);
+  --text-secondary: var(--muted);
+  --text-muted: var(--faint);
+  --text-on-gold: #1a1405;
+  --white: var(--text);
+  --gray: var(--muted);
+  --scot-text: var(--text);
+  --scot-text-secondary: var(--muted);
+  --scot-text-muted: var(--faint);
+
+  /* Semantic status */
+  --status-success: var(--good);
+  --status-success-bg: rgba(207, 224, 138, 0.12);
+  --status-success-border: rgba(207, 224, 138, 0.32);
+  --status-warn: var(--warn);
+  --status-warn-bg: rgba(232, 179, 75, 0.12);
+  --status-warn-border: rgba(232, 179, 75, 0.32);
+  --status-danger: var(--bad);
+  --status-danger-bg: rgba(224, 122, 95, 0.12);
+  --status-danger-border: rgba(224, 122, 95, 0.34);
+  --green: var(--good);
+
+  /* Tier Medallions */
+  --medal-gold: var(--gold2);
+  --medal-silver: #c9c4b8;
+  --medal-bronze: #b88450;
+
+  /* Typography Families */
+  --font-serif: "Marcellus", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", "Cairo", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ar: "Cairo", "Manrope", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
+
+  /* Radius Scale */
+  --radius-card: var(--radius);
+  --radius-well: 12px;
+  --radius-control: 10px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-card: 0 14px 36px -22px rgba(0, 0, 0, 0.85);
+  --shadow-elevated: 0 26px 64px -20px rgba(0, 0, 0, 0.90);
+  --shadow-header: 0 8px 30px -14px rgba(0, 0, 0, 0.80);
+
+  /* Motion Timing (Animate UI aligned) */
+  --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-ease-soft: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --motion-ease-color: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --motion-slow: 340ms;
+
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+}
+
+/* Warm Porcelain Light Theme Parity */
+.theme-light {
+  --bg: #f7f3e8;
+  --bg2: #efe9d9;
+  --panel: #ffffff;
+  --panel2: #f4efe2;
+  --panel3: #ebe4d1;
+  --line: #ddd3bc;
+  --line2: #c9ba98;
+  --gold: #9a6b16;
+  --gold2: #87590e;
+  --gold3: #6e4608;
+  --gold-dim: #9e7e3c;
+  --text: #17130b;
+  --muted: #4f4635;
+  --faint: #6f644f;
+  --good: #3c6e22;
+  --warn: #9c650b;
+  --bad: #b03d25;
+
+  --surface-void: #e9e1cf;
+  --surface-bg: var(--bg);
+  --surface-card: var(--panel);
+  --surface-card-alpha: rgba(255, 255, 255, 0.94);
+  --surface-elevated: var(--panel2);
+  --surface-inset: var(--bg2);
+  --surface-hover: rgba(154, 107, 22, 0.06);
+
+  --gold-bright: var(--gold2);
+  --gold-deep: var(--gold3);
+  --gold-pale: var(--gold3);
+  --gold-text: var(--gold2);
+  --gold-muted: var(--gold-dim);
+  --gold-gradient: linear-gradient(135deg, #eccd72 0%, #d4af37 56%, #a77a1c 100%);
+  --gold-gradient-soft: linear-gradient(90deg, rgba(154, 107, 22, 0.14) 0%, rgba(154, 107, 22, 0.02) 100%);
+  --gold-tint: rgba(154, 107, 22, 0.10);
+  --gold-glow-shadow: 0 12px 32px -12px rgba(154, 107, 22, 0.24);
+
+  --border-subtle: var(--line);
+  --border-soft: rgba(23, 19, 11, 0.08);
+  --border-gold: rgba(154, 107, 22, 0.44);
+
+  --text-primary: var(--text);
+  --text-secondary: var(--muted);
+  --text-muted: var(--faint);
+  --text-on-gold: #1a1405;
+
+  --status-success-bg: rgba(60, 110, 34, 0.10);
+  --status-success-border: rgba(60, 110, 34, 0.28);
+  --status-warn-bg: rgba(156, 101, 11, 0.10);
+  --status-warn-border: rgba(156, 101, 11, 0.30);
+  --status-danger-bg: rgba(176, 61, 37, 0.10);
+  --status-danger-border: rgba(176, 61, 37, 0.30);
+
+  --shadow-card: 0 10px 30px -18px rgba(23, 19, 11, 0.14);
+  --shadow-elevated: 0 24px 54px -20px rgba(23, 19, 11, 0.20);
+  --shadow-header: 0 6px 24px -14px rgba(23, 19, 11, 0.12);
+
+  color-scheme: light;
+}
+
+/* Legacy dark theme aliases cleanly inherit obsidian-gold */
+.theme-midnight,
+.theme-oled,
+.theme-cyber {
+  --bg: #070605;
+  --panel: #12100b;
+  --panel2: #17140e;
+}

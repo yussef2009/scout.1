@@ -4,7 +4,33 @@ import { cors } from "npm:hono/cors";
 import { logger } from "npm:hono/logger";
 import { withSupabase } from "npm:@supabase/server@1/adapters/hono";
 import type { SupabaseContext } from "npm:@supabase/server@1";
+import { createClient } from "jsr:@supabase/supabase-js@2.49.8";
 import * as kv from "./kv_store.tsx";
+
+const ALLOWED_GEMINI_MODELS = [
+  "gemini-3.8-flash",
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-pro",
+  "gemini-3.1-pro-preview",
+  "gemini-2.0-flash",
+  "gemini-2.0-flash-lite",
+  "gemini-1.5-flash",
+  "gemini-1.5-pro",
+] as const;
+
+const PLAN_MONTHLY_LIMITS: Record<string, number> = {
+  free: 5,
+  pro: 100,
+  academy: 500,
+};
+
+function getServiceRoleClient() {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceRoleKey) return null;
+  return createClient(supabaseUrl, serviceRoleKey);
+}
 
 type AppEnv = { Variables: { supabaseContext: SupabaseContext } };
 const app = new Hono<AppEnv>();
@@ -12,11 +38,16 @@ const app = new Hono<AppEnv>();
 // Enable logger
 app.use('*', logger(console.log));
 
-// Enable CORS for all routes and methods
+// Enable CORS for explicitly allowed origins only
+const ALLOWED_ORIGIN_PATTERNS = [
+  /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
+  /^https?:\/\/([a-z0-9-]+\.)*(scot\.ai|scottech\.tech)(:\d+)?$/,
+];
 app.use(
   "/*",
   cors({
-    origin: "*",
+    origin: (origin) =>
+      origin && ALLOWED_ORIGIN_PATTERNS.some((re) => re.test(origin)) ? origin : "",
     allowHeaders: ["Content-Type", "Authorization", "apikey"],
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     exposeHeaders: ["Content-Length"],
@@ -139,6 +170,7 @@ app.put(
       return c.json({ error: "Body must be a JSON object." }, 400);
     }
     const update = body as Record<string, unknown>;
+    // Strictly disallow role, is_verified, status, and plan self-modification
     const allowed = ["full_name", "sport", "country", "city", "preferences"];
     const sanitized: Record<string, unknown> = { updated_at: new Date().toISOString() };
     for (const key of allowed) {
@@ -152,6 +184,140 @@ app.put(
       .single();
     if (error) return c.json({ error: `Could not update profile: ${error.message}` }, 500);
     return c.json({ profile: data });
+  },
+);
+
+// Authenticated server-side Gemini proxy with plan-based monthly quota enforcement
+app.post(
+  "/make-server-72672cc6/ai/gemini",
+  withSupabase({ auth: "user" }),
+  async (c: any) => {
+    const geminiApiKey = Deno.env.get("GEMINI_API_KEY")?.trim();
+    if (!geminiApiKey) {
+      return c.json({ error: "Server GEMINI_API_KEY is not configured." }, 503);
+    }
+
+    let payload: unknown;
+    try {
+      payload = await c.req.json();
+    } catch {
+      return c.json({ error: "Invalid JSON body." }, 400);
+    }
+
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return c.json({ error: "Body must be a JSON object." }, 400);
+    }
+
+    const { model: rawModel, body: geminiBody } = payload as {
+      model?: unknown;
+      body?: unknown;
+    };
+
+    const requestedModel =
+      typeof rawModel === "string" && rawModel.trim()
+        ? rawModel.trim().toLowerCase().replace(/^models\//, "")
+        : "gemini-2.5-flash";
+
+    if (!ALLOWED_GEMINI_MODELS.includes(requestedModel as (typeof ALLOWED_GEMINI_MODELS)[number])) {
+      return c.json(
+        {
+          error: `Model "${requestedModel}" is not permitted.`,
+          allowedModels: ALLOWED_GEMINI_MODELS,
+        },
+        400,
+      );
+    }
+
+    if (!geminiBody || typeof geminiBody !== "object" || Array.isArray(geminiBody)) {
+      return c.json({ error: "body must be a valid Gemini request JSON object." }, 400);
+    }
+
+    const { supabase, userClaims } = c.var.supabaseContext;
+    const serviceClient = getServiceRoleClient();
+    const dbClient = serviceClient ?? supabase;
+
+    // Look up caller's subscription plan server-side
+    const { data: profileRow, error: profileError } = await dbClient
+      .from("profiles")
+      .select("plan")
+      .eq("id", userClaims.id)
+      .maybeSingle();
+
+    if (profileError) {
+      console.error("Failed to look up user plan:", profileError);
+      return c.json({ error: "Could not verify user subscription plan." }, 500);
+    }
+
+    const rawPlan = typeof profileRow?.plan === "string" ? profileRow.plan.trim().toLowerCase() : "free";
+    const plan = rawPlan in PLAN_MONTHLY_LIMITS ? rawPlan : "free";
+    const limit = PLAN_MONTHLY_LIMITS[plan];
+
+    // Count usage since start of current UTC month
+    const now = new Date();
+    const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+
+    const { count, error: countError } = await dbClient
+      .from("ai_usage_logs")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userClaims.id)
+      .gte("created_at", monthStart);
+
+    if (countError) {
+      console.error("Failed to check AI usage quota:", countError);
+      return c.json({ error: "Could not verify monthly AI usage quota." }, 500);
+    }
+
+    const used = count ?? 0;
+    if (used >= limit) {
+      return c.json(
+        {
+          error: "Monthly analysis quota reached",
+          limit,
+          used,
+          plan,
+        },
+        429,
+      );
+    }
+
+    // Forward request to Gemini API using server-side secret header
+    let geminiResponse: Response;
+    try {
+      geminiResponse = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(requestedModel)}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": geminiApiKey,
+          },
+          body: JSON.stringify(geminiBody),
+        },
+      );
+    } catch (err) {
+      console.error("Upstream Gemini request failed:", err);
+      return c.json({ error: "Failed to reach upstream Gemini API." }, 502);
+    }
+
+    const geminiJson = await geminiResponse.json().catch(() => null);
+
+    if (geminiResponse.ok && serviceClient) {
+      const { error: logError } = await serviceClient
+        .from("ai_usage_logs")
+        .insert({
+          user_id: userClaims.id,
+          action: "gemini_generate_content",
+          model: requestedModel,
+        });
+      if (logError) {
+        console.error("Failed to record AI usage log:", logError);
+      }
+    }
+
+    return c.json(
+      geminiJson ?? { error: `Gemini returned HTTP ${geminiResponse.status}.` },
+      geminiResponse.status,
+    );
   },
 );
 

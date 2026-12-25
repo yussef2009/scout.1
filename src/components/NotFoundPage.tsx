@@ -1,5 +1,5 @@
 import React from "react"
-import { Logo } from "../App"
+import { Logo } from "./ui/Logo"
 
 export interface NotFoundPageProps {
   lang: "en" | "ar"

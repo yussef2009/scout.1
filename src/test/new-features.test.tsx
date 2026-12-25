@@ -228,7 +228,8 @@ describe("New Features Suite: Reels Stream, Media Editor, Live Stream Analysis &
         />,
       )
 
-      expect(screen.getByText(/LIVE SCOUTING BROADCAST/i)).toBeInTheDocument()
+      expect(screen.getByText(/SAMPLE PREVIEW: AJAX U19 vs BENFICA U19/i)).toBeInTheDocument()
+      expect(screen.getAllByText(/Simulated camera preview/i).length).toBeGreaterThan(0)
       expect(screen.getAllByText(/Ajax U19/i).length).toBeGreaterThan(0)
       expect(screen.getAllByText(/Benfica U19/i).length).toBeGreaterThan(0)
       expect(screen.getByText(/2D TACTICAL PITCH ZONES/i)).toBeInTheDocument()

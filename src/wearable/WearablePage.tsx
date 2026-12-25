@@ -3,6 +3,7 @@ import { useWearableSensor } from "./useWearableSensor"
 import { DeviceConnectionCard } from "./DeviceConnectionCard"
 import { SensorMetricCard } from "./SensorMetricCard"
 import { AccelerationChart } from "./AccelerationChart"
+import { SampleTag } from "../components/ui/SampleTag"
 
 interface WearablePageProps {
   theme?: string
@@ -122,6 +123,34 @@ export function WearablePage({ theme = "Dark", lang = "en" }: WearablePageProps)
               ? "استقبل قراءات التسارع والجيروسكوب المباشرة عبر Wi-Fi أو USB أو وضع المحاكاة الاختباري."
               : "Stream live accelerometer and gyroscope telemetry over Wi-Fi, USB Serial, or bench simulator mode."}
           </p>
+          {isSimulated && (
+            <div
+              role="note"
+              style={{
+                marginTop: 12,
+                padding: "10px 14px",
+                borderRadius: 12,
+                border: "1px solid rgba(240, 180, 76, 0.45)",
+                background: "rgba(240, 180, 76, 0.1)",
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                flexWrap: "wrap",
+                fontSize: 12.5,
+                color: "var(--text, #f4efe3)",
+              }}
+            >
+              <SampleTag
+                lang={lang}
+                label={isAr ? "محاكاة مستشعر" : "Simulated sensor data"}
+              />
+              <span>
+                {isAr
+                  ? "البيانات المعروضة مولّدة للمحاكاة فقط. وصّل جهاز ESP32 + MPU6500/MPU6050 فعلي للحصول على قياسات حية."
+                  : "Displayed telemetry is generated in bench simulator mode. Connect physical ESP32 + MPU6500/MPU6050 hardware for live sensor data."}
+              </span>
+            </div>
+          )}
         </div>
       </section>
 
@@ -129,6 +158,7 @@ export function WearablePage({ theme = "Dark", lang = "en" }: WearablePageProps)
       <div className="wearable-main-layout">
         {/* Connection Control Card */}
         <DeviceConnectionCard
+          lang={lang}
           endpoint={endpoint}
           onEndpointChange={setEndpoint}
           transportMode={transportMode}

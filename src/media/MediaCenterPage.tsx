@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef } from "react"
-import { Icon } from "../App"
+import { Icon } from "../components/ui/Icons"
 import { BoundingBoxOverlay } from "../components/BoundingBoxOverlay"
 import type { DetectedPlayer } from "../video-analysis"
 

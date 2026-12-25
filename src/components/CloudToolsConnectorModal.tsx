@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react"
-import { Icon } from "../App"
+import { Icon } from "./ui/Icons"
 import { checkScotAiEngineHealth, type ScotAiHealthResponse } from "../services/scotAiApi"
 import { supabase } from "../supabase"
 

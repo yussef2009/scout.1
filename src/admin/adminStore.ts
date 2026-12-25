@@ -180,41 +180,12 @@ export async function syncRegistrationsFromSupabase(): Promise<AdminRegistration
         processedLocalIds.add(localMatch.id)
         if (localMatch.email) processedLocalEmails.add(localMatch.email)
 
-        const isLocalDecided = localMatch.status === "verified" || localMatch.status === "rejected"
-        const isRemotePending = remote.status === "pending"
-
-        if (isLocalDecided && isRemotePending) {
-          // Local decision takes precedence over stale pending remote row
-          merged.push({
-            ...remote,
-            status: localMatch.status,
-            specialCode: localMatch.specialCode || remote.specialCode,
-            verifiedAt: localMatch.verifiedAt || remote.verifiedAt,
-            notes: localMatch.notes || remote.notes,
-            updatedAt: localMatch.updatedAt || new Date().toISOString(),
-          })
-        } else {
-          // Compare timestamps if available
-          const remoteTime = remote.updatedAt ? new Date(remote.updatedAt).getTime() : 0
-          const localTime = localMatch.updatedAt ? new Date(localMatch.updatedAt).getTime() : 0
-
-          if (localTime > remoteTime && isLocalDecided) {
-            merged.push({
-              ...remote,
-              status: localMatch.status,
-              specialCode: localMatch.specialCode || remote.specialCode,
-              verifiedAt: localMatch.verifiedAt || remote.verifiedAt,
-              notes: localMatch.notes || remote.notes,
-              updatedAt: localMatch.updatedAt,
-            })
-          } else {
-            merged.push({
-              ...remote,
-              specialCode: remote.specialCode || localMatch.specialCode,
-              notes: remote.notes || localMatch.notes,
-            })
-          }
-        }
+        // Remote Supabase state is always authoritative over local cache
+        merged.push({
+          ...remote,
+          specialCode: remote.specialCode || localMatch.specialCode,
+          notes: remote.notes || localMatch.notes,
+        })
       }
     }
 

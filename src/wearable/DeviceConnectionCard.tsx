@@ -1,7 +1,9 @@
 import React, { useState } from "react"
 import type { ConnectionStatus, TransportMode } from "./wearable.types"
+import { SampleTag } from "../components/ui/SampleTag"
 
 interface DeviceConnectionCardProps {
+  lang?: "en" | "ar"
   endpoint: string
   onEndpointChange: (endpoint: string) => void
   transportMode?: TransportMode
@@ -23,6 +25,7 @@ interface DeviceConnectionCardProps {
 }
 
 export function DeviceConnectionCard({
+  lang = "en",
   endpoint,
   onEndpointChange,
   transportMode = "wifi",
@@ -82,7 +85,13 @@ export function DeviceConnectionCard({
           <span className="section-kicker">HARDWARE LINK</span>
           <h2>SCOT MOTION SENSOR</h2>
         </div>
-        <div className="connection-status-pill">
+        <div className="connection-status-pill" style={{ gap: 8 }}>
+          {isSimulated && (
+            <SampleTag
+              lang={lang}
+              label={lang === "ar" ? "محاكاة مستشعر" : "Simulated sensor data"}
+            />
+          )}
           <span className={`status-indicator-dot ${status}`} />
           <span className="status-indicator-text">{status.toUpperCase()}</span>
         </div>
@@ -321,7 +330,7 @@ export function DeviceConnectionCard({
                 <a
                   href="http://192.168.4.1/data"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                 >
                   http://192.168.4.1/data
                 </a>.
@@ -363,9 +372,17 @@ export function DeviceConnectionCard({
               </span>
             </button>
             {isSimulated && (
-              <small className="sim-warning-tag">
-                [DEV BENCH TEST - NOT PHYSICAL SENSOR DATA]
-              </small>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
+                <SampleTag
+                  lang={lang}
+                  label={lang === "ar" ? "محاكاة مستشعر" : "Simulated sensor data"}
+                />
+                <small className="sim-warning-tag">
+                  {lang === "ar"
+                    ? "يلزم توصيل ESP32 فعلي للقياسات الحية"
+                    : "Real ESP32 hardware required for live telemetry"}
+                </small>
+              </div>
             )}
           </div>
         </div>

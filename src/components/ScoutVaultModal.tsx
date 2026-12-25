@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react"
-import { Icon } from "../App"
+import { Icon } from "./ui/Icons"
 import type { VideoAnalysisReport } from "../video-analysis"
 import { STORAGE_KEYS } from "../services/storageKeys"
 import { isSportActive } from "../config/sports"

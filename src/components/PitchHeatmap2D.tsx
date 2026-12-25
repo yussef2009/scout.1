@@ -39,14 +39,14 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
   const isDark = theme === "dark"
 
   const goldColor = isNanoBanana
-    ? "#FFE100"
+    ? "#e8c16e"
     : isCleanWhite
       ? "#B45309"
       : isNavy
         ? "#38BDF8"
         : "var(--gold-bright, #fbbf24)"
   const goldGlow = isNanoBanana
-    ? "rgba(255, 225, 0, 0.25)"
+    ? "rgba(217, 168, 78, 0.25)"
     : isCleanWhite
       ? "rgba(180, 83, 9, 0.15)"
       : isNavy
@@ -251,7 +251,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
               : "rgba(255, 255, 255, 0.04)",
         border: `1px solid ${
           isNanoBanana
-            ? "rgba(255, 225, 0, 0.22)"
+            ? "rgba(217, 168, 78, 0.22)"
             : isCleanWhite
               ? "#e2e8f0"
               : isNavy
@@ -298,7 +298,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
               color: isCleanWhite
                 ? "#0f172a"
                 : isNanoBanana
-                  ? "#FFE100"
+                  ? "#e8c16e"
                   : "#ffffff",
               margin: "4px 0 2px",
             }}
@@ -361,7 +361,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
             borderRadius: "14px",
             overflow: "hidden",
             background: pitchBg,
-            border: `1px solid ${isNanoBanana ? "rgba(255, 225, 0, 0.28)" : "rgba(255, 255, 255, 0.12)"}`,
+            border: `1px solid ${isNanoBanana ? "rgba(217, 168, 78, 0.28)" : "rgba(255, 255, 255, 0.12)"}`,
             boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
           }}
         >
@@ -379,31 +379,31 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
             <defs>
               {/* Radial Heatmap Gradients */}
               <radialGradient id="heat-gold" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#FFE100" stopOpacity="0.9" />
+                <stop offset="0%" stopColor="#e8c16e" stopOpacity="0.9" />
                 <stop offset="45%" stopColor="#F59E0B" stopOpacity="0.65" />
                 <stop offset="80%" stopColor="#A3E635" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#FFE100" stopOpacity="0" />
+                <stop offset="100%" stopColor="#e8c16e" stopOpacity="0" />
               </radialGradient>
               <radialGradient id="heat-secondary" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.8" />
-                <stop offset="50%" stopColor="#FFE100" stopOpacity="0.4" />
-                <stop offset="100%" stopColor="#FFE100" stopOpacity="0" />
+                <stop offset="50%" stopColor="#e8c16e" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="#e8c16e" stopOpacity="0" />
               </radialGradient>
               <linearGradient id="track-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.4" />
-                <stop offset="35%" stopColor="#FFE100" stopOpacity="0.8" />
+                <stop offset="35%" stopColor="#e8c16e" stopOpacity="0.8" />
                 <stop offset="70%" stopColor="#A3E635" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#FFE100" stopOpacity="0.3" />
+                <stop offset="100%" stopColor="#e8c16e" stopOpacity="0.3" />
               </linearGradient>
             </defs>
 
             {isSoccer ? (
               /* Soccer Pitch Geometry */
-              <g stroke="rgba(255, 225, 0, 0.28)" strokeWidth="2.5" fill="none">
+              <g stroke="rgba(217, 168, 78, 0.28)" strokeWidth="2.5" fill="none">
                 <rect x="40" y="30" width="920" height="560" rx="4" />
                 <line x1="500" y1="30" x2="500" y2="590" />
                 <circle cx="500" cy="310" r="90" />
-                <circle cx="500" cy="310" r="4" fill="#FFE100" />
+                <circle cx="500" cy="310" r="4" fill="#e8c16e" />
                 {/* Penalty Boxes */}
                 <rect x="40" y="160" width="160" height="300" />
                 <rect x="40" y="230" width="60" height="160" />
@@ -413,62 +413,62 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                 <circle cx="720" cy="240" r="115" fill="url(#heat-gold)" />
                 <circle cx="600" cy="340" r="95" fill="url(#heat-secondary)" />
                 <circle cx="450" cy="260" r="75" fill="url(#heat-secondary)" opacity="0.6" />
-                <path d="M 450 260 Q 600 200 720 240" stroke="#FFE100" strokeWidth="3" strokeDasharray="6 4" />
-                <circle cx="720" cy="240" r="8" fill="#FFE100" stroke="#000" strokeWidth="2" />
-                <text x="720" y="215" textAnchor="middle" fill="#FFE100" fontSize="13" fontWeight="bold" fontFamily="monospace">
+                <path d="M 450 260 Q 600 200 720 240" stroke="#e8c16e" strokeWidth="3" strokeDasharray="6 4" />
+                <circle cx="720" cy="240" r="8" fill="#e8c16e" stroke="#000" strokeWidth="2" />
+                <text x="720" y="215" textAnchor="middle" fill="#e8c16e" fontSize="13" fontWeight="bold" fontFamily="monospace">
                   PRIMARY HUB (LEFT HALF-SPACE)
                 </text>
               </g>
             ) : isVolleyball ? (
               /* Volleyball Court Geometry (9m x 18m) */
-              <g stroke="rgba(255, 225, 0, 0.3)" strokeWidth="2.5" fill="none">
+              <g stroke="rgba(217, 168, 78, 0.3)" strokeWidth="2.5" fill="none">
                 <rect x="80" y="60" width="840" height="500" rx="4" />
-                <line x1="500" y1="50" x2="500" y2="570" stroke="#FFE100" strokeWidth="5" />
+                <line x1="500" y1="50" x2="500" y2="570" stroke="#e8c16e" strokeWidth="5" />
                 <line x1="360" y1="60" x2="360" y2="560" strokeDasharray="8 6" />
                 <line x1="640" y1="60" x2="640" y2="560" strokeDasharray="8 6" />
                 <circle cx="680" cy="180" r="105" fill="url(#heat-gold)" />
-                <path d="M 780 180 L 680 180 L 480 260" stroke="#FFE100" strokeWidth="3" strokeDasharray="6 4" />
-                <circle cx="680" cy="180" r="8" fill="#FFE100" stroke="#000" strokeWidth="2" />
-                <text x="680" y="150" textAnchor="middle" fill="#FFE100" fontSize="13" fontWeight="bold" fontFamily="monospace">
+                <path d="M 780 180 L 680 180 L 480 260" stroke="#e8c16e" strokeWidth="3" strokeDasharray="6 4" />
+                <circle cx="680" cy="180" r="8" fill="#e8c16e" stroke="#000" strokeWidth="2" />
+                <text x="680" y="150" textAnchor="middle" fill="#e8c16e" fontSize="13" fontWeight="bold" fontFamily="monospace">
                   ZONE 4 OUTSIDE SPIKE (3.18m CEILING)
                 </text>
               </g>
             ) : isTennis ? (
               /* Tennis Court Geometry */
-              <g stroke="rgba(255, 225, 0, 0.3)" strokeWidth="2.5" fill="none">
+              <g stroke="rgba(217, 168, 78, 0.3)" strokeWidth="2.5" fill="none">
                 <rect x="70" y="50" width="860" height="520" />
-                <line x1="500" y1="40" x2="500" y2="580" stroke="#FFE100" strokeWidth="4" />
+                <line x1="500" y1="40" x2="500" y2="580" stroke="#e8c16e" strokeWidth="4" />
                 <line x1="70" y1="120" x2="930" y2="120" />
                 <line x1="70" y1="500" x2="930" y2="500" />
                 <line x1="280" y1="120" x2="280" y2="500" />
                 <line x1="720" y1="120" x2="720" y2="500" />
                 <line x1="280" y1="310" x2="720" y2="310" />
                 <circle cx="860" cy="400" r="100" fill="url(#heat-gold)" />
-                <circle cx="860" cy="400" r="8" fill="#FFE100" stroke="#000" strokeWidth="2" />
-                <text x="830" y="370" textAnchor="middle" fill="#FFE100" fontSize="13" fontWeight="bold" fontFamily="monospace">
+                <circle cx="860" cy="400" r="8" fill="#e8c16e" stroke="#000" strokeWidth="2" />
+                <text x="830" y="370" textAnchor="middle" fill="#e8c16e" fontSize="13" fontWeight="bold" fontFamily="monospace">
                   INSIDE-OUT FOREHAND (54% DEEP)
                 </text>
               </g>
             ) : isTrack ? (
               /* Track & Field Straightaway (100m Lane) */
-              <g stroke="rgba(255, 225, 0, 0.25)" strokeWidth="2" fill="none">
+              <g stroke="rgba(217, 168, 78, 0.25)" strokeWidth="2" fill="none">
                 <line x1="60" y1="160" x2="940" y2="160" />
                 <line x1="60" y1="240" x2="940" y2="240" />
                 <line x1="60" y1="320" x2="940" y2="320" />
                 <line x1="60" y1="400" x2="940" y2="400" />
                 <line x1="60" y1="480" x2="940" y2="480" />
-                <line x1="60" y1="140" x2="60" y2="500" stroke="#FFE100" strokeWidth="4" />
+                <line x1="60" y1="140" x2="60" y2="500" stroke="#e8c16e" strokeWidth="4" />
                 <line x1="330" y1="140" x2="330" y2="500" strokeDasharray="6 6" />
                 <line x1="670" y1="140" x2="670" y2="500" strokeDasharray="6 6" />
                 <line x1="940" y1="140" x2="940" y2="500" stroke="#A3E635" strokeWidth="4" />
                 <rect x="60" y="320" width="880" height="80" fill="url(#track-gradient)" rx="4" />
-                <text x="60" y="130" fill="#FFE100" fontSize="12" fontFamily="monospace" fontWeight="bold">
+                <text x="60" y="130" fill="#e8c16e" fontSize="12" fontFamily="monospace" fontWeight="bold">
                   BLOCKS (0m)
                 </text>
-                <text x="330" y="130" fill="#FFE100" fontSize="12" fontFamily="monospace" fontWeight="bold">
+                <text x="330" y="130" fill="#e8c16e" fontSize="12" fontFamily="monospace" fontWeight="bold">
                   30m DRIVE ACCEL
                 </text>
-                <text x="670" y="130" fill="#FFE100" fontSize="12" fontFamily="monospace" fontWeight="bold">
+                <text x="670" y="130" fill="#e8c16e" fontSize="12" fontFamily="monospace" fontWeight="bold">
                   60m MAX VELO (11.4 m/s)
                 </text>
                 <text x="940" y="130" textAnchor="end" fill="#A3E635" fontSize="12" fontFamily="monospace" fontWeight="bold">
@@ -477,33 +477,33 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
               </g>
             ) : isBoxing ? (
               /* Boxing Ring (20ft) */
-              <g stroke="rgba(255, 225, 0, 0.3)" strokeWidth="3" fill="none">
+              <g stroke="rgba(217, 168, 78, 0.3)" strokeWidth="3" fill="none">
                 <rect x="180" y="70" width="640" height="480" rx="6" />
                 <rect x="195" y="85" width="610" height="450" />
                 <rect x="210" y="100" width="580" height="420" />
-                <circle cx="180" cy="70" r="16" fill="#ef4444" stroke="#FFE100" />
-                <circle cx="820" cy="550" r="16" fill="#3b82f6" stroke="#FFE100" />
+                <circle cx="180" cy="70" r="16" fill="#ef4444" stroke="#e8c16e" />
+                <circle cx="820" cy="550" r="16" fill="#3b82f6" stroke="#e8c16e" />
                 <circle cx="820" cy="70" r="14" fill="#64748b" />
                 <circle cx="180" cy="550" r="14" fill="#64748b" />
                 <circle cx="500" cy="310" r="130" fill="url(#heat-gold)" />
-                <circle cx="500" cy="310" r="8" fill="#FFE100" stroke="#000" strokeWidth="2" />
-                <text x="500" y="280" textAnchor="middle" fill="#FFE100" fontSize="13" fontWeight="bold" fontFamily="monospace">
+                <circle cx="500" cy="310" r="8" fill="#e8c16e" stroke="#000" strokeWidth="2" />
+                <text x="500" y="280" textAnchor="middle" fill="#e8c16e" fontSize="13" fontWeight="bold" fontFamily="monospace">
                   RING CENTER PRESSURE (68% OCCUPANCY)
                 </text>
               </g>
             ) : isSwimming ? (
               /* 50m Olympic Pool Lane */
-              <g stroke="rgba(255, 225, 0, 0.25)" strokeWidth="2.5" fill="none">
+              <g stroke="rgba(217, 168, 78, 0.25)" strokeWidth="2.5" fill="none">
                 <rect x="60" y="70" width="880" height="480" />
                 <line x1="60" y1="190" x2="940" y2="190" />
                 <line x1="60" y1="310" x2="940" y2="310" />
                 <line x1="60" y1="430" x2="940" y2="430" />
-                <line x1="280" y1="60" x2="280" y2="560" stroke="#FFE100" strokeWidth="3" strokeDasharray="8 6" />
+                <line x1="280" y1="60" x2="280" y2="560" stroke="#e8c16e" strokeWidth="3" strokeDasharray="8 6" />
                 <rect x="60" y="190" width="880" height="120" fill="url(#track-gradient)" opacity="0.35" />
-                <text x="60" y="55" fill="#FFE100" fontSize="12" fontFamily="monospace" fontWeight="bold">
+                <text x="60" y="55" fill="#e8c16e" fontSize="12" fontFamily="monospace" fontWeight="bold">
                   DIVE BLOCKS
                 </text>
-                <text x="280" y="55" fill="#FFE100" fontSize="12" fontFamily="monospace" fontWeight="bold">
+                <text x="280" y="55" fill="#e8c16e" fontSize="12" fontFamily="monospace" fontWeight="bold">
                   15m DOLPHIN BREAKOUT (2.42 m/s)
                 </text>
                 <text x="940" y="55" textAnchor="end" fill="#F59E0B" fontSize="12" fontFamily="monospace" fontWeight="bold">
@@ -512,48 +512,48 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
               </g>
             ) : isBaseball ? (
               /* Baseball Diamond & 3x3 Strike Zone */
-              <g stroke="rgba(255, 225, 0, 0.3)" strokeWidth="2.5" fill="none">
+              <g stroke="rgba(217, 168, 78, 0.3)" strokeWidth="2.5" fill="none">
                 <line x1="500" y1="530" x2="160" y2="120" />
                 <line x1="500" y1="530" x2="840" y2="120" />
-                <polygon points="500,530 620,410 500,290 380,410" stroke="#FFE100" strokeWidth="3" />
-                <path d="M 220 180 Q 500 70 780 180" stroke="rgba(255,225,0,0.2)" strokeWidth="2" />
+                <polygon points="500,530 620,410 500,290 380,410" stroke="#e8c16e" strokeWidth="3" />
+                <path d="M 220 180 Q 500 70 780 180" stroke="rgba(217, 168, 78,0.2)" strokeWidth="2" />
                 <g transform="translate(730, 260)">
-                  <rect width="160" height="180" fill="#111827" stroke="#FFE100" strokeWidth="2" />
-                  <line x1="53" y1="0" x2="53" y2="180" stroke="rgba(255,225,0,0.4)" />
-                  <line x1="106" y1="0" x2="106" y2="180" stroke="rgba(255,225,0,0.4)" />
-                  <line x1="0" y1="60" x2="160" y2="60" stroke="rgba(255,225,0,0.4)" />
-                  <line x1="0" y1="120" x2="160" y2="120" stroke="rgba(255,225,0,0.4)" />
-                  <rect x="0" y="120" width="53" height="60" fill="rgba(255,225,0,0.45)" />
-                  <text x="80" y="-12" textAnchor="middle" fill="#FFE100" fontSize="11" fontWeight="bold" fontFamily="monospace">
+                  <rect width="160" height="180" fill="#111827" stroke="#e8c16e" strokeWidth="2" />
+                  <line x1="53" y1="0" x2="53" y2="180" stroke="rgba(217, 168, 78,0.4)" />
+                  <line x1="106" y1="0" x2="106" y2="180" stroke="rgba(217, 168, 78,0.4)" />
+                  <line x1="0" y1="60" x2="160" y2="60" stroke="rgba(217, 168, 78,0.4)" />
+                  <line x1="0" y1="120" x2="160" y2="120" stroke="rgba(217, 168, 78,0.4)" />
+                  <rect x="0" y="120" width="53" height="60" fill="rgba(217, 168, 78,0.45)" />
+                  <text x="80" y="-12" textAnchor="middle" fill="#e8c16e" fontSize="11" fontWeight="bold" fontFamily="monospace">
                     3×3 STRIKE TUNNEL
                   </text>
                 </g>
                 <circle cx="500" cy="220" r="70" fill="url(#heat-gold)" />
-                <text x="500" y="220" textAnchor="middle" fill="#FFE100" fontSize="13" fontWeight="bold" fontFamily="monospace">
+                <text x="500" y="220" textAnchor="middle" fill="#e8c16e" fontSize="13" fontWeight="bold" fontFamily="monospace">
                   SPRAY EXIT: 102 MPH
                 </text>
               </g>
             ) : isCycling ? (
               /* Velodrome Banking (250m) */
-              <g stroke="rgba(255, 225, 0, 0.3)" strokeWidth="3" fill="none">
+              <g stroke="rgba(217, 168, 78, 0.3)" strokeWidth="3" fill="none">
                 <rect x="140" y="110" width="720" height="400" rx="200" stroke="#334155" strokeWidth="12" />
                 <rect x="110" y="80" width="780" height="460" rx="230" stroke="#ef4444" strokeWidth="3" />
                 <rect x="80" y="50" width="840" height="520" rx="260" stroke="#38bdf8" strokeWidth="2" strokeDasharray="8 6" />
-                <path d="M 200 460 Q 500 500 800 460" stroke="#FFE100" strokeWidth="6" fill="none" />
-                <circle cx="800" cy="460" r="9" fill="#FFE100" stroke="#000" strokeWidth="2" />
-                <text x="500" y="310" textAnchor="middle" fill="#FFE100" fontSize="14" fontWeight="bold" fontFamily="monospace">
+                <path d="M 200 460 Q 500 500 800 460" stroke="#e8c16e" strokeWidth="6" fill="none" />
+                <circle cx="800" cy="460" r="9" fill="#e8c16e" stroke="#000" strokeWidth="2" />
+                <text x="500" y="310" textAnchor="middle" fill="#e8c16e" fontSize="14" fontWeight="bold" fontFamily="monospace">
                   SPRINT POWER BURST: 1,184 WATTS @ 68.4 KM/H
                 </text>
               </g>
             ) : isGymnastics ? (
               /* Gymnastics Spring Floor (12m x 12m) */
-              <g stroke="rgba(255, 225, 0, 0.3)" strokeWidth="3" fill="none">
+              <g stroke="rgba(217, 168, 78, 0.3)" strokeWidth="3" fill="none">
                 <rect x="220" y="50" width="560" height="520" rx="6" />
                 <rect x="250" y="80" width="500" height="460" strokeDasharray="6 6" />
-                <line x1="250" y1="80" x2="750" y2="540" stroke="#FFE100" strokeWidth="3" strokeDasharray="10 8" />
+                <line x1="250" y1="80" x2="750" y2="540" stroke="#e8c16e" strokeWidth="3" strokeDasharray="10 8" />
                 <circle cx="500" cy="310" r="85" fill="url(#heat-gold)" />
                 <circle cx="730" cy="520" r="28" fill="rgba(163, 230, 53, 0.4)" stroke="#A3E635" strokeWidth="3" />
-                <text x="500" y="295" textAnchor="middle" fill="#FFE100" fontSize="12" fontWeight="bold" fontFamily="monospace">
+                <text x="500" y="295" textAnchor="middle" fill="#e8c16e" fontSize="12" fontWeight="bold" fontFamily="monospace">
                   TUMBLING APEX: 1.24m (5.8 rad/s)
                 </text>
                 <text x="730" y="570" textAnchor="middle" fill="#A3E635" fontSize="12" fontWeight="bold" fontFamily="monospace">
@@ -562,7 +562,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
               </g>
             ) : (
               /* Basketball Court Geometry (Default) */
-              <g stroke="rgba(255, 225, 0, 0.28)" strokeWidth="2.5" fill="none">
+              <g stroke="rgba(217, 168, 78, 0.28)" strokeWidth="2.5" fill="none">
                 <rect x="40" y="30" width="920" height="560" rx="10" />
                 <line x1="500" y1="30" x2="500" y2="590" />
                 <circle cx="500" cy="310" r="80" />
@@ -577,8 +577,8 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                 {/* Glowing Density Blobs */}
                 <circle cx="830" cy="310" r="115" fill="url(#heat-gold)" />
                 <circle cx="750" cy="200" r="85" fill="url(#heat-secondary)" />
-                <circle cx="830" cy="310" r="8" fill="#FFE100" stroke="#000" strokeWidth="2" />
-                <text x="830" y="280" textAnchor="middle" fill="#FFE100" fontSize="13" fontWeight="bold" fontFamily="monospace">
+                <circle cx="830" cy="310" r="8" fill="#e8c16e" stroke="#000" strokeWidth="2" />
+                <text x="830" y="280" textAnchor="middle" fill="#e8c16e" fontSize="13" fontWeight="bold" fontFamily="monospace">
                   PAINT PENETRATION 42%
                 </text>
               </g>
@@ -599,7 +599,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                     : "rgba(255, 255, 255, 0.03)",
               border: `1px solid ${
                 isNanoBanana
-                  ? "rgba(255, 225, 0, 0.16)"
+                  ? "rgba(217, 168, 78, 0.16)"
                   : isCleanWhite
                     ? "#e2e8f0"
                     : isNavy
@@ -614,7 +614,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
               style={{
                 fontSize: "11px",
                 color: isNanoBanana
-                  ? "#FFE100"
+                  ? "#e8c16e"
                   : isCleanWhite
                     ? "#64748b"
                     : isNavy
@@ -663,7 +663,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                     : "rgba(255, 255, 255, 0.03)",
               border: `1px solid ${
                 isNanoBanana
-                  ? "rgba(255, 225, 0, 0.16)"
+                  ? "rgba(217, 168, 78, 0.16)"
                   : isCleanWhite
                     ? "#e2e8f0"
                     : isNavy
@@ -678,7 +678,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
               style={{
                 fontSize: "11px",
                 color: isNanoBanana
-                  ? "#FFE100"
+                  ? "#e8c16e"
                   : isCleanWhite
                     ? "#64748b"
                     : isNavy
@@ -727,7 +727,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                     : "rgba(255, 255, 255, 0.03)",
               border: `1px solid ${
                 isNanoBanana
-                  ? "rgba(255, 225, 0, 0.16)"
+                  ? "rgba(217, 168, 78, 0.16)"
                   : isCleanWhite
                     ? "#e2e8f0"
                     : isNavy
@@ -742,7 +742,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
               style={{
                 fontSize: "11px",
                 color: isNanoBanana
-                  ? "#FFE100"
+                  ? "#e8c16e"
                   : isCleanWhite
                     ? "#64748b"
                     : isNavy
@@ -761,8 +761,8 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                 color: isNanoBanana
                   ? "#ffffff"
                   : isCleanWhite
-                    ? "#6366f1"
-                    : "#818cf8",
+                    ? "#8a5b0e"
+                    : "#e8c16e",
                 marginTop: "4px",
               }}
             >
@@ -791,7 +791,7 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
                     : "rgba(255, 255, 255, 0.03)",
               border: `1px solid ${
                 isNanoBanana
-                  ? "rgba(255, 225, 0, 0.35)"
+                  ? "rgba(217, 168, 78, 0.35)"
                   : isCleanWhite
                     ? "rgba(180, 83, 9, 0.3)"
                     : isNavy
@@ -806,12 +806,12 @@ export const PitchHeatmap2D: React.FC<PitchHeatmap2DProps> = ({
               style={{
                 fontSize: "11px",
                 color: isNanoBanana
-                  ? "#FFE100"
+                  ? "#e8c16e"
                   : isCleanWhite
                     ? "#b45309"
                     : isNavy
                       ? "#38bdf8"
-                      : "#FFE100",
+                      : "#e8c16e",
                 fontWeight: 700,
                 fontFamily: "monospace",
               }}

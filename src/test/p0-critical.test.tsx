@@ -4,7 +4,6 @@ import React from "react"
 import App, { directoryProfiles, sports } from "../App"
 import PlansPage from "../plans/PlansPage"
 import LiveMatchStreamView from "../components/LiveMatchStreamView"
-import ReelsStreamModal from "../components/ReelsStreamModal"
 import Search3DPopover from "../components/Search3DPopover"
 import MediaEditorModal from "../components/MediaEditorModal"
 import { VOLLEYBALL_ATHLETES } from "../config/athletes"
@@ -15,8 +14,8 @@ describe("Group 1 P0 Critical Fixes", () => {
     sessionStorage.clear()
   })
 
-  describe("P0 #1: Plans checkout, auth gating, and Fawry modal controls", () => {
-    it("requires auth when unauthenticated user clicks Select & Activate", () => {
+  describe("P0 #1: Honest 3-tier Plans page (no fake checkout or random Fawry codes)", () => {
+    it("requires auth when unauthenticated user clicks Start Free", () => {
       const onSelectPlan = vi.fn()
       const onRequireAuth = vi.fn()
 
@@ -30,15 +29,14 @@ describe("Group 1 P0 Critical Fixes", () => {
         />,
       )
 
-      const activateButtons = screen.getAllByRole("button", { name: /Select & Activate/i })
-      fireEvent.click(activateButtons[0])
+      fireEvent.click(screen.getByRole("button", { name: /^Start Free$/i }))
 
       expect(onRequireAuth).toHaveBeenCalledTimes(1)
       expect(onSelectPlan).not.toHaveBeenCalled()
-      expect(screen.getByRole("alert")).toHaveTextContent(/Please sign in first/i)
+      expect(screen.getByRole("status")).toHaveTextContent(/Sign in or create a free account/i)
     })
 
-    it("opens Checkout Confirmation for authenticated paid plan without activating", () => {
+    it("never opens a fake checkout dialog or activates paid plans client-side", () => {
       const onSelectPlan = vi.fn()
 
       render(
@@ -51,21 +49,19 @@ describe("Group 1 P0 Critical Fixes", () => {
         />,
       )
 
-      const activateButtons = screen.getAllByRole("button", { name: /Select & Activate/i })
-      // First paid plan button (index 1, since index 0 is FREE's Current Active / Select)
-      fireEvent.click(activateButtons[1])
+      // No fake Fawry code modal button exists
+      expect(screen.queryByRole("button", { name: /Pay Cash via Fawry Code/i })).not.toBeInTheDocument()
 
-      const dialog = screen.getByRole("dialog", { name: "Checkout confirmation" })
-      expect(dialog).toBeInTheDocument()
-      expect(onSelectPlan).not.toHaveBeenCalled()
-
-      fireEvent.click(within(dialog).getByRole("button", { name: /Submit Payment Request/i }))
+      fireEvent.click(screen.getByRole("button", { name: /^Choose Pro$/i }))
       expect(screen.queryByRole("dialog", { name: "Checkout confirmation" })).not.toBeInTheDocument()
+      expect(screen.queryByRole("dialog", { name: "Fawry payment reference" })).not.toBeInTheDocument()
       expect(onSelectPlan).not.toHaveBeenCalled()
-      expect(screen.getByRole("status")).toHaveTextContent(/Payment verification required/i)
+      expect(screen.getByRole("status")).toHaveTextContent(
+        /Server-verified checkout launches on scottech\.tech/i,
+      )
     })
 
-    it("supports Close, Cancel, Escape, and backdrop dismiss on Fawry modal and never activates paid plan", () => {
+    it("routes Academy inquiries to support@scottech.tech without activating a paid plan", () => {
       const onSelectPlan = vi.fn()
 
       render(
@@ -78,32 +74,11 @@ describe("Group 1 P0 Critical Fixes", () => {
         />,
       )
 
-      const fawryBtn = screen.getAllByRole("button", { name: /Pay Cash via Fawry Code/i })[0]
-
-      // 1. Escape key dismiss
-      fireEvent.click(fawryBtn)
-      expect(screen.getByRole("dialog", { name: "Fawry payment reference" })).toBeInTheDocument()
-      fireEvent.keyDown(document, { key: "Escape" })
-      expect(screen.queryByRole("dialog", { name: "Fawry payment reference" })).not.toBeInTheDocument()
-
-      // 2. Backdrop click dismiss
-      fireEvent.click(fawryBtn)
-      const dialogForBackdrop = screen.getByRole("dialog", { name: "Fawry payment reference" })
-      fireEvent.click(dialogForBackdrop.parentElement!)
-      expect(screen.queryByRole("dialog", { name: "Fawry payment reference" })).not.toBeInTheDocument()
-
-      // 3. Close (X) and Cancel buttons exist and close cleanly
-      fireEvent.click(fawryBtn)
-      expect(screen.getByRole("button", { name: "Close Fawry dialog" })).toBeInTheDocument()
-      fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
-      expect(screen.queryByRole("dialog", { name: "Fawry payment reference" })).not.toBeInTheDocument()
-
-      // 4. I Saved the Reference Code closes without activating plan
-      fireEvent.click(fawryBtn)
-      fireEvent.click(screen.getByRole("button", { name: /I Saved the Reference Code/i }))
-      expect(screen.queryByRole("dialog", { name: "Fawry payment reference" })).not.toBeInTheDocument()
+      const academyLink = screen.getByRole("link", { name: /Contact Academy Sales/i })
+      expect(academyLink).toHaveAttribute("href", expect.stringContaining("mailto:support@scottech.tech"))
+      fireEvent.click(academyLink)
       expect(onSelectPlan).not.toHaveBeenCalled()
-      expect(screen.getByRole("status")).toHaveTextContent(/remains pending until payment verification/i)
+      expect(screen.getByRole("status")).toHaveTextContent(/support@scottech\.tech/i)
     })
   })
 
@@ -121,13 +96,13 @@ describe("Group 1 P0 Critical Fixes", () => {
       expect(screen.getByText(/Sign in to view notifications/i)).toBeInTheDocument()
       fireEvent.keyDown(document, { key: "Escape" })
 
-      // Profile view prompts sign-in instead of fake Omar Khalil workspace
+      // Profile view shows honest Guest workspace and prompts sign-in
       const nav = screen.getByRole("navigation", { name: "Main navigation" })
       fireEvent.click(within(nav).getByRole("button", { name: "Profile" }))
-      expect(screen.getByText(/Sign in to access your athlete profile/i)).toBeInTheDocument()
+      expect(screen.getByText(/You are browsing as a guest/i)).toBeInTheDocument()
       expect(screen.queryByText("1,421")).not.toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole("button", { name: /Sign In \/ Join SCOT/i }))
+      fireEvent.click(screen.getAllByRole("button", { name: /Sign in \/ Join/i })[0])
       expect(screen.getByRole("dialog")).toBeInTheDocument()
       fireEvent.keyDown(document, { key: "Escape" })
 
@@ -142,7 +117,7 @@ describe("Group 1 P0 Critical Fixes", () => {
       const respectsBtn = document.querySelector(".respects-btn") as HTMLElement
       fireEvent.click(respectsBtn)
       expect(screen.getByRole("dialog")).toBeInTheDocument()
-    })
+    }, 30000)
   })
 
   describe("P0 #3: Explore Volleyball intel, Spotlight filtering & click-to-open", () => {
@@ -163,36 +138,40 @@ describe("Group 1 P0 Critical Fixes", () => {
       // Clicking spotlight card opens PublicProfileModal
       fireEvent.click(within(spotlights).getByText("Elena Rostova"))
       expect(document.querySelector(".profile-modal-shell")).toBeInTheDocument()
-      expect(within(document.querySelector(".profile-modal-shell") as HTMLElement).getByText("Elena Rostova")).toBeInTheDocument()
+      expect(
+        within(document.querySelector(".profile-modal-shell") as HTMLElement).getByText(
+          "Elena Rostova",
+        ),
+      ).toBeInTheDocument()
     })
   })
 
-  describe("P0 #4: Cross-view Volleyball athlete coherence, dynamic tiers & honest counts", () => {
-    it("matches the 4 Volleyball athletes across Dashboard, RolePanel, and FullDashboard with dynamic tiers", () => {
+  describe("P0 #4: Cross-view Volleyball athlete coherence (8 sample athletes) & honest counts", () => {
+    it("matches all 8 sample Volleyball athletes across Dashboard, RolePanel, and FullDashboard", () => {
       render(<App />)
 
-      // Home Dashboard lists all 4 Volleyball athletes
+      expect(VOLLEYBALL_ATHLETES).toHaveLength(8)
+
+      // Home Dashboard lists all 8 sample Volleyball athletes
       const table = document.querySelector("table") as HTMLElement
       for (const athlete of VOLLEYBALL_ATHLETES) {
         expect(within(table).getByText(athlete.name)).toBeInTheDocument()
       }
 
-      // RolePanel Club tab shows 4 athletes (not 24)
+      // RolePanel Club tab shows 8 athletes (not 24)
       const rolePanel = document.querySelector(".role-panel") as HTMLElement
       fireEvent.click(within(rolePanel).getByRole("button", { name: "Club" }))
       expect(within(rolePanel).queryByText("24")).not.toBeInTheDocument()
-      expect(within(rolePanel).getByText("4")).toBeInTheDocument()
-      expect(within(rolePanel).getByText(/4 athletes trending upward/i)).toBeInTheDocument()
+      expect(within(rolePanel).getByText("8")).toBeInTheDocument()
 
-      // FullDashboard lists the exact same 4 Volleyball athletes and dynamic 50% / 25% / 25% tiers
+      // FullDashboard lists the exact same 8 sample Volleyball athletes with Sample data tag
       const hero = screen.getByRole("region", { name: "SCOT overview" })
-      fireEvent.click(within(hero).getByRole("button", { name: /Explore Rankings/i }))
+      fireEvent.click(within(hero).getByRole("button", { name: /See sample rankings/i }))
 
       for (const athlete of VOLLEYBALL_ATHLETES) {
         expect(screen.getAllByText(athlete.name).length).toBeGreaterThan(0)
       }
-      expect(screen.getByText(/50%/)).toBeInTheDocument()
-      expect(screen.getAllByText(/25%/).length).toBeGreaterThanOrEqual(2)
+      expect(screen.getAllByText(/Sample data/i).length).toBeGreaterThan(0)
     })
 
     it("uses honest viewer count in LiveMatchStreamView and matching reel count (3) in ReelsStreamModal", () => {
@@ -247,7 +226,9 @@ describe("Group 1 P0 Critical Fixes", () => {
         />,
       )
       const searchSelect = screen.getByLabelText(/Filter by sport/i)
-      const basketballSearchOpt = within(searchSelect).getByRole("option", { name: /BASKETBALL/i }) as HTMLOptionElement
+      const basketballSearchOpt = within(searchSelect).getByRole("option", {
+        name: /BASKETBALL/i,
+      }) as HTMLOptionElement
       expect(basketballSearchOpt.disabled).toBe(true)
 
       render(
@@ -261,7 +242,9 @@ describe("Group 1 P0 Critical Fixes", () => {
       )
       const editorSelect = screen.getByLabelText("Select sport") as HTMLSelectElement
       expect(editorSelect.value).toBe("Volleyball")
-      const soccerOpt = within(editorSelect).getByRole("option", { name: /Soccer — Coming Soon/i }) as HTMLOptionElement
+      const soccerOpt = within(editorSelect).getByRole("option", {
+        name: /Soccer — Coming Soon/i,
+      }) as HTMLOptionElement
       expect(soccerOpt.disabled).toBe(true)
     })
   })

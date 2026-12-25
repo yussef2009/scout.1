@@ -69,27 +69,26 @@ describe("Design Tasks 3 & 4 — Support & Feedback + Honest Athlete Counts", ()
     ).toBeInTheDocument()
   })
 
-  it("shows honest listed athlete counts and removes inflated counts across Dashboard, FullDashboard, and Explore", () => {
+  it("shows honest listed athlete counts (8 sample athletes) and removes inflated counts", () => {
     render(<App />)
 
-    // Dashboard: no 12,842 / 2,148; shows 4 listed athletes
+    // Dashboard: no 12,842 / 2,148; shows 8 sample athletes
     expect(screen.queryByText(/12,842/)).not.toBeInTheDocument()
     expect(screen.queryByText(/2,148/)).not.toBeInTheDocument()
     expect(screen.queryByText(/12\.8K\+/)).not.toBeInTheDocument()
     expect(screen.queryByText(/1,420\+/)).not.toBeInTheDocument()
 
     const hero = screen.getByRole("region", { name: "SCOT overview" })
-    expect(within(hero).getByText("4")).toBeInTheDocument()
-    expect(within(hero).getByText(/LISTED ATHLETES/i)).toBeInTheDocument()
-    expect(screen.getByText(/Showing 4 of 4 ranked athletes/i)).toBeInTheDocument()
+    expect(within(hero).getByText(/8 sample athletes listed in Rankings/i)).toBeInTheDocument()
+    expect(screen.getByText(/Showing 8 of 8 ranked athletes/i)).toBeInTheDocument()
 
-    // FullDashboard: 4 listed Volleyball athletes matching Home Dashboard, no 2,148
-    fireEvent.click(within(hero).getByRole("button", { name: /Explore Rankings/i }))
+    // FullDashboard: 8 sample Volleyball athletes matching Home Dashboard, no 2,148
+    fireEvent.click(within(hero).getByRole("button", { name: /See sample rankings/i }))
     expect(screen.queryByText(/2,148/)).not.toBeInTheDocument()
-    expect(screen.getByText(/LISTED VOLLEYBALL ATHLETES/i)).toBeInTheDocument()
     expect(
-      screen.getByText(/Showing 4 of 4 filtered athletes \(4 total listed\)/i),
+      screen.getByText(/8 sample athletes listed below/i),
     ).toBeInTheDocument()
+    expect(screen.getAllByText(/Sample data/i).length).toBeGreaterThan(0)
 
     // Explore: no 12.8K+ or 1,420+
     const nav = screen.getByRole("navigation", { name: "Main navigation" })

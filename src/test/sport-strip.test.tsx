@@ -110,37 +110,32 @@ describe("Scot Sports Strip & Interactive Icon Selector", () => {
     expect(notice).toHaveTextContent(/Volleyball is currently active/i)
   })
 
-  it("shows Volleyball Active in LandingHeroSection and Coming Soon tags in FullDashboard", async () => {
+  it("shows Sports on SCOT strip in LandingHeroSection and leaderboard filter tabs in FullDashboard", async () => {
     render(<App />)
 
+    const sportsStrip = screen.getByRole("region", { name: "Sports on SCOT" })
+    expect(within(sportsStrip).getByText("Volleyball")).toBeInTheDocument()
+    expect(within(sportsStrip).getByText("Live now")).toBeInTheDocument()
+    expect(within(sportsStrip).getAllByText("Coming soon").length).toBeGreaterThanOrEqual(3)
+
+    // Navigate to FullDashboard via See sample rankings CTA
     const hero = screen.getByRole("region", { name: "SCOT overview" })
-    expect(within(hero).getByText("Volleyball Active")).toBeInTheDocument()
-    expect(within(hero).getByText("Other sports coming soon")).toBeInTheDocument()
-
-    // Navigate to FullDashboard via Explore Rankings CTA
-    const exploreRankingsBtn = within(hero).getByRole("button", {
-      name: /Explore Rankings/i,
+    const rankingsBtn = within(hero).getByRole("button", {
+      name: /See sample rankings/i,
     })
     await act(async () => {
-      fireEvent.click(exploreRankingsBtn)
+      fireEvent.click(rankingsBtn)
     })
 
-    const sportBar = screen.getByRole("tablist", { name: /Scot sport categories/i })
-    const volleyballTab = within(sportBar).getByRole("tab", { name: /Volleyball/i })
-    expect(volleyballTab).toHaveClass("active")
-    expect(volleyballTab).not.toHaveClass("coming-soon")
-    expect(volleyballTab).not.toHaveAttribute("aria-disabled", "true")
+    const filterTabs = screen.getByRole("tablist", { name: /Filter leaderboard/i })
+    const overallTab = within(filterTabs).getByRole("tab", { name: /Overall/i })
+    expect(overallTab).toHaveClass("active")
 
-    const basketballTab = within(sportBar).getByRole("tab", { name: /Basketball/i })
-    expect(basketballTab).toHaveClass("coming-soon")
-    expect(basketballTab).toHaveAttribute("aria-disabled", "true")
-    expect(basketballTab).toHaveTextContent(/Coming Soon/i)
-
-    // Clicking a Coming Soon sport in FullDashboard keeps Volleyball active and shows toast
+    const u20Tab = within(filterTabs).getByRole("tab", { name: /U20/i })
     await act(async () => {
-      fireEvent.click(basketballTab)
+      fireEvent.click(u20Tab)
     })
-    expect(volleyballTab).toHaveClass("active")
-    expect(screen.getByRole("status")).toHaveTextContent(/Basketball analytics are coming soon/i)
+    expect(u20Tab).toHaveClass("active")
+    expect(screen.getAllByText(/Sample data/i).length).toBeGreaterThan(0)
   })
 })

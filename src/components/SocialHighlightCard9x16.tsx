@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react"
-import { Icon } from "../App"
+import { Icon } from "./ui/Icons"
 
 interface SocialHighlightCard9x16Props {
   athleteName: string

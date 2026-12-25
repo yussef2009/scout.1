@@ -1,33 +1,36 @@
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 import { describe, it, expect, beforeEach } from "vitest"
+import * as adminInfo from "../admin/adminInfo"
 import {
-  ADMIN_ACCOUNTS,
   ADMIN_SESSION_STORAGE_KEY,
-  verifyAdminCredentials,
-  isConfiguredAdminEmail,
-  getActiveAdminSession,
-  saveAdminSession,
+  verifySupabaseAdminSession,
   clearActiveAdminSession,
 } from "../admin/adminInfo"
 import {
   isValidClubCode,
   isValidScoutCode,
   getAllClubCodes,
-  getAllScoutCodes,
   generateSpecialCode,
   verifyAndApproveRegistration,
   rejectRegistration,
   revokeSpecialCode,
   addSpecialCode,
-  getSpecialCodes,
   getAdminRegistrations,
   submitClubOrScoutRegistration,
-  INITIAL_REGISTRATIONS,
 } from "../admin/adminStore"
 import {
   updateAdminProfile,
   updateAdminVerificationRequest,
   isAuthorizedAdminOperation,
+  isAuthorizedAdminOperationAsync,
 } from "../supabase"
+
+const readProjectFile = (relPath: string): string =>
+  readFileSync(resolve(process.cwd(), relPath), "utf8")
+
+const stripSqlComments = (sql: string): string =>
+  sql.replace(/--.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "")
 
 describe("Security & Authentication Suite", () => {
   beforeEach(() => {
@@ -35,101 +38,125 @@ describe("Security & Authentication Suite", () => {
     sessionStorage.clear()
   })
 
-  describe("Admin Credential Verification & Access Control", () => {
-    it("authenticates valid configured admin credentials", () => {
-      const primaryAdmin = ADMIN_ACCOUNTS[0]
-      const authenticated = verifyAdminCredentials(
-        primaryAdmin.email,
-        "admin"
-      )
+  describe("Hardened Admin Verification (No Hardcoded Secrets)", () => {
+    it("removes all hardcoded admin accounts, hashes, salts, and client-side login helpers", () => {
+      const exportedKeys = Object.keys(adminInfo)
+      expect(exportedKeys).not.toContain("ADMIN_ACCOUNTS")
+      expect(exportedKeys).not.toContain("verifyAdminCredentials")
+      expect(exportedKeys).not.toContain("isConfiguredAdminEmail")
+      expect(exportedKeys).not.toContain("saveAdminSession")
+      expect(exportedKeys).not.toContain("getActiveAdminSession")
+      expect(exportedKeys).not.toContain("computeCredentialHash")
+      expect(exportedKeys).not.toContain("computeSessionSignature")
 
-      expect(authenticated).not.toBeNull()
-      expect(authenticated?.email).toBe(primaryAdmin.email)
-      expect(authenticated?.role).toBe("admin")
+      const source = readProjectFile("src/admin/adminInfo.ts")
+      expect(source).not.toMatch(/ADMIN_ACCOUNTS/)
+      expect(source).not.toMatch(/scot_sec_v2/)
+      expect(source).not.toMatch(/passwordHash/)
+      expect(source).not.toMatch(/verifyAdminCredentials/)
+      expect(source).not.toMatch(/saveAdminSession/)
+      expect(source).not.toMatch(/admin@scot\.(ai|io|tech)/i)
     })
 
-    it("enforces case-insensitive email matching and whitespace trimming", () => {
-      const admin = ADMIN_ACCOUNTS[0]
-      const uppercaseEmail = `  ${admin.email.toUpperCase()}  `
-      const passwordWithSpaces = "  admin  "
-
-      const authenticated = verifyAdminCredentials(
-        uppercaseEmail,
-        passwordWithSpaces
-      )
-
-      expect(authenticated).not.toBeNull()
-      expect(authenticated?.id).toBe(admin.id)
+    it("returns null from verifySupabaseAdminSession when no authenticated DB admin session exists", async () => {
+      expect(await verifySupabaseAdminSession()).toBeNull()
     })
 
-    it("rejects unauthorized emails", () => {
-      const attackerEmail = "attacker@external-hacker.com"
-      const authenticated = verifyAdminCredentials(attackerEmail, "admin")
-      expect(authenticated).toBeNull()
-    })
-
-    it("rejects incorrect passwords for existing admin accounts", () => {
-      const admin = ADMIN_ACCOUNTS[0]
-      const authenticated = verifyAdminCredentials(
-        admin.email,
-        "WRONG_PASSWORD_123"
-      )
-      expect(authenticated).toBeNull()
-    })
-
-    it("safely handles empty, nullish or injection inputs without throwing", () => {
-      expect(verifyAdminCredentials("", "")).toBeNull()
-      expect(verifyAdminCredentials("   ", "   ")).toBeNull()
-      // SQL / NoSQL injection attempts
-      expect(
-        verifyAdminCredentials("' OR '1'='1", "' OR '1'='1")
-      ).toBeNull()
-      expect(
-        verifyAdminCredentials("admin'--", "password")
-      ).toBeNull()
-    })
-
-    it("isConfiguredAdminEmail accurately validates admin email whitelist", () => {
-      expect(isConfiguredAdminEmail(ADMIN_ACCOUNTS[0].email)).toBe(true)
-      expect(isConfiguredAdminEmail(ADMIN_ACCOUNTS[0].email.toUpperCase())).toBe(
-        true
-      )
-      expect(isConfiguredAdminEmail("unknown.user@scot.io")).toBe(false)
-      expect(isConfiguredAdminEmail(null)).toBe(false)
-      expect(isConfiguredAdminEmail(undefined)).toBe(false)
-      expect(isConfiguredAdminEmail("")).toBe(false)
-    })
-  })
-
-  describe("Admin Session Storage & Isolation", () => {
-    it("persists and retrieves active admin session across storage", () => {
-      const admin = ADMIN_ACCOUNTS[0]
-      saveAdminSession(admin)
-
-      const activeSession = getActiveAdminSession()
-      expect(activeSession).not.toBeNull()
-      expect(activeSession?.email).toBe(admin.email)
-      expect(activeSession?.name).toBe(admin.name)
-    })
-
-    it("clears active session completely from both sessionStorage and localStorage", () => {
-      const admin = ADMIN_ACCOUNTS[0]
-      saveAdminSession(admin)
-      expect(getActiveAdminSession()).not.toBeNull()
+    it("clears legacy admin session completely from both sessionStorage and localStorage", () => {
+      sessionStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify({ role: "admin" }))
+      localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify({ role: "admin" }))
 
       clearActiveAdminSession()
-      expect(getActiveAdminSession()).toBeNull()
       expect(sessionStorage.getItem(ADMIN_SESSION_STORAGE_KEY)).toBeNull()
       expect(localStorage.getItem(ADMIN_SESSION_STORAGE_KEY)).toBeNull()
     })
+  })
 
-    it("resiliently handles corrupted JSON in storage without crashing", () => {
-      localStorage.setItem(
-        ADMIN_SESSION_STORAGE_KEY,
-        "MALFORMED_JSON_CORRUPT{[[{"
+  describe("RLS Migration Hardening & Idempotency", () => {
+    it("blocks self-admin escalation and public PII reads in 20261221220000_fix_profiles_rls_escalation.sql", () => {
+      const rawSql = readProjectFile(
+        "supabase/migrations/20261221220000_fix_profiles_rls_escalation.sql"
       )
-      expect(() => getActiveAdminSession()).not.toThrow()
-      expect(getActiveAdminSession()).toBeNull()
+      const sql = stripSqlComments(rawSql)
+
+      // RLS enabled on profiles & ai_usage_logs
+      expect(sql).toMatch(/ALTER TABLE public\.profiles ENABLE ROW LEVEL SECURITY/i)
+      expect(sql).toMatch(/ALTER TABLE public\.ai_usage_logs ENABLE ROW LEVEL SECURITY/i)
+
+      // Server-controlled plan column added
+      expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS plan text NOT NULL DEFAULT 'free'/i)
+
+      // Client inserts/updates/deletes revoked on ai_usage_logs
+      expect(sql).toMatch(
+        /REVOKE INSERT, UPDATE, DELETE ON public\.ai_usage_logs FROM anon, authenticated/i
+      )
+
+      // is_admin() never trusts user_metadata
+      expect(sql).not.toMatch(/user_metadata/i)
+      expect(sql).toMatch(/app_metadata/i)
+
+      // Anon revoked from profiles table
+      expect(sql).toMatch(/REVOKE ALL ON public\.profiles FROM anon/i)
+
+      // INSERT policy blocks admin/verified/non-active/non-free self-assignment
+      expect(sql).toMatch(/FOR INSERT[\s\S]*?'admin'/i)
+      expect(sql).toMatch(/COALESCE\(is_verified,\s*false\)\s*=\s*false/i)
+      expect(sql).toMatch(/LOWER\(COALESCE\(plan,\s*'free'\)\)\s*=\s*'free'/i)
+
+      // UPDATE policy locks role, is_verified, status, plan for non-admins
+      expect(sql).toMatch(/role IS NOT DISTINCT FROM/i)
+      expect(sql).toMatch(/is_verified IS NOT DISTINCT FROM/i)
+      expect(sql).toMatch(/status IS NOT DISTINCT FROM/i)
+      expect(sql).toMatch(/plan IS NOT DISTINCT FROM/i)
+
+      // SELECT policy restricts profiles table to owner or admin
+      expect(sql).toMatch(
+        /CREATE POLICY "Owners and admins can read profiles"[\s\S]*?FOR SELECT[\s\S]*?USING\s*\(auth\.uid\(\) = id OR public\.is_admin\(\)\)/i
+      )
+
+      // public_profiles view exposes non-PII fields only (no email, phone, license_number)
+      const viewMatch = sql.match(/CREATE OR REPLACE VIEW public\.public_profiles AS([\s\S]*?);/i)
+      expect(viewMatch).not.toBeNull()
+      const viewBody = viewMatch![1]
+      expect(viewBody).not.toMatch(/\bemail\b/i)
+      expect(viewBody).not.toMatch(/\bphone\b/i)
+      expect(viewBody).not.toMatch(/\blicense_number\b/i)
+    })
+
+    it("includes DROP POLICY IF EXISTS before every CREATE POLICY in 20261107_enforce_rls.sql", () => {
+      const sql = stripSqlComments(
+        readProjectFile("supabase/migrations/20261107_enforce_rls.sql")
+      )
+
+      const createPolicyRegex = /CREATE POLICY\s+"([^"]+)"\s+ON\s+([\w.]+)/gi
+      const matches = [...sql.matchAll(createPolicyRegex)]
+      expect(matches.length).toBeGreaterThan(0)
+
+      for (const match of matches) {
+        const policyName = match[1]
+        const tableName = match[2]
+        const before = sql.slice(0, match.index ?? 0)
+        const escapedPolicy = policyName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        const escapedTable = tableName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        const dropRegex = new RegExp(
+          `DROP POLICY IF EXISTS\\s+"${escapedPolicy}"\\s+ON\\s+${escapedTable}\\s*;\\s*$`,
+          "i"
+        )
+        expect(before).toMatch(dropRegex)
+      }
+    })
+  })
+
+  describe("Video Analysis Honesty & No Client Secret Storage", () => {
+    it("removes generateFallbackTouchPoints and hardcoded fake volleyballEvents from src/video-analysis.ts", () => {
+      const source = readProjectFile("src/video-analysis.ts")
+      expect(source).not.toMatch(/generateFallbackTouchPoints/)
+      expect(source).not.toMatch(/\*14SM#41D/)
+      expect(source).not.toMatch(/a04RE#5/)
+      expect(source).not.toMatch(/contactHeightM:\s*3\.12/)
+      expect(source).not.toMatch(/contactHeightM:\s*3\.24/)
+      expect(source).not.toMatch(/localStorage\.setItem\([^)]*GEMINI_KEY_PREFIX/)
+      expect(source).toMatch(/invokeServerGeminiProxy/)
     })
   })
 
@@ -146,7 +173,7 @@ describe("Security & Authentication Suite", () => {
       expect(isValidScoutCode("SCOT-PRO-SCOUT")).toBe(true)
       expect(isValidScoutCode("uefa-sct-88")).toBe(true)
       expect(isValidScoutCode("FIBA-TALENT-99")).toBe(true)
-      expect(isValidScoutCode("SCOT-CLUB-VIP")).toBe(false) // Club code is not valid for scouts
+      expect(isValidScoutCode("SCOT-CLUB-VIP")).toBe(false)
       expect(isValidScoutCode("")).toBe(false)
     })
 
@@ -237,48 +264,26 @@ describe("Security & Authentication Suite", () => {
   })
 
   describe("Security Audit Trust Boundary & Vulnerability Regressions", () => {
-    it("PATCH-01: ensures no plaintext passwords exist in client bundle and verifies salted hash", () => {
-      // Confirms all admin accounts have eliminated plaintext passwords
-      expect(ADMIN_ACCOUNTS.length).toBeGreaterThan(0)
-      for (const account of ADMIN_ACCOUNTS) {
-        expect(account.password).toBeUndefined()
-        expect(typeof account.passwordHash).toBe("string")
-        expect(account.passwordHash?.length).toBeGreaterThan(0)
-      }
-      expect(verifyAdminCredentials("admin@scot.ai", "admin")).not.toBeNull()
-      expect(verifyAdminCredentials("admin@scot.ai", "wrong-password")).toBeNull()
-    })
-
-    it("PATCH-02: rejects forged admin sessions in localStorage lacking cryptographic signature", () => {
-      // Simulates an attacker attempting to forge an admin session in browser storage without valid signature
+    it("PATCH-02: ignores forged admin sessions planted in localStorage", async () => {
       const forgedAdmin = {
         id: "forged-admin-session",
-        email: "admin@scot.ai",
+        email: "attacker@example.com",
         name: "Forged Administrator",
         role: "admin",
       }
       localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, JSON.stringify(forgedAdmin))
 
-      // The patched getActiveAdminSession MUST reject unsigned or forged storage
-      const activeSession = getActiveAdminSession()
-      expect(activeSession).toBeNull()
-
-      // Legitimate session saved with cryptographic signature MUST succeed
-      saveAdminSession(ADMIN_ACCOUNTS[0])
-      const verifiedSession = getActiveAdminSession()
-      expect(verifiedSession).not.toBeNull()
-      expect(verifiedSession?.email).toBe(ADMIN_ACCOUNTS[0].email)
+      expect(isAuthorizedAdminOperation()).toBe(false)
+      expect(await isAuthorizedAdminOperationAsync()).toBe(false)
+      expect(await verifySupabaseAdminSession()).toBeNull()
     })
 
     it("PATCH-03: enforces that revoking BASE_CLUB_CODES takes immediate effect", () => {
-      // Confirms that base codes can now be revoked properly
       const code = "SCOT-CLUB-VIP"
       expect(isValidClubCode(code)).toBe(true)
 
-      // Admin revokes the base code
       revokeSpecialCode(code)
 
-      // In patched state, revocation MUST take precedence over default base list
       expect(isValidClubCode(code)).toBe(false)
       expect(getAllClubCodes()).not.toContain(code)
     })
@@ -295,7 +300,6 @@ describe("Security & Authentication Suite", () => {
 
       expect(isSafeEndpoint("http://192.168.4.1/data")).toBe(true)
       expect(isSafeEndpoint("https://iot.scot.ai/stream")).toBe(true)
-      // Unsafe protocols must be rejected
       expect(isSafeEndpoint("javascript:alert(1)")).toBe(false)
       expect(isSafeEndpoint("file:///etc/passwd")).toBe(false)
       expect(isSafeEndpoint("data:text/html,<script>evil()</script>")).toBe(false)
@@ -320,7 +324,6 @@ describe("Security & Authentication Suite", () => {
         return forbiddenRegexes.some((r) => r.test(base) || r.test(normalized))
       }
 
-      // Prohibited files MUST be blocked
       expect(isForbidden("/.env")).toBe(true)
       expect(isForbidden("/.env.local")).toBe(true)
       expect(isForbidden("/.git/config")).toBe(true)
@@ -328,16 +331,15 @@ describe("Security & Authentication Suite", () => {
       expect(isForbidden("/package.json")).toBe(true)
       expect(isForbidden("/src/App.tsx")).toBe(true)
 
-      // Allowed public files MUST pass
       expect(isForbidden("/index.html")).toBe(false)
       expect(isForbidden("/style.css")).toBe(false)
       expect(isForbidden("/logo.png")).toBe(false)
     })
 
     it("PATCH-06: blocks unauthorized callers from triggering admin database updates", async () => {
-      // With no active admin session, isAuthorizedAdminOperation must be false
       clearActiveAdminSession()
       expect(isAuthorizedAdminOperation()).toBe(false)
+      expect(await isAuthorizedAdminOperationAsync()).toBe(false)
 
       const profileUpdate = await updateAdminProfile("test-user-id", { role: "admin" })
       expect(profileUpdate.success).toBe(false)
@@ -346,14 +348,9 @@ describe("Security & Authentication Suite", () => {
       const requestUpdate = await updateAdminVerificationRequest("req-123", { status: "approved" })
       expect(requestUpdate.success).toBe(false)
       expect(requestUpdate.error).toMatch(/Unauthorized: Administrator clearance required/i)
-
-      // When legitimately signed in as admin:
-      saveAdminSession(ADMIN_ACCOUNTS[0])
-      expect(isAuthorizedAdminOperation()).toBe(true)
     })
 
     it("PATCH-07: verifies user Gemini API key is isolated and not leaked into preferences", () => {
-      // Simulates preferences structure
       const rawApiKey = "AIzaSyFakeKeyForTesting12345"
       const safePreferences = {
         theme: "Dark",
@@ -361,8 +358,7 @@ describe("Security & Authentication Suite", () => {
         has_gemini_api_key: Boolean(rawApiKey),
       }
 
-      // Assert that the raw API key is NOT a key/value in preferences
-      expect((safePreferences as any).gemini_api_key).toBeUndefined()
+      expect((safePreferences as { gemini_api_key?: string }).gemini_api_key).toBeUndefined()
       expect(safePreferences.has_gemini_api_key).toBe(true)
       expect(JSON.stringify(safePreferences)).not.toContain(rawApiKey)
     })
@@ -376,17 +372,14 @@ describe("Security & Authentication Suite", () => {
         )
       }
 
-      // Allowed origins
       expect(isOriginAllowed("http://localhost:5173")).toBe(true)
       expect(isOriginAllowed("http://localhost:3000")).toBe(true)
       expect(isOriginAllowed("https://app.scot.ai")).toBe(true)
       expect(isOriginAllowed(undefined)).toBe(true)
 
-      // Malicious/untrusted external origins MUST be blocked
       expect(isOriginAllowed("https://evil-hacker.com")).toBe(false)
       expect(isOriginAllowed("https://malicious-site.xyz")).toBe(false)
       expect(isOriginAllowed("http://scot.ai.attacker.com")).toBe(false)
     })
   })
 })
-

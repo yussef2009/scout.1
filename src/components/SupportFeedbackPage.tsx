@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from "react"
-import { Icon } from "../App"
+import { Icon } from "./ui/Icons"
 import { STORAGE_KEYS } from "../services/storageKeys"
 
 export interface SupportFeedbackPageProps {

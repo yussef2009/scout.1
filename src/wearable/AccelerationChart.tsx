@@ -174,7 +174,7 @@ export function AccelerationChart({
           >
             <defs>
               <linearGradient id="accelGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#ffd700" stopOpacity="0.35" />
+                <stop offset="0%" stopColor="#e8c16e" stopOpacity="0.35" />
                 <stop offset="70%" stopColor="#d4af37" stopOpacity="0.08" />
                 <stop offset="100%" stopColor="#d4af37" stopOpacity="0" />
               </linearGradient>
@@ -242,7 +242,7 @@ export function AccelerationChart({
             <path
               d={pathD}
               fill="none"
-              stroke="#ffd700"
+              stroke="#e8c16e"
               strokeWidth="2.2"
               strokeLinejoin="round"
               strokeLinecap="round"
@@ -266,7 +266,7 @@ export function AccelerationChart({
                       cx={pt.x}
                       cy={pt.y}
                       r="4.5"
-                      fill="#ffd700"
+                      fill="#e8c16e"
                       stroke="#0a0a0c"
                       strokeWidth="2"
                     />

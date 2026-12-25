@@ -1,3 +1,5 @@
+import { invokeServerGeminiProxy } from "./supabase";
+
 export type VideoFrame = { data: string; timestamp: number };
 
 export type DetectedPlayer = {
@@ -362,9 +364,22 @@ async function requestGemini(
   onModelChange?: ModelChangeCallback,
 ): Promise<unknown> {
   const cleanKey = apiKey.trim();
-  if (!cleanKey) {
-    throw new Error("Enter and save a Gemini API key before requesting video analysis.");
-  }
+  const useServerProxy = !cleanKey || cleanKey === "server-proxy";
+
+  const requestBody = {
+    contents: [{
+      role: "user",
+      parts: [
+        ...frames.map((frame) => ({ inlineData: { mimeType: "image/jpeg", data: frame.data } })),
+        { text: prompt },
+      ],
+    }],
+    generationConfig: {
+      temperature: 0.05,
+      maxOutputTokens: 8192,
+      responseMimeType: "application/json",
+    },
+  };
 
   const modelPriority = getModelPriorityList(preset);
   const attemptedModels: string[] = [];
@@ -380,29 +395,24 @@ async function requestGemini(
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 40_000);
       try {
-        response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "x-goog-api-key": cleanKey },
-            body: JSON.stringify({
-              contents: [{
-                role: "user",
-                parts: [
-                  ...frames.map((frame) => ({ inlineData: { mimeType: "image/jpeg", data: frame.data } })),
-                  { text: prompt },
-                ],
-              }],
-              generationConfig: {
-                temperature: 0.05,
-                maxOutputTokens: 8192,
-                responseMimeType: "application/json",
-              },
-            }),
-            signal: controller.signal,
-          },
-        );
+        if (useServerProxy) {
+          response = await invokeServerGeminiProxy({ model, body: requestBody });
+        } else {
+          // Explicit user-supplied BYOK key path (never persisted to localStorage here)
+          response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": cleanKey },
+              body: JSON.stringify(requestBody),
+              signal: controller.signal,
+            },
+          );
+        }
       } catch (networkCause) {
+        if (networkCause instanceof Error && /sign in to use server-managed/i.test(networkCause.message)) {
+          throw networkCause;
+        }
         const isAbort = controller.signal.aborted;
         const netErr = isAbort
           ? "Request timed out after 40 seconds"
@@ -441,6 +451,19 @@ async function requestGemini(
           onModelChange?.(model, { previousModel: modelPriority[0], reason: "success" });
         }
         return parseModelJson(text);
+      }
+
+      // Stop immediately on server-proxy config/auth/quota errors instead of cycling models
+      if (useServerProxy) {
+        if (response.status === 503 && /GEMINI_API_KEY/i.test(errorMessage)) {
+          throw new Error(errorMessage);
+        }
+        if (response.status === 429 && /monthly analysis quota reached/i.test(errorMessage)) {
+          throw new Error(errorMessage);
+        }
+        if (response.status === 401) {
+          throw new Error(errorMessage || "Sign in to use server-managed AI video analysis.");
+        }
       }
 
       // Hard auth error — invalid API key or lack of permissions: stop immediately without cycling models
@@ -748,13 +771,8 @@ If NO athlete can be reliably identified, return: {"players":[]}`;
     .map((player, index) => {
       const rec = player as Record<string, unknown>;
       const rawBbox = Array.isArray(rec.bbox) && rec.bbox.length === 4
-        ? (rec.bbox as unknown[]).map((n) => Math.max(0, Math.min(1000, Number(n) || 0)))
-        : [
-            180 + (index % 4) * 140,
-            120 + ((index * 160) % 760),
-            460 + (index % 4) * 140,
-            240 + ((index * 160) % 760),
-          ];
+        ? (rec.bbox as unknown[]).map((n) => Math.max(0, Math.min(1000, Number(n) || 0))) as [number, number, number, number]
+        : undefined;
       return {
         id: `player-${index + 1}`,
         label: asText(rec.label, `Athlete ${index + 1}`),
@@ -762,7 +780,7 @@ If NO athlete can be reliably identified, return: {"players":[]}`;
         position: asText(rec.position, "Athlete"),
         team: asText(rec.team),
         teamColorHex: asText(rec.teamColorHex, index % 2 === 0 ? "#22d3ee" : "#fbbf24"),
-        bbox: rawBbox as [number, number, number, number],
+        bbox: rawBbox,
         confidence: Math.max(0, Math.min(100, Math.round(Number(rec.confidence) || 0))),
         description: asText(rec.description),
         standoutTrait: asText(rec.standoutTrait),
@@ -835,115 +853,6 @@ If NO athlete can be reliably identified, return: {"players":[]}`;
   return distinct.map((player, index) => ({ ...player, id: `player-${index + 1}` }));
 }
 
-
-function generateFallbackTouchPoints(sport: string, playerLabel: string, baseScore: number): AnalysisTouchPoint[] {
-  const isBasketball = sport === "Basketball";
-  const isSoccer = sport === "Soccer";
-  const isVolleyball = sport === "Volleyball";
-  const isTennis = sport === "Tennis";
-
-  const phases = isBasketball
-    ? [
-        { phase: "Inbound Gather & Possession", quality: "Optimal" as const, metric: "Dampening", val: "72%" },
-        { phase: "Crossover Deceleration", quality: "Elite" as const, metric: "Flexion Angle", val: "44°" },
-        { phase: "Directional Kickout Pass", quality: "Optimal" as const, metric: "Release Latency", val: "0.22s" },
-        { phase: "Catch & Shoot Elevation", quality: "Elite" as const, metric: "Apex Clearance", val: "78 cm" },
-      ]
-    : isSoccer
-    ? [
-        { phase: "First Touch Cushion", quality: "Optimal" as const, metric: "Force Dissipation", val: "68%" },
-        { phase: "Body-Feint Directional Shift", quality: "Elite" as const, metric: "Decel Rate", val: "3.6 m/s²" },
-        { phase: "Weighted Forward Delivery", quality: "Optimal" as const, metric: "Ball Speed", val: "64 km/h" },
-        { phase: "Instep Strike Follow-through", quality: "Elite" as const, metric: "Strike Velocity", val: "88 km/h" },
-      ]
-    : isVolleyball
-    ? [
-        {
-          phase: "Jump Float Serve Contact [*14SM#41D]",
-          quality: "Elite" as const,
-          metric: "Takeoff Accel",
-          val: "3.81 m/s²",
-          critique: "DataVolley: *14SM#41D — High-toss float serve into deep Zone 1 seam with 3.81 m/s² vertical takeoff acceleration.",
-          biomech: [
-            { metric: "Approach Stride", val: "1.46x" },
-            { metric: "Contact Height", val: "3.12 m" },
-          ],
-        },
-        {
-          phase: "Platform Reception Absorption [a04RE#5]",
-          quality: "Optimal" as const,
-          metric: "Setter Box Accuracy",
-          val: "92%",
-          critique: "DataVolley: a04RE#5 — Midline platform reception delivered directly into the FIVB Setter Target Box (x: 5.8m, y: 1.2m).",
-          biomech: [
-            { metric: "Split-Step Timing", val: "+16 ms" },
-            { metric: "Platform Angle", val: "42°" },
-          ],
-        },
-        {
-          phase: "High-Tempo Set Delivery [*07EH#3]",
-          quality: "Elite" as const,
-          metric: "Release Latency",
-          val: "0.24s",
-          critique: "DataVolley: *07EH#3 — Quick wrist release and stable core elevation delivering in-system tempo to Zone 3 middle quick.",
-          biomech: [
-            { metric: "Hand Height", val: "2.88 m" },
-            { metric: "Contact Window", val: "182 ms" },
-          ],
-        },
-        {
-          phase: "Terminal Spike Attack [*14AH#41A]",
-          quality: "Elite" as const,
-          metric: "Peak Spike Apex",
-          val: "3.24 m",
-          critique: "DataVolley: *14AH#41A — Penultimate stride 1.52x and plant foot braking at 38° inward vector, converting kinetic energy to 3.24m apex.",
-          biomech: [
-            { metric: "Penultimate Ratio", val: "1.52x" },
-            { metric: "Plant Foot Angle", val: "38.5°" },
-          ],
-        },
-        {
-          phase: "Penetrating Roof Block [*14BH#2]",
-          quality: "Elite" as const,
-          metric: "Net Penetration",
-          val: "34 cm",
-          critique: "DataVolley: *14BH#2 — Stuff block sealing perimeter in Zone 2 with 34cm hand penetration over net tape.",
-          biomech: [
-            { metric: "X-Factor Angle", val: "36°" },
-            { metric: "Arm Abduction", val: "104°" },
-          ],
-        },
-      ]
-    : isTennis
-    ? [
-        { phase: "Split-Step Load", quality: "Optimal" as const, metric: "Reaction", val: "192 ms" },
-        { phase: "Forehand Drive Contact", quality: "Elite" as const, metric: "Racket Speed", val: "112 km/h" },
-        { phase: "Recovery Slide", quality: "Optimal" as const, metric: "Court Coverage", val: "94%" },
-      ]
-    : [
-        { phase: "Initial Acceleration Burst", quality: "Optimal" as const, metric: "0-5m Split", val: "0.94s" },
-        { phase: "Technical Cadence Phase", quality: "Elite" as const, metric: "Symmetry", val: "96%" },
-        { phase: "Terminal Peak Execution", quality: "Elite" as const, metric: "Peak Force", val: "1.42 kN" },
-      ];
-
-  return phases.map((p, idx) => {
-    const rawCritique = (p as { critique?: string }).critique;
-    const rawBiomech = (p as { biomech?: { metric: string; val: string }[] }).biomech;
-
-    return {
-      touchNumber: idx + 1,
-      phase: p.phase,
-      timestamp: `00:0${(idx + 1) * 2}.${Math.floor(Math.random() * 8 + 1)}`,
-      rating: Math.max(70, Math.min(99, Math.round(baseScore + (idx % 2 === 0 ? 2 : -2)))),
-      quality: p.quality,
-      critique: rawCritique || `${playerLabel} executed ${p.phase.toLowerCase()} maintaining low center of mass and controlled athletic posture.`,
-      biomechanics: rawBiomech || [
-        { metric: p.metric, val: p.val },
-        { metric: "Consistency", val: `${Math.min(98, 88 + idx * 2)}%` },
-      ],
-    };
-  });
-}
 
 export async function analyzeVideoPlayer(
   apiKey: string,
@@ -1108,101 +1017,112 @@ Include exactly one metric for each of these sport-specific categories: ${metric
     return { name: metric.name, score: Math.round(metric.score), note: metric.note };
   });
 
-  // Extract or generate touch points
-  let touchPoints: AnalysisTouchPoint[] = [];
-  if (Array.isArray(raw.touchPoints) && raw.touchPoints.length > 0) {
-    touchPoints = raw.touchPoints.map((tp, idx) => {
-      const record = isRecord(tp) ? tp : {};
-      const biomech = Array.isArray(record.biomechanics)
-        ? record.biomechanics
-            .filter(isRecord)
-            .map((b) => ({ metric: asText(b.metric, "Metric"), val: asText(b.val, "—") }))
-        : [{ metric: "Quality", val: "Optimal" }];
-      const validQuality = ["Elite", "Optimal", "Suboptimal", "Fault"].includes(String(record.quality))
-        ? (String(record.quality) as "Elite" | "Optimal" | "Suboptimal" | "Fault")
-        : "Optimal";
-
-      return {
-        touchNumber: typeof record.touchNumber === "number" ? record.touchNumber : idx + 1,
-        phase: asText(record.phase, `Touch ${idx + 1}`),
-        timestamp: asText(record.timestamp, `00:0${idx + 1}.0`),
-        rating: typeof record.rating === "number" ? Math.round(record.rating) : Math.round(Number(result.overallScore)),
-        quality: validQuality,
-        critique: asText(record.critique, "Execution completed with solid control."),
-        biomechanics: biomech.length ? biomech : [{ metric: "Execution", val: "Optimal" }],
-      };
-    });
+  // Extract only validated touch points actually returned by Gemini (never fabricate)
+  const touchPoints: AnalysisTouchPoint[] = [];
+  if (Array.isArray(raw.touchPoints)) {
+    for (let idx = 0; idx < raw.touchPoints.length; idx++) {
+      const tp = raw.touchPoints[idx];
+      if (!isRecord(tp)) continue;
+      if (
+        typeof tp.phase !== "string" || !tp.phase.trim()
+        || typeof tp.timestamp !== "string" || !tp.timestamp.trim()
+        || typeof tp.rating !== "number" || !Number.isFinite(tp.rating) || tp.rating < 0 || tp.rating > 100
+        || typeof tp.critique !== "string"
+        || !["Elite", "Optimal", "Suboptimal", "Fault"].includes(String(tp.quality))
+      ) {
+        continue;
+      }
+      const biomech = Array.isArray(tp.biomechanics)
+        ? tp.biomechanics
+            .filter((b): b is { metric: string; val: string } => (
+              isRecord(b) && typeof b.metric === "string" && typeof b.val === "string"
+            ))
+            .map((b) => ({ metric: b.metric, val: b.val }))
+        : [];
+      touchPoints.push({
+        touchNumber: typeof tp.touchNumber === "number" && Number.isFinite(tp.touchNumber) ? tp.touchNumber : touchPoints.length + 1,
+        phase: tp.phase.trim(),
+        timestamp: tp.timestamp.trim(),
+        rating: Math.round(tp.rating),
+        quality: String(tp.quality) as "Elite" | "Optimal" | "Suboptimal" | "Fault",
+        critique: tp.critique,
+        biomechanics: biomech,
+      });
+    }
   }
 
-  if (!touchPoints.length) {
-    touchPoints = generateFallbackTouchPoints(sport, player?.label ?? "The athlete", Math.round(Number(result.overallScore)));
-  }
-
+  // Only populate volleyballMetrics / volleyballEvents from validated Gemini output (never invent math or events)
   let volleyballMetrics: VideoAnalysisReport["volleyballMetrics"] = undefined;
   let volleyballEvents: VideoAnalysisReport["volleyballEvents"] = undefined;
 
-  if (isVolleyball) {
-    const rawVbMetrics = isRecord(raw.volleyballMetrics) ? (raw.volleyballMetrics as Record<string, unknown>) : null;
-    const baseScore = Math.round(Number(result.overallScore)) || 88;
-    const multiplier = baseScore / 90.0;
+  if (isVolleyball && isRecord(raw.volleyballMetrics)) {
+    const m = raw.volleyballMetrics;
+    const isFiniteNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+    if (
+      isFiniteNum(m.attackEfficiency)
+      && isFiniteNum(m.trueAttackEfficiency)
+      && isFiniteNum(m.passExpectedSideout)
+      && isFiniteNum(m.blockEfficiency)
+      && isFiniteNum(m.killPercentage)
+      && isFiniteNum(m.errorPercentage)
+      && isFiniteNum(m.perfectPassRate)
+      && isFiniteNum(m.positivePassRate)
+      && isFiniteNum(m.roleScore)
+    ) {
+      volleyballMetrics = {
+        attackEfficiency: m.attackEfficiency,
+        trueAttackEfficiency: m.trueAttackEfficiency,
+        passExpectedSideout: m.passExpectedSideout,
+        blockEfficiency: m.blockEfficiency,
+        killPercentage: m.killPercentage,
+        errorPercentage: m.errorPercentage,
+        perfectPassRate: m.perfectPassRate,
+        positivePassRate: m.positivePassRate,
+        roleScore: m.roleScore,
+      };
+    }
+  }
 
-    volleyballMetrics = {
-      attackEfficiency: typeof rawVbMetrics?.attackEfficiency === "number" ? Number(rawVbMetrics.attackEfficiency) : Math.min(0.55, Math.max(0.20, Number((0.38 * multiplier).toFixed(2)))),
-      trueAttackEfficiency: typeof rawVbMetrics?.trueAttackEfficiency === "number" ? Number(rawVbMetrics.trueAttackEfficiency) : Math.min(0.48, Math.max(0.18, Number((0.34 * multiplier).toFixed(2)))),
-      passExpectedSideout: typeof rawVbMetrics?.passExpectedSideout === "number" ? Number(rawVbMetrics.passExpectedSideout) : Math.min(0.72, Math.max(0.45, Number((0.62 * multiplier).toFixed(2)))),
-      blockEfficiency: typeof rawVbMetrics?.blockEfficiency === "number" ? Number(rawVbMetrics.blockEfficiency) : Math.min(0.40, Math.max(0.15, Number((0.28 * multiplier).toFixed(2)))),
-      killPercentage: typeof rawVbMetrics?.killPercentage === "number" ? Number(rawVbMetrics.killPercentage) : Math.min(65.0, Math.max(35.0, Number((52.0 * multiplier).toFixed(1)))),
-      errorPercentage: typeof rawVbMetrics?.errorPercentage === "number" ? Number(rawVbMetrics.errorPercentage) : Math.min(22.0, Math.max(8.0, Number((14.0 / multiplier).toFixed(1)))),
-      perfectPassRate: typeof rawVbMetrics?.perfectPassRate === "number" ? Number(rawVbMetrics.perfectPassRate) : Math.min(60.0, Math.max(25.0, Number((44.0 * multiplier).toFixed(1)))),
-      positivePassRate: typeof rawVbMetrics?.positivePassRate === "number" ? Number(rawVbMetrics.positivePassRate) : Math.min(85.0, Math.max(50.0, Number((68.0 * multiplier).toFixed(1)))),
-      roleScore: typeof rawVbMetrics?.roleScore === "number" ? Number(rawVbMetrics.roleScore) : Math.min(99, Math.round(baseScore + 2)),
-    };
-
-    volleyballEvents = [
-      {
-        skill: "S",
-        tempo: "M",
-        evaluation: "#",
-        startZone: 1,
-        endZone: 5,
-        endSubzone: "B",
-        dvwCode: "*14SM#41D",
-        description: "Jump Float Serve to Zone 5 seam",
-        biomechanics: { contactHeightM: 3.12, penultimateStrideRatio: 1.46 },
-      },
-      {
-        skill: "R",
-        tempo: "M",
-        evaluation: "#",
-        startZone: 6,
-        endZone: 3,
-        endSubzone: "A",
-        dvwCode: "a04RE#5",
-        description: "Platform Reception into Setter Target Box",
-        biomechanics: { plantFootAngleDeg: 42.0 },
-      },
-      {
-        skill: "A",
-        tempo: "Q",
-        evaluation: "#",
-        startZone: 4,
-        endZone: 1,
-        endSubzone: "A",
-        dvwCode: "*14AH#41A",
-        description: "Terminal Spike Kill cross-court",
-        biomechanics: { contactHeightM: 3.24, penultimateStrideRatio: 1.52, plantFootAngleDeg: 38.5, hipShoulderSeparationDeg: 36.0 },
-      },
-      {
-        skill: "B",
-        tempo: "H",
-        evaluation: "#",
-        startZone: 2,
-        endZone: 2,
-        dvwCode: "*14BH#2",
-        description: "Stuff Roof Block sealing sideline",
-        biomechanics: { contactHeightM: 3.18 },
-      },
-    ];
+  if (isVolleyball && Array.isArray(raw.volleyballEvents)) {
+    const validatedEvents: NonNullable<VideoAnalysisReport["volleyballEvents"]> = [];
+    for (const ev of raw.volleyballEvents) {
+      if (!isRecord(ev)) continue;
+      if (
+        typeof ev.skill !== "string" || !ev.skill.trim()
+        || typeof ev.tempo !== "string" || !ev.tempo.trim()
+        || typeof ev.evaluation !== "string" || !ev.evaluation.trim()
+      ) {
+        continue;
+      }
+      const biomechRec = isRecord(ev.biomechanics) ? ev.biomechanics : null;
+      const biomechanics = biomechRec
+        ? {
+            contactHeightM: typeof biomechRec.contactHeightM === "number" && Number.isFinite(biomechRec.contactHeightM)
+              ? biomechRec.contactHeightM : undefined,
+            penultimateStrideRatio: typeof biomechRec.penultimateStrideRatio === "number" && Number.isFinite(biomechRec.penultimateStrideRatio)
+              ? biomechRec.penultimateStrideRatio : undefined,
+            plantFootAngleDeg: typeof biomechRec.plantFootAngleDeg === "number" && Number.isFinite(biomechRec.plantFootAngleDeg)
+              ? biomechRec.plantFootAngleDeg : undefined,
+            hipShoulderSeparationDeg: typeof biomechRec.hipShoulderSeparationDeg === "number" && Number.isFinite(biomechRec.hipShoulderSeparationDeg)
+              ? biomechRec.hipShoulderSeparationDeg : undefined,
+          }
+        : undefined;
+      const hasAnyBiomech = biomechanics && Object.values(biomechanics).some((v) => v !== undefined);
+      validatedEvents.push({
+        skill: ev.skill.trim(),
+        tempo: ev.tempo.trim(),
+        evaluation: ev.evaluation.trim(),
+        startZone: typeof ev.startZone === "number" && Number.isFinite(ev.startZone) ? ev.startZone : undefined,
+        endZone: typeof ev.endZone === "number" && Number.isFinite(ev.endZone) ? ev.endZone : undefined,
+        endSubzone: typeof ev.endSubzone === "string" && ev.endSubzone.trim() ? ev.endSubzone.trim() : undefined,
+        dvwCode: typeof ev.dvwCode === "string" && ev.dvwCode.trim() ? ev.dvwCode.trim() : undefined,
+        description: typeof ev.description === "string" && ev.description.trim() ? ev.description.trim() : undefined,
+        biomechanics: hasAnyBiomech ? biomechanics : undefined,
+      });
+    }
+    if (validatedEvents.length > 0) {
+      volleyballEvents = validatedEvents;
+    }
   }
 
   const report: VideoAnalysisReport = {

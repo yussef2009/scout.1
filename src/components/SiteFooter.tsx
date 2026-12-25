@@ -1,4 +1,5 @@
-import { Logo, Icon } from "../App"
+import { Logo } from "./ui/Logo"
+import { Icon } from "./ui/Icons"
 
 export interface SiteFooterProps {
   lang: "en" | "ar"
@@ -10,7 +11,7 @@ export interface SiteFooterProps {
 
 const PLATFORM_LINKS = [
   { view: "Dashboard", labelEn: "Dashboard", labelAr: "لوحة التحكم" },
-  { view: "FullDashboard", labelEn: "Full Rankings", labelAr: "التصنيفات الكاملة" },
+  { view: "FullDashboard", labelEn: "Rankings", labelAr: "التصنيفات" },
   { view: "Explore", labelEn: "Explore", labelAr: "استكشف" },
   { view: "Wearable", labelEn: "Wearable", labelAr: "الأجهزة القابلة للارتداء" },
   { view: "Plans", labelEn: "Plans", labelAr: "الخطط" },
@@ -18,7 +19,6 @@ const PLATFORM_LINKS = [
 
 export function SiteFooter({
   lang,
-  demoMode,
   onNavigate,
   onOpenAuth,
   onJumpHowItWorks,
@@ -29,14 +29,17 @@ export function SiteFooter({
     <footer className="scot-footer" aria-label="Site footer">
       <div className="scot-footer-grid">
         <div className="scot-footer-brand">
-          <Logo onClick={() => onNavigate("Dashboard")} />
+          <Logo onClick={() => onNavigate("Dashboard")} showTagline />
           <p>
             {isArabic
-              ? "ذكاء ميكانيكي حيوي عبر المتصفح للرياضيين والمدربين والأندية والكشافين."
-              : "Browser-native biomechanical intelligence for athletes, coaches, clubs, and scouts."}
+              ? "منصة ذكاء اصطناعي لاستكشاف كرة الطائرة وتحليل الفيديو الميكانيكي للرياضيين والمدربين والأندية والكشافين."
+              : "AI volleyball scouting and browser-native biomechanical intelligence for athletes, coaches, clubs, and scouts."}
           </p>
           <p className="scot-footer-owner">
             Operated by Yussef Essam · scottech.tech
+          </p>
+          <p className="scot-footer-contact">
+            <a href="mailto:support@scottech.tech">support@scottech.tech</a>
           </p>
         </div>
 
@@ -73,13 +76,11 @@ export function SiteFooter({
 
       <div className="scot-footer-bottom">
         <small>© 2026 SCOT · scottech.tech</small>
-        {demoMode && (
-          <span className="scot-sample-badge">
-            {isArabic
-              ? "بيانات عرض تجريبية مفعّلة"
-              : "Sample data active for preview"}
-          </span>
-        )}
+        <span className="scot-footer-note">
+          {isArabic
+            ? "بيانات العينة موضّحة بوضوح في كل مكان تظهر فيه."
+            : "Sample data is labelled wherever it appears."}
+        </span>
       </div>
     </footer>
   )

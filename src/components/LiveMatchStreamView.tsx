@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react"
-import { Icon } from "../App"
+import { Icon } from "./ui/Icons"
+import { SampleTag } from "./ui/SampleTag"
 
 export interface LiveAnalysisEvent {
   id: string
@@ -173,18 +174,19 @@ export function LiveMatchStreamView({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-mono tracking-widest uppercase px-2 py-0.5 rounded-full bg-red-600 text-white font-black animate-pulse">
-                  LIVE SCOUTING BROADCAST
+                <SampleTag label="Simulated camera preview" />
+                <span className="text-[10px] font-mono tracking-widest uppercase px-2 py-0.5 rounded-full bg-amber-600/80 text-white font-black">
+                  SIMULATED PREVIEW
                 </span>
                 <span className="text-[11px] font-mono text-amber-300">
                   {viewerCount} LOCAL VIEWER
                 </span>
               </div>
               <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white mt-1">
-                YOUTH CHAMPIONS LEAGUE: AJAX U19 vs BENFICA U19
+                SAMPLE PREVIEW: AJAX U19 vs BENFICA U19
               </h2>
               <p className="text-xs text-neutral-400">
-                Live 60 FPS Computer Vision tracking, tactical heatmaps, and crowd-sourced live match analysis.
+                Simulated camera preview and sample timeline events for interface demonstration — not a live match broadcast.
               </p>
             </div>
           </div>
@@ -277,13 +279,10 @@ export function LiveMatchStreamView({
             </div>
 
             {/* Broadcast Overlay Badges */}
-            <div className="absolute top-4 left-4 z-20 flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-full bg-red-600 text-white text-[11px] font-mono font-black animate-pulse flex items-center gap-1.5 shadow-md">
-                <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-                LIVE STREAM
-              </span>
+            <div className="absolute top-4 left-4 z-20 flex items-center gap-2 flex-wrap">
+              <SampleTag label="Simulated camera preview" />
               <span className="px-2 py-1 rounded bg-black/70 border border-white/20 text-[10px] font-mono text-neutral-300 backdrop-blur-md">
-                CAM 1: TACTICAL BROADCAST (60 FPS)
+                CAM 1: SAMPLE FEED (NOT LIVE)
               </span>
             </div>
 

@@ -13,8 +13,10 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@animate-ui/react": "^2.5.2",
     "@supabase/supabase-js": "^2.117.3",
     "@vercel/speed-insights": "^2.1.0",
+    "motion": "^15.0.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

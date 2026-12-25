@@ -1,23 +1,15 @@
 import React, { useState, useEffect } from "react"
-import { Icon, ScoreRing, Logo, sportMetrics } from "../App"
+import { Icon } from "../components/ui/Icons"
+import { ScoreRing } from "../components/ui/ScoreRing"
+import { SPORT_METRICS as sportMetrics, SPORT_ACCREDITATIONS } from "../config/sports"
+import { Logo } from "../components/ui/Logo"
 import type { VideoAnalysisReport, DetectedPlayer } from "../video-analysis"
 import { PitchHeatmap2D } from "../components/PitchHeatmap2D"
 import { SocialHighlightCard9x16 } from "../components/SocialHighlightCard9x16"
 import { ScoutVaultModal, type SavedScoutReport } from "../components/ScoutVaultModal"
 import { STORAGE_KEYS } from "../services/storageKeys"
 
-export const SPORT_ACCREDITATIONS: Record<string, { label: string; authority: string; codePrefix: string }> = {
-  Soccer: { label: "FIFA SOTA LAB ACCREDITED", authority: "FIFA Innovation Biomechanics Standard v4.2", codePrefix: "FIFA-ST" },
-  Basketball: { label: "FIBA / NBA COMBINE CERTIFIED", authority: "FIBA Technical Biomechanics Protocol 2026", codePrefix: "FIBA-COMB" },
-  Volleyball: { label: "FIVB PRO KINEMATICS", authority: "FIVB High Performance Olympic Verification", codePrefix: "FIVB-KIN" },
-  Tennis: { label: "ITF / ATP KINEMATICS LAB", authority: "ITF Biomechanical Grand Slam Standard", codePrefix: "ITF-ATP" },
-  "Track & Field": { label: "WORLD ATHLETICS BIO-TRACK", authority: "World Athletics Biomechanics & Kinetic Protocol", codePrefix: "WA-OLY" },
-  Boxing: { label: "AIBA / COMBAT METRICS CERTIFIED", authority: "AIBA & Olympic Boxing Kinematic Lab", codePrefix: "AIBA-COMB" },
-  Swimming: { label: "WORLD AQUATICS / FINA COMPLIANT", authority: "World Aquatics Hydrodynamic Biomechanics", codePrefix: "FINA-HYD" },
-  Baseball: { label: "MLB STATCAST VALIDATED", authority: "MLB Official Statcast Biomechanical Engine", codePrefix: "MLB-SC" },
-  Cycling: { label: "UCI AERODYNAMICS & POWER LAB", authority: "UCI World Cycling Center Technical Biometrics", codePrefix: "UCI-AERO" },
-  Gymnastics: { label: "FIG BIOMECHANICS PROTOCOL", authority: "Fédération Internationale de Gymnastique Lab", codePrefix: "FIG-ART" },
-}
+export { SPORT_ACCREDITATIONS }
 
 interface PerformanceReportPageProps {
   onBack: () => void

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react"
-import { Icon } from "../App"
-import type { DirectoryProfile } from "../App"
+import { Icon } from "./ui/Icons"
+import type { DirectoryProfile } from "../types/domain"
 import { ACTIVE_SPORT, isSportActive } from "../config/sports"
 
 export interface Search3DPopoverProps {

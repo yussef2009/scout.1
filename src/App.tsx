@@ -1,5 +1,26 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react"
 import { SpeedInsights } from "@vercel/speed-insights/react"
+import { AnimateUIProvider } from "@animate-ui/react/provider"
+import { ReducedMotionConfig } from "@animate-ui/react/utils/motion"
+import { Icon, SportSvgIcon, type IconName } from "./components/ui/Icons"
+import { Logo } from "./components/ui/Logo"
+import { ScoreRing } from "./components/ui/ScoreRing"
+import { RankMedal } from "./components/ui/Badge"
+import type {
+  PerformanceReport,
+  ProfileRecord,
+  NotificationItem,
+  ManualPlayerEntry,
+  DirectoryProfile,
+} from "./types/domain"
+export { Icon, Logo, ScoreRing, type IconName }
+export type {
+  PerformanceReport,
+  ProfileRecord,
+  NotificationItem,
+  ManualPlayerEntry,
+  DirectoryProfile,
+}
 import {
   analyzeVideoPlayer,
   captureVideoElementFrame,
@@ -19,12 +40,15 @@ import {
 import {
   isSupabaseConfigured,
   supabase,
+  fetchUserPlan,
   type ProfileRow,
   type SupabaseUser,
 } from "./supabase"
 import { STORAGE_KEYS } from "./services/storageKeys"
-import { SCOT_LOGO_CREST } from "./logo-data"
 import FullDashboardPage from "./dashboard/FullDashboardPage"
+import AnalyzeWorkspace from "./features/dashboard/AnalyzeWorkspace"
+import ProfileWorkspace from "./features/profile/ProfileWorkspace"
+import { SampleTag } from "./components/ui/SampleTag"
 import SportBackground from "./SportBackground"
 import {
   MediaCenterPage,
@@ -71,11 +95,7 @@ import SocialPostCard, {
 import CloudToolsConnectorModal from "./components/CloudToolsConnectorModal"
 import {
   type AdminAccount,
-  ADMIN_ACCOUNTS,
-  verifyAdminCredentials,
-  isConfiguredAdminEmail,
-  getActiveAdminSession,
-  saveAdminSession,
+  verifySupabaseAdminSession,
   clearActiveAdminSession,
 } from "./admin/adminInfo"
 import {
@@ -99,414 +119,15 @@ import {
 import {
   ACTIVE_SPORT,
   SPORTS,
+  SPORT_ICONS,
+  SPORT_METRICS as sportMetrics,
+  SPORT_POSITIONS,
   isSportActive,
   getSportStatusLabel,
 } from "./config/sports"
-import { VOLLEYBALL_ATHLETES } from "./config/athletes"
-
-export interface PerformanceReport {
-  id: string
-  date: string
-  sport: string
-  playerName: string
-  overallScore: number
-  overallGrade: string
-  verticalCm?: string
-  flightSec?: string
-  contactMs?: string
-  strengths: string[]
-  areasToImprove: string[]
-  recommendations: string[]
-  narrative?: string
-  verified: boolean
-}
-
-export type ProfileRecord = PerformanceReport
-
-export interface NotificationItem {
-  id: string
-  type: "message" | "follower" | "post"
-  senderName: string
-  senderRole?: string
-  title: string
-  body: string
-  time: string
-  read: boolean
-  badge?: string
-}
-
-export type IconName = "bolt" | "search" | "chevron" | "location" | "trend" | "play" | "close" | "google" | "facebook" | "arrow" | "shield" | "menu" | "video" | "camera" | "home" | "chart" | "user" | "settings" | "activity" | "cpu" | "wifi" | "bell" | "refresh"
-
-export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
-  const paths: Record<IconName, React.ReactNode> = {
-    bolt: (
-      <path
-        d="M13 2 4.8 13h6.4L10 22l8.2-11h-6.4L13 2Z"
-        fill="currentColor"
-        stroke="currentColor"
-        strokeLinejoin="round"
-      />
-    ),
-    search: (
-      <>
-        <circle cx="11" cy="11" r="6.5" />
-        <path d="m16 16 4 4" />
-      </>
-    ),
-    chevron: <path d="m8 10 4 4 4-4" />,
-    location: (
-      <>
-        <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
-        <circle cx="12" cy="10" r="2.5" />
-      </>
-    ),
-    trend: (
-      <>
-        <path d="m3 17 6-6 4 4 8-9" />
-        <path d="M15 6h6v6" />
-      </>
-    ),
-    play: <path d="m9 7 9 5-9 5V7Z" fill="currentColor" />,
-    close: (
-      <>
-        <path d="m6 6 12 12" />
-        <path d="M18 6 6 18" />
-      </>
-    ),
-    google: (
-      <path
-        d="M21.3 12.2c0-.7-.1-1.4-.2-2H12v3.7h5.2a4.5 4.5 0 0 1-1.9 2.9v2.4h3.1c1.8-1.7 2.9-4.1 2.9-7Z"
-        fill="currentColor"
-      />
-    ),
-    facebook: (
-      <path
-        d="M14 8h3V4.2c-.5-.1-2-.2-3.4-.2C10.8 4 9 5.7 9 8.8V12H6v4h3v8h4v-8h3.4l.6-4h-4V9.2c0-.8.2-1.2 1-1.2Z"
-        fill="currentColor"
-      />
-    ),
-    arrow: (
-      <>
-        <path d="M5 12h14" />
-        <path d="m14 7 5 5-5 5" />
-      </>
-    ),
-    shield: (
-      <>
-        <path d="M12 3 5 6v5c0 4.7 3 8.2 7 10 4-1.8 7-5.3 7-10V6l-7-3Z" />
-        <path d="m9 12 2 2 4-4" />
-      </>
-    ),
-    menu: (
-      <>
-        <path d="M4 7h16" />
-        <path d="M4 12h16" />
-        <path d="M4 17h16" />
-      </>
-    ),
-    video: (
-      <>
-        <path d="m22 8-6 4 6 4V8Z" />
-        <rect width="14" height="12" x="2" y="6" rx="2" />
-      </>
-    ),
-    camera: (
-      <>
-        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-        <circle cx="12" cy="13" r="3" />
-      </>
-    ),
-    home: (
-      <>
-        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-        <polyline points="9 22 9 12 15 12 15 22" />
-      </>
-    ),
-    chart: (
-      <>
-        <line x1="18" y1="20" x2="18" y2="10" />
-        <line x1="12" y1="20" x2="12" y2="4" />
-        <line x1="6" y1="20" x2="6" y2="14" />
-        <line x1="3" y1="20" x2="21" y2="20" />
-      </>
-    ),
-    user: (
-      <>
-        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-        <circle cx="12" cy="7" r="4" />
-      </>
-    ),
-    settings: (
-      <>
-        <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-      </>
-    ),
-    activity: <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />,
-    cpu: (
-      <>
-        <rect x="4" y="4" width="16" height="16" rx="2" />
-        <rect x="9" y="9" width="6" height="6" />
-        <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
-      </>
-    ),
-    wifi: (
-      <>
-        <path d="M5 12.55a11 11 0 0 1 14.08 0" />
-        <path d="M1.42 9a16 16 0 0 1 21.16 0" />
-        <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-        <line x1="12" y1="20" x2="12.01" y2="20" />
-      </>
-    ),
-    bell: (
-      <>
-        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-      </>
-    ),
-    refresh: (
-      <>
-        <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
-      </>
-    ),
-  }
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      {paths[name]}
-    </svg>
-  )
-}
-
+export { SPORT_ICONS, sportMetrics, SPORT_POSITIONS }
 export const sports = SPORTS
-
-export const SPORT_ICONS: Record<string, string> = {
-  Soccer: "SOC",
-  Basketball: "BSK",
-  Tennis: "TEN",
-  Boxing: "BOX",
-  Swimming: "SWM",
-  "Track & Field": "TRK",
-  Volleyball: "VOL",
-  Gymnastics: "GYM",
-  Cycling: "CYC",
-  Baseball: "BSB",
-}
-
-function SportSvgIcon({ sport, size = 14 }: { sport: string; size?: number }) {
-  const common = {
-    width: size,
-    height: size,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 2,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true as const,
-  }
-  switch (sport) {
-    case "Soccer":
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="9" />
-          <polygon points="12 7 15.5 9.8 14.2 14 9.8 14 8.5 9.8" />
-        </svg>
-      )
-    case "Basketball":
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8" />
-        </svg>
-      )
-    case "Tennis":
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M6.5 4.8c2.2 4.2 2.2 10.2 0 14.4M17.5 4.8c-2.2 4.2-2.2 10.2 0 14.4" />
-        </svg>
-      )
-    case "Boxing":
-      return (
-        <svg {...common}>
-          <path d="M7 10V7a3 3 0 0 1 3-3h5a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-1a2 2 0 0 1 2-2z" />
-          <path d="M8 17v3h8v-3" />
-        </svg>
-      )
-    case "Swimming":
-      return (
-        <svg {...common}>
-          <path d="M2 16c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0M2 20c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0" />
-          <circle cx="16" cy="7" r="2" />
-          <path d="M6 12l4-3 4 2 3-2" />
-        </svg>
-      )
-    case "Track & Field":
-      return (
-        <svg {...common}>
-          <circle cx="15" cy="5" r="2" />
-          <path d="M9 11l3-2 3 2 3-1M11 13l-2 5-3 1M13 13l2 4 3 2" />
-        </svg>
-      )
-    case "Volleyball":
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 12V3M12 12l7.8 4.5M12 12L4.2 16.5" />
-        </svg>
-      )
-    case "Gymnastics":
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="5" r="2" />
-          <path d="M5 10l7 2 7-2M12 12v5l-3 4M12 17l3 4" />
-        </svg>
-      )
-    case "Cycling":
-      return (
-        <svg {...common}>
-          <circle cx="6" cy="16" r="3.5" />
-          <circle cx="18" cy="16" r="3.5" />
-          <path d="M6 16l4-7h4l4 7M10 9l2 7" />
-        </svg>
-      )
-    case "Baseball":
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M7.5 4.8c1.8 2.2 1.8 12.2 0 14.4M16.5 4.8c-1.8 2.2-1.8 12.2 0 14.4" />
-        </svg>
-      )
-    default:
-      return (
-        <svg {...common}>
-          <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" />
-        </svg>
-      )
-  }
-}
-
-export const sportMetrics: Record<string, {
-  label: string
-  value: string
-  unit: string
-  delta: string
-}[]> = {
-  Basketball: [
-    { label: "Vertical jump", value: "78.4", unit: "cm", delta: "+6.2%" },
-    { label: "Hang time", value: "0.83", unit: "sec", delta: "Elite" },
-    {
-      label: "Takeoff acceleration",
-      value: "3.84",
-      unit: "m/s²",
-      delta: "+8.2%",
-    },
-    { label: "Ground contact", value: "186", unit: "ms", delta: "−12 ms" },
-    { label: "Landing flexion", value: "42.6", unit: "°", delta: "Low risk" },
-  ],
-  Volleyball: [
-    { label: "Approach jump", value: "81.2", unit: "cm", delta: "+4.1%" },
-    { label: "Hang time", value: "0.86", unit: "sec", delta: "Elite" },
-    {
-      label: "Takeoff acceleration",
-      value: "3.71",
-      unit: "m/s²",
-      delta: "+5.8%",
-    },
-    { label: "Ground contact", value: "192", unit: "ms", delta: "Optimal" },
-    { label: "Landing flexion", value: "44.1", unit: "°", delta: "Low risk" },
-  ],
-  Tennis: [
-    { label: "Serve velocity", value: "186", unit: "km/h", delta: "+3.6%" },
-    { label: "Court coverage", value: "92", unit: "/100", delta: "Top 5%" },
-    { label: "Split-step reaction", value: "214", unit: "ms", delta: "Elite" },
-    {
-      label: "Lateral acceleration",
-      value: "3.42",
-      unit: "m/s²",
-      delta: "+2.8%",
-    },
-    { label: "Rally endurance", value: "88", unit: "/100", delta: "Optimal" },
-  ],
-  Boxing: [
-    { label: "Punch velocity", value: "10.8", unit: "m/s", delta: "+4.2%" },
-    { label: "Reaction time", value: "164", unit: "ms", delta: "Elite" },
-    { label: "Footwork agility", value: "91", unit: "/100", delta: "Top 5%" },
-    {
-      label: "Combination speed",
-      value: "6.4",
-      unit: "strikes/s",
-      delta: "+3.1%",
-    },
-    { label: "Guard recovery", value: "0.38", unit: "sec", delta: "Optimal" },
-  ],
-  Gymnastics: [
-    { label: "Flight elevation", value: "1.24", unit: "m", delta: "+4.3%" },
-    { label: "Rotation velocity", value: "5.8", unit: "rad/s", delta: "Elite" },
-    { label: "Landing control", value: "94", unit: "/100", delta: "Low risk" },
-    { label: "Balance stability", value: "96", unit: "/100", delta: "Top 3%" },
-    { label: "Ground contact", value: "184", unit: "ms", delta: "Optimal" },
-  ],
-  Cycling: [
-    { label: "Peak power", value: "1,184", unit: "W", delta: "+5.1%" },
-    { label: "Power-to-weight", value: "6.2", unit: "W/kg", delta: "Elite" },
-    { label: "Sprint velocity", value: "68.4", unit: "km/h", delta: "+2.9%" },
-    { label: "Cadence", value: "104", unit: "rpm", delta: "Optimal" },
-    { label: "Endurance index", value: "92", unit: "/100", delta: "Top 4%" },
-  ],
-  Soccer: [
-    { label: "Max sprint speed", value: "34.8", unit: "km/h", delta: "+3.8%" },
-    { label: "0–10m acceleration", value: "1.72", unit: "sec", delta: "Elite" },
-    {
-      label: "Change of direction",
-      value: "91.4",
-      unit: "idx",
-      delta: "+4.6%",
-    },
-    { label: "Agility rating", value: "93", unit: "/100", delta: "Top 3%" },
-    { label: "Header displacement", value: "54.2", unit: "cm", delta: "+2.1%" },
-  ],
-  "Track & Field": [
-    { label: "Reaction time", value: "138", unit: "ms", delta: "Elite" },
-    { label: "Top velocity", value: "11.4", unit: "m/s", delta: "+2.9%" },
-    { label: "30m acceleration", value: "3.84", unit: "sec", delta: "Top 5%" },
-    { label: "Flight elevation", value: "1.24", unit: "m", delta: "+4.3%" },
-    { label: "Stride efficiency", value: "94", unit: "/100", delta: "Optimal" },
-  ],
-  Swimming: [
-    { label: "Turn explosion", value: "1.86", unit: "kN", delta: "+7.2%" },
-    { label: "Stroke rate", value: "64", unit: "spm", delta: "Optimal" },
-    { label: "Distance / stroke", value: "2.18", unit: "m", delta: "+3.1%" },
-    {
-      label: "Underwater velocity",
-      value: "2.42",
-      unit: "m/s",
-      delta: "Elite",
-    },
-    {
-      label: "Breakout efficiency",
-      value: "92",
-      unit: "/100",
-      delta: "Top 4%",
-    },
-  ],
-  Baseball: [
-    { label: "Pitch velocity", value: "91.4", unit: "mph", delta: "+2.1%" },
-    { label: "Exit velocity", value: "102", unit: "mph", delta: "Elite" },
-    { label: "Bat speed", value: "71.8", unit: "mph", delta: "+3.4%" },
-    { label: "Sprint to first", value: "4.21", unit: "sec", delta: "Top 8%" },
-    { label: "Arm slot angle", value: "48.2", unit: "°", delta: "Optimal" },
-  ],
-}
+import { VOLLEYBALL_ATHLETES } from "./config/athletes"
 
 const athletes = VOLLEYBALL_ATHLETES.map((a) => ({
   rank: a.rank,
@@ -521,100 +142,6 @@ const athletes = VOLLEYBALL_ATHLETES.map((a) => ({
   trend: a.trend,
   image: a.image,
 }))
-
-export const SPORT_POSITIONS: Record<string, string[]> = {
-  Basketball: [
-    "Point Guard",
-    "Shooting Guard",
-    "Small Forward",
-    "Power Forward",
-    "Center",
-  ],
-  Soccer: [
-    "Striker / Forward",
-    "Winger",
-    "Attacking Midfielder",
-    "Central Midfielder",
-    "Defensive Midfielder",
-    "Fullback",
-    "Center Back",
-    "Goalkeeper",
-  ],
-  Volleyball: [
-    "Setter",
-    "Outside Hitter",
-    "Opposite Hitter",
-    "Middle Blocker",
-    "Libero",
-  ],
-  Tennis: ["Singles Player", "Doubles Server", "Doubles Receiver"],
-  Boxing: ["Orthodox Fighter", "Southpaw", "Counter-Puncher", "Brawler"],
-  "Track & Field": [
-    "Sprinter (100m/200m)",
-    "Middle Distance",
-    "Long Jumper",
-    "High Jumper",
-    "Hurdler",
-  ],
-  Gymnastics: [
-    "All-Around",
-    "Floor Specialist",
-    "Vault Specialist",
-    "Apparatus",
-  ],
-  Swimming: [
-    "Freestyle Sprinter",
-    "Backstroke",
-    "Breaststroke",
-    "Butterfly",
-    "Distance",
-  ],
-  Cycling: ["Lead Sprinter", "Time Trialist", "Climber", "Rouleur"],
-  Baseball: [
-    "Pitcher",
-    "Catcher",
-    "First Baseman",
-    "Shortstop",
-    "Outfielder",
-    "Designated Hitter",
-  ],
-}
-
-export type ManualPlayerEntry = {
-  id: string
-  number: string
-  name: string
-  position: string
-  team: string
-  pinX?: number
-  pinY?: number
-  cropFrame?: string
-}
-
-export function Logo({ onClick }: { onClick?: () => void }) {
-  return (
-    <button
-      type="button"
-      className="logo logo-btn"
-      onClick={onClick}
-      aria-label="SCOT – Go to Home"
-      title="Go to Home"
-    >
-      <span className="logo-mark" aria-hidden="true">
-        <img
-          src={SCOT_LOGO_CREST}
-          alt="SCOT Crest"
-          className="logo-crest-img"
-        />
-      </span>
-      <span className="logo-text">
-        <span className="logo-wordmark">
-          SC<span>O</span>T
-        </span>
-      </span>
-    </button>
-  )
-}
 
 type AuthMode = "Register" | "Sign in"
 type AuthPayload = {
@@ -813,19 +340,9 @@ function AuthModal({
       return
     }
 
-    // Direct sign in
+    // Direct sign in strictly via Supabase Auth (no client-side admin bypass)
     setBusy(true)
     try {
-      // Check if credentials match administrator info file
-      const matchedAdmin = verifyAdminCredentials(email, password)
-      if (matchedAdmin) {
-        saveAdminSession(matchedAdmin)
-        if (onAdminAuthenticated) {
-          onAdminAuthenticated(matchedAdmin)
-        }
-        onClose()
-        return
-      }
       if (!isSupabaseConfigured) {
         throw new Error(
           "Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your local environment.",
@@ -840,23 +357,6 @@ function AuthModal({
       if (requiresConfirmation) {
         setNotice("Check your email to confirm your address, then sign in.")
       } else {
-        if (isConfiguredAdminEmail(email)) {
-          const matched = ADMIN_ACCOUNTS.find(
-            (a) => a.email.toLowerCase() === email.trim().toLowerCase()
-          ) || {
-            id: `admin-${Date.now()}`,
-            email: email.trim(),
-            password: "",
-            name: "Yussef Essam",
-            role: "admin",
-          }
-          saveAdminSession(matched)
-          if (onAdminAuthenticated) {
-            onAdminAuthenticated(matched)
-          }
-          onClose()
-          return
-        }
         onAuthenticated(mode)
       }
     } catch (cause) {
@@ -1047,8 +547,8 @@ function AuthModal({
               <h3 style={{ margin: "4px 0 10px", fontSize: 18, color: "var(--white)" }}>
                 REGISTRATION PENDING ADMIN AUDIT
               </h3>
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", background: "rgba(234, 179, 8, 0.15)", border: "1px solid rgba(234, 179, 8, 0.4)", borderRadius: 4, color: "#facc15", fontSize: 11, fontWeight: 700 }}>
-                ⏳ STATUS: PENDING VERIFICATION
+              <div className="og-badge og-badge--warn">
+                STATUS: PENDING VERIFICATION
               </div>
             </div>
 
@@ -1660,18 +1160,6 @@ function AuthModal({
           sold.
         </p>
       </section>
-    </div>
-  )
-}
-
-export function ScoreRing({ score }: { score: number }) {
-  return (
-    <div
-      className="score-ring"
-      style={{ "--score": `${score * 3.6}deg` } as React.CSSProperties}
-    >
-      <span>{score}</span>
-      <small>/100</small>
     </div>
   )
 }
@@ -4713,12 +4201,12 @@ function LiveRecordingPanel({
       const boxH = 92
 
       // HUD Bounding Box
-      ctx.strokeStyle = "#ffd700"
+      ctx.strokeStyle = "#e8c16e"
       ctx.lineWidth = 2
       ctx.strokeRect(athleteX - boxW / 2, athleteY - boxH / 2, boxW, boxH)
 
       // Skeleton landmarks
-      ctx.fillStyle = "#ffd700"
+      ctx.fillStyle = "#e8c16e"
       ctx.beginPath()
       ctx.arc(athleteX, athleteY - boxH * 0.38, 4, 0, Math.PI * 2)
       ctx.fill()
@@ -4740,7 +4228,7 @@ function LiveRecordingPanel({
       // Target Label
       ctx.fillStyle = "rgba(10, 10, 12, 0.85)"
       ctx.fillRect(athleteX - boxW / 2, athleteY - boxH / 2 - 20, boxW + 40, 16)
-      ctx.fillStyle = "#ffd700"
+      ctx.fillStyle = "#e8c16e"
       ctx.font = "bold 9px 'Space Grotesk', sans-serif"
       ctx.fillText(
         `${name.toUpperCase()} #10 · 94%`,
@@ -4957,13 +4445,22 @@ function LiveRecordingPanel({
                   className={`live-indicator ${isRecording ? "recording" : ""}`}
                 >
                   <i />{" "}
-                  {isRecording
-                    ? `REC 00:0${recordingSeconds.toFixed(1)} · 60 FPS`
-                    : `LIVE · 1080P 60 FPS`}
+                  {activeCamId === "cam-device"
+                    ? isRecording
+                      ? `REC 00:0${recordingSeconds.toFixed(1)} · 60 FPS`
+                      : "LIVE CAMERA · 60 FPS"
+                    : isRecording
+                      ? `SIMULATED REC 00:0${recordingSeconds.toFixed(1)}`
+                      : "SIMULATED PREVIEW"}
                 </span>
-                <span className="role-badge-pill">
-                  <Icon name="video" size={11} /> {activeAngle.toUpperCase()}
-                </span>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                  {activeCamId !== "cam-device" && (
+                    <SampleTag label="Sample / Simulated camera preview" />
+                  )}
+                  <span className="role-badge-pill">
+                    <Icon name="video" size={11} /> {activeAngle.toUpperCase()}
+                  </span>
+                </div>
               </div>
               <div className="camera-hud-bottom">
                 <small
@@ -5632,26 +5129,6 @@ function PrivacyPanel() {
 // ──────────────────────────────────────────────────────────────
 // Directory Profiles — Athletes, Clubs, Scouts for Search & Modal
 // ──────────────────────────────────────────────────────────────
-
-export type DirectoryProfile = {
-  id: string
-  rank: number
-  name: string
-  meta: string
-  town: string
-  country: string
-  flag: string
-  score: number
-  trend: string
-  image: string
-  role: "Player" | "Club" | "Scout"
-  sport: string
-  followers: number
-  following: number
-  bio: string
-  strongPoints?: string[]
-  weakPoints?: string[]
-}
 
 export const directoryProfiles: DirectoryProfile[] = [
   ...VOLLEYBALL_ATHLETES.map((a) => ({
@@ -7387,7 +6864,7 @@ function SettingsView({
                       <a
                         href="https://aistudio.google.com/app/apikey"
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                       >
                         Get a Gemini API key
                       </a>
@@ -7399,7 +6876,7 @@ function SettingsView({
                     </p>
                   )}
                   <p className="setting-description">
-                    The key is encrypted and stored exclusively for your user account. Other users or guests accessing this device cannot view or use your API key.
+                    Your key is stored only in this browser tab&apos;s sessionStorage and is never synced to Supabase preferences or persisted in localStorage.
                   </p>
                 </>
               )}
@@ -7692,10 +7169,10 @@ const accentTokens: Record<
   { gold: string; bright: string; pale: string; line: string }
 > = {
   "Pure Gold": {
-    gold: "#d4af37",
-    bright: "#ffd700",
-    pale: "#f3e5ab",
-    line: "rgba(212, 175, 55, 0.35)",
+    gold: "#d9a84e",
+    bright: "#e8c16e",
+    pale: "#f2dfb3",
+    line: "rgba(229, 184, 92, 0.48)",
   },
   "Electric Amber": {
     gold: "#ff9f0a",
@@ -7767,8 +7244,14 @@ function App() {
   const [authReady, setAuthReady] = useState(false)
   const [authError, setAuthError] = useState("")
   const [apiKey, setApiKey] = useState("")
+  const resolveCurrentView = (pathname: string) => {
+    const clean = (pathname || "/").split("?")[0].split("#")[0].replace(/\/+$/, "") || "/"
+    if (clean === "/analyze") return "Analyze"
+    return resolveViewFromPath(pathname)
+  }
+
   const [view, setView] = useState<string>(() =>
-    resolveViewFromPath(
+    resolveCurrentView(
       typeof window !== "undefined" ? window.location.pathname : "/",
     ),
   )
@@ -7777,7 +7260,7 @@ function App() {
     setView(nextView)
     if (typeof window === "undefined") return
     if (nextView === "NotFound") return
-    const targetPath = getPathForView(nextView)
+    const targetPath = nextView === "Analyze" ? "/analyze" : getPathForView(nextView)
     if (window.location.pathname !== targetPath) {
       if (replace) {
         window.history.replaceState(null, "", targetPath)
@@ -7789,14 +7272,17 @@ function App() {
 
   useEffect(() => {
     const handlePopState = () => {
-      setView(resolveViewFromPath(window.location.pathname))
+      setView(resolveCurrentView(window.location.pathname))
     }
     window.addEventListener("popstate", handlePopState)
     return () => window.removeEventListener("popstate", handlePopState)
   }, [])
 
   useEffect(() => {
-    document.title = VIEW_TITLES[view] ?? VIEW_TITLES.Dashboard
+    document.title =
+      view === "Analyze"
+        ? "Analyze Workspace | SCOT"
+        : (VIEW_TITLES[view] ?? VIEW_TITLES.Dashboard)
   }, [view])
 
   const [pointedBottomTab, setPointedBottomTab] = useState<string | null>(null)
@@ -7921,21 +7407,32 @@ function App() {
   const [userPlan, setUserPlan] = useState<string>("FREE")
 
   useEffect(() => {
-    if (!authenticated) {
+    if (!authenticated || !supabaseUser) {
       setUserPlan("FREE")
       return
     }
-    const saved = localStorage.getItem(STORAGE_KEYS.USER_PLAN)
-    if (saved) setUserPlan(saved)
-  }, [authenticated])
+    let cancelled = false
+    void fetchUserPlan(supabaseUser.id)
+      .then((dbPlan) => {
+        if (!cancelled) setUserPlan((dbPlan || "FREE").toUpperCase())
+      })
+      .catch(() => {
+        if (!cancelled) setUserPlan("FREE")
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [authenticated, supabaseUser])
 
-  const handleUpdateUserPlan = (plan: string) => {
-    if (!authenticated) {
+  const handleUpdateUserPlan = (_plan: string) => {
+    if (!authenticated || !supabaseUser) {
       setAuthOpen(true)
       return
     }
-    setUserPlan(plan)
-    localStorage.setItem(STORAGE_KEYS.USER_PLAN, plan)
+    // Paid plans are strictly database-authoritative; never persist upgrades in localStorage.
+    void fetchUserPlan(supabaseUser.id)
+      .then((dbPlan) => setUserPlan((dbPlan || "FREE").toUpperCase()))
+      .catch(() => setUserPlan("FREE"))
   }
 
   const toggleLanguage = () => {
@@ -8030,15 +7527,8 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
-  const [activeAdmin, setActiveAdmin] = useState<AdminAccount | null>(() => getActiveAdminSession())
+  const [activeAdmin, setActiveAdmin] = useState<AdminAccount | null>(null)
   const isAdminLoggedIn = Boolean(activeAdmin)
-
-  // Security guard: Ensure unauthenticated users cannot access the Admin view
-  useEffect(() => {
-    if (view === "Admin" && !isAdminLoggedIn) {
-      navigateView("Dashboard", true)
-    }
-  }, [view, isAdminLoggedIn])
 
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
@@ -8358,10 +7848,11 @@ function App() {
       localStorage.setItem(STORAGE_KEYS.PRIMARY_MODEL, model)
       if (supabaseUser) {
         if (apiKey) {
-          localStorage.setItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${supabaseUser.id}`, apiKey)
+          sessionStorage.setItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${supabaseUser.id}`, apiKey)
         } else {
-          localStorage.removeItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${supabaseUser.id}`)
+          sessionStorage.removeItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${supabaseUser.id}`)
         }
+        localStorage.removeItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${supabaseUser.id}`)
       }
       // Purge legacy unauthenticated key to prevent leaks
       localStorage.removeItem(STORAGE_KEYS.LEGACY_GEMINI_KEY)
@@ -8425,9 +7916,26 @@ function App() {
       if (!user) {
         setUserEmail("")
         setApiKey("")
+        setUserPlan("FREE")
+        setActiveAdmin(null)
+        clearActiveAdminSession()
         return
       }
       setUserEmail(user.email ?? "")
+      void fetchUserPlan(user.id)
+        .then((dbPlan) => {
+          if (active) setUserPlan((dbPlan || "FREE").toUpperCase())
+        })
+        .catch(() => {
+          if (active) setUserPlan("FREE")
+        })
+      void verifySupabaseAdminSession()
+        .then((verified) => {
+          if (active) setActiveAdmin(verified)
+        })
+        .catch(() => {
+          if (active) setActiveAdmin(null)
+        })
 
       try {
         const { data: existingProfile, error: loadError } = await client
@@ -8519,20 +8027,13 @@ function App() {
           leaderboardFirst ? "Town / City Level" : "Country / National Level",
         )
 
-        // Load account-specific API key for this authenticated user from secure client storage
-        const accountApiKey =
-          (sessionStorage.getItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${user.id}`) ||
-            localStorage.getItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${user.id}`) ||
-            (typeof preferences.gemini_api_key === "string" ? preferences.gemini_api_key : "")
-          ).trim()
+        // Load account-specific API key from sessionStorage only (never persist plaintext keys in localStorage)
+        const accountApiKey = (
+          sessionStorage.getItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${user.id}`) || ""
+        ).trim()
         setApiKey(accountApiKey)
-        if (accountApiKey) {
-          try {
-            sessionStorage.setItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${user.id}`, accountApiKey)
-            localStorage.setItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${user.id}`, accountApiKey)
-          } catch {}
-        }
         try {
+          localStorage.removeItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${user.id}`)
           localStorage.removeItem(STORAGE_KEYS.LEGACY_GEMINI_KEY)
         } catch {}
 
@@ -8734,6 +8235,10 @@ function App() {
     setUserPlan("FREE")
     setApiKey("")
     try {
+      if (supabaseUser) {
+        sessionStorage.removeItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${supabaseUser.id}`)
+        localStorage.removeItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${supabaseUser.id}`)
+      }
       localStorage.removeItem(STORAGE_KEYS.LEGACY_GEMINI_KEY)
     } catch {}
     if (view === "Admin") {
@@ -8850,6 +8355,8 @@ function App() {
   }, [view])
 
   return (
+    <AnimateUIProvider tempo={1}>
+      <ReducedMotionConfig>
     <main
       className={themeClass}
       style={
@@ -8864,9 +8371,10 @@ function App() {
       <SportBackground sport={sport} theme={theme} />
       {view !== "Admin" && (
         <>
-          <header className="topbar">
+          <header className="topbar scot-topbar">
         <div className="topbar-left">
           <Logo
+            showTagline
             onClick={() => {
               navigateView("Dashboard")
               setMenuOpen(false)
@@ -8895,29 +8403,28 @@ function App() {
           )}
         </div>
 
-        {/* Desktop + tablet nav */}
-        <nav className="desktop-nav" aria-label="Main navigation">
+        {/* Desktop + tablet pill nav matching SCOT — Design */}
+        <nav className="desktop-nav scot-pagenav" aria-label="Main navigation">
           {[
-            { id: "Dashboard", label: lang === "ar" ? "لوحة التحكم" : "Dashboard" },
-            { id: "Explore", label: lang === "ar" ? "استكشاف" : "Explore" },
-            { id: "Wearable", label: lang === "ar" ? "أجهزة الاستشعار" : "Wearable" },
-            { id: "Profile", label: lang === "ar" ? "الملف الرياضي" : "Profile" },
+            { id: "Dashboard", label: lang === "ar" ? "الرئيسية" : "Landing" },
+            { id: "Analyze", label: lang === "ar" ? "لوحة التحليل" : "Dashboard" },
+            { id: "Plans", label: lang === "ar" ? "الخطط" : "Plans" },
+            { id: "FullDashboard", label: lang === "ar" ? "التصنيفات" : "Rankings" },
+            { id: "Profile", label: lang === "ar" ? "الملف" : "Profile" },
+            { id: "Explore", label: lang === "ar" ? "استكشف" : "Explore" },
+            { id: "Wearable", label: lang === "ar" ? "المستشعر" : "Wearable" },
             { id: "Support", label: lang === "ar" ? "الدعم" : "Support" },
+            ...(isAdminLoggedIn
+              ? [{ id: "Admin", label: lang === "ar" ? "الإدارة" : "Admin" }]
+              : []),
           ].map((item) => (
             <button
               key={item.id}
-              className={
-                view === item.id || (item.id === "Dashboard" && view === "FullDashboard")
-                  ? "active"
-                  : ""
-              }
+              type="button"
+              className={view === item.id ? "active" : ""}
               onClick={() => {
-                const normalizedView =
-                  view === "FullDashboard" ? "Dashboard" : view === "Home" ? "Explore" : view
-                const currentIndex = MOBILE_SWIPE_TABS.indexOf(normalizedView as any)
-                const targetIndex = MOBILE_SWIPE_TABS.indexOf(item.id as any)
-                const dir = targetIndex >= currentIndex ? "left" : "right"
-                changeTabWithTransition(item.id, dir)
+                navigateView(item.id)
+                window.scrollTo({ top: 0, behavior: "smooth" })
               }}
             >
               {item.label}
@@ -9020,30 +8527,32 @@ function App() {
 
           <button
             type="button"
-            className="outline-button"
-            style={{
-              minHeight: 34,
-              padding: "0 10px",
-              gap: 6,
-              fontSize: 10,
-              fontWeight: 700,
-              letterSpacing: "0.5px",
-              borderColor: "var(--line)",
-              color: lang === "ar" ? "var(--gold-bright)" : "var(--white)",
-            }}
+            className="scot-langbtn"
             onClick={() => toggleLanguage()}
             title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
+            aria-label={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
           >
-            <Icon name="wifi" size={12} />
             {lang === "ar" ? "EN" : "عربي"}
           </button>
-          <span className="role-badge desktop-only">
-            <i />{" "}
+          <span className="scot-guest-chip desktop-only">
+            <span
+              style={{
+                width: 7,
+                height: 7,
+                borderRadius: "50%",
+                background: authenticated ? "var(--good)" : "var(--gold2)",
+              }}
+              aria-hidden="true"
+            />
             {!authReady
-              ? "CONNECTING"
+              ? lang === "ar"
+                ? "جارٍ الاتصال"
+                : "Connecting"
               : authenticated
-                ? `${role.toUpperCase()} SESSION`
-                : "PUBLIC VIEW"}
+                ? `${userName || role} · ${userPlan}`
+                : lang === "ar"
+                  ? "زائر · FREE"
+                  : "Guest · FREE"}
           </span>
 
           {/* Notifications Button & Dropdown Tab */}
@@ -9813,14 +9322,19 @@ function App() {
                   : "LOCAL ATHLETES TRACKED"
             }
             networkStatBadge={lang === "ar" ? "مباشر" : "LIVE"}
-            onGetStarted={() =>
-              authenticated ? navigateView("Profile") : setAuthOpen(true)
-            }
+            onGetStarted={() => {
+              navigateView("Analyze")
+              window.scrollTo({ top: 0, behavior: "smooth" })
+            }}
             onExploreRankings={() => {
               navigateView("FullDashboard")
               window.scrollTo({ top: 0, behavior: "smooth" })
             }}
             onSearchAthletes={() => setSearchOpen(true)}
+            onSeePlans={() => {
+              navigateView("Plans")
+              window.scrollTo({ top: 0, behavior: "smooth" })
+            }}
           />
 
           <section className="control-deck">
@@ -9886,10 +9400,11 @@ function App() {
                     <option value="All regions">
                       {lang === "ar" ? "كل المناطق" : "All regions"}
                     </option>
-                    <option value="Milan">Milan</option>
-                    <option value="Madrid">Madrid</option>
-                    <option value="Alexandria">Alexandria</option>
-                    <option value="Cairo">Cairo</option>
+                    {Array.from(new Set(athletes.map((a) => a.town))).map((town) => (
+                      <option key={town} value={town}>
+                        {town}
+                      </option>
+                    ))}
                   </select>
                   <Icon name="chevron" size={15} />
                 </div>
@@ -9993,9 +9508,7 @@ function App() {
                           title="Click to view public profile"
                         >
                           <td>
-                            <span className={`rank rank-${athlete.rank}`}>
-                              {String(athlete.rank).padStart(2, "0")}
-                            </span>
+                            <RankMedal rank={athlete.rank} />
                             <img src={athlete.image} alt="" />
                             <div>
                               <strong>{athlete.name}</strong>
@@ -10108,6 +9621,18 @@ function App() {
         </div>
       )}
 
+      {view === "Analyze" && (
+        <AnalyzeWorkspace
+          lang={lang}
+          authenticated={authenticated}
+          userName={userName}
+          userPlan={userPlan}
+          apiKey={apiKey}
+          model={model}
+          onNavigate={navigateView}
+          onOpenAuth={() => setAuthOpen(true)}
+        />
+      )}
       {view === "FullDashboard" && (
         <FullDashboardPage
           sport={sport}
@@ -10125,29 +9650,19 @@ function App() {
         />
       )}
       {view === "Profile" && (
-        <ProfileView
-          sport={sport}
-          role={role}
-          name={userName}
-          model={model}
-          frameCount={frameCount}
-          apiKey={apiKey}
-          onOpenSettings={() => navigateView("Settings")}
-          onModelChange={selectModel}
-          demoMode={demoMode}
-          mediaClips={mediaClips}
-          onAddMediaClip={handleAddMediaClip}
-          onOpenMediaCenter={() => navigateView("MediaCenter")}
-          onOpenPerformanceReport={(rep) => {
-            setActiveReportForExport(rep ?? null)
-            navigateView("PerformanceReport")
-          }}
-          profileRecords={profileRecords}
-          onSaveProfileRecord={handleSaveProfileRecord}
-          userPlan={userPlan}
-          onOpenPlans={() => navigateView("Plans")}
+        <ProfileWorkspace
+          lang={lang}
           authenticated={authenticated}
-          onRequireAuth={() => setAuthOpen(true)}
+          userName={userName}
+          userEmail={userEmail}
+          userRole={role}
+          userPlan={userPlan}
+          sport={sport}
+          city={city}
+          country={country}
+          onNavigate={navigateView}
+          onOpenAuth={() => setAuthOpen(true)}
+          onSignOut={() => void handleSignOut()}
         />
       )}
       {view === "Plans" && (
@@ -10225,10 +9740,11 @@ function App() {
             if (supabaseUser) {
               try {
                 if (key) {
-                  localStorage.setItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${supabaseUser.id}`, key)
+                  sessionStorage.setItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${supabaseUser.id}`, key)
                 } else {
-                  localStorage.removeItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${supabaseUser.id}`)
+                  sessionStorage.removeItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${supabaseUser.id}`)
                 }
+                localStorage.removeItem(`${STORAGE_KEYS.GEMINI_KEY_PREFIX}${supabaseUser.id}`)
                 localStorage.removeItem(STORAGE_KEYS.LEGACY_GEMINI_KEY)
               } catch {}
               if (supabase) {
@@ -10308,7 +9824,7 @@ function App() {
       )}
       </div>
 
-      {view === "Admin" && isAdminLoggedIn && (
+      {view === "Admin" && (
         <Suspense
           fallback={
             <div className="page-shell" style={{ padding: "48px 24px", textAlign: "center" }}>
@@ -10317,9 +9833,8 @@ function App() {
           }
         >
           <AdminPortalPage
+            lang={lang}
             onExitAdmin={() => {
-              clearActiveAdminSession()
-              setActiveAdmin(null)
               navigateView("Dashboard")
             }}
             currentTheme={theme}
@@ -10621,6 +10136,8 @@ function App() {
       )}
       <SpeedInsights />
     </main>
+      </ReducedMotionConfig>
+    </AnimateUIProvider>
   )
 }
 
